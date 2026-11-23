@@ -14,7 +14,7 @@ export class AgentEnvironmentService {
     if (!token || !commandId || !sessionId || !await this.nodes.authenticateNode(nodeId, token) || !this.agent.isCurrentNodeSession(nodeId, sessionId)) throw new ForbiddenException('Environment delivery is unavailable');
     return this.prisma.$transaction(async (tx) => {
       const command = await tx.agentCommand.findUnique({ where: { id: commandId }, include: { job: true } });
-      if (!command || command.nodeId !== nodeId || command.sessionId !== sessionId || command.operation !== 'service.install' || command.job.type !== 'INSTALL' || !['SENT', 'ACCEPTED'].includes(command.status) || !['QUEUED', 'RUNNING'].includes(command.job.status) || command.job.serviceId !== command.serviceId) throw new ForbiddenException('Environment delivery is unavailable');
+      if (!command || command.nodeId !== nodeId || command.sessionId !== sessionId || !(['INSTALL', 'START', 'RESTART'].includes(command.job.type) && command.operation === ({ INSTALL: 'service.install', START: 'service.start', RESTART: 'service.restart' } as Record<string, string>)[command.job.type]) || !['SENT', 'ACCEPTED'].includes(command.status) || !['QUEUED', 'RUNNING'].includes(command.job.status) || command.job.serviceId !== command.serviceId) throw new ForbiddenException('Environment delivery is unavailable');
       await tx.$queryRaw`SELECT "id" FROM "Service" WHERE "id" = ${command.serviceId} FOR UPDATE`;
       const service = await tx.service.findUnique({ where: { id: command.serviceId }, include: { eggConfiguration: true } });
       const snapshot = command.job.installConfig;
@@ -23,9 +23,11 @@ export class AgentEnvironmentService {
       const values = decryptServiceEnvironment(service.id, service.eggConfiguration?.environmentEncrypted);
       const selected: Record<string, string> = {};
       for (const variable of snapshot.variables) {
-        if (!record(variable) || typeof variable.name !== 'string' || !/^[A-Z][A-Z0-9_]{0,63}$/.test(variable.name) || typeof variable.required !== 'boolean') throw new ForbiddenException('Invalid environment declarations');
-        if (variable.required && !values[variable.name]) throw new ForbiddenException('Required environment values are missing');
-        if (values[variable.name] !== undefined) selected[variable.name] = values[variable.name];
+        if (!record(variable)) throw new ForbiddenException('Invalid environment declarations');
+        const name = snapshot.formatVersion === 2 ? variable.key : variable.name;
+        if (typeof name !== 'string' || !/^[A-Z][A-Z0-9_]{0,63}$/.test(name) || typeof variable.required !== 'boolean') throw new ForbiddenException('Invalid environment declarations');
+        if (variable.required && !values[name]) throw new ForbiddenException('Required environment values are missing');
+        if (values[name] !== undefined) selected[name] = values[name];
       }
       // Recheck session ownership immediately before sealing; no values enter job or command records.
       if (!this.agent.isCurrentNodeSession(nodeId, sessionId)) throw new ForbiddenException('Environment delivery is unavailable');

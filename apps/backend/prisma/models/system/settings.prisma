@@ -1,0 +1,10 @@
+// =============================================================================
+// Panel settings
+// =============================================================================
+
+// Persisted instance-level feature switches and settings.
+model PanelSetting {
+  key          String   @id
+  booleanValue Boolean
+  updatedAt    DateTime @updatedAt
+}

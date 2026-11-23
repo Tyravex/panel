@@ -1,3 +1,4 @@
+import { permissionGroupLabel } from '../lib/permissionPresentation';
 import { Fragment, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -5,6 +6,7 @@ import { ChevronDown, ChevronRight, ShieldCheck } from 'lucide-react';
 import type { AdminRole } from '../api/adminRolesApi';
 import { groupRolePermissions } from '../lib/groupRolePermissions';
 import { RolePermissionDetails } from './RolePermissionDetails';
+import { PluginRoleBadges } from '@/features/support-center/components/PluginRoleBadges';
 
 interface AdminRolesTableProps {
   roles: AdminRole[];
@@ -17,6 +19,7 @@ interface AdminRolesTableProps {
 
 export const AdminRolesTable = ({ roles, total, loading, canManage, saving, onDelete }: AdminRolesTableProps) => {
   const { t } = useTranslation();
+  const { t: supportText } = useTranslation('plugin.tyravex.support-center');
   const id = useId();
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   if (loading) return <p role="status" className="p-5 text-text-secondary">{t('adminRoles.list.loading')}</p>;
@@ -35,14 +38,17 @@ export const AdminRolesTable = ({ roles, total, loading, canManage, saving, onDe
       </tr></thead>
       <tbody>{roles.map((role) => {
         const owner = role.name.toLowerCase() === 'owner';
+        const pluginProtected = !!role.management?.protected;
         const open = expanded.has(role.id);
         const detailsId = `${id}-${encodeURIComponent(role.id)}`;
-        const blocked = owner ? 'adminRoles.list.ownerProtected'
-          : role._count.users > 0 ? 'adminRoles.unassignUsersFirst' : null;
+        const blocked = owner ? t('adminRoles.list.ownerProtected') : pluginProtected ? supportText('roleProtectionHelp')
+          : role._count.users > 0 ? t('adminRoles.unassignUsersFirst') : null;
         return <Fragment key={role.id}>
           <tr className="border-b border-border-subtle last:border-0">
             <th scope="row" className="min-w-44 p-4 font-medium">
               <span className="block">{role.name}</span>
+              {role.management && <PluginRoleBadges management={role.management} />}
+              {!role.management && role.name === 'Support' && role.permissions.some(permission => permission.name.startsWith('support:')) && <Link to="/admin/plugins/tyravex.support-center" className="mt-2 block text-xs text-amber-300">{supportText('roleBindingNeeded')}</Link>}
               {owner && <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-1 text-xs text-primary">
                 <ShieldCheck size={13} aria-hidden="true" />{t('adminRoles.list.protected')}
               </span>}
@@ -50,7 +56,7 @@ export const AdminRolesTable = ({ roles, total, loading, canManage, saving, onDe
             <td className="min-w-48 p-4"><div className="flex flex-wrap gap-1.5">
               {groupRolePermissions(role.permissions).map((group) => <span key={group.id}
                 className="rounded-full border border-border-subtle px-2 py-1 text-xs text-text-secondary">
-                {t(`adminRoles.permissionGroups.${group.id}`)}
+                {permissionGroupLabel(t, group.id)}
               </span>)}
               {!role.permissions.length && <span className="text-text-secondary">{t('adminRoles.noPermissions')}</span>}
             </div></td>
@@ -72,13 +78,13 @@ export const AdminRolesTable = ({ roles, total, loading, canManage, saving, onDe
                 <div className="flex flex-wrap gap-2">
                   {!owner && <Link to={`/admin/roles/${encodeURIComponent(role.id)}/edit`}
                     className="rounded-lg border border-border-subtle px-3 py-1.5 hover:bg-white/5">{t('common.edit')}</Link>}
-                  <button type="button" disabled={saving || !!blocked} title={blocked ? t(blocked) : t('adminRoles.deleteRole')}
+                  <button type="button" disabled={saving || !!blocked} title={blocked ?? t('adminRoles.deleteRole')}
                     onClick={() => { if (!blocked && !saving) onDelete(role); }}
                     className="rounded-lg border border-red-500/30 px-3 py-1.5 text-red-300 hover:bg-red-500/10 disabled:opacity-40">
                     {t('common.delete')}
                   </button>
                 </div>
-                {blocked && <p className="max-w-64 text-xs text-text-secondary">{t(blocked)}</p>}
+                {blocked && <p className="max-w-64 text-xs text-text-secondary">{blocked}</p>}
               </div> : <span className="text-text-secondary">—</span>}
             </td>
           </tr>

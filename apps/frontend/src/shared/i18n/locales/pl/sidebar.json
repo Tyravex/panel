@@ -20,7 +20,10 @@
       "overview": "Przegląd",
       "services": "Wszystkie usługi",
       "projects": "Projekty i grupy",
-      "shared": "Współdzielone ze mną"
+      "shared": "Współdzielone ze mną",
+      "operations": "Operacje",
+      "activity": "Historia aktywności",
+      "resources": "Zasoby"
     },
     "favorites": {
       "title": "Ulubione usługi",
@@ -28,6 +31,7 @@
       "empty": "Brak ulubionych usług. Przypinanie będzie dostępne po podłączeniu funkcji ulubionych.",
       "showLess": "Pokaż mniej",
       "showAll": "Pokaż wszystkie ({{count}})"
-    }
+    },
+    "userNavigationLabel": "Nawigacja użytkownika"
   }
 }

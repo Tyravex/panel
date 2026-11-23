@@ -1,0 +1,32 @@
+model ArtworkAsset {
+  id        String          @id @default(cuid())
+  name      String          @db.VarChar(100)
+  sha256    String          @unique
+  bytes     Int
+  width     Int
+  height    Int
+  mime      String
+  banners   ArtworkChoice[] @relation("ArtworkBanner")
+  icons     ArtworkChoice[] @relation("ArtworkIcon")
+  createdAt DateTime        @default(now())
+}
+
+model ArtworkChoice {
+  id            String        @id @default(cuid())
+  name          String        @db.VarChar(100)
+  targetKind    String
+  targetKey     String
+  bannerAssetId String?
+  banner        ArtworkAsset? @relation("ArtworkBanner", fields: [bannerAssetId], references: [id], onDelete: Restrict)
+  iconAssetId   String?
+  icon          ArtworkAsset? @relation("ArtworkIcon", fields: [iconAssetId], references: [id], onDelete: Restrict)
+  isEnabled     Boolean       @default(true)
+  isDefault     Boolean       @default(false)
+  sortOrder     Int           @default(0)
+  version       Int           @default(1)
+  services      Service[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([targetKind, targetKey, isEnabled])
+}

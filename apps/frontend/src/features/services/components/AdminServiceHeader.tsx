@@ -9,6 +9,7 @@ export const AdminServiceHeader = ({ title, id }: { title: string; id?: string }
     {id && <nav className="flex flex-wrap gap-3 text-sm">
       <Link to={`/admin/services/${id}`}>{t('adminServices.details')}</Link>
       <Link to={`/admin/services/${id}/installation`}>{t('adminServices.installation')}</Link>
+      <Link to={`/admin/services/${id}/files`}>{t('services.sources.filesTitle')}</Link>
     </nav>}
   </header>;
 };

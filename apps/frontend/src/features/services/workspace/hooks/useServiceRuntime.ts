@@ -1,0 +1,42 @@
+import { useAuthStore } from "@/app/store/auth.store";
+import { useQuery } from "@tanstack/react-query";
+import { useRef } from "react";
+import { workspaceCommand, type RuntimeStatus } from "../api/workspaceApi";
+import { runtimePollInterval } from "../lib/runtimePolling";
+
+export function useServiceRuntime(id: string, enabled: boolean) {
+  const userId = useAuthStore((state) => state.user?.id);
+  const key = `${userId}:${id}`;
+  const polling = useRef({ key, failures: 0 });
+  return useQuery({
+    queryKey: ["service-runtime", id, userId],
+    queryFn: async ({ signal }) => {
+      if (polling.current.key !== key) polling.current = { key, failures: 0 };
+      const attempt = polling.current;
+      try {
+        const result = await workspaceCommand<RuntimeStatus>(
+          id,
+          "runtime.status",
+          {},
+          signal,
+        );
+        if (!signal.aborted) attempt.failures = 0;
+        return result;
+      } catch (error) {
+        if (!signal.aborted) attempt.failures++;
+        throw error;
+      }
+    },
+    enabled: enabled && userId !== undefined,
+    refetchInterval: (query) =>
+      runtimePollInterval(
+        key,
+        query.state.data?.running,
+        polling.current.key === key ? polling.current.failures : 0,
+        query.state.error,
+      ),
+    retry: false,
+    staleTime: 5000,
+    refetchIntervalInBackground: false,
+  });
+}

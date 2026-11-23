@@ -62,6 +62,10 @@ export class PluginUninstallerService {
             throw new NotFoundException('Plugin not found.');
         }
 
+        if (plugin.storagePath.startsWith('native/')) {
+            throw new ConflictException('Manage native plugins through the local plugin installer.');
+        }
+
         if (
             plugin.status !== 'INSTALLED' &&
             plugin.status !== 'DISABLED'

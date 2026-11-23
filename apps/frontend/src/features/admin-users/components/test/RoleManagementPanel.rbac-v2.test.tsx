@@ -1,9 +1,13 @@
 /**
  * @vitest-environment jsdom
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
-import { RoleManagementPanel } from '../RoleManagementPanel';
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { RoleManagementPanel } from "../RoleManagementPanel";
+vi.mock("@/features/auth/model/refreshCurrentUser", () => ({
+  refreshCurrentUser: vi.fn(),
+}));
+import { MemoryRouter } from "react-router-dom";
 
 const mocks = vi.hoisted(() => ({
   permissions: [] as string[],
@@ -13,14 +17,13 @@ const mocks = vi.hoisted(() => ({
   onChanged: vi.fn(),
 }));
 
-vi.mock('@/app/store/auth.store', () => ({
-  useAuthStore: (selector: (state: {
-    user: { permissions: string[] };
-  }) => unknown) =>
-    selector({ user: { permissions: mocks.permissions } }),
+vi.mock("@/app/store/auth.store", () => ({
+  useAuthStore: (
+    selector: (state: { user: { permissions: string[] } }) => unknown,
+  ) => selector({ user: { permissions: mocks.permissions } }),
 }));
 
-vi.mock('@/shared/api/client', () => ({
+vi.mock("@/shared/api/client", () => ({
   api: {
     get: mocks.get,
     post: mocks.post,
@@ -28,13 +31,13 @@ vi.mock('@/shared/api/client', () => ({
   },
 }));
 
-vi.mock('react-i18next', () => ({
+vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string) => key,
   }),
 }));
 
-vi.mock('sonner', () => ({
+vi.mock("sonner", () => ({
   toast: {
     success: vi.fn(),
     error: vi.fn(),
@@ -43,14 +46,14 @@ vi.mock('sonner', () => ({
 
 const roles = [
   {
-    id: 'role-moderator',
-    name: 'Moderator',
-    permissions: [{ id: 'perm-read', name: 'user:read' }],
+    id: "role-moderator",
+    name: "Moderator",
+    permissions: [{ id: "perm-read", name: "user:read" }],
     _count: { users: 1 },
   },
   {
-    id: 'role-support',
-    name: 'Support',
+    id: "role-support",
+    name: "Support",
     permissions: [],
     _count: { users: 0 },
   },
@@ -58,27 +61,26 @@ const roles = [
 
 const assignments = [
   {
-    assignedAt: '2026-01-01T00:00:00.000Z',
+    assignedAt: "2026-01-01T00:00:00.000Z",
     role: {
-      id: 'role-moderator',
-      name: 'Moderator',
-      permissions: [{ id: 'perm-read', name: 'user:read' }],
+      id: "role-moderator",
+      name: "Moderator",
+      permissions: [{ id: "perm-read", name: "user:read" }],
     },
   },
 ];
 
 const user = {
   id: 42,
-  username: 'test-user',
-  email: 'test@example.com',
+  username: "test-user",
+  email: "test@example.com",
 };
 
 const renderPanel = () =>
   render(
-    <RoleManagementPanel
-      user={user}
-      onChanged={mocks.onChanged}
-    />,
+    <MemoryRouter>
+      <RoleManagementPanel user={user} onChanged={mocks.onChanged} />
+    </MemoryRouter>,
   );
 
 beforeEach(() => {
@@ -89,11 +91,11 @@ beforeEach(() => {
   mocks.onChanged.mockReset();
 
   mocks.get.mockImplementation((path: string) => {
-    if (path === '/admin/rbac/roles') {
+    if (path === "/admin/rbac/roles") {
       return Promise.resolve({ data: roles });
     }
 
-    if (path === '/admin/rbac/users/42/roles') {
+    if (path === "/admin/rbac/users/42/roles") {
       return Promise.resolve({ data: assignments });
     }
 
@@ -105,66 +107,66 @@ afterEach(() => {
   cleanup();
 });
 
-describe('RBAC v2 user role assignments', () => {
-  it('allows role:read to view roles and existing assignments', async () => {
-    mocks.permissions = ['role:read', 'user:read'];
+describe("RBAC v2 user role assignments", () => {
+  it("allows role:read to view roles and existing assignments", async () => {
+    mocks.permissions = ["role:read", "user:read"];
 
     renderPanel();
 
-    expect(await screen.findByText('Moderator')).toBeTruthy();
-    expect(screen.getByText('Support')).toBeTruthy();
-    expect(screen.getByText('adminUsers.assigned')).toBeTruthy();
-    expect(screen.getByText('user:read')).toBeTruthy();
+    expect(await screen.findByText("Moderator")).toBeTruthy();
+    expect(screen.getByText("Support")).toBeTruthy();
+    expect(screen.getByText("adminUsers.assigned")).toBeTruthy();
+    expect(screen.getByText("user:read")).toBeTruthy();
   });
 
-  it('hides assignment mutations for role:read-only users', async () => {
-    mocks.permissions = ['role:read', 'user:read'];
+  it("hides assignment mutations for role:read-only users", async () => {
+    mocks.permissions = ["role:read", "user:read"];
 
     renderPanel();
 
-    await screen.findByText('Moderator');
+    await screen.findByText("Moderator");
 
     expect(
-      screen.queryByRole('button', { name: 'adminUsers.assignRole' }),
+      screen.queryByRole("button", { name: "adminUsers.assignRole" }),
     ).toBeNull();
 
     expect(
-      screen.queryByRole('button', { name: 'adminUsers.removeRole' }),
+      screen.queryByRole("button", { name: "adminUsers.removeRole" }),
     ).toBeNull();
 
     expect(mocks.post).not.toHaveBeenCalled();
     expect(mocks.delete).not.toHaveBeenCalled();
   });
 
-  it('shows assignment mutations when role:assign is granted', async () => {
-    mocks.permissions = ['role:read', 'user:read', 'role:assign'];
+  it("shows assignment mutations when role:assign is granted", async () => {
+    mocks.permissions = ["role:read", "user:read", "role:assign"];
 
     renderPanel();
 
-    await screen.findByText('Moderator');
+    await screen.findByText("Moderator");
 
     expect(
-      screen.getByRole('button', { name: 'adminUsers.assignRole' }),
+      screen.getByRole("button", { name: "adminUsers.assignRole" }),
     ).toBeTruthy();
 
     expect(
-      screen.getByRole('button', { name: 'adminUsers.removeRole' }),
+      screen.getByRole("button", { name: "adminUsers.removeRole" }),
     ).toBeTruthy();
   });
 
-  it('does not treat role:manage as role:assign', async () => {
-    mocks.permissions = ['role:read', 'user:read', 'role:manage'];
+  it("does not treat role:manage as role:assign", async () => {
+    mocks.permissions = ["role:read", "user:read", "role:manage"];
 
     renderPanel();
 
-    await screen.findByText('Moderator');
+    await screen.findByText("Moderator");
 
     expect(
-      screen.queryByRole('button', { name: 'adminUsers.assignRole' }),
+      screen.queryByRole("button", { name: "adminUsers.assignRole" }),
     ).toBeNull();
 
     expect(
-      screen.queryByRole('button', { name: 'adminUsers.removeRole' }),
+      screen.queryByRole("button", { name: "adminUsers.removeRole" }),
     ).toBeNull();
   });
 });

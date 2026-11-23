@@ -1,10 +1,12 @@
+import { permissionGroupLabel, permissionPresentation } from '../lib/permissionPresentation';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Minus } from 'lucide-react';
 import type { AdminRole, RolePermission } from '../api/adminRolesApi';
-import { groupRolePermissions, isCatalogPermission, permissionTranslationKey } from '../lib/groupRolePermissions';
+import { groupRolePermissions } from '../lib/groupRolePermissions';
 import { comparisonPermissions, permissionDiffers } from '../lib/compareRolePermissions';
 import { PermissionInfo } from './PermissionInfo';
+import { SupportPermissionStatus } from '@/features/support-center/components/SupportPermissionStatus';
 
 export const RoleComparison = ({ roles, permissions }: { roles: AdminRole[]; permissions: RolePermission[] }) => {
   const { t } = useTranslation();
@@ -49,7 +51,7 @@ export const RoleComparison = ({ roles, permissions }: { roles: AdminRole[]; per
           <select value={module} onChange={(event) => setModule(event.target.value)}
             className="rounded-xl border border-border-subtle bg-surface px-4 py-2">
             <option value="all">{t('adminRoles.compare.allModules')}</option>
-            {availableGroups.map((group) => <option key={group.id} value={group.id}>{t(`adminRoles.permissionGroups.${group.id}`)}</option>)}
+            {availableGroups.map((group) => <option key={group.id} value={group.id}>{permissionGroupLabel(t, group.id)}</option>)}
           </select>
         </label>
         <label className="flex items-center gap-2 py-2 text-sm">
@@ -67,25 +69,23 @@ export const RoleComparison = ({ roles, permissions }: { roles: AdminRole[]; per
         {t(differencesOnly ? 'adminRoles.compare.noDifferences' : 'adminRoles.compare.noPermissions')}
       </p>}
       {visibleGroups.map((group) => <section key={group.id} className="space-y-3">
-        <h2 className="text-lg font-semibold">{t(`adminRoles.permissionGroups.${group.id}`)}</h2>
+        <h2 className="text-lg font-semibold">{permissionGroupLabel(t, group.id)}</h2>
+        {group.id === 'support' && <SupportPermissionStatus />}
         <div className="overflow-x-auto rounded-2xl border border-border-subtle bg-surface">
           <table className="w-full text-left text-sm">
-            <caption className="sr-only">{t('adminRoles.compare.title')} — {t(`adminRoles.permissionGroups.${group.id}`)}</caption>
+            <caption className="sr-only">{t('adminRoles.compare.title')} — {permissionGroupLabel(t, group.id)}</caption>
             <thead><tr className="border-b border-border-subtle">
               <th scope="col" className="min-w-56 p-4">{t('adminRoles.permission')}</th>
               {selected.map((role) => <th key={role.id} scope="col" className="min-w-32 p-4 text-center">{role.name}</th>)}
             </tr></thead>
             <tbody>{group.permissions.map((permission) => {
-              const key = permissionTranslationKey(permission.name);
-              const label = isCatalogPermission(permission.name) ? t(`adminRoles.permissionLabels.${key}`) : permission.name;
-              const description = isCatalogPermission(permission.name)
-                ? t(`adminRoles.permissionDescriptions.${key}`) : t('adminRoles.unknownPermissionDescription');
+              const { known, label, description } = permissionPresentation(t, permission.name);
               return <tr key={permission.id} className={permissionDiffers(selected, permission.name)
                 ? 'border-b border-border-subtle bg-primary/5 last:border-0' : 'border-b border-border-subtle last:border-0'}>
                 <th scope="row" className="p-4 font-normal">
                   <div className="flex items-start justify-between gap-2">
                     <span><span className="block font-medium">{label}</span>
-                      {isCatalogPermission(permission.name) && <span className="mt-1 block break-all font-mono text-xs text-text-secondary">{permission.name}</span>}</span>
+                      {known && <span className="mt-1 block break-all font-mono text-xs text-text-secondary">{permission.name}</span>}</span>
                     <PermissionInfo label={t('adminRoles.permissionInfo', { permission: label })} description={description} />
                   </div>
                 </th>

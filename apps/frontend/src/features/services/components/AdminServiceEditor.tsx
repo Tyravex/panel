@@ -1,3 +1,4 @@
+import { ProjectSourcePicker, type ProjectSourceType } from '../files/ProjectSourcePicker';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -6,13 +7,21 @@ import { useUnsavedChanges } from '@/shared/lib/useUnsavedChanges';
 import { nodesApi, type NodeRecord } from '@/features/nodes/api/nodesApi';
 import { adminServicesApi, type AdminService, type ServiceEggOption } from '../api/adminServicesApi';
 import { emptyServiceForm, getServiceErrorMessage, toCreateServicePayload, type ServiceFormValues } from '../lib/serviceForm';
+import { ServiceNodeCapabilities } from './ServiceNodeCapabilities';
+import { ServiceProjectFields } from './ServiceProjectFields';
+import { ServiceApplicationCatalog } from '../profiles/ServiceApplicationCatalog';
+import { ServiceEggPicker } from '../profiles/ServiceEggPicker';
+import { ServiceProfilePicker } from '../profiles/ServiceProfilePicker';
+import { profileProject, profileVariables } from '../profiles/profileSelection';
 import { ServiceOwnerPicker } from './ServiceOwnerPicker';
 
-type Draft = ServiceFormValues & { eggId: string; profileId: string; runtimeVersion: string };
+type Draft = ServiceFormValues & { sourceType: ProjectSourceType; eggId: string; profileId: string; runtimeVersion: string; projectRepositoryUrl: string; projectRef: string; projectSubdirectory: string };
 const draftFrom = (service?: AdminService): Draft => ({ ...emptyServiceForm(),
   ...(service ? { name: service.name, categoryKey: service.category.key, nodeId: service.nodeId ?? '',
     memoryMb: String(service.memoryMb ?? ''), cpuPercent: String(service.cpuPercent ?? ''), diskMb: String(service.diskMb ?? '') } : {}),
+  sourceType: service?.eggConfiguration?.sourceType ?? (service?.eggConfiguration?.projectRepositoryUrl ? 'GIT' : 'FILES'),
   eggId: service?.eggId ?? '',
+  projectRepositoryUrl: service?.eggConfiguration?.projectRepositoryUrl ?? '', projectRef: service?.eggConfiguration?.projectRef ?? '', projectSubdirectory: service?.eggConfiguration?.projectSubdirectory ?? '.',
   profileId: service?.eggConfiguration?.profileId ?? '', runtimeVersion: service?.eggConfiguration?.runtimeVersion ?? '',
 });
 
@@ -40,11 +49,12 @@ export const AdminServiceEditor = ({ service }: { service?: AdminService }) => {
   }, [canReadNodes, t]);
   const selectedEgg = eggs.find((egg) => egg.id === form.eggId);
   const catalog = selectedEgg?.manifest.catalog;
+  const minecraft = catalog?.install.mode === 'minecraft';
   const profile = catalog?.profiles.find((entry) => entry.id === (form.profileId || catalog.defaultProfile));
   const runtimeVersion = form.runtimeVersion || profile?.runtimeVersion || catalog?.defaultVersion;
   const runtimePreview = catalog?.versions.find((entry) => entry.version === runtimeVersion)?.image ?? selectedEgg?.manifest.runtime.image;
   const startup = profile?.startup ?? catalog?.startup;
-  const startupPreview = startup ? (startup.mode === 'npm-start' ? 'npm start' : `${startup.mode === 'node-file' ? 'node' : 'python'} ${startup.entrypoint}`) : selectedEgg?.manifest.runtime.startup;
+  const startupPreview = startup?.mode === 'java-jar' ? selectedEgg?.manifest.runtime.startup : startup ? (startup.mode === 'npm-start' ? 'npm start' : `${startup.mode === 'node-file' ? 'node' : 'python'} ${startup.entrypoint}`) : selectedEgg?.manifest.runtime.startup;
   const setField = (key: keyof Draft, value: string | number | null) => setForm((previous) => ({ ...previous, [key]: value }));
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -53,14 +63,18 @@ export const AdminServiceEditor = ({ service }: { service?: AdminService }) => {
     try {
       const payload = toCreateServicePayload(form);
       if (payload.cpuPercent !== undefined && payload.cpuPercent > 100) throw new Error(t('adminServices.installationCpuLimit'));
+      const projectChanged = !service || service.eggId !== form.eggId || form.projectRepositoryUrl !== (service.eggConfiguration?.projectRepositoryUrl ?? '') || form.projectRef !== (service.eggConfiguration?.projectRef ?? '') || form.projectSubdirectory !== (service.eggConfiguration?.projectSubdirectory ?? '.');
+      if (form.sourceType === 'GIT' && service?.eggConfiguration?.projectCommit && !form.projectRepositoryUrl.trim()) throw new Error(t('adminServices.installationBlockers.PUBLIC_GIT_PROJECT_REQUIRED'));
+      const project = form.sourceType === 'GIT' && projectChanged && form.projectRepositoryUrl.trim() ? { projectRepositoryUrl: form.projectRepositoryUrl.trim(), projectRef: form.projectRef.trim(), projectSubdirectory: form.projectSubdirectory.trim() || '.' } : {};
+      const sourceSelection = !service || form.sourceType !== (service.eggConfiguration?.sourceType ?? (service.eggConfiguration?.projectRepositoryUrl ? 'GIT' : 'FILES')) || form.eggId !== service.eggId || form.profileId !== (service.eggConfiguration?.profileId ?? '') ? { sourceType: form.sourceType } : {};
       const result = service ? await adminServicesApi.update(service.id, {
-        name: payload.name, categoryKey: payload.categoryKey, nodeId: form.nodeId || null,
+        ...sourceSelection, name: payload.name, categoryKey: payload.categoryKey, nodeId: form.nodeId || null,
         eggId: form.eggId || null, memoryMb: payload.memoryMb, cpuPercent: payload.cpuPercent, diskMb: payload.diskMb,
-        expectedUpdatedAt: service.updatedAt,
+        expectedUpdatedAt: service.updatedAt, ...project,
         ...(catalog ? { profileId: form.profileId, runtimeVersion: form.runtimeVersion } : {}),
-      }) : await adminServicesApi.createDraft({ ...payload, ...(form.eggId ? { eggId: form.eggId } : {}),
+      }) : await adminServicesApi.createDraft({ ...payload, sourceType: form.sourceType, ...project, ...(form.eggId ? { eggId: form.eggId } : {}),
         ...(form.profileId ? { profileId: form.profileId } : {}), ...(form.runtimeVersion ? { runtimeVersion: form.runtimeVersion } : {}) });
-      unsaved.markSaved(); navigate(`/admin/services/${result.id}`);
+      unsaved.markSaved(); navigate(minecraft ? `/admin/services/${result.id}/minecraft` : `/admin/services/${result.id}`);
     } catch (reason) { setError(getServiceErrorMessage(reason, t('adminServices.unexpectedError'))); }
     finally { setSaving(false); }
   };
@@ -80,21 +94,29 @@ export const AdminServiceEditor = ({ service }: { service?: AdminService }) => {
       <label className="space-y-2"><span>{t('adminServices.nodeOptional')}</span><select className={field} value={form.nodeId} disabled={!canReadNodes || loading} onChange={(event) => setField('nodeId', event.target.value)}>
         <option value="">{t('adminServices.unassigned')}</option>
         {form.nodeId && !nodes.some((node) => node.id === form.nodeId) && <option value={form.nodeId}>{form.nodeId}</option>}
-        {nodes.map((node) => <option key={node.id} value={node.id}>{node.name}</option>)}
+        {nodes.map((node) => <option key={node.id} value={node.id}>{node.name} ({t(`appearance.overview.nodeStatus.${node.status}`)})</option>)}
       </select></label>
-      <label className="space-y-2 md:col-span-2"><span>Egg</span><select className={field} value={form.eggId} disabled={loading} onChange={(event) => setForm((previous) => ({ ...previous, eggId: event.target.value, profileId: '', runtimeVersion: '' }))}>
-        <option value="">{t('adminServices.noEgg')}</option>
-        {form.eggId && !eggs.some((egg) => egg.id === form.eggId) && <option value={form.eggId}>{service?.egg?.name ?? form.eggId}</option>}
-        {eggs.filter((egg) => egg.manifest.category === form.categoryKey).map((egg) => <option key={egg.id} value={egg.id}>{egg.name} — {egg.version}</option>)}
-      </select></label>
-      {selectedEgg?.manifest.catalog && <>
-        <label className="space-y-2"><span>{t('adminServices.eggProfile')}</span><select className={field} value={form.profileId} onChange={(event) => setForm((previous) => ({ ...previous, profileId: event.target.value, runtimeVersion: '' }))}>
-          <option value="">{t('adminServices.eggDefault')}</option>{selectedEgg.manifest.catalog.profiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.name}</option>)}
-        </select></label>
+      {canReadNodes && <ServiceNodeCapabilities nodeId={form.nodeId} />}
+      {!minecraft && <ProjectSourcePicker value={form.sourceType} onChange={(sourceType) => setForm((previous) => ({ ...previous, sourceType }))} />}
+      {form.sourceType === 'APPLICATION' && <ServiceApplicationCatalog eggs={eggs} category={form.categoryKey} onSelect={(egg, profileId) => {
+        const project = profileProject(egg.manifest.catalog!, profileId);
+        setForm((previous) => ({ ...previous, sourceType: 'APPLICATION', eggId: egg.id, profileId, runtimeVersion: '', projectRepositoryUrl: '', projectRef: '', projectSubdirectory: '.', ...project }));
+      }} />}
+      <ServiceEggPicker eggs={eggs} value={form.eggId} category={form.categoryKey} loading={loading}
+        fallbackName={service?.egg?.name} canReadCatalog={!!permissions?.includes('egg:read')}
+        onChange={(eggId) => setForm((previous) => {
+          const egg = eggs.find(value => value.id === eggId);
+          return { ...previous, eggId, profileId: '', runtimeVersion: '', ...(egg?.manifest.catalog?.install.mode === 'minecraft' ? { sourceType: 'FILES' as const, projectRepositoryUrl: '', projectRef: '', projectSubdirectory: '.', memoryMb: String(egg.manifest.resources.memoryMb), cpuPercent: String(egg.manifest.resources.cpuPercent), diskMb: String(egg.manifest.resources.diskMb) } : {}) };
+        })} />
+      {minecraft && <p className="rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm md:col-span-2">{t('services.minecraft.createHelp')}</p>}
+      {selectedEgg?.manifest.catalog && !minecraft && <>
+        <ServiceProfilePicker catalog={catalog!} value={form.profileId}
+          onChange={(profileId) => setForm((previous) => ({ ...previous, profileId, runtimeVersion: '' }))}
+          onApplySource={() => { const project = profileProject(catalog!, form.profileId); if (project) setForm((previous) => ({ ...previous, sourceType: 'APPLICATION', ...project })); }} />
         <label className="space-y-2"><span>{t('adminServices.runtimeVersion')}</span><select className={field} value={form.runtimeVersion} onChange={(event) => setField('runtimeVersion', event.target.value)}>
           <option value="">{t('adminServices.eggDefault')}</option>{selectedEgg.manifest.catalog.versions.map((runtime) => <option key={runtime.version} value={runtime.version}>{runtime.version} — {runtime.image}</option>)}
         </select></label>
-        <p className="text-sm text-amber-300 md:col-span-2">{t('eggs.contractV2Required')}</p>
+        {form.sourceType === 'GIT' && <ServiceProjectFields value={form} onChange={(key, value) => setField(key, value)} commit={service?.eggConfiguration?.projectCommit} />}
       </>}
       {(['memoryMb', 'cpuPercent', 'diskMb'] as const).map((key) => <label key={key} className="space-y-2"><span>{t(`adminServices.resources.${key}`)}</span><input className={field} type="number" min={1} step={1} value={form[key]} onChange={(event) => setField(key, event.target.value)} /></label>)}
       {selectedEgg && <section className="space-y-3 rounded-xl border border-border-subtle p-4 md:col-span-2">
@@ -103,7 +125,7 @@ export const AdminServiceEditor = ({ service }: { service?: AdminService }) => {
         <button type="button" className="rounded-lg border border-border-subtle px-3 py-2" onClick={() => unsaved.requestAction(() => setForm((previous) => ({ ...previous,
           memoryMb: String(selectedEgg.manifest.resources.memoryMb), cpuPercent: String(selectedEgg.manifest.resources.cpuPercent), diskMb: String(selectedEgg.manifest.resources.diskMb),
         })))}>{t('adminServices.applyEggDefaults')}</button>
-        {(selectedEgg.manifest.variables ?? []).map((variable) => <p key={variable.name} className="text-sm">{variable.name} — {t(variable.secret ? 'adminServices.secretVariable' : 'adminServices.variable')} {variable.required ? '*' : ''}</p>)}
+        {profileVariables(selectedEgg.manifest, form.profileId).map((variable) => <p key={variable.name} className="text-sm">{variable.name} — {t(variable.secret ? 'adminServices.secretVariable' : 'adminServices.variable')} {variable.required ? '*' : ''}</p>)}
       </section>}
     </fieldset>
     <p className="text-sm text-text-secondary">{t('adminServices.draftDescription')}</p>

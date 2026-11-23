@@ -135,25 +135,11 @@ integrationDescribe('Eggs PostgreSQL integration (B.6.9)', () => {
     await submit(firstUserId, id, '1.0.1');
   });
 
-  it('approves without enabling, then rejects and disables atomically', async () => {
-    const egg = await submit(firstUserId, `${runId}-approval`);
-    await expect(service.setEggStatus(firstUserId, egg.id, true)).rejects.toBeInstanceOf(
-      ConflictException,
-    );
-    const approved = await service.setEggApproval(firstUserId, egg.id, 'APPROVED');
-    expect(approved.approvalStatus).toBe('APPROVED');
-    expect(approved.isEnabled).toBe(false);
-    expect(approved.approvedAt).not.toBeNull();
-    await service.setEggStatus(firstUserId, egg.id, true);
-    const rejected = await service.setEggApproval(firstUserId, egg.id, 'REJECTED');
-    expect(rejected.approvalStatus).toBe('REJECTED');
-    expect(rejected.isEnabled).toBe(false);
-    expect(rejected.approvedAt).toBeNull();
-    await expect(service.setEggStatus(firstUserId, egg.id, true)).rejects.toBeInstanceOf(
-      ConflictException,
-    );
+  it('enables and disables without a separate approval decision', async () => {
+    const egg = await submit(firstUserId, runId + '-activation');
+    expect((await service.setEggStatus(firstUserId, egg.id, true)).isEnabled).toBe(true);
+    expect((await service.setEggStatus(firstUserId, egg.id, false)).isEnabled).toBe(false);
   });
-
   it('serializes concurrent submissions without duplicate rows', async () => {
     const id = `${runId}-parallel`;
     const results = await Promise.allSettled([

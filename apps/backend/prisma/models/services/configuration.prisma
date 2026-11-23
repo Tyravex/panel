@@ -1,0 +1,34 @@
+// =============================================================================
+// Service-specific access control
+// =============================================================================
+
+// Service-scoped access grants; independent of global role permissions.
+// Environment values are encrypted and excluded from ordinary Service queries.
+model ServiceEggConfiguration {
+  serviceId            String   @id
+  service              Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  profileId            String?
+  runtimeVersion       String?
+  sourceType           String   @default("FILES")
+  filesManifest        Json?
+  projectRepositoryUrl String?
+  projectRef           String?
+  projectCommit        String?
+  projectSubdirectory  String?
+  environmentEncrypted String?  @db.Text
+  updatedAt            DateTime @updatedAt
+}
+
+// A pinned official server artifact and explicit EULA consent belong to one service.
+model ServiceMinecraftConfiguration {
+  serviceId        String   @id
+  service          Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  version          String
+  artifactUrl      String
+  artifactSha1     String
+  artifactBytes    Int
+  javaMajor        Int
+  eulaAcceptedAt   DateTime
+  eulaAcceptedById Int
+  updatedAt        DateTime @updatedAt
+}

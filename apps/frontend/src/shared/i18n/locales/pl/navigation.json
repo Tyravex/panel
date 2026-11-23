@@ -20,6 +20,9 @@
     "services": "Usługi",
     "settings": "Ustawienia",
     "userPanel": "Panel użytkownika",
-    "users": "Użytkownicy"
+    "users": "Użytkownicy",
+    "themes": "Motywy",
+    "artwork": "Grafiki usług",
+    "domains": "Domeny"
   }
 }

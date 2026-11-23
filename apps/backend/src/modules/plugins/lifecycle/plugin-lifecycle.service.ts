@@ -41,6 +41,7 @@ export class PluginLifecycleService {
                     type: true,
                     version: true,
                     status: true,
+                    storagePath: true,
                 },
             });
 
@@ -81,6 +82,11 @@ export class PluginLifecycleService {
                 throw new ConflictException(
                     'Plugin was modified concurrently.',
                 );
+            }
+
+            if (id === 'tyravex.support-center' && plugin.type === 'INTEGRATION' && plugin.storagePath === 'native/tyravex.support-center' && targetStatus === 'DISABLED') {
+                // Disabling access must remain effective after the plugin is enabled again.
+                await tx.$executeRaw`UPDATE plugin_support_center.grants SET status = 'REVOKED' WHERE status IN ('PENDING', 'ACTIVE')`;
             }
 
             if (plugin.type === 'LANGUAGE') {

@@ -1,0 +1,18 @@
+// =============================================================================
+// Notifications
+// =============================================================================
+
+// User-facing notification persisted independently of realtime delivery.
+model Notification {
+  id      Int     @id @default(autoincrement())
+  content String
+  read    Boolean @default(false)
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt, id])
+  @@index([userId, id])
+}

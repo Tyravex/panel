@@ -1,7 +1,8 @@
 import { api } from '@/shared/api/client';
+import type { PluginManagedRole } from '@shared/types';
 
 export type RolePermission = { id: string; name: string };
-export type RoleDefinition = { id: string; name: string; permissions: RolePermission[] };
+export type RoleDefinition = { id: string; name: string; permissions: RolePermission[]; management?: PluginManagedRole | null };
 export type AdminRole = RoleDefinition & { _count: { users: number } };
 export type RoleInput = { name: string; permissionIds: string[] };
 

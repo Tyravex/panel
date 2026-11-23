@@ -79,6 +79,8 @@ describe('German multi-file language plugin PostgreSQL integration', () => {
         const archive = await readFile(archivePath);
         const inspected = await inspectPluginZip(archive);
         expect(inspected.manifest.id).toBe(pluginId);
+        if (inspected.manifest.type !== 'language') throw new Error('Expected language fixture');
+        if (inspected.manifest.type !== 'language') throw new Error('Expected language fixture');
         expect(inspected.manifest.language.code).toBe(languageCode);
         expect(inspected.manifest.translations).toMatchObject({
             namespace: 'translation',

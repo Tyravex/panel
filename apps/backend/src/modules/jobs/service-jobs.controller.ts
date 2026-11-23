@@ -7,7 +7,8 @@ import {
     Request,
     UseGuards,
 } from '@nestjs/common';
-import { IsEnum } from 'class-validator';
+import { IsEnum, IsIn } from 'class-validator';
+import type { ServiceLifecycleAction } from './service-lifecycle-job';
 import { JobType } from '@prisma/client';
 import { Request as ExpressRequest } from 'express';
 import { UserDTO } from '@shared/types';
@@ -20,6 +21,11 @@ class CreateServiceJobDto {
     type!: JobType;
 }
 
+class ServicePowerDto {
+    @IsIn(['START', 'STOP', 'RESTART', 'KILL'])
+    action!: ServiceLifecycleAction;
+}
+
 type AuthenticatedRequest = ExpressRequest & {
     user: UserDTO;
 };
@@ -30,6 +36,12 @@ export class ServiceJobsController {
     constructor(
         private readonly serviceJobsService: ServiceJobsService,
     ) { }
+
+    @Post('power')
+    power(@Request() req: AuthenticatedRequest, @Param('serviceId') serviceId: string, @Body() dto: ServicePowerDto) {
+        return this.serviceJobsService.createOwnerLifecycle(req.user.id, serviceId, dto.action);
+    }
+
 
     @Get('active')
     getActive(

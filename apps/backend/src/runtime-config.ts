@@ -111,11 +111,10 @@ export function getRuntimeConfig(
     }
 
     if (
-        env.JOB_WORKER_ENABLED === 'true' &&
-        !env.REDIS_URL
+        env.JOB_WORKER_ENABLED === 'true'
     ) {
         throw new Error(
-            'REDIS_URL is required when JOB_WORKER_ENABLED is true',
+            'JOB_WORKER_ENABLED is retired; services use the Agent command worker',
         );
     }
 

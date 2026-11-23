@@ -140,6 +140,8 @@ describe('Plugin ZIP header and DEFLATE validation', () => {
 
         const result = await inspectPluginZip(makeZip(entries));
 
+        if (result.manifest.type !== 'language') throw new Error('Expected language fixture');
+        if (result.manifest.type !== 'language') throw new Error('Expected language fixture');
         expect(result.manifest.language.code).toBe('fr');
     });
 

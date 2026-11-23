@@ -29,7 +29,11 @@
       "adminLocations.json",
       "adminNodes.json",
       "adminServices.json",
-      "eggs.json"
+      "eggs.json",
+      "appearance.json",
+      "userSettings.json",
+      "domains.json",
+      "network.json"
     ]
   }
 }

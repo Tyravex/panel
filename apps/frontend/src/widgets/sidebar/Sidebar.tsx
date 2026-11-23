@@ -1,4 +1,6 @@
 import { useMemo } from "react";
+import { BrandMark } from '@/shared/ui/BrandMark';
+import { SupportNavigationLink } from '@/features/support-center/components/SupportNavigationLink';
 import { NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/app/store/auth.store";
@@ -51,9 +53,7 @@ export function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
         onClick={onNavigate}
         className="flex shrink-0 items-center gap-3 px-3 pb-4"
       >
-        <div className="flex size-10 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-accent font-bold text-white">
-          T
-        </div>
+        <BrandMark decorative className="size-10" />
         <span className="text-xl font-bold tracking-tight">tyravex</span>
       </NavLink>
 
@@ -82,6 +82,7 @@ export function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
           <UserNavigation onNavigate={onNavigate} />
         )}
 
+        <SupportNavigationLink staff={isAdmin} onNavigate={onNavigate} />
         {filtered.map((section) => (
           <SidebarSection
             key={section.id}

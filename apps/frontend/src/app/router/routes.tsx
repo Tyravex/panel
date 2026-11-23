@@ -1,8 +1,7 @@
 import { useRoutes, type RouteObject } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
 import { MainLayout } from '@/layouts/MainLayout';
 import { AuthLayout } from '@/layouts/AuthLayout';
-import { AdminSectionPage } from '@/pages/admin/AdminSectionPage';
+import { AdminOverviewPage } from '@/pages/admin/AdminOverviewPage';
 import { ProtectedRoute } from './guards/ProtectedRoute';
 import { AdminRoute } from './guards/AdminRoute';
 import { authRoutes } from './routes/auth.routes';
@@ -14,10 +13,10 @@ import { pluginsRoutes } from './routes/admin/plugins.routes';
 import { systemRoutes } from './routes/admin/system.routes';
 import { servicesRoutes } from './routes/admin/services.routes';
 import { eggsRoutes } from './routes/admin/eggs.routes';
+import { supportRoutes } from './routes/support.routes';
 
 const AdminOverview = () => {
-  const { t } = useTranslation();
-  return <AdminRoute><AdminSectionPage title={t('section.administrationOverview')} description={t('section.administrationDescription')} /></AdminRoute>;
+  return <AdminRoute><AdminOverviewPage /></AdminRoute>;
 };
 
 export const appRoutes: RouteObject[] = [
@@ -27,7 +26,7 @@ export const appRoutes: RouteObject[] = [
       ...accountRoutes,
       { path: '/admin', element: <AdminOverview /> },
       ...usersRoutes, ...rolesRoutes, ...infrastructureRoutes, ...pluginsRoutes,
-      ...systemRoutes, ...servicesRoutes, ...eggsRoutes,
+      ...systemRoutes, ...servicesRoutes, ...eggsRoutes, ...supportRoutes,
     ]
   },
 ];

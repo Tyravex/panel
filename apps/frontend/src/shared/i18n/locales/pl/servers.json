@@ -38,7 +38,8 @@
         "undo": "Cofnij",
         "up": "Wyżej",
         "uploadFiles": "Prześlij pliki",
-        "uploadFolder": "Prześlij folder"
+        "uploadFolder": "Prześlij folder",
+        "details": "Szczegóły"
       },
       "contextMenu": {
         "actionsFor": "Operacje dla {{name}}",
@@ -160,7 +161,8 @@
         "size": "Rozmiar",
         "type": "Typ",
         "uploading": "Przesyłanie",
-        "uploadProgress": "Postęp przesyłania"
+        "uploadProgress": "Postęp przesyłania",
+        "actions": "Akcje"
       },
       "messages": {
         "confirmDelete": "Czy na pewno chcesz usunąć zaznaczone elementy?",
@@ -281,6 +283,30 @@
         "download": "Pobierz jako ZIP",
         "extract": "Rozpakuj tutaj",
         "processing": "Przetwarzanie ZIP..."
+      },
+      "demoNotice": "Demonstracyjny system plików. Zmiany są tymczasowe i nie są zapisywane na serwerze.",
+      "noSelection": "Nie wybrano pliku",
+      "selectHint": "Wybierz plik, aby zobaczyć jego szczegóły.",
+      "notConnected": "API plików nie jest podłączone.",
+      "operationMessages": {
+        "invalidName": "Wpisz prawidłową nazwę.",
+        "invalidCharacters": "Nazwy nie mogą zawierać ukośników ani znaków sterujących.",
+        "tooManyItems": "Archiwum może zawierać maksymalnie 1000 elementów.",
+        "contentLimit": "Zawartość archiwum przekracza limit 200 MiB.",
+        "archiveLimit": "Archiwum ZIP przekracza limit 100 MiB.",
+        "blockedFolder": "Plik blokuje folder docelowy: {{path}}",
+        "unsafePath": "Archiwum ZIP zawiera niedozwoloną ścieżkę.",
+        "itemExists": "Element już istnieje: {{path}}",
+        "parentFile": "Ścieżka nadrzędna wskazuje plik zamiast folderu.",
+        "nameExists": "Element o tej nazwie już istnieje.",
+        "demoLimit": "Plik przekracza limit 100 MiB pamięci demonstracyjnej.",
+        "readFailed": "Nie udało się odczytać pliku.",
+        "readProgress": "Odczytano lokalnie {{loaded}} / {{total}}",
+        "readComplete": "Odczytano do pamięci demonstracyjnej",
+        "added_one": "Dodano {{count}} element do pamięci demonstracyjnej.",
+        "added_other": "Dodano {{count}} elementu do pamięci demonstracyjnej.",
+        "added_few": "Dodano {{count}} elementy do pamięci demonstracyjnej.",
+        "added_many": "Dodano {{count}} elementów do pamięci demonstracyjnej."
       }
     },
     "loading": "Ładowanie serwerów...",
@@ -307,6 +333,14 @@
       "removeNamed": "Usuń {{name}} z historii przesyłania",
       "title": "Przesyłanie",
       "uploading": "Przesyłanie"
+    },
+    "card": {
+      "status": "Status",
+      "players": "Gracze",
+      "cpu": "Procesor",
+      "ram": "Pamięć RAM",
+      "online": "Online",
+      "offline": "Offline"
     }
   }
 }

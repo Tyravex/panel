@@ -1,6 +1,6 @@
 import { EggTagsService } from '../catalog/egg-tags.service';
 import { PrismaService } from '@/prisma/prisma.service';
-import { inferSystemEggTags, newerEggVersion } from '../catalog/egg-system-tags';
+import { inferSystemEggTags, newerEggVersion, systemTagFilter, SYSTEM_EGG_TAGS } from '../catalog/egg-system-tags';
 import type { EggManifest } from '@shared/types';
 
 describe('Egg tags and privacy', () => {
@@ -49,5 +49,37 @@ describe('Egg tags and privacy', () => {
     expect(newerEggVersion('1.10.0', '1.9.0')).toBe(true);
     expect(newerEggVersion('1.2.0', '1.10.0')).toBe(false);
     expect(newerEggVersion('latest', '1.0.0')).toBe(false);
+  });
+  it('automatically assigns Valheim, SteamCMD and Vanilla with the agreed colors', () => {
+    const manifest = { category: 'server', catalog: { install: { mode: 'steamcmd' } } } as EggManifest;
+    expect(inferSystemEggTags('tyravex.valheim.vanilla', 'Valheim', manifest)).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: 'system:valheim', color: 'slate' }),
+      expect.objectContaining({ id: 'system:steamcmd', color: 'amber' }),
+      expect.objectContaining({ id: 'system:vanilla', color: 'green' }),
+    ]));
+  });
+  it('marks Minecraft Vanilla without guessing the variant from a display name', () => {
+    const manifest = { category: 'server' } as EggManifest;
+    expect(inferSystemEggTags('tyravex.minecraft.java.vanilla', 'Minecraft', manifest).map(tag => tag.id)).toContain('system:vanilla');
+    expect(inferSystemEggTags('custom-modded', 'Valheim Vanilla compatible', manifest).map(tag => tag.id)).not.toContain('system:vanilla');
+    expect(inferSystemEggTags('custom-modded', 'Valheim Vanilla compatible', manifest).map(tag => tag.id)).not.toContain('system:valheim');
+  });
+  it('uses the SteamCMD installer tag for other future games without calling them Vanilla', () => {
+    const manifest = { category: 'server', catalog: { install: { mode: 'steamcmd' } } } as EggManifest;
+    const ids = inferSystemEggTags('custom.game', 'Other game', manifest).map(tag => tag.id);
+    expect(ids).toContain('system:steamcmd');
+    expect(ids).not.toContain('system:vanilla');
+  });
+  it('supports the same identity and installer rules in the catalog filters', () => {
+    expect(systemTagFilter('system:valheim')).toEqual({ key: 'tyravex.valheim.vanilla' });
+    expect(systemTagFilter('system:vanilla')).toEqual({ key: { in: ['tyravex.minecraft.java.vanilla', 'tyravex.valheim.vanilla'] } });
+    expect(systemTagFilter('system:steamcmd')).toEqual({ manifest: { path: ['catalog', 'install', 'mode'], equals: 'steamcmd' } });
+  });
+  it('offers the rose Modded tag without mislabeling current Vanilla recipes or unknown names', () => {
+    expect(SYSTEM_EGG_TAGS).toContainEqual(expect.objectContaining({ id: 'system:modded', name: 'Modded', color: 'rose', system: true }));
+    expect(systemTagFilter('system:modded')).toEqual({ key: { in: [] } });
+    for (const key of ['tyravex.minecraft.java.vanilla', 'tyravex.valheim.vanilla', 'custom.modded']) {
+      expect(inferSystemEggTags(key, 'Modded server', { category: 'server' } as EggManifest).map(tag => tag.id)).not.toContain('system:modded');
+    }
   });
 });

@@ -29,6 +29,7 @@
     "deleted": "Region został usunięty.",
     "deleteBlocked": "Nie można usunąć regionu z przypisanymi lokalizacjami lub węzłami.",
     "confirmDelete": "Czy na pewno usunąć region „{{name}}”?",
-    "unexpectedError": "Nie udało się wykonać operacji na regionach."
+    "unexpectedError": "Nie udało się wykonać operacji na regionach.",
+    "namePlaceholder": "Europa"
   }
 }

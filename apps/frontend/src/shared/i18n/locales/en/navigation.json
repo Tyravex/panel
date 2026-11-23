@@ -20,6 +20,9 @@
     "services": "Services",
     "settings": "Settings",
     "userPanel": "User dashboard",
-    "users": "Users"
+    "users": "Users",
+    "themes": "Themes",
+    "artwork": "Artwork",
+    "domains": "Domains"
   }
 }

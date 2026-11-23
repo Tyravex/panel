@@ -76,6 +76,9 @@ jobs:
     name: Backend Tests and Build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # Validation/generation do not connect to this inert URL.
+      DATABASE_URL: postgresql://schema_validation:unused@127.0.0.1:1/schema_validation
 
     steps:
       - name: Checkout repository
@@ -95,6 +98,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Validate modular Prisma schema
+        run: pnpm --filter backend prisma:validate
+
       - name: Generate Prisma client
         run: pnpm --filter ./apps/backend prisma:generate
 
@@ -102,7 +108,7 @@ jobs:
         run: pnpm --filter @shared/types build
 
       - name: Run backend tests
-        run: pnpm --filter ./apps/backend test --runInBand
+        run: pnpm --filter backend exec jest --runInBand
 
       - name: Backend test summary
         if: success()
@@ -113,3 +119,34 @@ jobs:
 
       - name: Build backend
         run: pnpm --filter ./apps/backend build
+
+  database-contracts:
+    name: Database Upgrade and SQL Constraints
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: postgresql://schema_validation:unused@127.0.0.1:1/schema_validation
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build shared contracts
+        run: pnpm --filter @shared/types build
+      - name: Validate modular Prisma schema
+        run: pnpm --filter backend prisma:validate
+        env:
+          DATABASE_URL: postgresql://schema_validation:unused@127.0.0.1:1/schema_validation
+      - name: Generate Prisma client
+        run: pnpm --filter backend prisma:generate
+      - name: Test migrations and database invariants in disposable PostgreSQL and Redis
+        run: pnpm --filter backend test:database:temporary

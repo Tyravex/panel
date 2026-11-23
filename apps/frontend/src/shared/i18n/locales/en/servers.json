@@ -38,7 +38,8 @@
         "undo": "Undo",
         "up": "Up",
         "uploadFiles": "Upload files",
-        "uploadFolder": "Upload folder"
+        "uploadFolder": "Upload folder",
+        "details": "Details"
       },
       "contextMenu": {
         "actionsFor": "Actions for {{name}}",
@@ -156,7 +157,8 @@
         "size": "Size",
         "type": "Type",
         "uploading": "Uploading",
-        "uploadProgress": "Upload progress"
+        "uploadProgress": "Upload progress",
+        "actions": "Actions"
       },
       "messages": {
         "confirmDelete": "Are you sure you want to delete the selected items?",
@@ -277,6 +279,28 @@
         "download": "Download as ZIP",
         "extract": "Extract here",
         "processing": "Processing ZIP..."
+      },
+      "demoNotice": "Demo filesystem. Changes are temporary and are not written to the server.",
+      "noSelection": "No file selected",
+      "selectHint": "Select a file to see its details.",
+      "notConnected": "The file API is not connected.",
+      "operationMessages": {
+        "invalidName": "Enter a valid name.",
+        "invalidCharacters": "Names cannot contain slashes or control characters.",
+        "tooManyItems": "An archive can contain up to 1000 items.",
+        "contentLimit": "Archive contents exceed the 200 MiB limit.",
+        "archiveLimit": "The ZIP archive exceeds the 100 MiB limit.",
+        "blockedFolder": "A file blocks the destination folder: {{path}}",
+        "unsafePath": "The ZIP archive contains an unsafe path.",
+        "itemExists": "An item already exists: {{path}}",
+        "parentFile": "A parent path is a file, not a folder.",
+        "nameExists": "An item with this name already exists.",
+        "demoLimit": "The file exceeds the 100 MiB demo memory limit.",
+        "readFailed": "Could not read this file.",
+        "readProgress": "{{loaded}} / {{total}} read locally",
+        "readComplete": "Read into demo memory",
+        "added_one": "Added {{count}} item to demo memory.",
+        "added_other": "Added {{count}} items to demo memory."
       }
     },
     "loading": "Loading servers...",
@@ -303,6 +327,14 @@
       "removeNamed": "Remove {{name}} from upload history",
       "title": "Uploads",
       "uploading": "Uploading"
+    },
+    "card": {
+      "status": "Status",
+      "players": "Players",
+      "cpu": "CPU",
+      "ram": "RAM",
+      "online": "Online",
+      "offline": "Offline"
     }
   }
 }

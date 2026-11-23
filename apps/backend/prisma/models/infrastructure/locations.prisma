@@ -1,0 +1,21 @@
+model Location {
+  id   String @id @default(cuid())
+  name String
+  code String
+
+  continent String
+  country   String
+  state     String?
+  city      String?
+
+  regionId String
+  region   Region @relation(fields: [regionId], references: [id], onDelete: Restrict)
+
+  nodes Node[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([regionId, code])
+  @@index([regionId])
+}

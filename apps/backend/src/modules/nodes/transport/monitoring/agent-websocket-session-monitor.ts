@@ -5,6 +5,7 @@ import { AgentPendingCommands } from '../commands/agent-pending-commands';
 import { AgentSessionRegistry } from '../sessions/agent-session-registry';
 import {
     COMMAND_RESPONSE_TIMEOUT_MS,
+    INSTALL_RESPONSE_TIMEOUT_MS,
     HEARTBEAT_TIMEOUT_MS,
 } from '../websocket/agent-websocket.constants';
 
@@ -23,6 +24,7 @@ export class AgentWebSocketSessionMonitor {
         const expired = this.pendingCommands.expire(
             now,
             COMMAND_RESPONSE_TIMEOUT_MS,
+            INSTALL_RESPONSE_TIMEOUT_MS,
         );
 
         this.commandRetirement.retireCommands(expired);

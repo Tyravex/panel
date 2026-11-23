@@ -1,34 +1,20 @@
+import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+
+import type { MarketplacePlugin, MarketplaceRegistry } from '@shared/types';
+
 import {
-  Injectable,
-  ServiceUnavailableException,
-} from '@nestjs/common';
-
-import type {
-  MarketplacePlugin,
-  MarketplaceRegistry,
-} from '@shared/types';
-
-const OFFICIAL_REGISTRY_URL =
-  'https://raw.githubusercontent.com/Tyravex/tyravex-plugins/main/registry.json';
+  fetchOfficialRegistryJson,
+  OFFICIAL_REGISTRY_URL,
+} from './official-registry.http';
 
 const CACHE_MS = 15 * 60 * 1000;
-const MAX_REGISTRY_BYTES = 1024 * 1024;
-const TIMEOUT_MS = 8000;
 const MAX_PLUGINS = 1000;
 
-function isRecord(
-  value: unknown,
-): value is Record<string, unknown> {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    !Array.isArray(value)
-  );
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function isPlugin(
-  value: unknown,
-): value is MarketplacePlugin {
+function isPlugin(value: unknown): value is MarketplacePlugin {
   if (!isRecord(value)) {
     return false;
   }
@@ -44,25 +30,16 @@ function isPlugin(
   ] as const;
 
   for (const key of requiredFields) {
-    if (
-      typeof value[key] !== 'string' ||
-      !(value[key] as string).trim()
-    ) {
+    if (typeof value[key] !== 'string' || !(value[key] as string).trim()) {
       return false;
     }
   }
 
-  if (
-    !/^[a-f0-9]{64}$/i.test(value.sha256 as string)
-  ) {
+  if (!/^[a-f0-9]{64}$/i.test(value.sha256 as string)) {
     return false;
   }
 
-  if (
-    !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(
-      value.version as string,
-    )
-  ) {
+  if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(value.version as string)) {
     return false;
   }
 
@@ -82,9 +59,7 @@ function isPlugin(
     }
 
     if (
-      !url.pathname.startsWith(
-        '/Tyravex/tyravex-plugins/releases/download/',
-      )
+      !url.pathname.startsWith('/Tyravex/tyravex-plugins/releases/download/')
     ) {
       return false;
     }
@@ -95,26 +70,17 @@ function isPlugin(
   return true;
 }
 
-function parseRegistry(
-  value: unknown,
-): MarketplaceRegistry {
+function parseRegistry(value: unknown): MarketplaceRegistry {
   if (
     !isRecord(value) ||
     value.schemaVersion !== 1 ||
     !Array.isArray(value.plugins)
   ) {
-    throw new Error(
-      'Invalid marketplace registry schema',
-    );
+    throw new Error('Invalid marketplace registry schema');
   }
 
-  if (
-    value.plugins.length > MAX_PLUGINS ||
-    !value.plugins.every(isPlugin)
-  ) {
-    throw new Error(
-      'Invalid marketplace plugin entries',
-    );
+  if (value.plugins.length > MAX_PLUGINS || !value.plugins.every(isPlugin)) {
+    throw new Error('Invalid marketplace plugin entries');
   }
 
   const plugins = value.plugins as MarketplacePlugin[];
@@ -122,9 +88,7 @@ function parseRegistry(
 
   for (const plugin of plugins) {
     if (ids.has(plugin.id)) {
-      throw new Error(
-        'Duplicate marketplace plugin ID',
-      );
+      throw new Error('Duplicate marketplace plugin ID');
     }
 
     ids.add(plugin.id);
@@ -142,11 +106,8 @@ export class MarketplaceRegistryService {
   private expiresAt = 0;
   private inFlight: Promise<MarketplaceRegistry> | null = null;
 
-  async getOfficialRegistry(): Promise<MarketplaceRegistry> {
-    if (
-      this.cached &&
-      Date.now() < this.expiresAt
-    ) {
+  async getOfficialRegistry(refresh = false): Promise<MarketplaceRegistry> {
+    if (!refresh && this.cached && Date.now() < this.expiresAt) {
       return this.cached;
     }
 
@@ -165,78 +126,7 @@ export class MarketplaceRegistryService {
 
   private async fetchOfficialRegistry(): Promise<MarketplaceRegistry> {
     try {
-      const response = await fetch(
-        OFFICIAL_REGISTRY_URL,
-        {
-          signal: AbortSignal.timeout(TIMEOUT_MS),
-          redirect: 'error',
-          headers: {
-            Accept: 'application/json',
-          },
-        },
-      );
-
-      if (!response.ok) {
-        throw new Error(
-          `Registry HTTP ${response.status}`,
-        );
-      }
-
-      const contentLength = response.headers.get(
-        'content-length',
-      );
-
-      if (contentLength !== null) {
-        const length = Number(contentLength);
-
-        if (
-          !Number.isSafeInteger(length) ||
-          length < 0 ||
-          length > MAX_REGISTRY_BYTES
-        ) {
-          throw new Error('Registry too large');
-        }
-      }
-
-      const reader = response.body?.getReader();
-
-      if (!reader) {
-        throw new Error(
-          'Missing registry response body',
-        );
-      }
-
-      const chunks: Uint8Array[] = [];
-      let size = 0;
-
-      while (true) {
-        const { done, value } = await reader.read();
-
-        if (done) {
-          break;
-        }
-
-        size += value.byteLength;
-
-        if (size > MAX_REGISTRY_BYTES) {
-          await reader.cancel();
-          throw new Error('Registry too large');
-        }
-
-        chunks.push(value);
-      }
-
-      const bytes = new Uint8Array(size);
-      let offset = 0;
-
-      for (const chunk of chunks) {
-        bytes.set(chunk, offset);
-        offset += chunk.byteLength;
-      }
-
-      const parsed: unknown = JSON.parse(
-        new TextDecoder().decode(bytes),
-      );
+      const parsed = await fetchOfficialRegistryJson(OFFICIAL_REGISTRY_URL);
 
       const registry = parseRegistry(parsed);
 

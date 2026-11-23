@@ -6,6 +6,7 @@ import { join } from 'node:path';
 
 import { PrismaService } from '@/prisma/prisma.service';
 import { PluginInstallerService } from '../plugin-installer.service';
+import { baseThemeTokens } from '../../../themes/theme-tokens';
 import { stagePluginPackage } from '../../package/plugin-package-staging';
 import { PLUGIN_STORAGE_ENV_KEY } from '../../storage/plugin-storage.config';
 
@@ -43,6 +44,7 @@ describe('PluginInstallerService', () => {
     let service: PluginInstallerService;
 
     const prisma = {
+        panelTheme:{create:jest.fn()},
         plugin: {
             create: jest.fn(),
             updateMany: jest.fn(),
@@ -117,6 +119,13 @@ describe('PluginInstallerService', () => {
         });
     });
 
+    it('registers theme definitions without registering a language',async()=>{
+      const theme={schemaVersion:1 as const,id:'example.theme',type:'theme' as const,version:'1.0.0',themes:[{key:'aurora',name:'Aurora',tokens:baseThemeTokens}]};
+      stageMock.mockImplementationOnce(async()=>{const stagingPath=await mkdtemp(join(storageRoot,'.staging-theme-'));await writeFile(join(stagingPath,'manifest.json'),JSON.stringify(theme));return {stagingPath,inspection:{manifest:theme,entries:[],totalExtractedBytes:0}};});
+      expect(await service.installLanguagePackage(Buffer.from('fixture'))).toMatchObject({type:'THEME',status:'INSTALLED'});
+      expect(prisma.panelTheme.create).toHaveBeenCalledWith({data:expect.objectContaining({key:'plugin.example.theme.aurora',source:'PLUGIN',isEnabled:false,pluginId:'example.theme'})});
+      expect(prisma.language.create).not.toHaveBeenCalled();
+    });
     it('reserves INSTALLING and activates INSTALLED after publishing', async () => {
         const result = await service.installLanguagePackage(
             Buffer.from('fixture'),

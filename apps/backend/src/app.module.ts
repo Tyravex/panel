@@ -1,8 +1,16 @@
+import { DomainsModule } from '@/modules/domains/domains.module';
+import { NodeNetworkModule } from '@/modules/node-network/node-network.module';
+import { ServiceSchedulesModule } from '@/modules/service-schedules/service-schedules.module';
+import { ThemesModule } from '@/modules/themes/themes.module';
+import { ArtworkModule } from '@/modules/artwork/artwork.module';
+import { AdminOverviewModule } from '@/modules/admin-overview/admin-overview.module';
 import { Module } from '@nestjs/common';
+import { SupportCenterModule } from '@/modules/support-center/support-center.module';
 import { ConfigModule } from '@nestjs/config';
 
 // Core
 import { PrismaModule } from '@/prisma/prisma.module';
+import { ObservabilityModule } from '@/infrastructure/observability/observability.module';
 import { RbacModule } from '@/rbac/rbac.module';
 
 // Authentication and users
@@ -19,9 +27,6 @@ import { StatusModule } from '@/modules/status/status.module';
 // Services and installation templates
 import { ServicesModule } from '@/modules/services/services.module';
 import { EggsModule } from '@/modules/eggs/eggs.module';
-
-// Legacy server support
-import { ServerModule } from '@/modules/server/server.module';
 
 // Extensions and localization
 import { PluginsModule } from '@/modules/plugins/plugins.module';
@@ -40,6 +45,7 @@ import { AdminAuditModule } from '@/modules/audit/admin-audit.module';
 
     // Core
     PrismaModule,
+    ObservabilityModule,
     RbacModule,
 
     // Authentication and users
@@ -55,13 +61,17 @@ import { AdminAuditModule } from '@/modules/audit/admin-audit.module';
 
     // Services and installation templates
     ServicesModule,
+    DomainsModule,
+    NodeNetworkModule,
+    ThemesModule,
+    ArtworkModule,
+    AdminOverviewModule,
+    ServiceSchedulesModule,
     EggsModule,
-
-    // Legacy server support
-    ServerModule,
 
     // Extensions and localization
     PluginsModule,
+    SupportCenterModule,
     LanguagesModule,
 
     // Notifications and audit

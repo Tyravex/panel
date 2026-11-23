@@ -4,7 +4,7 @@ import { Socket } from 'node:net';
 import { WebSocket, WebSocketServer } from 'ws';
 
 import { NodesService } from '../../nodes.service';
-import { AgentCommandPayload } from '../../protocol/agent-protocol';
+import { AgentCommandPayload, createAgentEnvelope } from '../../protocol/agent-protocol';
 import { AgentCommandDispatcher } from '../commands/agent-command-dispatcher';
 import { AgentCommandRetirement } from '../commands/agent-command-retirement';
 import { AgentCommandsService } from '../commands/agent-commands.service';
@@ -349,6 +349,20 @@ export class AgentWebSocketServer {
             session.socket.readyState === WebSocket.OPEN &&
             Date.now() - session.lastHeartbeat <= HEARTBEAT_TIMEOUT_MS
         );
+    }
+
+    getConnectedNodeIds(): string[] {
+        return [...this.sessions.values()].filter((session) => this.isNodeConnected(session.nodeId)).map((session) => session.nodeId);
+    }
+
+    getNodeSessionId(nodeId: string): string | null {
+        return this.isNodeConnected(nodeId) ? this.sessions.get(nodeId)?.sessionId ?? null : null;
+    }
+    sendWorkspaceRequest(nodeId: string, sessionId: string, requestId: string, serviceId: string): boolean {
+        const session = this.sessions.get(nodeId);
+        if (!session || !this.isCurrentNodeSession(nodeId, sessionId) || !session.capabilities?.includes('service.workspace.v1')) return false;
+        try { session.socket.send(JSON.stringify(createAgentEnvelope('workspace.request', { requestId, serviceId }, randomUUID()))); return true; }
+        catch { return false; }
     }
 
     getNodeCapabilities(nodeId: string): readonly string[] {

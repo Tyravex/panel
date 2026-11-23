@@ -2,8 +2,9 @@ import type { User } from "@/entities/User";
 
 // Keep the administration entry point aligned with permission-gated admin routes.
 const ADMIN_ACCESS_PERMISSIONS = [
+  'support:read',
   "service:read:any", "service:create", "service:manage:any", "service:transfer:any", "service:install:any",
-  "egg:read", "egg:import", "egg:manage", "egg:approve", "egg-repository:manage", "egg-repository:sync",
+  "egg:read", "egg:import", "egg:manage", "egg-repository:manage", "egg-repository:sync",
   "node:manage",
   "region:manage",
   "location:manage",

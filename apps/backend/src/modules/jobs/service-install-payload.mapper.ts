@@ -2,6 +2,8 @@ import {
     isServiceInstallPayload,
     ServiceInstallPayload,
 } from '../nodes/protocol/service-install-payload';
+import { isServiceInstallPayloadV2 } from '../nodes/protocol/service-install-v2';
+import type { ServiceInstallPayloadV2 } from '@shared/types';
 
 interface InstallJobSource {
     id: string;
@@ -32,7 +34,7 @@ function hasOnlyKeys(
 export function mapServiceInstallPayload(
     job: InstallJobSource,
     expectedNodeId: string,
-): ServiceInstallPayload {
+): ServiceInstallPayload | ServiceInstallPayloadV2 {
     if (
         job.type !== 'INSTALL' ||
         !job.serviceId?.trim() ||
@@ -42,6 +44,11 @@ export function mapServiceInstallPayload(
     }
 
     const config = job.installConfig;
+    if (isRecord(config) && config.formatVersion === 2) {
+        const payload = { ...config, serviceId: job.serviceId, jobId: job.id };
+        if (!isServiceInstallPayloadV2(payload) || payload.nodeId !== expectedNodeId) throw new Error('Invalid installation snapshot');
+        return payload;
+    }
 
     if (
         !isRecord(config) ||

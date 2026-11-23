@@ -1,8 +1,11 @@
 import { api } from '@/shared/api/client';
-import type { AdminEgg, EggCatalogItem, EggManifest, EggRepository, EggRepositoryPreview, EggTag, EggTagColor } from '@shared/types';
+import type { EggRepositoryDefinition } from '@shared/types';
+import type { AdminEgg, EggCatalogItem, EggManifest, EggRepository, EggRepositoryPreview, EggTag, EggTagColor, EggServiceUpdateResult } from '@shared/types';
 
 export interface EggPage { items: EggCatalogItem[]; pagination: { page: number; totalPages: number; total: number; hasNextPage: boolean; hasPreviousPage: boolean } }
 export const eggsApi = {
+  async repositoryEggs(id: string): Promise<EggRepositoryDefinition[]> { return (await api.get(`/egg-repositories/${encodeURIComponent(id)}/eggs`)).data; },
+  async applyToServices(id: string): Promise<EggServiceUpdateResult> { return (await api.post(`/admin/eggs/${encodeURIComponent(id)}/apply-to-services`)).data; },
   async list(query = '', page = 1, signal?: AbortSignal, filters: { category?: string; tag?: string } = {}): Promise<EggPage> { return (await api.get<EggPage>('/admin/egg-catalog', { params: { query, page, ...filters }, signal })).data; },
   async tags(signal?: AbortSignal): Promise<EggTag[]> { return (await api.get<EggTag[]>('/egg-tags', { signal })).data; },
   async eggTags(id: string): Promise<EggTag[]> { return (await api.get<EggTag[]>(`/egg-tags/eggs/${encodeURIComponent(id)}`)).data; },
@@ -20,10 +23,10 @@ export const eggsApi = {
   async renameRepository(id: string, name: string) { await api.patch(`/admin/eggs/repositories/${encodeURIComponent(id)}`, { name }); },
   async repositoryStatus(id: string, status: EggRepository['status']) { await api.patch(`/egg-repositories/${encodeURIComponent(id)}/status`, { status }); },
   async validate(manifest: unknown) { return (await api.post('/admin/eggs/validate', manifest)).data; },
-  async import(repository: string, manifest: EggManifest): Promise<AdminEgg> { return (await api.post<AdminEgg>(`/egg-repositories/${encodeURIComponent(repository)}/eggs/import`, manifest)).data; },
+  async import(repository: string, manifest: EggManifest, enable = true): Promise<AdminEgg> { return (await api.post<AdminEgg>(`/egg-repositories/${encodeURIComponent(repository)}/eggs/import`, manifest, { params: { enable } })).data; },
   async version(id: string, manifest: EggManifest): Promise<AdminEgg> { return (await api.post<AdminEgg>(`/admin/eggs/${encodeURIComponent(id)}/versions`, manifest)).data; },
-  async approve(id: string, status: 'APPROVED' | 'REJECTED') { await api.patch(`/eggs/${encodeURIComponent(id)}/approval`, { status }); },
   async enable(id: string, isEnabled: boolean) { await api.patch(`/eggs/${encodeURIComponent(id)}/status`, { isEnabled }); },
   async preview(id: string): Promise<EggRepositoryPreview> { return (await api.post<EggRepositoryPreview>(`/admin/eggs/repositories/${encodeURIComponent(id)}/preview`)).data; },
-  async sync(id: string, paths: string[], digest: string): Promise<{ imported: number; skipped: number }> { return (await api.post<{ imported: number; skipped: number }>(`/admin/eggs/repositories/${encodeURIComponent(id)}/sync`, { paths, digest })).data; },
+  async sync(id: string, paths: string[], digest: string, enableNew = false): Promise<{ imported: number; skipped: number }> { return (await api.post<{ imported: number; skipped: number }>(`/admin/eggs/repositories/${encodeURIComponent(id)}/sync`, { paths, digest, enableNew })).data; },
+  async remove(id: string) { await api.delete(`/admin/eggs/${encodeURIComponent(id)}`); },
 };

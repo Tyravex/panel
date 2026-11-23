@@ -23,7 +23,7 @@ import { getPluginStorageRoot } from '../storage/plugin-storage.config';
 
 export interface InstalledPluginResult {
     id: string;
-    type: 'LANGUAGE';
+    type: 'LANGUAGE' | 'THEME';
     version: string;
     status: 'INSTALLED';
 }
@@ -39,6 +39,7 @@ export class PluginInstallerService {
     ): Promise<InstalledPluginResult> {
         const staged = await stagePluginPackage(archive);
         const manifest = staged.inspection.manifest;
+        const type = manifest.type === 'theme' ? 'THEME' : 'LANGUAGE';
 
         const root = getPluginStorageRoot();
         const directoryName = `${manifest.id}-${randomUUID()}`;
@@ -54,7 +55,7 @@ export class PluginInstallerService {
                 await this.prisma.plugin.create({
                     data: {
                         id: manifest.id,
-                        type: 'LANGUAGE',
+                        type,
                         version: manifest.version,
                         status: 'INSTALLING',
                         storagePath,
@@ -89,7 +90,7 @@ export class PluginInstallerService {
                     const updated = await tx.plugin.updateMany({
                         where: {
                             id: manifest.id,
-                            type: 'LANGUAGE',
+                            type,
                             version: manifest.version,
                             status: 'INSTALLING',
                             storagePath,
@@ -105,7 +106,9 @@ export class PluginInstallerService {
                         );
                     }
 
-                    await tx.language.create({
+                    if (manifest.type === 'theme') {
+                        for (const theme of manifest.themes) await tx.panelTheme.create({ data: { key: `plugin.${manifest.id}.${theme.key}`, name: theme.name, description: theme.description, tokens: theme.tokens, source: 'PLUGIN', pluginId: manifest.id, isEnabled: false, userSelectable: true } });
+                    } else await tx.language.create({
                         data: {
                             code: manifest.language.code,
                             name: manifest.language.name,
@@ -128,7 +131,7 @@ export class PluginInstallerService {
 
             return {
                 id: manifest.id,
-                type: 'LANGUAGE',
+                type,
                 version: manifest.version,
                 status: 'INSTALLED',
             };
@@ -154,7 +157,7 @@ export class PluginInstallerService {
                         const deleted = await this.prisma.plugin.deleteMany({
                             where: {
                                 id: manifest.id,
-                                type: 'LANGUAGE',
+                                type,
                                 version: manifest.version,
                                 status: 'INSTALLING',
                                 storagePath,
@@ -180,7 +183,7 @@ export class PluginInstallerService {
                         const failed = await this.prisma.plugin.updateMany({
                             where: {
                                 id: manifest.id,
-                                type: 'LANGUAGE',
+                                type,
                                 version: manifest.version,
                                 status: 'INSTALLING',
                                 storagePath,

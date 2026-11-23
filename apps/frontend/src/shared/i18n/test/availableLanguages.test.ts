@@ -49,6 +49,27 @@ beforeEach(() => {
 });
 
 describe('availableLanguages', () => {
+    it('reloads enabled language resources after a package update', async () => {
+        mocks.getLanguageOptions.mockResolvedValue(enabled);
+        const { getAvailableLanguages, reloadPluginLanguageResources } = await import('../availableLanguages');
+        await getAvailableLanguages();
+        mocks.getPluginTranslations.mockResolvedValue({ common: { hello: 'Neue Version' } });
+        await reloadPluginLanguageResources();
+        expect(mocks.getPluginTranslations).toHaveBeenCalledTimes(2);
+        expect(mocks.unregisterPluginTranslations).toHaveBeenCalledWith('de');
+        expect(mocks.registerPluginTranslations).toHaveBeenLastCalledWith('de', { common: { hello: 'Neue Version' } });
+    });
+    it('keeps existing language resources if an updated resource cannot be downloaded', async () => {
+        mocks.getLanguageOptions.mockResolvedValue(enabled);
+        const { getAvailableLanguages, reloadPluginLanguageResources } = await import('../availableLanguages');
+        await getAvailableLanguages();
+        mocks.getPluginTranslations.mockRejectedValue(new Error('offline'));
+        const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        await reloadPluginLanguageResources();
+        expect(mocks.unregisterPluginTranslations).not.toHaveBeenCalled();
+        expect(mocks.registerPluginTranslations).toHaveBeenCalledTimes(1);
+        logged.mockRestore();
+    });
     it('shows a disabled plugin but does not load its translations', async () => {
         mocks.getLanguageOptions.mockResolvedValue(disabled);
         const { getAvailableLanguageOptions, getAvailableLanguages } =

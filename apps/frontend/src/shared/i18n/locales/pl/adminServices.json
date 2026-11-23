@@ -15,10 +15,38 @@
     "availableEggUpdates": "Dostępne nowsze wersje Egg",
     "manualEggUpdates": "Usługa zachowuje przypiętą wersję. Aktualizacja wymaga osobnej decyzji; działające usługi nie są automatycznie zmieniane.",
     "installationBlockers": {
+      "MINECRAFT_CONFIGURATION_REQUIRED": "Wybierz wersję Minecraft, zarezerwuj port i zaakceptuj EULA w konfiguracji Minecraft.",
+      "AGENT_MINECRAFT_UNAVAILABLE": "Agent węzła wymaga wersji z obsługą instalacji Minecraft.",
+      "MINECRAFT_FILES_REQUIRED": "Brakuje plików serwera Minecraft. Sprawdź instalację usługi.",
+      "MINECRAFT_EULA_REQUIRED": "Wymagana jest akceptacja EULA Minecraft.",
+      "MINECRAFT_PORT_INVALID": "W server.properties wewnętrzny port musi wynosić 25565. Port publiczny jest przydzielany osobno.",
+      "APPLICATION_PROFILE_REQUIRED": "Wybierz gotową aplikację z katalogu i zapisz jej profil.",
+      "PROJECT_FILES_REQUIRED": "Wgraj pliki projektu. Repozytorium Git nie jest wymagane w trybie własnych plików.",
+      "PROJECT_PACKAGE_REQUIRED": "Wgraj package.json w głównym katalogu projektu Node.js.",
+      "PROJECT_PACKAGE_INVALID": "Popraw package.json — musi zawierać poprawny obiekt JSON i mieć najwyżej 64 KiB.",
+      "PROJECT_START_SCRIPT_REQUIRED": "Dodaj skrypt scripts.start do package.json albo wybierz profil uruchamiający konkretny plik.",
+      "PROJECT_ENTRYPOINT_REQUIRED": "Wgraj plik startowy wskazany przez wybrany profil Egg.",
+      "PROJECT_LOCKFILE_REQUIRED": "Instalator pnpm wymaga pliku pnpm-lock.yaml.",
+      "PROJECT_FILES_UNAVAILABLE": "Nie można odczytać lub potwierdzić integralności plików projektu. Sprawdź je przed instalacją.",
+      "AGENT_FILE_SOURCE_UNAVAILABLE": "Agent wymaga aktualizacji do wersji obsługującej instalację z przesłanych plików.",
       "PANEL_INSTALL_DISPATCH_UNAVAILABLE": "Kolejka instalacji usług wymaga jeszcze integracji z wykonawcą agenta. Zapis konfiguracji i import Eggs są dostępne niezależnie.",
-      "EGG_REQUIRED": "Wybierz Egg.", "NODE_REQUIRED": "Przypisz węzeł.", "EGG_UNAVAILABLE": "Egg musi być zatwierdzony i włączony wraz z repozytorium.",
+      "EGG_REQUIRED": "Wybierz Egg.",
+      "NODE_REQUIRED": "Przypisz węzeł.",
+      "EGG_UNAVAILABLE": "Egg i jego repozytorium muszą być włączone.",
       "REQUIRED_VARIABLES_MISSING": "Uzupełnij wymagane zmienne środowiskowe.",
-      "AGENT_INSTALL_EXECUTION_UNAVAILABLE": "Obecny agent nie wykonuje jeszcze instalacji usług. Wymagana jest pełna obsługa kontraktu, przydziału sieci i egzekwowania limitów dysku."
+      "AGENT_INSTALL_EXECUTION_UNAVAILABLE": "Połączony agent nie zgłasza wszystkich możliwości wymaganych przez wybrany Egg. Sprawdź wersję i konfigurację agenta węzła.",
+      "PUBLIC_GIT_PROJECT_REQUIRED": "Wybrano źródło Git: podaj publiczne repozytorium i zapisz konfigurację. Jeśli wgrywasz pliki samodzielnie, wybierz źródło „Własne pliki”.",
+      "NODE_OFFLINE": "Agent węzła jest rozłączony.",
+      "OWNER_REQUIRED": "Przypisz właściciela usługi.",
+      "INVALID_RESOURCE_LIMITS": "Ustaw RAM co najmniej 128 MB, CPU 1–100% i limit dysku.",
+      "AGENT_PACKAGE_MANAGER_UNAVAILABLE": "Wybrana aplikacja wymaga pnpm. Zaktualizuj agenta na węźle do wersji obsługującej pnpm.",
+      "AGENT_WORKSPACE_UNAVAILABLE": "Agent nie udostępnia obecnie plików ani stanu usługi. Sprawdź połączenie i wersję agenta.",
+      "AGENT_STEAM_UNAVAILABLE": "Agent wymaga wersji z obsługą SteamCMD Valheim.",
+      "VALHEIM_RESOURCES_REQUIRED": "Valheim wymaga co najmniej 4096 MiB RAM i 10240 MiB dysku.",
+      "VALHEIM_CONFIGURATION_INVALID": "Uzupełnij prawidłową nazwę serwera, świata i hasło Valheim (5–64 znaków).",
+      "STEAM_PORT_PAIR_UNAVAILABLE": "Brak dwóch kolejnych wolnych portów UDP w puli węzła.",
+      "STEAM_PORT_ALLOCATION_INVALID": "Przydział portów Valheim jest niezgodny z węzłem usługi.",
+      "VALHEIM_BINARY_REQUIRED": "Brak pliku serwera Valheim. Sprawdź wynik instalacji SteamCMD."
     },
     "jobHistory": "Ostatnie zadania instalacji",
     "backToList": "Wróć do usług",
@@ -95,6 +123,41 @@
       "memoryMb": "RAM: wpisz liczbę całkowitą od 1 do 1048576.",
       "name": "Nazwa musi mieć od 1 do 100 znaków."
     },
-    "installationCpuLimit": "CPU instalacji musi wynosić od 1 do 100%."
+    "installationCpuLimit": "CPU instalacji musi wynosić od 1 do 100%.",
+    "project": {
+      "title": "Projekt z publicznego repozytorium Git",
+      "projectRepositoryUrl": "Repozytorium GitHub (HTTPS)",
+      "projectRef": "Gałąź, tag lub commit",
+      "projectSubdirectory": "Katalog projektu",
+      "defaultBranch": "Domyślna gałąź repozytorium",
+      "commit": "Zapisany commit",
+      "help": "Zapis przypina konkretny commit. Instalator pobiera kod i instaluje zależności w wybranym katalogu projektu.",
+      "diskPolicy": "Dysk: monitorowanie trwałych danych i zatrzymanie po przekroczeniu limitu. Chwilowe przekroczenie jest możliwe."
+    },
+    "lifecycle": {
+      "start": "Uruchom",
+      "stop": "Zatrzymaj",
+      "restart": "Uruchom ponownie"
+    },
+    "pendingInstallation": {
+      "cancel": "Anuluj oczekiwanie na instalację",
+      "waiting": "Zadanie oczekuje w panelu. Polecenie nie zostało wysłane do agenta.",
+      "protected": "Nie można bezpiecznie anulować tego zadania z panelu. Polecenie mogło zostać wysłane albo zadanie nie jest już w kolejce.",
+      "confirm": "Anulować niewysłane zadanie instalacji i odblokować konfigurację? Operacja nie usuwa danych usługi ani nie zatrzymuje kontenera. Jeśli agent przejmie polecenie, anulowanie zostanie zablokowane.",
+      "cancelled": "Oczekująca instalacja została anulowana. Możesz ponownie edytować konfigurację."
+    },
+    "nodeCapabilities": {
+      "environmentOnly": "Instalacja bez plików aplikacji",
+      "title": "Gotowość wybranego węzła",
+      "online": "Agent połączony",
+      "offline": "Agent rozłączony — wybierz działający węzeł lub uruchom agenta.",
+      "installer": "Instalacja środowiska Egg",
+      "secrets": "Bezpieczne przekazywanie zmiennych",
+      "disk": "Monitorowanie limitu dysku",
+      "available": "Dostępne",
+      "missing": "Niedostępne"
+    },
+    "readyToInstall": "Konfiguracja gotowa do instalacji.",
+    "updateCheckFailed": "Nie udało się sprawdzić aktualizacji Egg"
   }
 }

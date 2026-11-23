@@ -5,6 +5,7 @@ export type PendingAgentCommand = {
     operation: string;
     sessionId: string;
     createdAt: number;
+    installationV2?: boolean;
 };
 
 type TrackedCommand = PendingAgentCommand & {
@@ -148,6 +149,7 @@ export class AgentPendingCommands {
     expire(
         now: number,
         timeoutMs: number,
+        installationTimeoutMs = timeoutMs,
     ): PendingAgentCommand[] {
         if (
             !Number.isSafeInteger(now) ||
@@ -160,7 +162,7 @@ export class AgentPendingCommands {
         const expired: PendingAgentCommand[] = [];
 
         for (const [commandId, command] of this.commands) {
-            if (now - command.createdAt < timeoutMs) {
+            if (now - command.createdAt < (command.installationV2 ? installationTimeoutMs : timeoutMs)) {
                 continue;
             }
 

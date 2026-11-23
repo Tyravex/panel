@@ -72,6 +72,55 @@
     "createPage_automaticDescription": "A future payment plugin will be able to allocate services through the backend.",
     "createPage_policyWarning": "Note: saving these settings will be enabled after backend support is added.",
     "createPage_policyNotSupported": "Allocation policy persistence is not available yet. For now, create nodes with default settings only.",
-    "createPage_creating": "Creating..."
+    "createPage_creating": "Creating...",
+    "details": {
+      "back": "Back to nodes",
+      "title": "Node details",
+      "loading": "Loading node...",
+      "missingId": "Missing node ID.",
+      "refresh": "Refresh",
+      "name": "Node name",
+      "status": "Status",
+      "region": "Region",
+      "location": "Location",
+      "selectRegion": "Select region",
+      "selectLocation": "Select location",
+      "unassigned": "Unassigned",
+      "allocation": "Service allocation",
+      "manual": "Manual allocation by administrator",
+      "manualDescription": "Administrators can manually assign services to this node.",
+      "automatic": "Automatic allocation by payment plugin",
+      "automaticDescription": "The payment plugin can allocate services through the backend.",
+      "invalidName": "Name must contain between 1 and 100 characters.",
+      "invalidAssignment": "Select a valid region and a location belonging to it.",
+      "invalidAllocation": "At least one allocation method must be enabled.",
+      "save": "Save changes",
+      "saving": "Saving...",
+      "saved": "Node settings saved successfully.",
+      "placeholder": "This tab will be implemented in a following step."
+    },
+    "tabs": {
+      "overview": "Overview",
+      "settings": "Settings",
+      "agent": "Agent",
+      "network": "Network / Ports",
+      "services": "Services",
+      "tags": "Tags"
+    },
+    "grouping": {
+      "grouped": "Grouped",
+      "table": "Table",
+      "expand": "Expand all",
+      "collapse": "Collapse all",
+      "unassignedRegion": "Unassigned region",
+      "unassignedLocation": "Unassigned location",
+      "regions": "Regions",
+      "locations": "Locations",
+      "all": "All",
+      "online": "Online",
+      "other": "Offline / other",
+      "nodes": "nodes",
+      "countryUnknown": "Unknown country"
+    }
   }
 }

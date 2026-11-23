@@ -76,6 +76,13 @@ export class AgentWebSocketLifecycle
         return this.transport?.isNodeConnected(nodeId) ?? false;
     }
 
+    getConnectedNodeIds(): string[] { return this.transport?.getConnectedNodeIds() ?? []; }
+
+    getNodeSessionId(nodeId: string): string | null { return this.transport?.getNodeSessionId(nodeId) ?? null; }
+    sendWorkspaceRequest(nodeId: string, sessionId: string, requestId: string, serviceId: string): boolean {
+        return this.transport?.sendWorkspaceRequest(nodeId, sessionId, requestId, serviceId) ?? false;
+    }
+
     getNodeCapabilities(nodeId: string): readonly string[] {
         return this.transport?.getNodeCapabilities(nodeId) ?? [];
     }

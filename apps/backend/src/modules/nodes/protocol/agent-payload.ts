@@ -5,6 +5,7 @@ import {
 } from './agent-protocol';
 
 import { isServiceInstallPayload } from './service-install-payload';
+import { isServiceInstallPayloadV2 } from './service-install-v2';
 
 export const AGENT_OPERATIONS = [
     'service.install',
@@ -127,6 +128,9 @@ export function isValidAgentPayload(
         case 'node.heartbeat.ack':
             return Object.keys(payload).length === 0;
 
+        case 'workspace.request':
+            return hasOnlyKeys(payload, ['requestId', 'serviceId']) && isNonEmptyString(payload.serviceId, 64) && typeof payload.requestId === 'string' && /^[a-f0-9-]{36}$/.test(payload.requestId);
+
         case 'command.execute': {
             if (
                 !hasOnlyKeys(payload, [
@@ -146,11 +150,14 @@ export function isValidAgentPayload(
 
             if (payload.operation === 'service.install') {
                 return (
-                    isServiceInstallPayload(payload.parameters) &&
+                    (isServiceInstallPayload(payload.parameters) || isServiceInstallPayloadV2(payload.parameters)) &&
                     payload.parameters.serviceId === payload.serviceId
                 );
             }
 
+            if (['service.start', 'service.restart'].includes(payload.operation) && payload.parameters.formatVersion === 2)
+                return isServiceInstallPayloadV2(payload.parameters) && payload.parameters.serviceId === payload.serviceId;
+            if (payload.operation === 'service.stop' && hasOnlyKeys(payload.parameters, ['force']) && payload.parameters.force === true) return true;
             return Object.keys(payload.parameters).length === 0;
         }
 

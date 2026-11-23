@@ -1,6 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import { validateCatalogOptions } from './catalog/egg-catalog-options';
+import { validateEggArtwork } from '../artwork/eggs/egg-artwork-manifest';
 
 const CATEGORIES = new Set([
     'server',
@@ -21,6 +22,7 @@ const KEYS = new Set([
     'resources',
     'variables',
     'catalog',
+    'artwork',
 ]);
 
 type RecordValue = Record<string, unknown>;
@@ -167,6 +169,7 @@ export function validateEggManifest(
     }
 
     if (value.catalog !== undefined) validateCatalogOptions(value.catalog);
+    if (value.artwork !== undefined) validateEggArtwork(value.artwork);
 
     return {
         key: value.id,

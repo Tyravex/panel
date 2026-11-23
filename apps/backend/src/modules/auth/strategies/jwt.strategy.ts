@@ -4,6 +4,7 @@ import { ExtractJwt, Strategy } from 'passport-jwt';
 import { Request } from 'express';
 import { PrismaService } from '@/prisma/prisma.service';
 import { JWTPayload, UserDTO } from '@shared/types';
+import { enforceSessionIdle } from '../sessions/session-idle.policy';
 
 const cookieExtractor = (req: Request): string | null =>
   req?.cookies?.access_token ?? null;
@@ -76,6 +77,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     }
 
     const roles = user.roles.map((membership) => membership.role.name);
+    await enforceSessionIdle(this.prisma,session,user.sessionIdleMinutes,payload.sid,userId);
 
     const permissions = [
       ...new Set(

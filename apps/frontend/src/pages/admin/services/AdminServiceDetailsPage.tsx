@@ -4,6 +4,7 @@ import { useAuthStore } from '@/app/store/auth.store';
 import { AdminServiceHeader } from '@/features/services/components/AdminServiceHeader';
 import { useAdminService } from '@/features/services/hooks/useAdminService';
 import { ServiceStatus } from '@/features/services/components/ServiceStatus';
+import type { EggManifest } from '@shared/types';
 
 export const AdminServiceDetailsPage = () => {
   const { id } = useParams(); const { t } = useTranslation();
@@ -13,6 +14,8 @@ export const AdminServiceDetailsPage = () => {
     {loading && <p role="status">{t('common.loading')}</p>}{error && <p role="alert">{error}</p>}
     {service && <>
       <div className="flex flex-wrap gap-3">
+        {permissions?.includes('service:manage:any') && <Link className="rounded-xl border border-border-subtle px-4 py-2" to={`/admin/services/${id}/domains`}>{t('domains.title')}</Link>}
+        {permissions?.includes('service:manage:any') && (service.egg?.manifest as unknown as EggManifest | undefined)?.catalog?.install.mode === 'minecraft' && <Link className="rounded-xl bg-primary px-4 py-2 text-white" to={`/admin/services/${id}/minecraft`}>{t('services.minecraft.title')}</Link>}
         {permissions?.includes('service:manage:any') && service.installStatus === 'DRAFT' && <Link className="rounded-xl bg-primary px-4 py-2 text-white" to={`/admin/services/${id}/edit`}>{t('common.edit')}</Link>}
         {permissions?.includes('service:transfer:any') && permissions.includes('user:read') && <Link className="rounded-xl border border-border-subtle px-4 py-2" to={`/admin/services/${id}/owner`}>{t('adminServices.changeOwner')}</Link>}
         {permissions?.includes('service:manage:any') && ['DRAFT', 'FAILED'].includes(service.installStatus) && <Link className="rounded-xl border border-border-subtle px-4 py-2" to={`/admin/services/${id}/environment`}>{t('adminServices.environment')}</Link>}

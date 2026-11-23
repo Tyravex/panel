@@ -96,7 +96,7 @@ describe('Plugin installation recovery', () => {
 
         expect(prisma.plugin.findMany).toHaveBeenCalledWith({
             where: {
-                type: 'LANGUAGE',
+                type: { in: ['LANGUAGE', 'THEME'] },
                 status: {
                     in: ['INSTALLING', 'FAILED'],
                 },

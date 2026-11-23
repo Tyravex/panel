@@ -48,6 +48,13 @@ export class NodesController {
     return this.nodesService.findById(id);
   }
 
+  @Get(':id/capabilities')
+  @Permissions('node:read')
+  async capabilities(@Param('id') id: string) {
+    await this.nodesService.findById(id);
+    return { connected: this.agentWebSocket.isNodeConnected(id), capabilities: this.agentWebSocket.getNodeCapabilities(id) };
+  }
+
   @Patch(':id')
   update(
     @Param('id') id: string,

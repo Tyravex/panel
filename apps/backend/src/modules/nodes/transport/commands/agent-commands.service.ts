@@ -54,6 +54,8 @@ export class AgentCommandsService {
                     throw new Error('Target Node not found');
                 }
 
+                // Serialize preparation with cancellation; a cancelled job cannot acquire a new command.
+                await tx.$queryRaw`SELECT "id" FROM "Job" WHERE "id" = ${input.jobId} FOR UPDATE`;
                 const job = await tx.job.findUnique({
                     where: {
                         id: input.jobId,
@@ -61,6 +63,7 @@ export class AgentCommandsService {
                     select: {
                         id: true,
                         type: true,
+                        status: true,
                         serviceId: true,
                     },
                 });
@@ -72,6 +75,8 @@ export class AgentCommandsService {
                 if (job.type !== JobType.INSTALL) {
                     throw new Error('Job is not an INSTALL job');
                 }
+
+                if (job.status === 'CANCELLED') throw new Error('INSTALL job was cancelled');
 
                 if (job.serviceId !== input.serviceId) {
                     throw new Error('Job serviceId mismatch');
@@ -136,11 +141,14 @@ export class AgentCommandsService {
         this.assertIdentifier(commandId, 'commandId');
         this.assertIdentifier(sessionId, 'sessionId');
 
+        const command = await this.database.agentCommand.findUnique({where:{id:commandId},select:{job:{select:{scheduleRuns:{select:{ownerId:true,nodeId:true}}}}}});
+        const scheduled = command?.job?.scheduleRuns?.[0];
         const result = await this.database.agentCommand.updateMany({
             where: {
                 id: commandId,
                 status: AgentCommandStatus.PREPARED,
                 sessionId: null,
+                job: { ...(scheduled ? {service:{userId:scheduled.ownerId,nodeId:scheduled.nodeId,user:{isActive:true}}} : {}), status: { in: ['PENDING','DISPATCHING','QUEUED','RUNNING'] }, scheduleRuns: { none: { OR: [{ status: { not: 'RUNNING' } }, { expiresAt: { lte: new Date() } }] } } },
             },
             data: {
                 status: AgentCommandStatus.SENT,

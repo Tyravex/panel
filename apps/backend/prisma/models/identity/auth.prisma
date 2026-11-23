@@ -1,0 +1,22 @@
+// =============================================================================
+// Authentication sessions
+// =============================================================================
+
+// Revocable login session. JWT validity alone does not guarantee access.
+model Session {
+  id String @id @default(cuid())
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Revocation and expiration must be checked on authenticated requests.
+  expiresAt      DateTime
+  lastActivityAt DateTime  @default(now())
+  revokedAt      DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([expiresAt])
+}

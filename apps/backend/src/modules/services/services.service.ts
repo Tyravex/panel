@@ -1,3 +1,4 @@
+import { serviceSummarySelect, toServiceSummary } from './projections/service-summary';
 import {
   BadRequestException,
   ConflictException,
@@ -6,8 +7,10 @@ import {
 } from '@nestjs/common';
 
 import { PrismaService } from '@/prisma/prisma.service';
-import { assertEggApproved } from '../eggs/egg-approval.policy';
 import { validateEggManifest } from '../eggs/egg-manifest.validator';
+import { resolveEggSelection } from '../eggs/catalog/egg-catalog-options';
+import type { Prisma } from '@prisma/client';
+import type { EggManifest } from '@shared/types';
 
 import { CreateServiceDto } from './dto/create-service.dto';
 import { SetServiceOwnerDto } from './dto/set-service-owner.dto';
@@ -21,64 +24,32 @@ export class ServicesService {
   constructor(private readonly prisma: PrismaService) { }
 
   async getUserServices(userId: number) {
-    return this.prisma.service.findMany({
-      where: { userId },
-      include: {
-        category: { select: { key: true, name: true } },
-        server: { select: { id: true, status: true } },
-      },
-      orderBy: { createdAt: 'desc' },
+    const rows = await this.prisma.service.findMany({
+      where: { userId }, select: serviceSummarySelect, orderBy: { createdAt: 'desc' },
     });
+    return rows.map(toServiceSummary);
   }
 
   async getUserService(serviceId: string, userId: number) {
-    const service = await this.prisma.service.findFirst({
-      where: { id: serviceId, userId },
-      include: {
-        category: { select: { key: true, name: true } },
-        server: { select: { id: true, status: true } },
-        egg: {
-          select: {
-            id: true,
-            key: true,
-            name: true,
-            version: true,
-            isEnabled: true,
-            repository: {
-              select: {
-                id: true,
-                name: true,
-                status: true,
-              },
-            },
-          },
-        },
-      },
+    const row = await this.prisma.service.findFirst({
+      where: { id: serviceId, userId }, select: serviceSummarySelect,
     });
-
-    if (!service) {
-      throw new NotFoundException('Service not found');
-    }
-
-    return service;
+    if (!row) throw new NotFoundException('Service not found');
+    return toServiceSummary(row);
   }
 
   async getAllServices() {
-    return this.prisma.service.findMany({
-      include: {
-        category: { select: { key: true, name: true } },
-        user: { select: { id: true, username: true } },
-        server: { select: { id: true, status: true } },
-      },
+    const rows = await this.prisma.service.findMany({
+      select: { ...serviceSummarySelect, user: { select: { id: true, username: true } } },
       orderBy: { createdAt: 'desc' },
     });
+    return rows.map(row => ({ ...toServiceSummary(row), user: row.user }));
   }
 
   async getAvailableEggs() {
     return this.prisma.egg.findMany({
       where: {
         isEnabled: true,
-        approvalStatus: 'APPROVED',
         repository: {
           status: 'ENABLED',
         },
@@ -127,6 +98,7 @@ export class ServicesService {
         select: {
           id: true,
           eggId: true,
+          eggConfiguration: { select: { filesManifest: true } },
           installStatus: true,
           category: {
             select: { key: true },
@@ -142,6 +114,10 @@ export class ServicesService {
         throw new ConflictException(
           'Egg can only be assigned to a draft service',
         );
+      }
+
+      if (await tx.job.findFirst({ where: { serviceId, type: 'INSTALL', status: { in: ['PENDING', 'DISPATCHING', 'QUEUED', 'RUNNING'] } }, select: { id: true } })) {
+        throw new ConflictException('Service configuration is locked by an active installation');
       }
 
       const eggReference = await tx.egg.findUnique({
@@ -189,8 +165,7 @@ export class ServicesService {
         throw new NotFoundException('Egg not found');
       }
 
-      // Reject unapproved definitions before they can be assigned or installed.
-      assertEggApproved(egg.approvalStatus);
+      // Validate availability before assignment or installation.
 
       if (
         !egg.isEnabled ||
@@ -202,6 +177,8 @@ export class ServicesService {
       }
 
       const manifest = egg.manifest;
+      validateEggManifest(manifest);
+      const selection = resolveEggSelection(manifest as unknown as EggManifest);
 
       if (
         typeof manifest !== 'object' ||
@@ -230,12 +207,16 @@ export class ServicesService {
 
       const updated = await tx.service.update({
         where: { id: serviceId },
-        data: { eggId: egg.id },
+        data: { eggId: egg.id, dockerImage: selection.image },
         select: {
           id: true,
           eggId: true,
         },
       });
+
+      // An Egg replacement must not reuse the previous application's source or secrets.
+      await tx.serviceEggConfiguration.deleteMany({ where: { serviceId } });
+      if ((manifest as unknown as EggManifest).catalog) await tx.serviceEggConfiguration.create({ data: { serviceId, profileId: selection.profileId, runtimeVersion: selection.runtimeVersion, ...(service.eggConfiguration?.filesManifest ? { filesManifest: service.eggConfiguration.filesManifest as Prisma.InputJsonValue } : {}) } });
 
       await tx.adminAuditLog.create({
         data: {
@@ -284,6 +265,7 @@ export class ServicesService {
           id: true,
           eggId: true,
           dockerImage: true,
+          eggConfiguration: { select: { profileId: true, runtimeVersion: true } },
           installStatus: true,
           category: {
             select: { key: true },
@@ -356,7 +338,6 @@ export class ServicesService {
       }
 
       // Reject unapproved definitions before they can be assigned or installed.
-      assertEggApproved(egg.approvalStatus);
 
       if (
         !egg.isEnabled ||
@@ -393,10 +374,10 @@ export class ServicesService {
         );
       }
 
-      if ((egg.manifest as Record<string, unknown>).catalog) {
-        throw new ConflictException('AGENT_INSTALL_EXECUTION_UNAVAILABLE: repository Eggs require installation contract v2');
-      }
-      const image = manifest.runtime.image.trim();
+      const image = resolveEggSelection(egg.manifest as unknown as EggManifest, {
+        profileId: service.eggConfiguration?.profileId ?? undefined,
+        runtimeVersion: service.eggConfiguration?.runtimeVersion ?? undefined,
+      }).image.trim();
 
       const existingJob = await tx.job.findFirst({
         where: {

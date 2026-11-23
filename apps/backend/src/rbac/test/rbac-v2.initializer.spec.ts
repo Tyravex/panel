@@ -5,10 +5,7 @@ import {
   RBAC_V2_INITIALIZATION_KEY,
 } from '../rbac-v2.initializer';
 
-import {
-  RBAC_V2_LEGACY_SERVER_PERMISSIONS,
-  RBAC_V2_PERMISSIONS,
-} from '../rbac-v2.catalog';
+import { RBAC_V2_PERMISSIONS } from '../rbac-v2.catalog';
 
 type RoleRecord = {
   id: string;
@@ -49,169 +46,177 @@ function createDatabaseMock() {
   let lockCount = 0;
 
   const prisma = {
-    $transaction: jest.fn(async (callback: (tx: unknown) => Promise<unknown>) => {
-      transactionCount += 1;
-      const working = cloneState(state);
+    $transaction: jest.fn(
+      async (callback: (tx: unknown) => Promise<unknown>) => {
+        transactionCount += 1;
+        const working = cloneState(state);
 
-      const tx = {
-        $queryRaw: jest.fn(async () => {
-          lockCount += 1;
-          return [{ pg_advisory_xact_lock: null }];
-        }),
-
-        permission: {
-          upsert: jest.fn(async ({ where }: { where: { name: string } }) => {
-            working.permissions.add(where.name);
-            return { name: where.name };
+        const tx = {
+          $queryRaw: jest.fn(async () => {
+            lockCount += 1;
+            return [{ pg_advisory_xact_lock: null }];
           }),
-        },
 
-        role: {
-          findUnique: jest.fn(
-            async ({ where }: { where: { name: string } }) => {
-              const role = working.roles.get(where.name);
-              return role
-                ? {
-                  id: role.id,
-                  permissions: [...role.permissions].slice(0, 1).map((id) => ({ id })),
+          permission: {
+            upsert: jest.fn(async ({ where }: { where: { name: string } }) => {
+              working.permissions.add(where.name);
+              return { name: where.name };
+            }),
+          },
+
+          role: {
+            findUnique: jest.fn(
+              async ({ where }: { where: { name: string } }) => {
+                const role = working.roles.get(where.name);
+                return role
+                  ? {
+                      id: role.id,
+                      permissions: [...role.permissions]
+                        .slice(0, 1)
+                        .map((id) => ({ id })),
+                    }
+                  : null;
+              },
+            ),
+
+            upsert: jest.fn(
+              async ({
+                where,
+                update,
+                create,
+              }: {
+                where: { name: string };
+                update: {
+                  permissions: { connect: { name: string }[] };
+                };
+                create: {
+                  name: string;
+                  permissions: { connect: { name: string }[] };
+                };
+              }) => {
+                const existing = working.roles.get(where.name);
+                const connected = existing
+                  ? update.permissions.connect
+                  : create.permissions.connect;
+
+                for (const permission of connected) {
+                  if (!working.permissions.has(permission.name)) {
+                    throw new Error(`Unknown permission: ${permission.name}`);
+                  }
                 }
-                : null;
-            },
-          ),
 
-          upsert: jest.fn(
-            async ({
-              where,
-              update,
-              create,
-            }: {
-              where: { name: string };
-              update: {
-                permissions: { connect: { name: string }[] };
-              };
-              create: {
-                name: string;
-                permissions: { connect: { name: string }[] };
-              };
-            }) => {
-              const existing = working.roles.get(where.name);
-              const connected = existing
-                ? update.permissions.connect
-                : create.permissions.connect;
+                const role = existing ?? {
+                  id: `role-${where.name}`,
+                  permissions: new Set<string>(),
+                };
 
-              for (const permission of connected) {
-                if (!working.permissions.has(permission.name)) {
-                  throw new Error(`Unknown permission: ${permission.name}`);
+                for (const permission of connected) {
+                  role.permissions.add(permission.name);
                 }
-              }
 
-              const role = existing ?? {
-                id: `role-${where.name}`,
-                permissions: new Set<string>(),
-              };
+                working.roles.set(where.name, role);
+                return { id: role.id };
+              },
+            ),
 
-              for (const permission of connected) {
-                role.permissions.add(permission.name);
-              }
-
-              working.roles.set(where.name, role);
-              return { id: role.id };
-            },
-          ),
-
-          create: jest.fn(
-            async ({
-              data,
-            }: {
-              data: {
-                name: string;
-                permissions: { connect: { name: string }[] };
-              };
-            }) => {
-              if (data.name === failRoleCreation) {
-                throw new Error(`Simulated failure: ${data.name}`);
-              }
-
-              if (working.roles.has(data.name)) {
-                throw new Error(`Duplicate role: ${data.name}`);
-              }
-
-              for (const permission of data.permissions.connect) {
-                if (!working.permissions.has(permission.name)) {
-                  throw new Error(`Unknown permission: ${permission.name}`);
+            create: jest.fn(
+              async ({
+                data,
+              }: {
+                data: {
+                  name: string;
+                  permissions: { connect: { name: string }[] };
+                };
+              }) => {
+                if (data.name === failRoleCreation) {
+                  throw new Error(`Simulated failure: ${data.name}`);
                 }
-              }
 
-              working.roles.set(data.name, {
-                id: `role-${data.name}`,
-                permissions: new Set(
-                  data.permissions.connect.map((permission) => permission.name),
-                ),
-              });
+                if (working.roles.has(data.name)) {
+                  throw new Error(`Duplicate role: ${data.name}`);
+                }
 
-              return { id: `role-${data.name}` };
-            },
-          ),
-        },
+                for (const permission of data.permissions.connect) {
+                  if (!working.permissions.has(permission.name)) {
+                    throw new Error(`Unknown permission: ${permission.name}`);
+                  }
+                }
 
-        rbacSettings: {
-          findUnique: jest.fn(async () => {
-            return working.defaultRoleId === null
-              ? null
-              : { defaultRoleId: working.defaultRoleId };
-          }),
-          create: jest.fn(async ({
-            data,
-          }: {
-            data: { id: number; defaultRoleId: string };
-          }) => {
-            if (data.id !== 1) {
-              throw new Error('Invalid RBAC settings ID');
-            }
-            if (working.defaultRoleId !== null) {
-              throw new Error('RBAC settings already exist');
-            }
-            working.defaultRoleId = data.defaultRoleId;
-            return data;
-          }),
-        },
-        panelSetting: {
-          findUnique: jest.fn(
-            async ({ where }: { where: { key: string } }) => {
-              const value = working.settings.get(where.key);
-              return value === undefined ? null : { booleanValue: value };
-            },
-          ),
+                working.roles.set(data.name, {
+                  id: `role-${data.name}`,
+                  permissions: new Set(
+                    data.permissions.connect.map(
+                      (permission) => permission.name,
+                    ),
+                  ),
+                });
 
-          upsert: jest.fn(
-            async ({
-              where,
-              create,
-              update,
-            }: {
-              where: { key: string };
-              create: { booleanValue: boolean };
-              update: { booleanValue: boolean };
-            }) => {
-              const existing = working.settings.get(where.key);
+                return { id: `role-${data.name}` };
+              },
+            ),
+          },
 
-              working.settings.set(
-                where.key,
-                existing === undefined
-                  ? create.booleanValue
-                  : update.booleanValue,
-              );
+          rbacSettings: {
+            findUnique: jest.fn(async () => {
+              return working.defaultRoleId === null
+                ? null
+                : { defaultRoleId: working.defaultRoleId };
+            }),
+            create: jest.fn(
+              async ({
+                data,
+              }: {
+                data: { id: number; defaultRoleId: string };
+              }) => {
+                if (data.id !== 1) {
+                  throw new Error('Invalid RBAC settings ID');
+                }
+                if (working.defaultRoleId !== null) {
+                  throw new Error('RBAC settings already exist');
+                }
+                working.defaultRoleId = data.defaultRoleId;
+                return data;
+              },
+            ),
+          },
+          panelSetting: {
+            findUnique: jest.fn(
+              async ({ where }: { where: { key: string } }) => {
+                const value = working.settings.get(where.key);
+                return value === undefined ? null : { booleanValue: value };
+              },
+            ),
 
-              return { key: where.key };
-            },
-          ),
-        },
-      };
+            upsert: jest.fn(
+              async ({
+                where,
+                create,
+                update,
+              }: {
+                where: { key: string };
+                create: { booleanValue: boolean };
+                update: { booleanValue: boolean };
+              }) => {
+                const existing = working.settings.get(where.key);
 
-      const result = await callback(tx);
-      state = working;
-      return result;
-    }),
+                working.settings.set(
+                  where.key,
+                  existing === undefined
+                    ? create.booleanValue
+                    : update.booleanValue,
+                );
+
+                return { key: where.key };
+              },
+            ),
+          },
+        };
+
+        const result = await callback(tx);
+        state = working;
+        return result;
+      },
+    ),
   };
 
   return {
@@ -252,13 +257,13 @@ describe('RBAC v2 initializer', () => {
     ]);
 
     expect(state.roles.size).toBe(6);
-    expect(state.permissions.size).toBe(43);
+    expect(state.permissions.size).toBe(RBAC_V2_PERMISSIONS.length);
     expect(state.settings.get(RBAC_V2_INITIALIZATION_KEY)).toBe(true);
     expect(db.getTransactionCount()).toBe(1);
     expect(db.getLockCount()).toBe(2);
   });
 
-  it('gives Owner all active and legacy permissions', async () => {
+  it('gives Owner active permissions without creating retired server grants', async () => {
     const db = createDatabaseMock();
 
     await initializeRbacV2(db.prisma);
@@ -267,10 +272,7 @@ describe('RBAC v2 initializer', () => {
 
     expect(owner).toBeDefined();
 
-    for (const permission of [
-      ...RBAC_V2_PERMISSIONS,
-      ...RBAC_V2_LEGACY_SERVER_PERMISSIONS,
-    ]) {
+    for (const permission of [...RBAC_V2_PERMISSIONS]) {
       expect(owner?.permissions.has(permission)).toBe(true);
     }
   });
@@ -297,9 +299,9 @@ describe('RBAC v2 initializer', () => {
 
     expect(result.existingRoles).toContain('Administrator');
 
-    expect(
-      [...(db.getState().roles.get('Administrator')?.permissions ?? [])],
-    ).toEqual(['user:read']);
+    expect([
+      ...(db.getState().roles.get('Administrator')?.permissions ?? []),
+    ]).toEqual(['user:read']);
   });
 
   it('does not overwrite an edited role on subsequent runs', async () => {
@@ -310,9 +312,9 @@ describe('RBAC v2 initializer', () => {
 
     await initializeRbacV2(db.prisma);
 
-    expect(
-      [...(db.getState().roles.get('Moderator')?.permissions ?? [])],
-    ).toEqual(['node:read']);
+    expect([
+      ...(db.getState().roles.get('Moderator')?.permissions ?? []),
+    ]).toEqual(['node:read']);
   });
 
   it('synchronizes Owner even after the initialization marker exists', async () => {
@@ -328,7 +330,7 @@ describe('RBAC v2 initializer', () => {
     const owner = db.getState().roles.get('Owner');
 
     expect(owner?.permissions.has('service:delete:any')).toBe(true);
-    expect(owner?.permissions.has('server:create')).toBe(true);
+    expect(owner?.permissions.has('server:create')).toBe(false);
   });
 
   it('rolls back role creation and marker when initialization fails', async () => {

@@ -1,0 +1,102 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MemoryRouter, useLocation } from "react-router-dom";
+import { PasswordChangeForm } from "../PasswordChangeForm";
+const mocks = vi.hoisted(() => ({
+  patch: vi.fn(),
+  logout: vi.fn(),
+  setUser: vi.fn(),
+  markSaved: vi.fn(),
+}));
+vi.mock("@/shared/api/client", () => ({ api: { patch: mocks.patch } }));
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
+vi.mock("@/app/store/auth.store", () => ({
+  useAuthStore: {
+    getState: () => ({
+      sessionVersion: 0,
+      user: { id: 42 },
+      logout: mocks.logout,
+    }),
+  },
+}));
+vi.mock("@/shared/store/user", () => ({
+  useUser: { getState: () => ({ setUser: mocks.setUser }) },
+}));
+vi.mock("@/shared/lib/useUnsavedChanges", () => ({
+  useUnsavedChanges: () => ({ markSaved: mocks.markSaved }),
+}));
+afterEach(cleanup);
+beforeEach(() => vi.clearAllMocks());
+function Location() {
+  const location = useLocation();
+  return (
+    <output>
+      {location.pathname}
+      {location.state?.passwordChanged ? " password changed" : ""}
+    </output>
+  );
+}
+function mount() {
+  render(
+    <MemoryRouter initialEntries={["/profile?tab=security"]}>
+      <QueryClientProvider client={new QueryClient()}>
+        <PasswordChangeForm />
+        <Location />
+      </QueryClientProvider>
+    </MemoryRouter>,
+  );
+}
+function fill(confirmation: string) {
+  fireEvent.change(screen.getByLabelText("profile.password.currentPassword"), {
+    target: { value: "Current-Password-123" },
+  });
+  fireEvent.change(screen.getByLabelText("profile.password.newPassword"), {
+    target: { value: "New-Password-456" },
+  });
+  fireEvent.change(screen.getByLabelText("profile.password.confirmation"), {
+    target: { value: confirmation },
+  });
+}
+it("blocks mismatched confirmation without sending passwords", () => {
+  mount();
+  fill("different-password");
+  fireEvent.submit(
+    screen
+      .getByRole("button", { name: "profile.password.submit" })
+      .closest("form")!,
+  );
+  expect(screen.getByRole("alert").textContent).toBe(
+    "profile.password.errors.mismatch",
+  );
+  expect(mocks.patch).not.toHaveBeenCalled();
+});
+it("clears local authentication and redirects with a success message after password change", async () => {
+  mocks.patch.mockResolvedValue({ data: { success: true } });
+  mount();
+  fill("New-Password-456");
+  fireEvent.submit(
+    screen
+      .getByRole("button", { name: "profile.password.submit" })
+      .closest("form")!,
+  );
+  await waitFor(() =>
+    expect(screen.getByText("/login password changed")).toBeTruthy(),
+  );
+  expect(mocks.patch).toHaveBeenCalledWith("/user/security/password", {
+    currentPassword: "Current-Password-123",
+    newPassword: "New-Password-456",
+  });
+  expect(mocks.logout).toHaveBeenCalledOnce();
+  expect(mocks.setUser).toHaveBeenCalledWith(null);
+  expect(mocks.markSaved).toHaveBeenCalled();
+});

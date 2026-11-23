@@ -1,0 +1,36 @@
+// =============================================================================
+// Egg repositories and installation templates
+// =============================================================================
+
+// A configured source of installation Eggs.
+// Repository contents are not trusted automatically.
+enum EggRepositoryStatus {
+  ENABLED
+  DISABLED
+}
+
+// Repository registry. Each imported Egg has a separate availability switch.
+model EggRepository {
+  id String @id @default(cuid())
+
+  name String
+  // Source URL is metadata; imports still require validation.
+  url  String @unique
+
+  // Metadata only. This does not grant automatic trust.
+  isOfficial     Boolean             @default(false)
+  status         EggRepositoryStatus @default(DISABLED)
+  archivedAt     DateTime?
+  lastCheckedAt  DateTime?
+  lastSyncAt     DateTime?
+  lastSyncError  String?
+  syncClaimUntil DateTime?
+  latestVersions Json?
+
+  eggs Egg[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+}

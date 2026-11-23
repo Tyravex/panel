@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common';
+import { ServiceInstallStatus } from '@prisma/client';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from '@/rbac/guards/permissions.guard';
 import { Permissions } from '@/rbac/decorators/permissions.decorator';
@@ -14,7 +15,11 @@ import { ServiceCompatibilityService } from './configuration/service-compatibili
 export class AdminServicesController {
   constructor(private readonly admin: AdminServicesService, private readonly services: ServicesService,
     private readonly environment: ServiceEnvironmentService, private readonly compatibility: ServiceCompatibilityService) {}
-  @Get() @Permissions('service:read:any') list() { return this.admin.list(); }
+  @Get() @Permissions('service:read:any') list(@Query('activeJobs') activeJobs?:string,@Query('status') status?:string) {
+    if(activeJobs!==undefined&&activeJobs!=='1'||status!==undefined&&!Object.values(ServiceInstallStatus).includes(status as ServiceInstallStatus))throw new BadRequestException('INVALID_SERVICE_FILTER');
+    if(activeJobs===undefined&&status===undefined)return this.admin.list();
+    return this.admin.list({...(status?{installStatus:status as ServiceInstallStatus}:{}),...(activeJobs?{jobs:{some:{status:{in:['PENDING','DISPATCHING','QUEUED','RUNNING']}}}}:{})});
+  }
   @Get('available-eggs') @Permissions('service:read:any') eggs() { return this.services.getAvailableEggs(); }
   @Get(':id') @Permissions('service:read:any') get(@Param('id') id: string) { return this.admin.get(id); }
   @Get(':id/environment') @Permissions('service:read:any') environmentMetadata(@Param('id') id: string) { return this.environment.metadata(id); }

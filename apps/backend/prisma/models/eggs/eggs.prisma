@@ -1,0 +1,63 @@
+// Identifies the origin of an Egg independently of its approval status.
+// Only trusted administrative workflows may assign OFFICIAL.
+enum EggSourceType {
+  OFFICIAL
+  COMMUNITY
+  CUSTOM
+}
+
+// Compatibility metadata for historical imports; availability uses isEnabled.
+// The administrative approval workflow has been retired.
+enum EggApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// A versioned installation definition imported from a repository.
+// The manifest is data, not executable backend plugin code.
+model Egg {
+  id String @id @default(cuid())
+
+  key         String
+  name        String
+  description String?
+  version     String
+
+  // The importer must validate this document before storing it.
+  manifest   Json
+  provenance Json?
+
+  repositoryId String
+  repository   EggRepository @relation(fields: [repositoryId], references: [id], onDelete: Restrict)
+
+  // Provenance is independent of deployment availability.
+  // Existing records default to COMMUNITY unless migrated explicitly.
+  sourceType EggSourceType @default(COMMUNITY)
+
+  // Custom Eggs may belong to an individual Panel user.
+  // Null preserves compatibility with catalog-managed definitions.
+  ownerId Int?
+  owner   User? @relation("EggOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+
+  // New definitions require administrative review by default.
+  // Approval does not automatically enable an Egg.
+  approvalStatus EggApprovalStatus @default(PENDING)
+  approvedAt     DateTime?
+
+  // Legacy approval metadata is retained for compatibility and is not an availability gate.
+  isEnabled Boolean @default(false)
+
+  services       Service[]
+  tagAssignments EggTagAssignment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Different versions of the same Egg can coexist in one repository.
+  @@unique([repositoryId, key, version])
+  @@index([repositoryId, isEnabled])
+  // Support provenance filtering and review queues.
+  @@index([sourceType, approvalStatus])
+  @@index([ownerId, createdAt])
+}

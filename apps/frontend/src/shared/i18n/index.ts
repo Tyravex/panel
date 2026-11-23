@@ -2,6 +2,8 @@
 
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { registerFunctionalPluginResources } from './functionalPluginResources';
+import { supportCenterPlugin, supportCenterTranslations } from '@/plugins/support-center/manifest';
 
 import enManifest from './locales/en/manifest.json';
 import plManifest from './locales/pl/manifest.json';
@@ -20,8 +22,9 @@ interface BuiltInLanguageManifest {
   };
 }
 
+// Account profile and user settings keep separate translation sections.
 const translationFiles = import.meta.glob<TranslationTree>(
-  './locales/{en,pl}/*.json',
+  ['./locales/en/*.json', './locales/pl/*.json'],
   {
     eager: true,
     import: 'default',
@@ -126,5 +129,7 @@ void i18n.use(initReactI18next).init({
     useSuspense: false,
   },
 });
+
+registerFunctionalPluginResources(i18n, supportCenterPlugin, supportCenterTranslations);
 
 export default i18n;

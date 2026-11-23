@@ -7,6 +7,7 @@ export const AGENT_MESSAGE_TYPES = [
     'node.heartbeat.ack',
     'ownership.snapshot',
     'command.execute',
+    'workspace.request',
     'command.accepted',
     'command.result',
     'protocol.error',

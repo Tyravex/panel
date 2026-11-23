@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { NodeDomainNetwork } from '@/features/domains/NodeDomainNetwork';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, RefreshCw, Save, Server } from 'lucide-react';
@@ -14,7 +15,6 @@ import { useAuthStore } from '@/app/store/auth.store';
 import { useUnsavedChanges } from '@/shared/lib/useUnsavedChanges';
 
 type NodeTab = 'overview' | 'settings' | 'agent' | 'network' | 'services' | 'tags';
-type Language = 'pl' | 'en';
 
 const tabs: NodeTab[] = [
     'overview',
@@ -25,71 +25,7 @@ const tabs: NodeTab[] = [
     'tags',
 ];
 
-const labels: Record<NodeTab, Record<Language, string>> = {
-    overview: { pl: 'Przegląd', en: 'Overview' },
-    settings: { pl: 'Ustawienia', en: 'Settings' },
-    agent: { pl: 'Agent', en: 'Agent' },
-    network: { pl: 'Sieć / Porty', en: 'Network / Ports' },
-    services: { pl: 'Usługi', en: 'Services' },
-    tags: { pl: 'Tagi', en: 'Tags' },
-};
-
-const messages = {
-    pl: {
-        back: 'Wróć do węzłów',
-        title: 'Szczegóły węzła',
-        loading: 'Ładowanie węzła...',
-        missingId: 'Brak identyfikatora węzła.',
-        refresh: 'Odśwież',
-        name: 'Nazwa węzła',
-        status: 'Status',
-        region: 'Region',
-        location: 'Lokalizacja',
-        selectRegion: 'Wybierz region',
-        selectLocation: 'Wybierz lokalizację',
-        unassigned: 'Nieprzypisany',
-        allocation: 'Sposób przydzielania usług',
-        manual: 'Ręczny przydział przez administratora',
-        manualDescription: 'Administrator może ręcznie przypisywać usługi do węzła.',
-        automatic: 'Automatyczny przydział przez plugin płatności',
-        automaticDescription: 'Plugin płatności może przydzielać usługi przez backend.',
-        invalidName: 'Nazwa musi mieć od 1 do 100 znaków.',
-        invalidAssignment: 'Wybierz prawidłowy Region i należącą do niego Location.',
-        invalidAllocation: 'Co najmniej jedna metoda alokacji musi być włączona.',
-        save: 'Zapisz zmiany',
-        saving: 'Zapisywanie...',
-        saved: 'Ustawienia węzła zostały zapisane.',
-        placeholder: 'Ta zakładka zostanie rozwinięta w kolejnym kroku.',
-    },
-    en: {
-        back: 'Back to nodes',
-        title: 'Node details',
-        loading: 'Loading node...',
-        missingId: 'Missing node ID.',
-        refresh: 'Refresh',
-        name: 'Node name',
-        status: 'Status',
-        region: 'Region',
-        location: 'Location',
-        selectRegion: 'Select region',
-        selectLocation: 'Select location',
-        unassigned: 'Unassigned',
-        allocation: 'Service allocation',
-        manual: 'Manual allocation by administrator',
-        manualDescription: 'Administrators can manually assign services to this node.',
-        automatic: 'Automatic allocation by payment plugin',
-        automaticDescription: 'The payment plugin can allocate services through the backend.',
-        invalidName: 'Name must contain between 1 and 100 characters.',
-        invalidAssignment: 'Select a valid region and a location within it.',
-        invalidAllocation: 'At least one allocation method must be enabled.',
-        save: 'Save changes',
-        saving: 'Saving...',
-        saved: 'Node settings saved successfully.',
-        placeholder: 'This tab will be implemented in a following step.',
-    },
-} as const;
-
-const getError = (reason: unknown): string => {
+const getError = (reason: unknown, fallback: string): string => {
     if (typeof reason === 'object' && reason !== null && 'response' in reason) {
         const response = (reason as {
             response?: { data?: { message?: string | string[] } };
@@ -100,7 +36,7 @@ const getError = (reason: unknown): string => {
         if (Array.isArray(message)) return message.join(', ');
     }
 
-    return reason instanceof Error ? reason.message : 'Unexpected error';
+    return reason instanceof Error ? reason.message : fallback;
 };
 
 export const AdminNodeDetailsPage = () => {
@@ -112,9 +48,7 @@ export const AdminNodeDetailsPage = () => {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
-    const { i18n } = useTranslation();
-    const language: Language = i18n.resolvedLanguage === 'pl' ? 'pl' : 'en';
-    const m = messages[language];
+    const { t } = useTranslation();
 
     const [node, setNode] = useState<NodeRecord | null>(null);
     const [regions, setRegions] = useState<RegionRecord[]>([]);
@@ -155,7 +89,7 @@ export const AdminNodeDetailsPage = () => {
     useEffect(() => {
         if (!id) {
             setNode(null);
-            setError(messages.en.missingId);
+            setError(t('adminNodes.details.missingId'));
             setLoading(false);
             return;
         }
@@ -182,7 +116,7 @@ export const AdminNodeDetailsPage = () => {
             } catch (reason) {
                 if (!controller.signal.aborted) {
                     setNode(null);
-                    setError(getError(reason));
+                    setError(getError(reason, t('adminNodes.unexpectedError')));
                 }
             } finally {
                 if (!controller.signal.aborted) setLoading(false);
@@ -192,7 +126,7 @@ export const AdminNodeDetailsPage = () => {
         void load();
 
         return () => controller.abort();
-    }, [id, refreshKey, applyNode, canReadRegions, canReadLocations]);
+    }, [id, refreshKey, applyNode, canReadRegions, canReadLocations, t]);
 
     const save = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -202,13 +136,13 @@ export const AdminNodeDetailsPage = () => {
         const normalizedName = name.trim();
 
         if (!normalizedName || normalizedName.length > 100) {
-            setError(m.invalidName);
+            setError(t('adminNodes.details.invalidName'));
             setSuccess('');
             return;
         }
 
         if (!manualAllocation && !automaticAllocation) {
-            setError(m.invalidAllocation);
+            setError(t('adminNodes.details.invalidAllocation'));
             setSuccess('');
             return;
         }
@@ -219,7 +153,7 @@ export const AdminNodeDetailsPage = () => {
                 !availableLocations.some((location) => location.id === locationId)
             )
         ) {
-            setError(m.invalidAssignment);
+            setError(t('adminNodes.details.invalidAssignment'));
             setSuccess('');
             return;
         }
@@ -239,9 +173,9 @@ export const AdminNodeDetailsPage = () => {
             await nodesApi.update(id, payload);
             const updated = await nodesApi.getById(id);
             applyNode(updated);
-            setSuccess(m.saved);
+            setSuccess(t('adminNodes.details.saved'));
         } catch (reason) {
-            setError(getError(reason));
+            setError(getError(reason, t('adminNodes.unexpectedError')));
         } finally {
             setBusy(false);
         }
@@ -259,7 +193,7 @@ export const AdminNodeDetailsPage = () => {
                     className="inline-flex items-center gap-2 text-sm text-text-secondary hover:text-text-primary"
                 >
                     <ArrowLeft size={16} aria-hidden="true" />
-                    {m.back}
+                    {t('adminNodes.details.back')}
                 </button>
 
                 <div className="flex flex-wrap items-center justify-between gap-4">
@@ -267,7 +201,7 @@ export const AdminNodeDetailsPage = () => {
                         <Server size={28} aria-hidden="true" />
                         <div>
                             <h1 className="text-3xl font-bold">
-                                {node?.name ?? m.title}
+                                {node?.name ?? t('adminNodes.details.title')}
                             </h1>
                             <p className="mt-1 text-sm text-text-secondary">
                                 {node?.id ?? ''}
@@ -282,7 +216,7 @@ export const AdminNodeDetailsPage = () => {
                         className="inline-flex items-center gap-2 rounded-xl border border-border-subtle bg-surface px-4 py-2.5 text-sm font-medium disabled:opacity-50"
                     >
                         <RefreshCw size={17} aria-hidden="true" />
-                        {m.refresh}
+                        {t('adminNodes.details.refresh')}
                     </button>
                 </div>
             </header>
@@ -307,12 +241,12 @@ export const AdminNodeDetailsPage = () => {
 
             {loading ? (
                 <p className="py-12 text-center text-text-secondary">
-                    {m.loading}
+                    {t('adminNodes.details.loading')}
                 </p>
             ) : node ? (
                 <>
                     <nav
-                        aria-label={m.title}
+                        aria-label={t('adminNodes.details.title')}
                         className="flex flex-wrap gap-2 border-b border-border-subtle pb-3"
                     >
                         {tabs.map((item) => (
@@ -331,7 +265,7 @@ export const AdminNodeDetailsPage = () => {
                                         : 'rounded-xl border border-border-subtle bg-surface px-4 py-2 text-sm text-text-secondary'
                                 }
                             >
-                                {labels[item][language]}
+                                {t(`adminNodes.tabs.${item}`)}
                             </button>
                         ))}
                     </nav>
@@ -339,40 +273,40 @@ export const AdminNodeDetailsPage = () => {
                     {tab === 'overview' ? (
                         <section className="rounded-2xl border border-border-subtle bg-surface p-6">
                             <h2 className="text-xl font-semibold">
-                                {labels.overview[language]}
+                                {t('adminNodes.tabs.overview')}
                             </h2>
 
                             <dl className="mt-5 grid gap-5 md:grid-cols-2">
                                 <div>
-                                    <dt className="text-sm text-text-secondary">{m.name}</dt>
+                                    <dt className="text-sm text-text-secondary">{t('adminNodes.details.name')}</dt>
                                     <dd className="mt-1 font-medium">{node.name}</dd>
                                 </div>
                                 <div>
-                                    <dt className="text-sm text-text-secondary">{m.status}</dt>
-                                    <dd className="mt-1 font-medium">{node.status}</dd>
+                                    <dt className="text-sm text-text-secondary">{t('adminNodes.details.status')}</dt>
+                                    <dd className="mt-1 font-medium">{t(`appearance.overview.nodeStatus.${node.status}`)}</dd>
                                 </div>
                                 <div>
-                                    <dt className="text-sm text-text-secondary">{m.region}</dt>
+                                    <dt className="text-sm text-text-secondary">{t('adminNodes.details.region')}</dt>
                                     <dd className="mt-1 font-medium">
                                         {regions.find((region) => region.id === node.regionId)?.name ??
-                                            node.regionId ?? m.unassigned}
+                                            node.regionId ?? t('adminNodes.details.unassigned')}
                                     </dd>
                                 </div>
                                 <div>
-                                    <dt className="text-sm text-text-secondary">{m.location}</dt>
+                                    <dt className="text-sm text-text-secondary">{t('adminNodes.details.location')}</dt>
                                     <dd className="mt-1 font-medium">
                                         {locations.find((location) => location.id === node.locationId)?.name ??
-                                            node.locationId ?? m.unassigned}
+                                            node.locationId ?? t('adminNodes.details.unassigned')}
                                     </dd>
                                 </div>
                                 <div>
-                                    <dt className="text-sm text-text-secondary">{m.manual}</dt>
+                                    <dt className="text-sm text-text-secondary">{t('adminNodes.details.manual')}</dt>
                                     <dd className="mt-1 font-medium">
                                         {node.manualAllocationEnabled ? 'ON' : 'OFF'}
                                     </dd>
                                 </div>
                                 <div>
-                                    <dt className="text-sm text-text-secondary">{m.automatic}</dt>
+                                    <dt className="text-sm text-text-secondary">{t('adminNodes.details.automatic')}</dt>
                                     <dd className="mt-1 font-medium">
                                         {node.automaticAllocationEnabled ? 'ON' : 'OFF'}
                                     </dd>
@@ -384,13 +318,13 @@ export const AdminNodeDetailsPage = () => {
                             <fieldset disabled={!canManage} className="space-y-6">
                                 <section className="rounded-2xl border border-border-subtle bg-surface p-6">
                                     <h2 className="mb-5 text-xl font-semibold">
-                                        {labels.settings[language]}
+                                        {t('adminNodes.tabs.settings')}
                                     </h2>
 
                                     <div className="grid gap-5 md:grid-cols-2">
                                         <div className="md:col-span-2">
                                             <label htmlFor="node-settings-name" className="mb-2 block text-sm font-medium">
-                                                {m.name}
+                                                {t('adminNodes.details.name')}
                                             </label>
                                             <input
                                                 id="node-settings-name"
@@ -405,7 +339,7 @@ export const AdminNodeDetailsPage = () => {
 
                                         <div>
                                             <label htmlFor="node-settings-region" className="mb-2 block text-sm font-medium">
-                                                {m.region}
+                                                {t('adminNodes.details.region')}
                                             </label>
                                             <select
                                                 id="node-settings-region"
@@ -418,7 +352,7 @@ export const AdminNodeDetailsPage = () => {
                                                 required
                                                 className={fieldClass}
                                             >
-                                                <option value="" disabled>{m.selectRegion}</option>
+                                                <option value="" disabled>{t('adminNodes.details.selectRegion')}</option>
                                                 {!canReadRegions && regionId && <option value={regionId}>{regionId}</option>}
                                                 {regions.map((region) => (
                                                     <option key={region.id} value={region.id}>
@@ -430,7 +364,7 @@ export const AdminNodeDetailsPage = () => {
 
                                         <div>
                                             <label htmlFor="node-settings-location" className="mb-2 block text-sm font-medium">
-                                                {m.location}
+                                                {t('adminNodes.details.location')}
                                             </label>
                                             <select
                                                 id="node-settings-location"
@@ -440,7 +374,7 @@ export const AdminNodeDetailsPage = () => {
                                                 required
                                                 className={fieldClass}
                                             >
-                                                <option value="" disabled>{m.selectLocation}</option>
+                                                <option value="" disabled>{t('adminNodes.details.selectLocation')}</option>
                                                 {!canAssignLocation && locationId && <option value={locationId}>{locationId}</option>}
                                                 {availableLocations.map((location) => (
                                                     <option key={location.id} value={location.id}>
@@ -453,14 +387,14 @@ export const AdminNodeDetailsPage = () => {
                                 </section>
 
                                 <section className="rounded-2xl border border-border-subtle bg-surface p-6">
-                                    <h2 className="text-xl font-semibold">{m.allocation}</h2>
+                                    <h2 className="text-xl font-semibold">{t('adminNodes.details.allocation')}</h2>
 
                                     <div className="mt-5 space-y-4">
                                         <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-border-subtle p-4">
                                             <span>
-                                                <span className="block font-medium">{m.manual}</span>
+                                                <span className="block font-medium">{t('adminNodes.details.manual')}</span>
                                                 <span className="mt-1 block text-sm text-text-secondary">
-                                                    {m.manualDescription}
+                                                    {t('adminNodes.details.manualDescription')}
                                                 </span>
                                             </span>
                                             <input
@@ -477,9 +411,9 @@ export const AdminNodeDetailsPage = () => {
 
                                         <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-border-subtle p-4">
                                             <span>
-                                                <span className="block font-medium">{m.automatic}</span>
+                                                <span className="block font-medium">{t('adminNodes.details.automatic')}</span>
                                                 <span className="mt-1 block text-sm text-text-secondary">
-                                                    {m.automaticDescription}
+                                                    {t('adminNodes.details.automaticDescription')}
                                                 </span>
                                             </span>
                                             <input
@@ -503,18 +437,18 @@ export const AdminNodeDetailsPage = () => {
                                         className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 font-semibold text-white disabled:opacity-50"
                                     >
                                         <Save size={18} aria-hidden="true" />
-                                        {busy ? m.saving : m.save}
+                                        {busy ? t('adminNodes.details.saving') : t('adminNodes.details.save')}
                                     </button>
                                 </div>
                             </fieldset>
                         </form>
-                    ) : (
+                    ) : tab === 'network' ? <NodeDomainNetwork nodeId={node.id} /> : (
                         <section className="rounded-2xl border border-border-subtle bg-surface p-6">
                             <h2 className="text-xl font-semibold">
-                                {labels[tab][language]}
+                                {t(`adminNodes.tabs.${tab}`)}
                             </h2>
                             <p className="mt-4 text-sm text-text-secondary">
-                                {m.placeholder}
+                                {t('adminNodes.details.placeholder')}
                             </p>
                         </section>
                     )}

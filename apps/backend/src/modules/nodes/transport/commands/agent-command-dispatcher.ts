@@ -54,7 +54,7 @@ export class AgentCommandDispatcher {
         }
 
         if (
-            command.operation === 'service.install' &&
+            (command.operation === 'service.install' || command.parameters.formatVersion === 2) &&
             command.parameters.nodeId !== nodeId
         ) {
             return false;
@@ -67,6 +67,7 @@ export class AgentCommandDispatcher {
             operation: command.operation,
             sessionId: session.sessionId,
             createdAt: Date.now(),
+            ...(command.parameters.formatVersion === 2 ? { installationV2: true } : {}),
         });
 
         if (!registered) {
@@ -135,7 +136,7 @@ export class AgentCommandDispatcher {
         }
 
         if (
-            command.operation === 'service.install' &&
+            (command.operation === 'service.install' || command.parameters.formatVersion === 2) &&
             command.parameters.nodeId !== nodeId
         ) {
             return false;
@@ -198,6 +199,7 @@ export class AgentCommandDispatcher {
             operation: command.operation,
             sessionId: session.sessionId,
             createdAt: Date.now(),
+            ...(command.parameters.formatVersion === 2 ? { installationV2: true } : {}),
         });
 
         if (!registered) {

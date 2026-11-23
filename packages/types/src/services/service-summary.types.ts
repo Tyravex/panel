@@ -1,0 +1,29 @@
+export type ServiceInstallationState =
+  | "DRAFT"
+  | "PENDING_INSTALL"
+  | "INSTALLING"
+  | "INSTALLED"
+  | "FAILED";
+
+/** Public hosting contract. Database relations and encrypted configuration stay internal. */
+export interface ServiceSummary {
+  id: string;
+  name: string;
+  userId: number | null;
+  categoryId: string;
+  category: { key: string; name: string };
+  installStatus: ServiceInstallationState;
+  memoryMb: number | null;
+  cpuPercent: number | null;
+  diskMb: number | null;
+  egg: {
+    id: string;
+    key: string;
+    name: string;
+    version: string;
+    isEnabled: boolean;
+    repository: { id: string; name: string; status: string };
+  } | null;
+  createdAt: string;
+  updatedAt: string;
+}

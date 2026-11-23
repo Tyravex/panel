@@ -1,0 +1,42 @@
+// =============================================================================
+// Identity and access management
+// =============================================================================
+
+// Panel account. Global roles and service membership are separate access paths.
+model User {
+  id        Int     @id @default(autoincrement())
+  username  String  @unique
+  email     String  @unique
+  // Password hash only; never store a plaintext password.
+  password  String
+  isActive  Boolean @default(true)
+  firstName String?
+  lastName  String?
+
+  avatar             String?
+  language           String      @default("en")
+  serviceAppearance  Json?
+  sessionIdleMinutes Int?
+  selectedThemeId    String?
+  selectedTheme      PanelTheme? @relation(fields: [selectedThemeId], references: [id], onDelete: SetNull)
+
+  // Global permissions are granted through roles, not service ownership.
+  roles     UserRole[]
+  sessions  Session[]
+  auditLogs AdminAuditLog[]
+
+  schedules           ServiceSchedule[]
+  scheduleRuns        ServiceScheduleRun[]
+  workspaceOperations ServiceWorkspaceOperation[]
+  notifications       Notification[]
+  services            Service[]
+  serviceMemberships  ServiceMember[]
+  jobs                Job[]
+
+  // Import provenance does not grant permission to create or manage Eggs.
+  ownedEggs Egg[]    @relation("EggOwner")
+  eggTags   EggTag[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

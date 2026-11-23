@@ -20,7 +20,10 @@
       "overview": "Overview",
       "services": "All services",
       "projects": "Projects & groups",
-      "shared": "Shared with me"
+      "shared": "Shared with me",
+      "operations": "Operations",
+      "activity": "Activity history",
+      "resources": "Resources"
     },
     "favorites": {
       "title": "Favorite services",
@@ -28,6 +31,7 @@
       "empty": "No favorite services yet. Pinning will be available after the favorites feature is connected.",
       "showLess": "Show less",
       "showAll": "Show all ({{count}})"
-    }
+    },
+    "userNavigationLabel": "User navigation"
   }
 }

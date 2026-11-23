@@ -23,7 +23,7 @@ export const RBAC_V2_DEFAULT_ROLES = {
       'service:read:any',
       'service:create',
       'service:install:any',
-      'egg:read', 'egg:import', 'egg:manage', 'egg:approve', 'egg-repository:manage', 'egg-repository:sync',
+      'egg:read', 'egg:import', 'egg:manage', 'egg-repository:manage', 'egg-repository:sync',
       'service:manage:any',
       'service:suspend',
       'service:unsuspend',

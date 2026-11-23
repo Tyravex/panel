@@ -3,11 +3,15 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 
 import { usePluginDetails } from "@/features/plugins/hooks/usePluginDetails";
+import { PluginUpdateAction } from '@/features/plugins/updates/PluginUpdateAction';
+import { usePluginUpdated } from '@/features/plugins/updates/usePluginUpdated';
+import { SupportPluginCard } from '@/features/support-center/components/SupportPluginCard';
 
 export const AdminPluginDetailsPage = () => {
     const { id } = useParams<{ id: string }>();
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { plugin, loading, error, refresh } = usePluginDetails(id);
+    const updated = usePluginUpdated(refresh);
 
     const details = plugin
         ? [
@@ -28,16 +32,16 @@ export const AdminPluginDetailsPage = () => {
                 value: t(`adminPlugins.statuses.${plugin.status}`),
             },
             {
-                label: "Source repository",
+                label: t('adminPlugins.catalogUpdates.source'),
                 value: plugin.sourceRepository ?? "—",
             },
             {
-                label: "Installed at",
-                value: new Date(plugin.installedAt).toLocaleString(),
+                label: t('adminPlugins.catalogUpdates.installedAt'),
+                value: new Date(plugin.installedAt).toLocaleString(i18n.resolvedLanguage ?? i18n.language),
             },
             {
-                label: "Updated at",
-                value: new Date(plugin.updatedAt).toLocaleString(),
+                label: t('adminPlugins.catalogUpdates.updatedAt'),
+                value: new Date(plugin.updatedAt).toLocaleString(i18n.resolvedLanguage ?? i18n.language),
             },
         ]
         : [];
@@ -71,6 +75,8 @@ export const AdminPluginDetailsPage = () => {
                 </button>
             </header>
 
+            {id === 'tyravex.support-center' && <SupportPluginCard onChanged={refresh} />}
+            {plugin && <PluginUpdateAction plugin={plugin} onUpdated={updated} />}
             {loading && (
                 <p role="status" className="text-text-secondary">
                     {t("adminPlugins.loading")}
@@ -84,12 +90,12 @@ export const AdminPluginDetailsPage = () => {
                 >
                     <p className="font-semibold">
                         {error === "not-found"
-                            ? "Plugin not found"
+                            ? t('adminPlugins.catalogUpdates.errors.PLUGIN_CATALOG_NOT_FOUND')
                             : t("adminPlugins.errorTitle")}
                     </p>
                     <p className="mt-2 text-sm text-text-secondary">
                         {error === "not-found"
-                            ? "The requested plugin does not exist."
+                            ? t('adminPlugins.catalogUpdates.errors.PLUGIN_CATALOG_NOT_FOUND')
                             : t("adminPlugins.errorDescription")}
                     </p>
                 </div>

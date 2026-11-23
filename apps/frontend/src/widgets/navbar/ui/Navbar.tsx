@@ -1,6 +1,8 @@
 import { Menu } from "lucide-react";
+import { BrandMark } from "@/shared/ui/BrandMark";
 import { useTranslation } from "react-i18next";
 import type { RefObject } from "react";
+import { useLocation } from "react-router-dom";
 
 import { NotificationsDropdown } from "./NotificationsDropdown";
 import { ProfileDropdown } from "./ProfileDropdown";
@@ -17,6 +19,16 @@ export const Navbar = ({
   mobileMenuTriggerRef,
 }: NavbarProps) => {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const title = pathname.startsWith("/profile")
+    ? "profile.title"
+    : pathname.startsWith("/settings")
+      ? "navigation.settings"
+      : pathname.startsWith("/admin")
+        ? "navigation.adminPanel"
+        : pathname.startsWith("/services/")
+          ? "navigation.services"
+          : "navigation.overview";
 
   return (
     <header className="sticky top-0 z-30 border-b border-border-subtle bg-surface/95 backdrop-blur-xl">
@@ -27,9 +39,7 @@ export const Navbar = ({
             ref={mobileMenuTriggerRef}
             type="button"
             onClick={onOpenMobileMenu}
-            aria-label={t("navigation.openMenu", {
-              defaultValue: "Open navigation menu",
-            })}
+            aria-label={t("Navbar.Navigation.openMenu")}
             aria-expanded={isMobileMenuOpen}
             aria-controls="mobile-sidebar"
             className="flex size-10 shrink-0 items-center justify-center rounded-xl text-text-primary transition-colors hover:bg-white/10 lg:hidden"
@@ -38,20 +48,19 @@ export const Navbar = ({
           </button>
 
           {/* Mobile branding */}
-          <span className="truncate text-base font-bold tracking-tight text-text-primary lg:hidden">
-            tyravex
-          </span>
+          <div className="flex min-w-0 items-center gap-2 lg:hidden">
+            <BrandMark decorative className="size-8" />
+            <span className="truncate text-base font-bold tracking-tight text-text-primary">
+              tyravex
+            </span>
+          </div>
 
           {/* Desktop page heading */}
           <div className="hidden lg:block">
             <p className="text-sm font-semibold text-text-primary">
-              {t("Navbar.Navigation.dashboard", {
-                defaultValue: "Dashboard",
-              })}
+              {t(title)}
             </p>
-            <p className="text-xs text-text-secondary">
-              Tyravex Panel
-            </p>
+            <p className="text-xs text-text-secondary">Tyravex Panel</p>
           </div>
         </div>
 

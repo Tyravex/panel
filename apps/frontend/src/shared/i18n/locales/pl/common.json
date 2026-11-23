@@ -30,6 +30,7 @@
     "saving": "Zapisywanie...",
     "search": "Szukaj",
     "success": "Sukces",
-    "yes": "Tak"
+    "yes": "Tak",
+    "copyright": "© {{year}} Tyravex. Wszelkie prawa zastrzeżone."
   }
 }

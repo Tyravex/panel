@@ -1,0 +1,64 @@
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+import type { EggManifest, MinecraftServiceConfiguration, SaveMinecraftConfiguration } from '@shared/types';
+import { PrismaService } from '@/prisma/prisma.service';
+import { MinecraftVersionsService } from './minecraft-versions.service';
+import { eggDigest } from '@/modules/eggs/catalog/egg-source';
+import { assertDomainAllocationChange } from '@/modules/domains/policy/domain-allocation-lock';
+import { assertPrimaryPortAvailable } from '@/modules/node-network/port-allocation.policy';
+import { minecraftPortOptions } from '@/modules/node-network/minecraft-port-options';
+
+@Injectable()
+export class ServiceMinecraftService {
+  constructor(private readonly prisma: PrismaService, private readonly versions: MinecraftVersionsService) {}
+  private async service(id: string, ownerId?: number) {
+    const service = await this.prisma.service.findFirst({ where: { id, ...(ownerId !== undefined ? { userId: ownerId } : {}) }, include: { egg: true, minecraftConfiguration: true, portAllocation: true } });
+    const catalog = (service?.egg?.manifest as unknown as EggManifest | undefined)?.catalog;
+    if (!service || catalog?.install.mode !== 'minecraft' || !catalog.minecraft) throw new NotFoundException('Minecraft service not found');
+    return { service, catalog };
+  }
+  async get(id: string, ownerId?: number): Promise<MinecraftServiceConfiguration> {
+    const { service, catalog } = await this.service(id, ownerId);
+    const active = await this.prisma.job.count({ where: { serviceId: id, status: { in: ['PENDING', 'DISPATCHING', 'QUEUED', 'RUNNING'] } } });
+    return { serviceId: id, editable: service.installStatus === 'DRAFT' && !active, expectedUpdatedAt: service.updatedAt.toISOString(), versions: await this.versions.list(catalog.minecraft!.versions), portOptions: await minecraftPortOptions(this.prisma, service.nodeId, id, service.portAllocation?.hostPort),
+      configuration: service.minecraftConfiguration && service.portAllocation ? { version: service.minecraftConfiguration.version, javaMajor: service.minecraftConfiguration.javaMajor, hostPort: service.portAllocation.hostPort, eulaAcceptedAt: service.minecraftConfiguration.eulaAcceptedAt.toISOString() } : null };
+  }
+  async save(actorId: number, id: string, input: SaveMinecraftConfiguration, ownerId?: number) {
+    if (!input || Object.keys(input).some(key => !['expectedUpdatedAt', 'version', 'hostPort', 'eulaAccepted'].includes(key)) ||
+      typeof input.version !== 'string' || input.version.length > 100 || input.eulaAccepted !== true || !Number.isSafeInteger(input.hostPort) || input.hostPort < 1024 || input.hostPort > 65535 ||
+      typeof input.expectedUpdatedAt !== 'string' || Number.isNaN(Date.parse(input.expectedUpdatedAt))) throw new BadRequestException('Select a Minecraft version, a TCP port and accept the EULA');
+    const original = await this.service(id, ownerId);
+    const artifact = await this.versions.resolve(input.version, original.catalog.minecraft!.versions);
+    if (!original.catalog.versions.some(runtime => runtime.version === String(artifact.javaMajor))) throw new BadRequestException('Java runtime is not available in this Egg');
+    try {
+      await this.prisma.$transaction(async tx => {
+        await tx.$queryRaw`SELECT "id" FROM "Service" WHERE "id" = ${id} FOR UPDATE`;
+        const service = await tx.service.findUnique({ where: { id }, include: { egg: { include: { repository: true } } } });
+        if (!service || (ownerId !== undefined && service.userId !== ownerId)) throw new NotFoundException('Service not found');
+        if (service.installStatus !== 'DRAFT') throw new ConflictException('Minecraft configuration is locked after installation starts');
+        if (service.updatedAt.toISOString() !== input.expectedUpdatedAt || service.eggId !== original.service.eggId || eggDigest(service.egg?.manifest) !== eggDigest(original.service.egg?.manifest)) throw new ConflictException('Service changed; reload Minecraft configuration');
+        if (!service.nodeId || !service.egg) throw new ConflictException('Select a node and reload the Minecraft configuration');
+        await tx.$queryRaw`SELECT "id" FROM "EggRepository" WHERE "id" = ${service.egg.repositoryId} FOR SHARE`;
+        const egg = await tx.egg.findUnique({ where: { id: service.eggId! }, include: { repository: true } });
+        if (!egg || !egg.isEnabled || egg.repository.status !== 'ENABLED' || egg.repository.archivedAt) throw new ConflictException('Minecraft Egg is unavailable');
+        if (await tx.job.count({ where: { serviceId: id, status: { in: ['PENDING', 'DISPATCHING', 'QUEUED', 'RUNNING'] } } }) ||
+          await tx.serviceWorkspaceOperation.count({ where: { serviceId: id, status: { in: ['PREPARED', 'SENT', 'EXECUTING', 'UNKNOWN'] } } }) ||
+          await tx.serviceScheduleRun.count({ where: { serviceId: id, status: 'RUNNING' } })) throw new ConflictException('A service operation is active');
+        if ((service.memoryMb ?? 0) < 1024 || (service.diskMb ?? 0) < 1024) throw new BadRequestException('Minecraft requires at least 1024 MiB memory and disk');
+        const allocation = await tx.servicePortAllocation.findUnique({ where: { serviceId: id } });
+        if (allocation && (allocation.hostPort !== input.hostPort || allocation.nodeId !== service.nodeId)) await assertDomainAllocationChange(tx, id);
+        await assertPrimaryPortAvailable(tx, service.nodeId, id, input.hostPort);
+        await tx.servicePortAllocation.upsert({ where: { serviceId: id }, create: { serviceId: id, nodeId: service.nodeId, hostPort: input.hostPort, protocol: 'tcp' }, update: { nodeId: service.nodeId, hostPort: input.hostPort, protocol: 'tcp' } });
+        const configuration = { version: artifact.version, artifactUrl: artifact.url, artifactSha1: artifact.sha1, artifactBytes: artifact.bytes, javaMajor: artifact.javaMajor, eulaAcceptedAt: new Date(), eulaAcceptedById: actorId };
+        await tx.serviceMinecraftConfiguration.upsert({ where: { serviceId: id }, create: { serviceId: id, ...configuration }, update: configuration });
+        await tx.serviceEggConfiguration.upsert({ where: { serviceId: id }, create: { serviceId: id, sourceType: 'FILES', runtimeVersion: String(artifact.javaMajor) }, update: { sourceType: 'FILES', profileId: null, runtimeVersion: String(artifact.javaMajor), projectRepositoryUrl: null, projectRef: null, projectCommit: null, projectSubdirectory: null } });
+        await tx.service.update({ where: { id }, data: { dockerImage: original.catalog.versions.find(runtime => runtime.version === String(artifact.javaMajor))!.image } });
+        await tx.adminAuditLog.create({ data: { actorId, action: 'SERVICE_MINECRAFT_CONFIGURED', targetType: 'SERVICE', targetId: id, metadata: { version: artifact.version, javaMajor: artifact.javaMajor, hostPort: input.hostPort, eulaAccepted: true } } });
+      });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') throw new ConflictException('This TCP port is already allocated on the node');
+      throw error;
+    }
+    return this.get(id, ownerId);
+  }
+}

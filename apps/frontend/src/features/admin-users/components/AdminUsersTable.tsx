@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { Dispatch, FormEvent, SetStateAction } from 'react';
 import type { AdminUser, UsersResponse } from '@shared/types';
+import { Avatar } from '@/shared/ui/Avatar';
 
 type Props = {
   search: string;
@@ -132,12 +133,11 @@ export const AdminUsersTable = ({
                   >
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-3">
-                        <span
-                          aria-hidden="true"
-                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 font-semibold text-primary"
-                        >
-                          {user.username.slice(0, 1).toUpperCase()}
-                        </span>
+                        <Avatar
+                          src={user.avatar}
+                          name={user.username}
+                          className="size-10 border border-primary/20"
+                        />
 
                         <div className="min-w-0">
                           <button

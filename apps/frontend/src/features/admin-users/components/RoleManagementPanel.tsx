@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { useAuthStore } from '@/app/store/auth.store';
-import { toast } from 'sonner';
-import { api } from '@/shared/api/client';
-import { SurfaceCard } from '@/shared/ui/SurfaceCard';
-import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { useSupportTranslation } from "@/features/support-center/lib/useSupportTranslation";
+import { refreshCurrentUser } from "@/features/auth/model/refreshCurrentUser";
+import { useTranslation } from "react-i18next";
+import { useAuthStore } from "@/app/store/auth.store";
+import { toast } from "sonner";
+import { api } from "@/shared/api/client";
+import { SurfaceCard } from "@/shared/ui/SurfaceCard";
+import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
 
 type Permission = {
   id: string;
@@ -39,11 +42,7 @@ type Props = {
 };
 
 function getErrorMessage(error: unknown): string {
-  if (
-    typeof error === 'object' &&
-    error !== null &&
-    'response' in error
-  ) {
+  if (typeof error === "object" && error !== null && "response" in error) {
     const response = (
       error as {
         response?: {
@@ -56,46 +55,41 @@ function getErrorMessage(error: unknown): string {
 
     const message = response?.data?.message;
 
-    if (typeof message === 'string') {
+    if (typeof message === "string") {
       return message;
     }
 
     if (Array.isArray(message)) {
-      return message.join(', ');
+      return message.join(", ");
     }
   }
 
-  return error instanceof Error ? error.message : 'Request failed';
+  return error instanceof Error ? error.message : "Request failed";
 }
 
-export const RoleManagementPanel = ({
-  user,
-  onChanged,
-}: Props) => {
+export const RoleManagementPanel = ({ user, onChanged }: Props) => {
   const { t } = useTranslation();
+  const { t: supportT } = useSupportTranslation();
   const currentUser = useAuthStore((state) => state.user);
-  const canAssignRoles = !!currentUser?.permissions?.includes('role:assign');
+  const canAssignRoles = !!currentUser?.permissions?.includes("role:assign");
 
   const [roles, setRoles] = useState<Role[]>([]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyRole, setBusyRole] = useState<string | null>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
-  // Rola oczekująca na potwierdzenie usunięcia.
-  const [pendingRoleRemoval, setPendingRoleRemoval] =
-    useState<Role | null>(null);
+  // Keep a removal pending until the administrator confirms it.
+  const [pendingRoleRemoval, setPendingRoleRemoval] = useState<Role | null>(
+    null,
+  );
 
   const load = useCallback(
     async (signal?: AbortSignal) => {
-      const [rolesResponse, assignmentsResponse] =
-        await Promise.all([
-          api.get<Role[]>('/admin/rbac/roles', { signal }),
-          api.get<Assignment[]>(
-            `/admin/rbac/users/${user.id}/roles`,
-            { signal },
-          ),
-        ]);
+      const [rolesResponse, assignmentsResponse] = await Promise.all([
+        api.get<Role[]>("/admin/rbac/roles", { signal }),
+        api.get<Assignment[]>(`/admin/rbac/users/${user.id}/roles`, { signal }),
+      ]);
 
       if (!signal?.aborted) {
         setRoles(rolesResponse.data);
@@ -109,7 +103,7 @@ export const RoleManagementPanel = ({
     const controller = new AbortController();
 
     setLoading(true);
-    setError('');
+    setError("");
 
     load(controller.signal)
       .catch((reason: unknown) => {
@@ -130,12 +124,11 @@ export const RoleManagementPanel = ({
     if (!canAssignRoles || busyRole) return;
 
     setBusyRole(role.id);
-    setError('');
+    setError("");
 
     try {
       const path =
-        `/admin/rbac/users/${user.id}/roles/` +
-        encodeURIComponent(role.id);
+        `/admin/rbac/users/${user.id}/roles/` + encodeURIComponent(role.id);
 
       if (assigned) {
         await api.delete(path);
@@ -143,10 +136,11 @@ export const RoleManagementPanel = ({
         await api.post(path);
       }
 
-      // Pobieramy aktualny stan z backendu.
+      // Reload memberships after a successful mutation.
       await load();
+      if (currentUser?.id === user.id) await refreshCurrentUser();
 
-      // Zamykamy potwierdzenie dopiero po udanej operacji.
+      // Close the confirmation only after the operation succeeds.
       if (assigned) {
         setPendingRoleRemoval(null);
       }
@@ -154,11 +148,7 @@ export const RoleManagementPanel = ({
       onChanged();
 
       toast.success(
-        t(
-          assigned
-            ? 'adminUsers.roleRemoved'
-            : 'adminUsers.roleAssigned',
-        ),
+        t(assigned ? "adminUsers.roleRemoved" : "adminUsers.roleAssigned"),
       );
     } catch (reason: unknown) {
       setError(getErrorMessage(reason));
@@ -170,7 +160,7 @@ export const RoleManagementPanel = ({
   const requestRoleRemoval = (role: Role) => {
     if (!canAssignRoles || busyRole) return;
 
-    setError('');
+    setError("");
     setPendingRoleRemoval(role);
   };
 
@@ -180,17 +170,13 @@ export const RoleManagementPanel = ({
     }
   };
 
-  const assignedIds = new Set(
-    assignments.map((entry) => entry.role.id),
-  );
+  const assignedIds = new Set(assignments.map((entry) => entry.role.id));
 
   return (
     <SurfaceCard>
-
-
       {loading && (
         <p role="status" className="text-text-secondary">
-          {t('adminUsers.loadingRoles')}
+          {t("adminUsers.loadingRoles")}
         </p>
       )}
 
@@ -203,13 +189,11 @@ export const RoleManagementPanel = ({
         </p>
       )}
 
-
-
       {!loading && (
         <div className="space-y-3">
           {roles.length === 0 && (
             <p className="text-sm text-text-secondary">
-              {t('adminUsers.noRoles')}
+              {t("adminUsers.noRoles")}
             </p>
           )}
 
@@ -228,12 +212,12 @@ export const RoleManagementPanel = ({
 
                     {assigned && (
                       <span className="rounded-full border border-violet-400/30 bg-violet-400/10 px-2 py-0.5 text-xs text-violet-200">
-                        {t('adminUsers.assigned')}
+                        {t("adminUsers.assigned")}
                       </span>
                     )}
 
                     <span className="text-xs text-text-secondary">
-                      {t('adminUsers.roleUsersCount', {
+                      {t("adminUsers.roleUsersCount", {
                         count: role._count.users,
                       })}
                     </span>
@@ -242,7 +226,7 @@ export const RoleManagementPanel = ({
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     {role.permissions.length === 0 ? (
                       <span className="text-xs text-text-secondary">
-                        {t('adminUsers.noPermissions')}
+                        {t("adminUsers.noPermissions")}
                       </span>
                     ) : (
                       role.permissions.map((permission) => (
@@ -255,6 +239,33 @@ export const RoleManagementPanel = ({
                       ))
                     )}
                   </div>
+                  {role.name === "Support" &&
+                    !["support:read", "support:manage", "support:access"].every(
+                      (name) =>
+                        role.permissions.some(
+                          (permission) => permission.name === name,
+                        ),
+                    ) && (
+                      <p className="mt-3 text-xs text-amber-300">
+                        {supportT(
+                          ["support:read", "support:manage"].every((name) =>
+                            role.permissions.some(
+                              (permission) => permission.name === name,
+                            ),
+                          )
+                            ? "ticketRoleAccessOptional"
+                            : "ticketRoleMissing",
+                        )}{" "}
+                        {currentUser?.permissions.includes("role:manage") && (
+                          <Link
+                            className="underline"
+                            to={`/admin/roles/${encodeURIComponent(role.id)}/edit`}
+                          >
+                            {supportT("configureRole")}
+                          </Link>
+                        )}
+                      </p>
+                    )}
                 </div>
 
                 {canAssignRoles && (
@@ -270,15 +281,15 @@ export const RoleManagementPanel = ({
                     }}
                     className={
                       assigned
-                        ? 'rounded-xl border border-red-500/30 px-4 py-2 text-sm text-red-300 transition hover:bg-red-500/10 disabled:opacity-40'
-                        : 'rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-40'
+                        ? "rounded-xl border border-red-500/30 px-4 py-2 text-sm text-red-300 transition hover:bg-red-500/10 disabled:opacity-40"
+                        : "rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-40"
                     }
                   >
                     {busyRole === role.id
-                      ? t('adminUsers.saving')
+                      ? t("adminUsers.saving")
                       : assigned
-                        ? t('adminUsers.removeRole')
-                        : t('adminUsers.assignRole')}
+                        ? t("adminUsers.removeRole")
+                        : t("adminUsers.assignRole")}
                   </button>
                 )}
               </div>
@@ -286,7 +297,7 @@ export const RoleManagementPanel = ({
           })}
 
           <p className="text-xs text-text-secondary">
-            {t('adminUsers.rolesSecurityHint')}
+            {t("adminUsers.rolesSecurityHint")}
           </p>
         </div>
       )}
@@ -295,12 +306,12 @@ export const RoleManagementPanel = ({
         open={canAssignRoles && pendingRoleRemoval !== null}
         destructive
         busy={busyRole !== null}
-        title={t('adminUsers.removeRoleTitle')}
-        description={t('adminUsers.confirmRemoveRole', {
-          role: pendingRoleRemoval?.name ?? '',
+        title={t("adminUsers.removeRoleTitle")}
+        description={t("adminUsers.confirmRemoveRole", {
+          role: pendingRoleRemoval?.name ?? "",
           username: user.username,
         })}
-        confirmLabel={t('adminUsers.removeRole')}
+        confirmLabel={t("adminUsers.removeRole")}
         onCancel={cancelRoleRemoval}
         onConfirm={() => {
           if (canAssignRoles && pendingRoleRemoval) {

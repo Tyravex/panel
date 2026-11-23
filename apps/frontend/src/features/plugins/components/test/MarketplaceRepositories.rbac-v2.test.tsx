@@ -2,6 +2,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { MarketplaceRepositories } from '../MarketplaceRepositories';
+vi.mock('../MarketplaceRepositoryDetails', () => ({ MarketplaceRepositoryDetails: () => null }));
+
+vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
 const auth = vi.hoisted(() => ({ permissions: [] as string[] }));
 vi.mock('@/app/store/auth.store', () => ({
@@ -20,8 +23,8 @@ describe('Marketplace RBAC v2', () => {
     it('allows browsing without repository mutation controls', () => {
         auth.permissions = ['plugin:read', 'plugin:manage'];
         render(<MarketplaceRepositories />);
-        expect(screen.getByRole('button', { name: 'View plugins' })).toBeTruthy();
-        for (const name of ['Add repository', 'Rename', 'Disable', 'Delete']) {
+        expect(screen.getByRole('button', { name: 'adminPlugins.repositories.view' })).toBeTruthy();
+        for (const name of ['adminPlugins.repositories.add', 'adminPlugins.repositories.rename', 'adminPlugins.actions.disable', 'common.delete']) {
             expect(screen.queryByRole('button', { name })).toBeNull();
         }
     });
@@ -29,7 +32,7 @@ describe('Marketplace RBAC v2', () => {
     it('shows repository mutations with marketplace:manage', () => {
         auth.permissions = ['plugin:read', 'marketplace:manage'];
         render(<MarketplaceRepositories />);
-        for (const name of ['Add repository', 'Rename', 'Disable', 'Delete']) {
+        for (const name of ['adminPlugins.repositories.add', 'adminPlugins.repositories.rename', 'adminPlugins.actions.disable', 'common.delete']) {
             expect(screen.getByRole('button', { name })).toBeTruthy();
         }
     });

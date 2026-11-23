@@ -1,15 +1,16 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
+import { PluginRoleManagementService } from './plugin-roles/plugin-role-management.service';
 
 type RoleInput = { name?: string; permissionIds?: string[] };
 
 @Injectable()
 export class RbacService {
-    constructor(private readonly prisma: PrismaService) { }
+    constructor(private readonly prisma: PrismaService, @Optional() private readonly pluginRoles?: PluginRoleManagementService) { }
 
     async listPermissions() {
-        return this.prisma.permission.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' } });
+        return this.prisma.permission.findMany({ where: { name: { not: 'egg:approve' } }, select: { id: true, name: true }, orderBy: { name: 'asc' } });
     }
 
     private validateRoleInput(input: RoleInput) {
@@ -38,11 +39,11 @@ export class RbacService {
     async createRole(input: RoleInput, actorId?: number) {
         const { name, ids } = this.validateRoleInput(input);
         return this.unique(() => this.prisma.$transaction(async (tx) => {
-            const available = await tx.permission.findMany({ where: { id: { in: ids } }, select: { id: true } });
+            const available = await tx.permission.findMany({ where: { id: { in: ids }, name: { not: 'egg:approve' } }, select: { id: true } });
             if (available.length !== ids.length) throw new BadRequestException('Unknown permission ID');
             const role = await tx.role.create({
                 data: { name, permissions: { connect: ids.map((id) => ({ id })) } },
-                select: { id: true, name: true, permissions: { select: { id: true, name: true } } },
+                select: { id: true, name: true, permissions: { where: { name: { not: 'egg:approve' } }, select: { id: true, name: true } } },
             });
             if (actorId !== undefined) {
                 await tx.adminAuditLog.create({
@@ -64,7 +65,8 @@ export class RbacService {
             const role = await tx.role.findUnique({ where: { id: roleId }, select: { name: true } });
             if (!role) throw new NotFoundException('Role not found');
             if (role.name.toLowerCase() === 'owner') throw new BadRequestException('Cannot edit Owner role');
-            const available = await tx.permission.findMany({ where: { id: { in: ids } }, select: { id: true } });
+            if (name !== role.name) await this.pluginRoles?.assertMutable(tx, roleId, 'RENAME');
+            const available = await tx.permission.findMany({ where: { id: { in: ids }, name: { not: 'egg:approve' } }, select: { id: true } });
             if (available.length !== ids.length) throw new BadRequestException('Unknown permission ID');
             const defaultSettings = await tx.rbacSettings.findUnique({
                 where: { id: 1 },
@@ -77,7 +79,7 @@ export class RbacService {
             const updated = await tx.role.update({
                 where: { id: roleId },
                 data: { name, permissions: { set: ids.map((id) => ({ id })) } },
-                select: { id: true, name: true, permissions: { select: { id: true, name: true } } },
+                select: { id: true, name: true, permissions: { where: { name: { not: 'egg:approve' } }, select: { id: true, name: true } } },
             });
             if (actorId !== undefined) {
                 await tx.adminAuditLog.create({
@@ -98,6 +100,7 @@ export class RbacService {
             const role = await tx.role.findUnique({ where: { id: roleId }, select: { name: true } });
             if (!role) throw new NotFoundException('Role not found');
             if (role.name.toLowerCase() === 'owner') throw new BadRequestException('Cannot delete Owner role');
+            await this.pluginRoles?.assertMutable(tx, roleId, 'DELETE');
             const defaultSettings = await tx.rbacSettings.findUnique({
                 where: { id: 1 },
                 select: { defaultRoleId: true },
@@ -121,20 +124,21 @@ export class RbacService {
     }
 
     async listRoles() {
-        return this.prisma.role.findMany({
+        const roles = await this.prisma.role.findMany({
             orderBy: { name: 'asc' },
-            select: { id: true, name: true, permissions: { select: { id: true, name: true } }, _count: { select: { users: true } } },
+            select: { id: true, name: true, permissions: { where: { name: { not: 'egg:approve' } }, select: { id: true, name: true } }, _count: { select: { users: true } } },
         });
+        return this.pluginRoles ? this.pluginRoles.decorate(roles) : roles;
     }
 
     async getRole(roleId: string) {
         if (!roleId?.trim()) throw new BadRequestException('Invalid role ID');
         const role = await this.prisma.role.findUnique({
             where: { id: roleId },
-            select: { id: true, name: true, permissions: { select: { id: true, name: true } }, _count: { select: { users: true } } },
+            select: { id: true, name: true, permissions: { where: { name: { not: 'egg:approve' } }, select: { id: true, name: true } }, _count: { select: { users: true } } },
         });
         if (!role) throw new NotFoundException('Role not found');
-        return role;
+        return this.pluginRoles ? (await this.pluginRoles.decorate([role]))[0] : role;
     }
 
     async listUserRoles(userId: number) {
@@ -143,7 +147,7 @@ export class RbacService {
         if (!user) throw new NotFoundException('User not found');
         return this.prisma.userRole.findMany({
             where: { userId },
-            select: { assignedAt: true, role: { select: { id: true, name: true, permissions: { select: { id: true, name: true } } } } },
+            select: { assignedAt: true, role: { select: { id: true, name: true, permissions: { where: { name: { not: 'egg:approve' } }, select: { id: true, name: true } } } } },
             orderBy: { assignedAt: 'asc' },
         });
     }

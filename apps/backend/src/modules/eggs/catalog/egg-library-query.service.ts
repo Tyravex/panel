@@ -24,20 +24,28 @@ export class EggLibraryQueryService {
       filters.push(system ?? { tagAssignments: { some: { tagId: options.tag, tag: visibleEggTagWhere(userId) } } });
     }
     const where: Prisma.EggWhereInput = { AND: filters };
-    const [total, rows] = await this.prisma.$transaction([
-      this.prisma.egg.count({ where }),
-      this.prisma.egg.findMany({ where, orderBy: [{ name: 'asc' }, { createdAt: 'desc' }], skip: (page - 1) * 20, take: 20,
-        include: { repository: { select: { id: true, name: true, isOfficial: true, archivedAt: true, latestVersions: true } },
-          tagAssignments: { where: { tag: visibleEggTagWhere(userId) }, include: { tag: true } }, _count: { select: { services: true } } } }),
-    ]);
-    const items = rows.map(({ manifest, repository, tagAssignments, _count, provenance: _provenance, ...egg }) => {
+    const { total, rows, families } = await this.prisma.$transaction(async tx => {
+      // Paginate identities rather than version records so a family never spans pages.
+      const groups = await tx.egg.groupBy({ by: ['repositoryId', 'key'], where, orderBy: [{ key: 'asc' }, { repositoryId: 'asc' }] });
+      const families = groups.slice((page - 1) * 20, page * 20);
+      const rows = families.length ? await tx.egg.findMany({ where: { OR: families.map(({ repositoryId, key }) => ({ repositoryId, key })) }, orderBy: { createdAt: 'desc' },
+        include: { repository: { select: { id: true, name: true, isOfficial: true, status: true, archivedAt: true, latestVersions: true } },
+          tagAssignments: { where: { tag: visibleEggTagWhere(userId) }, include: { tag: true } }, _count: { select: { services: true } } } }) : [];
+      return { total: groups.length, rows, families };
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
+    const items = families.flatMap(identity => {
+      const family = rows.filter(row => row.repositoryId === identity.repositoryId && row.key === identity.key);
+      if (!family.length) return [];
+      const latest = family.reduce((current, row) => newerEggVersion(row.version, current.version) ? row : current);
+      const { manifest, repository, tagAssignments: _assignments, _count: _count, provenance: _provenance, ...egg } = latest;
       const parsed = manifest as unknown as EggManifest;
       const versions = record(repository.latestVersions) ? repository.latestVersions : {};
       const candidate = typeof versions[egg.key] === 'string' ? versions[egg.key] as string : null;
       const { latestVersions: _cache, ...source } = repository;
-      return { ...egg, repository: source, category: parsed.category,
+      const tags = [...inferSystemEggTags(egg.key, egg.name, parsed), ...family.flatMap(row => row.tagAssignments.map(({ tag }) => ({ id: tag.id, name: tag.name, color: tag.color, ownerId: tag.ownerId, system: false })))];
+      return [{ ...egg, repository: source, category: parsed.category, versionCount: family.length,
         latestVersion: candidate && newerEggVersion(candidate, egg.version) ? candidate : null,
-        tags: [...inferSystemEggTags(egg.key, egg.name, parsed), ...tagAssignments.map(({ tag }) => ({ id: tag.id, name: tag.name, color: tag.color, ownerId: tag.ownerId, system: false }))], serviceCount: _count.services };
+        tags: [...new Map(tags.map(tag => [tag.id, tag])).values()], serviceCount: family.reduce((sum, row) => sum + row._count.services, 0) }];
     });
     const totalPages = Math.ceil(total / 20);
     return { items, pagination: { page, total, totalPages, hasNextPage: page < totalPages, hasPreviousPage: page > 1 && totalPages > 0 } };

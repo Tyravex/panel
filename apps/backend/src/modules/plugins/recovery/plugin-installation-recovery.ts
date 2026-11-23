@@ -87,7 +87,7 @@ export const inspectIncompletePluginInstallations =
         const reservations =
             await prisma.plugin.findMany({
                 where: {
-                    type: 'LANGUAGE',
+                    type: { in: ['LANGUAGE', 'THEME'] },
                     status: {
                         in: ['INSTALLING', 'FAILED'],
                     },

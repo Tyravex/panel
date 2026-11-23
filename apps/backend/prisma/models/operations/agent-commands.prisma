@@ -1,0 +1,56 @@
+// Persistent state of a command sent to an Agent.
+// UNKNOWN means execution may have occurred but the result is unconfirmed.
+enum AgentCommandStatus {
+  PREPARED
+  SENT
+  ACCEPTED
+  COMPLETED
+  FAILED
+  UNKNOWN
+}
+
+// =============================================================================
+// Persistent Agent commands
+// =============================================================================
+
+// This record is the durable identity of an Agent operation.
+// Never treat a timeout or disconnect as proof that execution failed.
+// Persistent transport command record, not an execution guarantee.
+// Dispatch must use atomic state transitions and must not retry UNKNOWN blindly.
+model AgentCommand {
+  id String @id @default(cuid())
+
+  jobId String
+  job   Job    @relation(fields: [jobId], references: [id], onDelete: Restrict)
+
+  // Target and operation are captured when the command is prepared.
+  nodeId    String
+  serviceId String
+  operation String
+
+  // PREPARED is not sent; SENT/ACCEPTED may already be executing remotely.
+  status AgentCommandStatus @default(PREPARED)
+
+  // Connection metadata, not the authentication token.
+  sessionId String?
+
+  // Timestamps document observed transitions, not remote execution certainty.
+  preparedAt DateTime  @default(now())
+  sentAt     DateTime?
+  acceptedAt DateTime?
+  finishedAt DateTime?
+
+  // Sanitized diagnostic information only.
+  errorCode    String?
+  // Only sanitized errors may be exposed to users or persisted.
+  errorMessage String? @db.Text
+
+  // Example: install:<jobId>.
+  // This is a database uniqueness guard, not Agent-side idempotency.
+  // Prevents creating another command record for the same INSTALL job.
+  jobCommandKey String @unique
+
+  @@index([jobId, status])
+  @@index([nodeId, status])
+  @@index([status, preparedAt])
+}

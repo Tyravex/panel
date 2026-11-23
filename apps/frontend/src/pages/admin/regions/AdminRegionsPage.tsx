@@ -332,7 +332,7 @@ export const AdminRegionsPage = () => {
                     setForm((current) => ({ ...current, name: event.target.value }))
                   }
                   disabled={busy}
-                  placeholder="Europa"
+                  placeholder={t("adminRegions.namePlaceholder")}
                   className="w-full rounded-xl border border-border-subtle bg-transparent px-4 py-3"
                 />
               </label>

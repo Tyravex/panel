@@ -1,0 +1,59 @@
+model ServiceSchedule {
+  id                String               @id @default(cuid())
+  serviceId         String
+  service           Service              @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  ownerId           Int
+  owner             User                 @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name              String               @db.VarChar(100)
+  action            String
+  cadence           String
+  timezone          String
+  at                DateTime?
+  time              String?
+  days              Int[]
+  stopForBackup     Boolean              @default(false)
+  resumeAfterBackup Boolean              @default(false)
+  enabled           Boolean              @default(true)
+  version           Int                  @default(1)
+  nextRunAt         DateTime?
+  deletedAt         DateTime?
+  runs              ServiceScheduleRun[]
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+
+  @@index([enabled, nextRunAt])
+  @@index([serviceId])
+}
+
+model ServiceScheduleRun {
+  id                String          @id @default(cuid())
+  scheduleId        String
+  schedule          ServiceSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+  serviceId         String
+  service           Service         @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  ownerId           Int
+  owner             User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  nodeId            String?
+  occurrence        String
+  scheduledAt       DateTime
+  action            String
+  stopForBackup     Boolean
+  resumeAfterBackup Boolean
+  status            String
+  phase             String          @default("CLAIMED")
+  workerId          String
+  expiresAt         DateTime
+  wasRunning        Boolean         @default(false)
+  jobId             String?
+  job               Job?            @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  backupId          String?
+  errorCode         String?
+  finishedAt        DateTime?
+  createdAt         DateTime        @default(now())
+
+  @@unique([scheduleId, occurrence])
+  @@index([serviceId, status])
+  @@index([status, expiresAt])
+  @@index([serviceId, createdAt, id])
+  @@index([jobId])
+}

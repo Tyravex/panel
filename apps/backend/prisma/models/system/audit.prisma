@@ -1,0 +1,26 @@
+// =============================================================================
+// Administrative audit trail
+// =============================================================================
+
+// Administrative action history. Never include credentials in metadata.
+model AdminAuditLog {
+  id String @id @default(cuid())
+
+  // Nullable actor preserves history if an account is removed.
+  actorId Int?
+  actor   User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  action     String
+  targetType String
+  targetId   String
+
+  // Never store secrets in audit metadata.
+  metadata Json?
+
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+  @@index([targetType, targetId])
+}

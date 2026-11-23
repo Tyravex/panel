@@ -1,3 +1,4 @@
+import { permissionGroupLabel } from '../lib/permissionPresentation';
 import { useTranslation } from 'react-i18next';
 
 interface AdminRolesFiltersProps {
@@ -22,7 +23,7 @@ export const AdminRolesFilters = ({ query, module, modules, onQueryChange, onMod
       <select value={module} onChange={(event) => onModuleChange(event.target.value)}
         className="w-full rounded-xl border border-border-subtle bg-surface px-4 py-2.5 sm:min-w-48">
         <option value="all">{t('adminRoles.compare.allModules')}</option>
-        {modules.map((id) => <option key={id} value={id}>{t(`adminRoles.permissionGroups.${id}`)}</option>)}
+        {modules.map((id) => <option key={id} value={id}>{permissionGroupLabel(t, id)}</option>)}
       </select>
     </label>
     <button type="button" disabled={!query && module === 'all'}

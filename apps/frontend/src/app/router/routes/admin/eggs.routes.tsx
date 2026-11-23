@@ -9,9 +9,11 @@ import { AdminEggRepositoryCreatePage } from '@/pages/admin/eggs/AdminEggReposit
 import { AdminEggRepositoryDetailsPage } from '@/pages/admin/eggs/AdminEggRepositoryDetailsPage';
 import { AdminEggRepositoryEditPage } from '@/pages/admin/eggs/AdminEggRepositoryEditPage';
 import { AdminEggTagsPage } from '@/pages/admin/eggs/AdminEggTagsPage';
+import { AdminEggMarketplacePage } from '@/pages/admin/eggs/AdminEggMarketplacePage';
 
 export const eggsRoutes: RouteObject[] = [
   adminRoute('/admin/eggs', "egg:read", <AdminEggsPage />),
+  adminRoute('/admin/eggs/marketplace', ['egg:read', 'egg-repository:sync'], <AdminEggMarketplacePage />),
   adminRoute('/admin/eggs/import', ["egg:read", "egg:import"], <AdminEggImportPage />),
   adminRoute('/admin/eggs/tags', "egg:read", <AdminEggTagsPage />),
   adminRoute('/admin/eggs/:id', "egg:read", <AdminEggDetailsPage />),

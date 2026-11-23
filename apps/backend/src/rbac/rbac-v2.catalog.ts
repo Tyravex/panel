@@ -2,7 +2,7 @@
  * Backend compatibility exports for RBAC v2.
  *
  * The active permission catalog is maintained in @shared/types.
- * Legacy server permissions remain backend-only during migration.
+ * Retired server permissions are retained only for historical grant audits.
  */
 export {
   RBAC_V2_PERMISSION_GROUPS,

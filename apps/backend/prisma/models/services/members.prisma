@@ -1,0 +1,18 @@
+model ServiceMember {
+  id String @id @default(cuid())
+
+  serviceId String
+  userId    Int
+
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Explicit permission keys granted to this member.
+  permissions String[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([serviceId, userId])
+  @@index([userId])
+}

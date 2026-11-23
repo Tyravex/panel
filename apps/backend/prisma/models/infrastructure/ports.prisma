@@ -1,0 +1,44 @@
+// A node-scoped host port must not be allocated to multiple services.
+model ServicePortAllocation {
+  serviceId String   @id
+  service   Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  nodeId    String
+  node      Node     @relation(fields: [nodeId], references: [id], onDelete: Restrict)
+  hostPort  Int
+  protocol  String   @default("tcp")
+  createdAt DateTime @default(now())
+
+  @@unique([nodeId, hostPort, protocol])
+}
+
+// Explicit pools constrain new reservations; existing primary allocations remain compatible.
+model NodePortPool {
+  id        String   @id @default(cuid())
+  nodeId    String
+  node      Node     @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+  startPort Int
+  endPort   Int
+  protocol  String
+  label     String   @default("")
+  isEnabled Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([nodeId, protocol])
+}
+
+// A reservation is not proof that the Agent has published a port.
+model NodePortReservation {
+  id        String   @id @default(cuid())
+  nodeId    String
+  node      Node     @relation(fields: [nodeId], references: [id], onDelete: Restrict)
+  serviceId String
+  service   Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  hostPort  Int
+  protocol  String
+  label     String   @default("")
+  createdAt DateTime @default(now())
+
+  @@unique([nodeId, hostPort, protocol])
+  @@index([serviceId])
+}

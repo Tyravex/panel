@@ -52,6 +52,12 @@ describe('Egg custom and approval HTTP security', () => {
     await app?.close();
   });
 
+  it('denies ordinary users custom creation and personal Egg administration', async () => {
+    await request(app.getHttpServer()).post('/eggs/custom').send({key:'example'}).expect(403);
+    await request(app.getHttpServer()).get('/eggs/mine').expect(403);
+    expect(eggsService.createCustomEgg).not.toHaveBeenCalled();
+  });
+
   it('denies anonymous custom submissions', async () => {
     authenticatedUser = null;
     await request(app.getHttpServer())
@@ -68,6 +74,7 @@ describe('Egg custom and approval HTTP security', () => {
   });
 
   it('uses the authenticated user ID instead of forged ownership metadata', async () => {
+    authenticatedUser = { id: 42, permissions: ['egg:import'] };
     const manifest = { key: 'example', ownerId: 999, sourceType: 'OFFICIAL', approvalStatus: 'APPROVED', isEnabled: true };
     eggsService.createCustomEgg.mockResolvedValue({ id: 'egg-1', ownerId: 42 });
 
@@ -80,6 +87,7 @@ describe('Egg custom and approval HTTP security', () => {
   });
 
   it('scopes the mine endpoint to the authenticated user', async () => {
+    authenticatedUser = { id: 42, permissions: ['egg:read'] };
     eggsService.listMyEggs.mockResolvedValue([{ id: 'owned-egg', ownerId: 42 }]);
     const response = await request(app.getHttpServer())
       .get('/eggs/mine')
@@ -90,66 +98,14 @@ describe('Egg custom and approval HTTP security', () => {
     expect(response.body).toEqual([{ id: 'owned-egg', ownerId: 42 }]);
   });
 
-  it('does not allow ordinary users to approve Eggs', async () => {
-    await request(app.getHttpServer())
-      .patch('/eggs/egg-1/approval')
-      .send({ status: 'APPROVED' })
-      .expect(403);
-    expect(eggsService.setEggApproval).not.toHaveBeenCalled();
-  });
-
-  it('requires the management permission independently of role name', async () => {
-    authenticatedUser = { id: 42, roles: ['Owner'], permissions: [] };
-    await request(app.getHttpServer())
-      .patch('/eggs/egg-1/approval')
-      .send({ status: 'APPROVED' })
-      .expect(403);
-
-    expect(eggsService.setEggApproval).not.toHaveBeenCalled();
-
-    authenticatedUser = {
-      id: 42,
-      roles: ['Administrator'],
-      permissions: ['egg:approve'],
-    };
-    eggsService.setEggApproval.mockResolvedValue({
-      id: 'egg-1',
-      approvalStatus: 'APPROVED',
-    });
-
-    await request(app.getHttpServer())
-      .patch('/eggs/egg-1/approval')
-      .send({ status: 'APPROVED' })
-      .expect(200);
-
-    expect(eggsService.setEggApproval).toHaveBeenCalledTimes(1);
-    expect(eggsService.setEggApproval).toHaveBeenCalledWith(
-      42,
-      'egg-1',
-      'APPROVED',
-    );
-  });
-
-  it('allows an administrator to submit a valid approval decision', async () => {
-    authenticatedUser = { id: 7, roles: ['Owner'], permissions: ['egg:approve'] };
-    eggsService.setEggApproval.mockResolvedValue({ id: 'egg-1', approvalStatus: 'APPROVED' });
-    await request(app.getHttpServer())
-      .patch('/eggs/egg-1/approval')
-      .send({ status: 'APPROVED' })
-      .expect(200);
-    expect(eggsService.setEggApproval).toHaveBeenCalledWith(7, 'egg-1', 'APPROVED');
-  });
-
-  it('rejects an invalid approval status before calling the service', async () => {
-    authenticatedUser = { id: 7, roles: ['Owner'], permissions: ['egg:approve'] };
-    await request(app.getHttpServer())
-      .patch('/eggs/egg-1/approval')
-      .send({ status: 'PENDING' })
-      .expect(400);
+  it('removes the obsolete approval endpoint even for administrators', async () => {
+    authenticatedUser = { id: 7, permissions: ['egg:manage', 'egg:approve'] };
+    await request(app.getHttpServer()).patch('/eggs/egg-1/approval').send({ status: 'APPROVED' }).expect(404);
     expect(eggsService.setEggApproval).not.toHaveBeenCalled();
   });
 
   it('propagates manifest validation errors as HTTP 400', async () => {
+    authenticatedUser = { id: 42, permissions: ['egg:import'] };
     eggsService.createCustomEgg.mockRejectedValue(new BadRequestException('Invalid Egg manifest'));
     await request(app.getHttpServer())
       .post('/eggs/custom')
@@ -158,6 +114,7 @@ describe('Egg custom and approval HTTP security', () => {
   });
 
   it('resolves the static mine route independently from dynamic Egg routes', async () => {
+    authenticatedUser = { id: 42, permissions: ['egg:read'] };
     eggsService.listMyEggs.mockResolvedValue([]);
     await request(app.getHttpServer()).get('/eggs/mine').expect(200);
     expect(eggsService.listMyEggs).toHaveBeenCalledTimes(1);

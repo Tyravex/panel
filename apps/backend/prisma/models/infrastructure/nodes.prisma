@@ -1,0 +1,45 @@
+// =============================================================================
+// Infrastructure and nodes
+// =============================================================================
+
+// Administrative or observed state; not proof of an active WebSocket session.
+enum NodeStatus {
+  OFFLINE
+  ONLINE
+  MAINTENANCE
+}
+
+// Physical or virtual host authenticated independently by the Agent.
+model Node {
+  id             String     @id @default(cuid())
+  name           String
+  connectionHost String?
+  status         NodeStatus @default(OFFLINE)
+
+  // Service allocation methods allowed for this node.
+  manualAllocationEnabled    Boolean @default(true)
+  automaticAllocationEnabled Boolean @default(false)
+
+  // Store only a token hash; plaintext Agent tokens must not enter the database.
+  tokenHash String @unique
+
+  lastSeenAt DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  regionId String?
+  region   Region? @relation(fields: [regionId], references: [id], onDelete: Restrict)
+
+  locationId String?
+  location   Location? @relation(fields: [locationId], references: [id], onDelete: Restrict)
+
+  services               Service[]
+  servicePortAllocations ServicePortAllocation[]
+  portPools              NodePortPool[]
+  portReservations       NodePortReservation[]
+  domainEndpoint         NodeDomainEndpoint?
+
+  @@index([status])
+  @@index([regionId])
+  @@index([locationId])
+}

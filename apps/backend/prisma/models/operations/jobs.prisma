@@ -1,0 +1,62 @@
+// =============================================================================
+// Background jobs
+// =============================================================================
+
+// Job operations are queued work requests, not direct Agent instructions.
+enum JobType {
+  START
+  STOP
+  INSTALL
+  BACKUP
+  RESTART
+  REINSTALL
+}
+
+// Job status is distinct from AgentCommandStatus and ServiceInstallStatus.
+enum JobStatus {
+  PENDING
+  DISPATCHING
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+// Durable user-requested operation. INSTALL uses an immutable configuration snapshot.
+model Job {
+  scheduleRuns ServiceScheduleRun[]
+  id           String               @id @default(cuid())
+  type         JobType
+  status       JobStatus            @default(PENDING)
+  progress     Int                  @default(0)
+
+  // Immutable installation configuration captured when the job is created.
+  // Secret values must never be stored in this field.
+  installConfig Json?
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  // Canonical relation for new hosting jobs.
+  serviceId String?
+  service   Service? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+
+  // Commands issued to an Agent for this job.
+  agentCommands AgentCommand[]
+
+  // Legacy queue dispatch metadata; not proof that an Agent executed work.
+  queueJobId        String?   @unique
+  dispatchClaimedAt DateTime?
+
+  // Only sanitized errors may be exposed to users or persisted.
+  errorMessage String? @db.Text
+
+  createdAt  DateTime  @default(now())
+  startedAt  DateTime?
+  finishedAt DateTime?
+
+  @@index([userId, createdAt])
+  @@index([serviceId, createdAt])
+  @@index([status, createdAt, id])
+}

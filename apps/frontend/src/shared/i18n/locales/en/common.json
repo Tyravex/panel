@@ -30,6 +30,7 @@
     "saving": "Saving...",
     "search": "Search",
     "success": "Changes saved successfully.",
-    "yes": "Yes"
+    "yes": "Yes",
+    "copyright": "© {{year}} Tyravex. All rights reserved."
   }
 }

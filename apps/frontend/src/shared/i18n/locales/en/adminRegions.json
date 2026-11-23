@@ -29,6 +29,7 @@
     "deleted": "Region deleted successfully.",
     "deleteBlocked": "Cannot delete a region with assigned locations or nodes.",
     "confirmDelete": "Are you sure you want to delete region “{{name}}”?",
-    "unexpectedError": "Unable to complete the region operation."
+    "unexpectedError": "Unable to complete the region operation.",
+    "namePlaceholder": "Europe"
   }
 }

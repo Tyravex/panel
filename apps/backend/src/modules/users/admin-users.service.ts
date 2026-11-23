@@ -10,7 +10,7 @@ const safeUserSelect = {
   avatar: true, language: true,
   isActive: true, createdAt: true, updatedAt: true,
   roles: { select: { assignedAt: true, role: { select: { id: true, name: true } } } },
-  _count: { select: { servers: true, services: true } },
+  _count: { select: { services: true } },
 } as const;
 
 const usernamePattern = /^[A-Za-z0-9_-]{3,32}$/;

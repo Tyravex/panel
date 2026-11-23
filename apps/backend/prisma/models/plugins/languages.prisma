@@ -1,0 +1,22 @@
+// =============================================================================
+// Language plugins
+// =============================================================================
+
+// Available UI language, optionally provided by an installed plugin.
+model Language {
+  code String @id @db.VarChar(35)
+  name String
+
+  pluginId String? @unique
+  plugin   Plugin? @relation(fields: [pluginId], references: [id], onDelete: Restrict)
+
+  // Fallback language must remain available when plugins are disabled.
+  isBuiltIn  Boolean @default(false)
+  isEnabled  Boolean @default(false)
+  isFallback Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isEnabled])
+}

@@ -2,13 +2,16 @@ import { BadRequestException } from '@nestjs/common';
 import type { EggManifest, EggCatalogOptions } from '@shared/types';
 import { fields, record, text, validateCatalogOptions, startupCommand } from './egg-catalog-options';
 import { validateEggManifest } from '../egg-manifest.validator';
+import { adaptMinecraftEgg } from './minecraft-egg.adapter';
+import { adaptValheimEgg } from './valheim-egg.adapter';
 
 /** Validate the repository format without discarding installer or profile semantics. */
 export function adaptRepositoryEgg(raw: unknown): EggManifest {
+  if (record(raw) && raw.schemaVersion === 2) { const manifest = record(raw.provisioning) && raw.provisioning.kind === 'steamcmd' ? adaptValheimEgg(raw) : adaptMinecraftEgg(raw); validateEggManifest(manifest); return manifest; }
   if (record(raw) && raw.format === 'tyravex-egg') {
     validateEggManifest(raw); return raw as unknown as EggManifest;
   }
-  fields(raw, ['schemaVersion', 'id', 'name', 'description', 'version', 'category', 'runtime', 'install', 'startup', 'defaultProfile', 'profiles', 'variables']);
+  fields(raw, ['schemaVersion', 'id', 'name', 'description', 'version', 'category', 'runtime', 'install', 'startup', 'defaultProfile', 'profiles', 'variables', 'artwork']);
   if (raw.schemaVersion !== 1 || !text(raw.id, 100) || !/^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)+$/.test(raw.id) || !text(raw.name, 100) || typeof raw.description !== 'string' || raw.description.length > 500 || !text(raw.version, 50) || !/^\d+\.\d+\.\d+$/.test(raw.version)) throw new BadRequestException('Invalid repository Egg identity or schema version');
   fields(raw.runtime, ['type', 'image', 'workingDirectory', 'defaultVersion', 'versions']);
   if (raw.runtime.type !== 'docker' || !text(raw.runtime.image)) throw new BadRequestException('Unsupported Egg runtime');
@@ -34,6 +37,7 @@ export function adaptRepositoryEgg(raw: unknown): EggManifest {
   const manifest: EggManifest = { format: 'tyravex-egg', formatVersion: 1, id: raw.id, name: raw.name, description: raw.description, version: raw.version,
     category, runtime: { image: raw.runtime.image, startup: startupCommand(catalog.startup) },
     // Repository v1 has no resource defaults; these are editable panel suggestions.
-    resources: { memoryMb: 512, cpuPercent: 100, diskMb: 1024 }, variables, catalog: catalog as EggCatalogOptions };
+    resources: { memoryMb: 512, cpuPercent: 100, diskMb: 1024 }, variables, catalog: catalog as EggCatalogOptions,
+    ...(raw.artwork !== undefined ? { artwork: raw.artwork as EggManifest['artwork'] } : {}) };
   validateEggManifest(manifest); return manifest;
 }

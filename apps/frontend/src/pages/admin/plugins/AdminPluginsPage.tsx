@@ -14,6 +14,9 @@ import { PluginsTable } from '@/features/plugins/components/PluginsTable';
 import { usePlugins } from '@/features/plugins/hooks/usePlugins';
 import { useUser } from '@/shared/store/user';
 import { useAuthStore } from '@/app/store/auth.store';
+import { PluginCatalogCheck, PluginCatalogSummary } from '@/features/plugins/updates/catalog/PluginCatalogCheck';
+import { usePluginUpdated } from '@/features/plugins/updates/usePluginUpdated';
+import { SupportPluginCard } from '@/features/support-center/components/SupportPluginCard';
 
 export const AdminPluginsPage = () => {
     const { t } = useTranslation();
@@ -45,6 +48,7 @@ export const AdminPluginsPage = () => {
         error,
         refresh,
     } = usePlugins();
+    const handlePluginUpdated = usePluginUpdated(refresh);
 
     const handlePluginChanged = () => {
         void refresh();
@@ -138,6 +142,7 @@ export const AdminPluginsPage = () => {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                    <PluginCatalogCheck automatic />
                     <button
                         type="button"
                         onClick={refresh}
@@ -184,7 +189,9 @@ export const AdminPluginsPage = () => {
                 ))}
             </section>
 
+            <SupportPluginCard onChanged={handlePluginChanged} />
             <section className="space-y-5">
+                <PluginCatalogSummary />
                 <PluginCategoryTabs
                     activeCategory={category}
                     onCategoryChange={setCategory}
@@ -210,6 +217,7 @@ export const AdminPluginsPage = () => {
                         loading={loading}
                         onToggle={setTogglePlugin}
                         onUninstall={setUninstallPlugin}
+                        onUpdated={handlePluginUpdated}
                     />
                 )}
             </section>

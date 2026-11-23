@@ -1,88 +1,35 @@
-import { useState, useEffect, useRef } from "react";
-import { Bell } from "lucide-react";
-import { useNotificationStore } from "@/features/notifications/model/notifications.store";
-import { useNotifications } from "@/features/notifications/hooks/useNotifications";
-import { motion, AnimatePresence } from "framer-motion";
-import { useTranslation } from "react-i18next";
+import { useEffect, useId, useRef, useState } from 'react';
+import { Bell } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useAuthStore } from '@/app/store/auth.store';
+import { useNotifications } from '@/features/notifications/hooks/useNotifications';
+import { NotificationsPanel } from '@/features/notifications/components/NotificationsPanel';
 
 export const NotificationsDropdown = () => {
-  const { notifications } = useNotificationStore();
-  const { markAsReadHandler } = useNotifications();
-  const [isOpen, setIsOpen] = useState(false);
-
-  const ref = useRef<HTMLDivElement>(null);
-  const { t } = useTranslation();
-
-  const unreadCount = notifications.filter((n) => !n.read).length;
-
-  const formatDate = (date: string | number) => {
-    const d = typeof date === 'number' ? new Date(date) : new Date(Date.parse(date));
-    return isNaN(d.getTime()) ? '-' : d.toLocaleString();
-  };
-
+  const state = useNotifications(); const { t } = useTranslation();
+  const [isOpen, setIsOpen] = useState(false); const root = useRef<HTMLDivElement>(null); const trigger = useRef<HTMLButtonElement>(null);
+  const panelId = useId(); const headingId = useId(); const userId = useAuthStore((value) => value.user?.id);
+  const unread = state.notifications.filter((item) => !item.read).length;
+  useEffect(() => { setIsOpen(false); }, [userId]);
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) {
-        setIsOpen(false);
-      }
+    if (!isOpen) return;
+    root.current?.querySelector<HTMLButtonElement>('[data-notification-close]')?.focus();
+    const outside = (event: PointerEvent | FocusEvent) => {
+      if (root.current && !root.current.contains(event.target as Node)) setIsOpen(false);
     };
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsOpen(false);
-    };
-
-    document.addEventListener("click", handleClickOutside);
-    document.addEventListener("keydown", handleEsc);
-
-    return () => {
-      document.removeEventListener("click", handleClickOutside);
-      document.removeEventListener("keydown", handleEsc);
-    };
-  }, []);
-
-  return (
-    <div ref={ref} className="relative">
-      <button
-        onClick={() => setIsOpen((prev) => !prev)}
-        className="relative p-1 rounded-full hover:bg-gray-700 transition"
-      >
-        <Bell className="w-6 h-6 text-gray-300" />
-        {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full px-1.5">
-            {unreadCount}
-          </span>
-        )}
-      </button>
-
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -8, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.95 }}
-            transition={{ duration: 0.15 }}
-            className="absolute right-0 mt-2 w-80 bg-gray-800 text-gray-200 shadow-lg rounded-xl border border-gray-700 z-50 flex flex-col"
-          >
-            {notifications.length === 0 && (
-              <div className="p-3 text-gray-400 text-sm">
-                {t("Navbar.Notifications.noNotifications")}
-              </div>
-            )}
-            {notifications.map((n) => (
-              <div
-                key={`${n.id}-${n.createdAt}`}
-                onClick={() => markAsReadHandler(n.id)}
-                className={`p-3 cursor-pointer border-b border-gray-700 last:border-b-0 hover:bg-gray-700 transition ${!n.read ? "bg-gray-700 font-medium" : ""
-                  }`}
-              >
-                <p className="text-gray-200">{n.content}</p>
-                <p className="text-xs text-gray-400">
-                  {formatDate(n.createdAt)}
-                </p>
-              </div>
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') { setIsOpen(false); trigger.current?.focus(); } };
+    document.addEventListener('pointerdown', outside); document.addEventListener('focusin', outside); document.addEventListener('keydown', escape);
+    return () => { document.removeEventListener('pointerdown', outside); document.removeEventListener('focusin', outside); document.removeEventListener('keydown', escape); };
+  }, [isOpen]);
+  const close = () => { setIsOpen(false); trigger.current?.focus(); };
+  return <div ref={root} className="relative">
+    <button ref={trigger} type="button" aria-label={t('Navbar.Notifications.trigger', { count: unread })} aria-expanded={isOpen} aria-controls={panelId} aria-haspopup="dialog"
+      onClick={() => { if (!isOpen) void state.refresh(); setIsOpen(!isOpen); }} className={`relative flex size-10 items-center justify-center rounded-xl border transition-colors focus-visible:outline focus-visible:outline-primary ${isOpen ? 'border-primary/25 bg-primary/10 text-primary' : 'border-transparent text-text-secondary hover:bg-white/5 hover:text-text-primary'}`}>
+      <Bell size={21} aria-hidden="true" />
+      {unread > 0 && <span aria-hidden="true" className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full border-2 border-surface bg-rose-500 px-1 text-[9px] font-bold leading-none text-white">{unread > 99 ? '99+' : unread}</span>}
+    </button>
+    {isOpen && <div id={panelId} role="dialog" aria-labelledby={headingId} className="fixed inset-x-3 top-20 z-50 flex max-h-[calc(100dvh-112px)] flex-col overflow-hidden rounded-2xl border border-border-subtle bg-surface shadow-2xl shadow-black/40 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-3 sm:w-[440px]">
+      <NotificationsPanel state={state} headingId={headingId} onClose={close} />
+    </div>}
+  </div>;
 };

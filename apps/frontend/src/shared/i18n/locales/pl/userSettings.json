@@ -1,0 +1,13 @@
+{
+  "userSettings": {
+    "title": "Ustawienia użytkownika",
+    "description": "Preferencje panelu, powiadomienia i automatyczne wylogowanie. Dane konta i hasło zmienisz w profilu.",
+    "navigation": "Sekcje ustawień użytkownika",
+    "tabs": {
+      "notifications": "Powiadomienia",
+      "appearance": "Wygląd",
+      "session": "Sesja",
+      "egg-tags": "Tagi Eggs"
+    }
+  }
+}

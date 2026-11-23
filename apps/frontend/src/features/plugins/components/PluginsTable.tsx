@@ -15,8 +15,11 @@ import type {
 } from '../api/pluginsApi';
 import { PluginActionsMenu } from './PluginActionsMenu';
 import { PluginStatusBadge } from './PluginStatusBadge';
+import { PluginUpdateAction } from '../updates/PluginUpdateAction';
+import { PluginCatalogBadge } from '../updates/catalog/PluginCatalogCheck';
 
 interface PluginsTableProps {
+    onUpdated?: () => void;
     plugins: PluginRecord[];
     loading: boolean;
     actionsDisabled?: boolean;
@@ -39,6 +42,7 @@ export const PluginsTable = ({
     actionsDisabled = false,
     onToggle,
     onUninstall,
+    onUpdated,
 }: PluginsTableProps) => {
     const { t } = useTranslation();
 
@@ -136,6 +140,7 @@ export const PluginsTable = ({
                                 </span>
 
                                 <span>v{plugin.version}</span>
+                                <PluginCatalogBadge id={plugin.id} version={plugin.version} />
                             </div>
                         </div>
 
@@ -144,6 +149,8 @@ export const PluginsTable = ({
                                 status={plugin.status}
                             />
                         </div>
+
+                        <PluginUpdateAction plugin={plugin} onUpdated={onUpdated} />
 
                         <div className="ml-1 shrink-0 border-l border-white/10 pl-2">
                             <PluginActionsMenu

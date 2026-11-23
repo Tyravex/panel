@@ -1,5 +1,14 @@
 {
   "adminPlugins": {
+    "update": {
+      "action": "Aktualizuj",
+      "title": "Aktualizacja pluginu",
+      "help": "Wybierz ZIP nowszej wersji tego samego pluginu (maks. 20 MiB). Najpierw sprawdzimy pakiet i pokażemy zmianę wersji. Poprzednie pliki zostają zachowane; nieudana aktualizacja pozostawia dotychczasową wersję. Ustawienia dostępności motywów i języka zostają zachowane. Aktualizacja ZIP nie potwierdza pochodzenia z repozytorium.",
+      "package": "Pakiet aktualizacji ZIP",
+      "invalidFile": "Wybierz niepusty plik ZIP o rozmiarze do 20 MiB.",
+      "confirm": "Zainstaluj aktualizację",
+      "success": "Zaktualizowano do wersji {{version}}."
+    },
     "title": "Pluginy",
     "description": "Zarządzaj rozszerzeniami zarejestrowanymi w Tyravex.",
     "refresh": "Odśwież",
@@ -48,7 +57,7 @@
     "install": {
       "cancel": "Anuluj",
       "close": "Zamknij",
-      "description": "Prześlij zgodną paczkę ZIP z pluginem językowym Tyravex.",
+      "description": "Wgraj paczkę ZIP pluginu językowego lub motywu Tyravex.",
       "errors": {
         "conflict": "Plugin jest już zainstalowany.",
         "empty": "Paczka ZIP jest pusta.",
@@ -114,6 +123,66 @@
     "updates": {
       "available": "Dostępna aktualizacja",
       "failed": "Aktualizacja nieudana"
+    },
+    "repositories": {
+      "add": "Dodaj repozytorium",
+      "addHelp": "Dodaj katalog pluginów społeczności, podając publiczny adres HTTPS.",
+      "name": "Nazwa repozytorium",
+      "url": "Adres URL katalogu",
+      "title": "Repozytoria",
+      "help": "Zarządzaj oficjalnymi źródłami pluginów i repozytoriami społeczności.",
+      "loadError": "Nie udało się pobrać repozytoriów.",
+      "loading": "Ładowanie repozytoriów…",
+      "empty": "Brak dostępnych repozytoriów.",
+      "official": "Oficjalne",
+      "view": "Zobacz pluginy",
+      "rename": "Zmień nazwę",
+      "deleteTitle": "Usunąć repozytorium?",
+      "delete": "Usuń repozytorium",
+      "back": "Wróć do repozytoriów",
+      "refreshPlugins": "Odśwież pluginy",
+      "pluginsTitle": "Pluginy repozytorium",
+      "pluginsHelp": "Pluginy opublikowane w tym repozytorium.",
+      "pluginsLoading": "Ładowanie pluginów…",
+      "pluginsError": "Nie udało się pobrać pluginów repozytorium.",
+      "pluginsEmpty": "W tym repozytorium nie znaleziono pluginów.",
+      "namePlaceholder": "Pluginy społeczności",
+      "newName": "Nowa nazwa repozytorium",
+      "cancelRename": "Anuluj zmianę nazwy",
+      "deleteDescription": "Usunąć repozytorium „{{name}}”? Zainstalowane pluginy pozostaną bez zmian.",
+      "pageTitle": "Marketplace",
+      "pageHelp": "Zarządzaj repozytoriami pluginów Tyravex."
+    },
+    "catalogUpdates": {
+      "check": "Sprawdź aktualizacje",
+      "installedAt": "Zainstalowano",
+      "updatedAt": "Zaktualizowano",
+      "title": "Aktualizacja z repozytorium",
+      "help": "Wybierz źródło, pobierz i zweryfikuj pakiet, a następnie potwierdź zmianę wersji. Samo sprawdzenie nie instaluje aktualizacji.",
+      "source": "Źródło repozytorium",
+      "community": "Społeczność",
+      "communityHelp": "Pakiet pochodzi z repozytorium społeczności. Przed aktualizacją upewnij się, że ufasz temu źródłu.",
+      "preview": "Pobierz i sprawdź",
+      "confirm": "Potwierdź aktualizację z repozytorium",
+      "manual": "Aktualizacja z pliku ZIP",
+      "versionChange": "v{{from}} → v{{to}}",
+      "checksum": "SHA-256: {{sha256}}",
+      "noUpdates": "Nie znaleziono nowszych zgodnych wersji w aktywnych repozytoriach.",
+      "found": "Pluginy z aktualizacjami: {{count}}",
+      "checkFailed": "Nie udało się sprawdzić aktualizacji. Spróbuj ponownie.",
+      "partialFailure": "Nie udało się sprawdzić części źródeł",
+      "failed": "Nie udało się zweryfikować lub zaktualizować pakietu. Sprawdź źródło i spróbuj ponownie.",
+      "errors": {
+        "PLUGIN_DOWNLOAD_BUSY": "Trwa pobieranie innych pakietów. Poczekaj i spróbuj ponownie.",
+        "PLUGIN_PACKAGE_DOWNLOAD_FAILED": "Nie udało się bezpiecznie pobrać ZIP-a. Sprawdź, czy plik wydania został opublikowany. Możesz też wgrać go ręcznie.",
+        "PLUGIN_CATALOG_CHECKSUM_MISMATCH": "Suma kontrolna ZIP-a nie zgadza się z katalogiem. Aktualizacja nie została zainstalowana.",
+        "PLUGIN_CATALOG_PACKAGE_MISMATCH": "Wersja w ZIP-ie nie zgadza się z katalogiem. Sprawdź opublikowany pakiet.",
+        "PLUGIN_CATALOG_CHANGED": "Katalog zmienił się po podglądzie. Sprawdź i pobierz aktualizację ponownie.",
+        "PLUGIN_REPOSITORY_DISABLED": "Repozytorium zostało wyłączone, usunięte lub zmienione. Odśwież dostępne źródła.",
+        "PLUGIN_CATALOG_NO_UPDATE": "W tym źródle nie ma nowszej zgodnej wersji tego pluginu.",
+        "PLUGIN_CATALOG_OPERATION_ACTIVE": "Trwa inna operacja pluginu lub wymagane jest odzyskiwanie. Odśwież jego status.",
+        "PLUGIN_CATALOG_NOT_FOUND": "Nie znaleziono pluginu. Odśwież listę."
+      }
     }
   }
 }

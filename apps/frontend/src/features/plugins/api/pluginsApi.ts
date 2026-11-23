@@ -1,4 +1,5 @@
 import { api } from '@/shared/api/client';
+import type { MarketplaceUpdatesResponse, PluginCatalogUpdatePreview, PluginCatalogUpdateInput, PluginUpdatePreview } from '@shared/types';
 
 export type PluginType =
     | 'LANGUAGE'
@@ -40,6 +41,21 @@ export interface PluginUninstallResult {
 }
 
 export const pluginsApi = {
+    async catalogUpdates(signal?: AbortSignal): Promise<MarketplaceUpdatesResponse> {
+        return (await api.get('/admin/plugins/updates/catalog', { signal, timeout: 60_000 })).data;
+    },
+    async previewCatalogUpdate(id: string, repositoryId: string): Promise<PluginCatalogUpdatePreview> {
+        return (await api.post(`/admin/plugins/${encodeURIComponent(id)}/catalog-update-preview`, { repositoryId }, { timeout: 60_000 })).data;
+    },
+    async updateFromCatalog(id: string, input: PluginCatalogUpdateInput): Promise<{ id: string; version: string; previousVersion: string; status: string }> {
+        return (await api.post(`/admin/plugins/${encodeURIComponent(id)}/catalog-update`, input, { timeout: 60_000 })).data;
+    },
+    async previewUpdate(id: string, file: File): Promise<PluginUpdatePreview> {
+        return (await api.post(`/admin/plugins/${encodeURIComponent(id)}/update-preview`, file, { headers: { 'Content-Type': 'application/zip' } })).data;
+    },
+    async updatePackage(id: string, file: File, preview: PluginUpdatePreview): Promise<{ id: string; version: string; previousVersion: string; status: PluginStatus }> {
+        return (await api.post(`/admin/plugins/${encodeURIComponent(id)}/update`, file, { headers: { 'Content-Type': 'application/zip', 'X-Plugin-Revision': preview.expectedUpdatedAt, 'X-Plugin-Package-SHA256': preview.sha256 } })).data;
+    },
     async list(signal?: AbortSignal): Promise<PluginRecord[]> {
         const response = await api.get<PluginRecord[]>(
             '/admin/plugins',

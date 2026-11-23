@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ServiceCardArtwork } from '@/features/artwork/ServiceCardArtwork';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowRight,
@@ -70,6 +71,7 @@ export const DashboardPage = () => {
       >
         <div className="relative flex aspect-[2.67/1] items-center justify-center bg-gradient-to-br from-primary/20 via-slate-900 to-slate-950">
           <Icon size={40} aria-hidden="true" className="text-primary/60" />
+          <ServiceCardArtwork serviceId={service.id}/>
           <div className="absolute left-3 top-3">
             <ServiceStatus kind="installation" status={service.installStatus} />
           </div>
@@ -101,12 +103,12 @@ export const DashboardPage = () => {
         <div className="mt-6 flex flex-wrap gap-3">
           <Link to="/profile" className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white">
             <UserRound size={17} aria-hidden="true" />
-            {t('sidebar.profile')}
+            {t('profile.title')}
             <ArrowRight size={15} aria-hidden="true" />
           </Link>
           <Link to="/settings" className="inline-flex items-center gap-2 rounded-xl border border-border-subtle px-4 py-2.5 text-sm font-medium">
             <Settings2 size={17} aria-hidden="true" />
-            {t('sidebar.settings')}
+            {t('Navbar.ProfileDropdown.settings')}
           </Link>
         </div>
       </section>

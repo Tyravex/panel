@@ -1,0 +1,38 @@
+// Named collection of global permissions assigned to users.
+model Role {
+  id   String @id @default(cuid())
+  name String @unique
+
+  permissions Permission[]
+  users       UserRole[]
+  defaultFor  RbacSettings[]
+}
+
+// Global RBAC configuration. The default role cannot be deleted.
+model RbacSettings {
+  id            Int    @id @default(1)
+  defaultRoleId String
+  defaultRole   Role   @relation(fields: [defaultRoleId], references: [id], onDelete: Restrict)
+}
+
+// Explicit many-to-many role assignment with an audit-friendly timestamp.
+model UserRole {
+  userId Int
+  roleId String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  assignedAt DateTime @default(now())
+
+  @@id([userId, roleId])
+  @@index([roleId])
+}
+
+// Individual global capability; role membership controls its grant.
+model Permission {
+  id   String @id @default(cuid())
+  name String @unique
+
+  roles Role[]
+}

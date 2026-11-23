@@ -1,4 +1,5 @@
 import * as bcrypt from 'bcryptjs';
+import { enforceSessionIdle } from './sessions/session-idle.policy';
 import { ConflictException, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { AuthTokenResponse, JWTPayload, UserDTO } from '@shared/types';
 import { PrismaService } from '@/prisma/prisma.service';
@@ -135,11 +136,12 @@ export class AuthService {
       // A valid session cannot restore access to a disabled account.
       const account = await this.prisma.user.findUnique({
         where: { id: userId },
-        select: { isActive: true },
+        select: { isActive: true, sessionIdleMinutes:true },
       });
       if (!account?.isActive) {
         throw new UnauthorizedException('Account disabled');
       }
+      await enforceSessionIdle(this.prisma,session,account.sessionIdleMinutes,payload.sid,userId);
 
       const access_token = this.jwtService.sign({
         sub: userId,

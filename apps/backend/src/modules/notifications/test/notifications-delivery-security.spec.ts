@@ -57,6 +57,13 @@ describe('Notifications WebSocket delivery boundaries', () => {
         expect(a.emit).toHaveBeenCalledWith('notification', payload);
         expect(b.emit).not.toHaveBeenCalled();
     });
+    it('disconnects an idle-expired session instead of delivering background notifications',async()=>{
+        const a=socket('socket-A',12,'session-A');await gateway.handleConnection(a.client);
+        gateway.server={sockets:{sockets:new Map([[a.client.id,a.client]])}} as unknown as typeof gateway.server;
+        userFindUnique.mockResolvedValue({id:12,sessionIdleMinutes:15});
+        sessionFindUnique.mockResolvedValue({...session(12,'session-A'),lastActivityAt:new Date(Date.now()-16*60000)});
+        await gateway.sendToUser(12,{content:'Private'});expect(a.emit).not.toHaveBeenCalled();expect(a.disconnect).toHaveBeenCalledWith(true);
+    });
 
     it('does not deliver if the session belongs to another user at send time', async () => {
         const a = socket('socket-A', 12, 'session-A');

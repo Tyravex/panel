@@ -1,4 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
+import { validateThemePluginManifest, type ThemePluginManifest } from '../../themes/plugin/theme-plugin-manifest';
 import { TextDecoder } from 'node:util';
 import * as yauzl from 'yauzl';
 
@@ -55,7 +56,7 @@ const updateCrc = (
 };
 
 export interface InspectedPluginZip {
-  manifest: LanguagePluginManifest;
+  manifest: LanguagePluginManifest | ThemePluginManifest;
   entries: PluginPackageEntry[];
   totalExtractedBytes: number;
 }
@@ -414,6 +415,14 @@ export const inspectPluginZip = async (
       manifestBuffer,
     );
 
+    if (validateThemePluginManifest(manifestData)) {
+      for (const entry of collected.zipEntries) {
+        if (entry === manifestEntry || entry.fileName.endsWith('/')) continue;
+        if (!/^(?:README(?:\.md|\.txt)?|LICENSE(?:\.md|\.txt)?)$/i.test(entry.fileName)) throw invalidZip();
+        await readEntry(zipFile,entry,PLUGIN_PACKAGE_LIMITS.maxFileBytes,countBytes,false);
+      }
+      return {manifest:manifestData,entries:validated.entries,totalExtractedBytes:validated.totalExtractedBytes};
+    }
     if (
       !validateLanguagePluginManifest(
         manifestData,

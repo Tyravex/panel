@@ -106,7 +106,7 @@ describe('NotificationsGateway security', () => {
 
         expect(findUnique).toHaveBeenCalledWith({
             where: { id: 2 },
-            select: { id: true },
+            select: { id: true, sessionIdleMinutes:true },
         });
 
         expect(disconnect).toHaveBeenCalledWith(true);
@@ -131,7 +131,7 @@ describe('NotificationsGateway security', () => {
 
         expect(findUnique).toHaveBeenCalledWith({
             where: { id: 2 },
-            select: { id: true },
+            select: { id: true, sessionIdleMinutes:true },
         });
         expect(sessionFindUnique).toHaveBeenCalledWith({
             where: { id: 'session-123' },

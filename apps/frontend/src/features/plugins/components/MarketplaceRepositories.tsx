@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import { useAuthStore } from '@/app/store/auth.store';
 import {
@@ -19,12 +20,12 @@ import { useMarketplaceRepositories } from '../hooks/useMarketplaceRepositories'
 
 type RepositoryStatus = MarketplaceRepository['status'];
 
-function getErrorMessage(error: unknown): string {
+function getErrorMessage(error: unknown, fallback: string): string {
     if (error instanceof Error && error.message) {
         return error.message;
     }
 
-    return 'Something went wrong. Please try again.';
+    return fallback;
 }
 
 function RepositoryStatusBadge({
@@ -32,6 +33,7 @@ function RepositoryStatusBadge({
 }: {
     status: RepositoryStatus;
 }) {
+    const { t } = useTranslation();
     const enabled = status === 'ENABLED';
     const Icon = enabled ? CheckCircle2 : CircleMinus;
 
@@ -46,12 +48,13 @@ function RepositoryStatusBadge({
             ].join(' ')}
         >
             <Icon size={14} aria-hidden="true" />
-            {enabled ? 'Enabled' : 'Disabled'}
+            {t(enabled ? 'common.enabled' : 'common.disabled')}
         </span>
     );
 }
 
 export function MarketplaceRepositories() {
+    const { t } = useTranslation();
     const canManage = useAuthStore((state) =>
         !!state.user?.permissions?.includes('marketplace:manage'),
     );
@@ -97,7 +100,7 @@ export function MarketplaceRepositories() {
             setName('');
             setUrl('');
         } catch (error) {
-            setActionError(getErrorMessage(error));
+            setActionError(getErrorMessage(error, t('common.error')));
         }
     }
 
@@ -117,7 +120,7 @@ export function MarketplaceRepositories() {
                         : 'ENABLED',
             });
         } catch (error) {
-            setActionError(getErrorMessage(error));
+            setActionError(getErrorMessage(error, t('common.error')));
         } finally {
             setBusyId(null);
         }
@@ -156,7 +159,7 @@ export function MarketplaceRepositories() {
             setEditingId(null);
             setEditingName('');
         } catch (error) {
-            setActionError(getErrorMessage(error));
+            setActionError(getErrorMessage(error, t('common.error')));
         } finally {
             setBusyId(null);
         }
@@ -174,7 +177,7 @@ export function MarketplaceRepositories() {
             await deleteRepository(deletingRepository.id);
             setDeletingRepository(null);
         } catch (error) {
-            setActionError(getErrorMessage(error));
+            setActionError(getErrorMessage(error, t('common.error')));
         } finally {
             setBusyId(null);
         }
@@ -194,12 +197,11 @@ export function MarketplaceRepositories() {
             {canManage && <section className="rounded-xl border border-border-subtle p-5">
                 <div className="mb-5">
                     <h2 className="text-lg font-semibold">
-                        Add repository
+                        {t('adminPlugins.repositories.add')}
                     </h2>
 
                     <p className="mt-1 text-sm text-slate-400">
-                        Add a community plugin registry using a public
-                        HTTPS URL.
+                        {t('adminPlugins.repositories.addHelp')}
                     </p>
                 </div>
 
@@ -213,7 +215,7 @@ export function MarketplaceRepositories() {
                                 htmlFor="repository-name"
                                 className="block text-sm font-medium"
                             >
-                                Repository name
+                                {t('adminPlugins.repositories.name')}
                             </label>
 
                             <input
@@ -223,7 +225,7 @@ export function MarketplaceRepositories() {
                                 onChange={(event) =>
                                     setName(event.target.value)
                                 }
-                                placeholder="Community Plugins"
+                                placeholder={t('adminPlugins.repositories.namePlaceholder')}
                                 minLength={2}
                                 maxLength={100}
                                 required
@@ -237,7 +239,7 @@ export function MarketplaceRepositories() {
                                 htmlFor="repository-url"
                                 className="block text-sm font-medium"
                             >
-                                Registry URL
+                                {t('adminPlugins.repositories.url')}
                             </label>
 
                             <input
@@ -274,7 +276,7 @@ export function MarketplaceRepositories() {
                                 <Plus size={16} />
                             )}
 
-                            Add repository
+                            {t('adminPlugins.repositories.add')}
                         </button>
                     </div>
                 </form>
@@ -284,11 +286,11 @@ export function MarketplaceRepositories() {
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h2 className="text-lg font-semibold">
-                            Repositories
+                            {t('adminPlugins.repositories.title')}
                         </h2>
 
                         <p className="mt-1 text-sm text-slate-400">
-                            Manage official and community plugin sources.
+                            {t('adminPlugins.repositories.help')}
                         </p>
                     </div>
 
@@ -302,7 +304,7 @@ export function MarketplaceRepositories() {
                             size={15}
                             className={loading ? 'animate-spin' : ''}
                         />
-                        Refresh
+                        {t('common.refresh')}
                     </button>
                 </div>
 
@@ -311,7 +313,7 @@ export function MarketplaceRepositories() {
                         role="alert"
                         className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-400"
                     >
-                        Could not load repositories.
+                        {t('adminPlugins.repositories.loadError')}
                     </p>
                 )}
 
@@ -330,11 +332,11 @@ export function MarketplaceRepositories() {
                             size={18}
                             className="animate-spin"
                         />
-                        Loading repositories...
+                        {t('adminPlugins.repositories.loading')}
                     </div>
                 ) : repositories.length === 0 ? (
                     <div className="rounded-lg border border-dashed border-border-subtle px-4 py-10 text-center text-sm text-slate-400">
-                        No repositories available.
+                        {t('adminPlugins.repositories.empty')}
                     </div>
                 ) : (
                     <div className="space-y-3">
@@ -373,7 +375,7 @@ export function MarketplaceRepositories() {
                                                         required
                                                         autoFocus
                                                         disabled={repositoryBusy}
-                                                        aria-label="New repository name"
+                                                        aria-label={t('adminPlugins.repositories.newName')}
                                                         className="min-w-0 flex-1 rounded-lg border border-border-subtle bg-transparent px-3 py-2 text-sm outline-none focus:border-blue-500"
                                                     />
 
@@ -385,7 +387,7 @@ export function MarketplaceRepositories() {
                                                         }
                                                         className="rounded-lg bg-blue-600 px-3 py-2 text-sm text-white disabled:opacity-50"
                                                     >
-                                                        Save
+                                                        {t('common.save')}
                                                     </button>
 
                                                     <button
@@ -394,7 +396,7 @@ export function MarketplaceRepositories() {
                                                         onClick={() =>
                                                             setEditingId(null)
                                                         }
-                                                        aria-label="Cancel rename"
+                                                        aria-label={t('adminPlugins.repositories.cancelRename')}
                                                         className="rounded-lg border border-border-subtle p-2"
                                                     >
                                                         <X size={16} />
@@ -408,7 +410,7 @@ export function MarketplaceRepositories() {
 
                                                     {repository.isOfficial && (
                                                         <span className="rounded-full border border-blue-500/30 bg-blue-500/10 px-2.5 py-1 text-xs font-medium text-blue-400">
-                                                            Official
+                                                            {t('adminPlugins.repositories.official')}
                                                         </span>
                                                     )}
                                                 </div>
@@ -433,7 +435,7 @@ export function MarketplaceRepositories() {
                                                     className="inline-flex items-center gap-2 rounded-lg border border-border-subtle px-3 py-2 text-sm hover:bg-white/5"
                                                 >
                                                     <Eye size={15} />
-                                                    View plugins
+                                                    {t('adminPlugins.repositories.view')}
                                                 </button>
                                             </div>
                                         </div>
@@ -449,7 +451,7 @@ export function MarketplaceRepositories() {
                                                     className="inline-flex items-center gap-2 rounded-lg border border-border-subtle px-3 py-2 text-sm hover:bg-white/5 disabled:opacity-50"
                                                 >
                                                     <Pencil size={15} />
-                                                    Rename
+                                                    {t('adminPlugins.repositories.rename')}
                                                 </button>
 
                                                 <button
@@ -464,8 +466,8 @@ export function MarketplaceRepositories() {
                                                 >
                                                     {repository.status ===
                                                         'ENABLED'
-                                                        ? 'Disable'
-                                                        : 'Enable'}
+                                                        ? t('adminPlugins.actions.disable')
+                                                        : t('adminPlugins.actions.enable')}
                                                 </button>
 
                                                 <button
@@ -480,7 +482,7 @@ export function MarketplaceRepositories() {
                                                     className="inline-flex items-center gap-2 rounded-lg border border-red-500/30 px-3 py-2 text-sm text-red-400 hover:bg-red-500/10 disabled:opacity-50"
                                                 >
                                                     <Trash2 size={15} />
-                                                    Delete
+                                                    {t('common.delete')}
                                                 </button>
                                             </div>
                                         )}
@@ -505,16 +507,14 @@ export function MarketplaceRepositories() {
                             id="delete-repository-title"
                             className="text-lg font-semibold"
                         >
-                            Delete repository?
+                            {t('adminPlugins.repositories.deleteTitle')}
                         </h2>
 
                         <p
                             id="delete-repository-description"
                             className="mt-3 text-sm text-slate-400"
                         >
-                            Are you sure you want to remove{' '}
-                            <strong>{deletingRepository.name}</strong>?
-                            Installed plugins will not be removed.
+                            {t('adminPlugins.repositories.deleteDescription', { name: deletingRepository.name })}
                         </p>
 
                         {actionError && (
@@ -536,7 +536,7 @@ export function MarketplaceRepositories() {
                                 }}
                                 className="rounded-lg border border-border-subtle px-4 py-2 text-sm disabled:opacity-50"
                             >
-                                Cancel
+                                {t('common.cancel')}
                             </button>
 
                             <button
@@ -553,7 +553,7 @@ export function MarketplaceRepositories() {
                                 ) : (
                                     <Trash2 size={16} />
                                 )}
-                                Delete repository
+                                {t('adminPlugins.repositories.delete')}
                             </button>
                         </div>
                     </div>

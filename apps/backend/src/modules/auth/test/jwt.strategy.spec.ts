@@ -94,6 +94,12 @@ describe('JwtStrategy', () => {
     expect(findUnique).not.toHaveBeenCalled();
   });
 
+  it('rejects and revokes idle-expired access sessions without updating activity on ordinary requests',async()=>{
+    const updateMany=jest.fn();const actor={...testUser,sessionIdleMinutes:15};
+    const strategy=new JwtStrategy({user:{findUnique:jest.fn().mockResolvedValue(actor)},session:{findUnique:jest.fn().mockResolvedValue({id:'idle',userId:1,revokedAt:null,expiresAt:new Date(Date.now()+60000),lastActivityAt:new Date(Date.now()-16*60000)}),updateMany}} as unknown as PrismaService);
+    await expect(strategy.validate({sub:1,sid:'idle',tokenType:'access'})).rejects.toThrow('SESSION_IDLE_EXPIRED');expect(updateMany).toHaveBeenCalledWith(expect.objectContaining({data:{revokedAt:expect.any(Date)}}));
+  });
+
   it('rejects a user that no longer exists', async () => {
     findUnique.mockResolvedValue(null);
 

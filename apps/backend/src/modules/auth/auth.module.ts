@@ -11,6 +11,8 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { PermissionsGuard } from '@/rbac/guards/permissions.guard';
 import { RegistrationRateLimitStore } from './registration-rate-limit.store';
+import { SessionIdleController } from './sessions/session-idle.controller';
+import { SessionIdleService } from './sessions/session-idle.service';
 
 @Module({
   imports: [
@@ -21,8 +23,8 @@ import { RegistrationRateLimitStore } from './registration-rate-limit.store';
       signOptions: { expiresIn: '1h' },
     }),
   ],
-  controllers: [AuthController, RegistrationSettingsController],
-  providers: [AuthService, RegistrationSettingsService, RegistrationRateLimitGuard, JwtStrategy, JwtAuthGuard, PermissionsGuard, RegistrationRateLimitStore ],
-  exports: [JwtModule, JwtAuthGuard, RegistrationSettingsService],
+  controllers: [AuthController, RegistrationSettingsController, SessionIdleController],
+  providers: [SessionIdleService, AuthService, RegistrationSettingsService, RegistrationRateLimitGuard, JwtStrategy, JwtAuthGuard, PermissionsGuard, RegistrationRateLimitStore ],
+  exports: [JwtModule, JwtAuthGuard, RegistrationSettingsService, RegistrationRateLimitStore],
 })
 export class AuthModule { }

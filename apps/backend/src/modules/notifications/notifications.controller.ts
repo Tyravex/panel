@@ -1,4 +1,5 @@
-import { Controller, Get, Patch, Param, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Patch, Param, Query, Req, UseGuards } from '@nestjs/common';
+import { NotificationHistoryDto } from './notification-history.dto';
 import { NotificationsService } from './notifications.service';
 import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { Request } from 'express';
@@ -13,6 +14,16 @@ export class NotificationsController {
   @Get()
   getMy(@Req() req: any) {
     return this.service.findForUser(req.user.id);
+  }
+
+  @Get('history')
+  history(@Req() req: Request & { user: UserDTO }, @Query() query: NotificationHistoryDto) {
+    return this.service.history(req.user.id, query);
+  }
+
+  @Patch('read-all')
+  markAll(@Req() req: Request & { user: UserDTO }) {
+    return this.service.markAllAsRead(req.user.id);
   }
 
   @Patch(':id/read')

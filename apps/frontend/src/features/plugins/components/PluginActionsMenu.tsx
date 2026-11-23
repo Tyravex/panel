@@ -59,10 +59,10 @@ export const PluginActionsMenu = ({
         plugin.status === 'INSTALLED' ||
         plugin.status === 'DISABLED';
 
-    const canUninstall =
+    const canUninstall = plugin.id !== 'tyravex.support-center' && (
         plugin.status === 'INSTALLED' ||
         plugin.status === 'DISABLED' ||
-        plugin.status === 'FAILED';
+        plugin.status === 'FAILED');
 
     const isEnabled = plugin.status === 'INSTALLED';
 

@@ -41,7 +41,7 @@
     "rolesBreadcrumb": "RBAC / Role użytkownika",
     "rolesSecurityHint": "Backend zapobiega usunięciu ostatniego właściciela (Owner). Zmiany ról mogą wymagać od użytkownika odświeżenia sesji.",
     "roleUsersCount_one": "{{count}} użytkownik",
-    "roleUsersCount_other": "{{count}} użytkowników",
+    "roleUsersCount_other": "{{count}} użytkownika",
     "save": "Zapisz",
     "saving": "Zapisywanie...",
     "search": "Szukaj",
@@ -78,6 +78,8 @@
     "serviceId": "ID usługi",
     "serviceAccess": "Dostęp",
     "serviceOwner": "Właściciel",
-    "serviceMember": "Członek"
+    "serviceMember": "Członek",
+    "roleUsersCount_few": "{{count}} użytkowników",
+    "roleUsersCount_many": "{{count}} użytkowników"
   }
 }

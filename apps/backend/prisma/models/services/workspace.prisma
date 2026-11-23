@@ -1,0 +1,22 @@
+// Authenticated workspace RPC journal. Payloads and results can contain secrets.
+model ServiceWorkspaceOperation {
+  id               String    @id
+  serviceId        String
+  service          Service   @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  actorId          Int
+  actor            User      @relation(fields: [actorId], references: [id], onDelete: Cascade)
+  nodeId           String
+  sessionId        String
+  operation        String
+  status           String    @default("PREPARED")
+  administrative   Boolean   @default(false)
+  requestEncrypted String    @db.Text
+  resultEncrypted  String?   @db.Text
+  resultHash       String?
+  expiresAt        DateTime
+  createdAt        DateTime  @default(now())
+  finishedAt       DateTime?
+
+  @@index([serviceId, status])
+  @@index([expiresAt])
+}

@@ -1,3 +1,6 @@
+import { steamInstallProject } from '@/modules/services/steam/steam-install-project';
+import { AgentWebSocketLifecycle } from '@/modules/nodes/transport/websocket/agent-websocket.lifecycle';
+import { ServiceProjectFilesService } from '@/modules/services/files/service-project-files.service';
 import {
     BadRequestException,
     ConflictException,
@@ -11,6 +14,11 @@ import { PrismaService } from '@/prisma/prisma.service';
 import { NotificationsService } from '@/modules/notifications/notifications.service';
 import { NotificationsGateway } from '@/modules/notifications/notifications.gateway';
 import { validateEggManifest } from '../eggs/egg-manifest.validator';
+import { createServiceInstallSnapshotV2 } from './service-install-snapshot';
+import { minecraftInstallProject } from '@/modules/services/minecraft/minecraft-install-project';
+import type { EggManifest } from '@shared/types';
+import { canCancelUnsentInstallation } from './service-install-cancellation.service';
+import { createServiceLifecycleJob, type ServiceLifecycleAction } from './service-lifecycle-job';
 
 interface InstallManifest {
     category: string;
@@ -32,12 +40,26 @@ interface InstallManifest {
 
 @Injectable()
 export class ServiceJobsService {
+    createScheduledLifecycle(userId:number,serviceId:string,action:ServiceLifecycleAction,scheduled:{id:string;workerId:string;expectedPhase:string;nextPhase:string}) {
+        return createServiceLifecycleJob(this.prisma,userId,serviceId,action,{ownerId:userId},this.projectFiles,(nodeId)=>this.supportsForceStop(nodeId),(nodeId)=>!!this.agent?.getNodeCapabilities(nodeId).includes('service.workspace.v1'),scheduled);
+    }
+    createOwnerLifecycle(userId: number, serviceId: string, action: ServiceLifecycleAction) {
+        return createServiceLifecycleJob(this.prisma, userId, serviceId, action, { ownerId: userId }, this.projectFiles, (nodeId) => this.supportsForceStop(nodeId), (nodeId) => !!this.agent?.getNodeCapabilities(nodeId).includes('service.workspace.v1'));
+    }
+    createLifecycle(userId: number, serviceId: string, action: ServiceLifecycleAction) {
+        return createServiceLifecycleJob(this.prisma, userId, serviceId, action, undefined, this.projectFiles, (nodeId) => this.supportsForceStop(nodeId), (nodeId) => !!this.agent?.getNodeCapabilities(nodeId).includes('service.workspace.v1'));
+    }
+    private supportsForceStop(nodeId: string) {
+        return !!this.agent?.isNodeConnected(nodeId) && this.agent.getNodeCapabilities(nodeId).includes('service.kill.v1');
+    }
     private readonly logger = new Logger(ServiceJobsService.name);
 
     constructor(
         private readonly prisma: PrismaService,
         private readonly notificationsService: NotificationsService,
         private readonly notificationsGateway: NotificationsGateway,
+        private readonly projectFiles?: ServiceProjectFilesService,
+        private readonly agent?: AgentWebSocketLifecycle,
     ) {}
 
     private async notifyInstallQueued(
@@ -69,7 +91,7 @@ export class ServiceJobsService {
 
     async getHistory(serviceId: string) {
         if (!await this.prisma.service.findUnique({ where: { id: serviceId }, select: { id: true } })) throw new NotFoundException('Service not found');
-        return this.prisma.job.findMany({ where: { serviceId, type: JobType.INSTALL }, take: 20, orderBy: { createdAt: 'desc' },
+        return this.prisma.job.findMany({ where: { serviceId }, take: 20, orderBy: { createdAt: 'desc' },
             select: { id: true, type: true, status: true, progress: true, createdAt: true } });
     }
 
@@ -88,10 +110,9 @@ export class ServiceJobsService {
             throw new NotFoundException('Service not found');
         }
 
-        return this.prisma.job.findFirst({
+        const job = await this.prisma.job.findFirst({
             where: {
                 serviceId,
-                type: JobType.INSTALL,
                 status: {
                     in: [
                         'PENDING',
@@ -104,6 +125,8 @@ export class ServiceJobsService {
             select: {
                 id: true,
                 type: true,
+                queueJobId: true,
+                agentCommands: { select: { status: true, sentAt: true, acceptedAt: true, sessionId: true } },
                 status: true,
                 progress: true,
                 createdAt: true,
@@ -112,6 +135,10 @@ export class ServiceJobsService {
                 createdAt: 'desc',
             },
         });
+        if (!job) return null;
+        const { agentCommands, queueJobId, ...visible } = job;
+        const outcomeUnknown = agentCommands.some(command => command.status === 'UNKNOWN');
+        return { ...visible, outcomeUnknown, canReconcile: outcomeUnknown && ['START', 'STOP', 'RESTART'].includes(job.type), canCancel: canCancelUnsentInstallation(job) };
     }
 
     async create(userId: number, serviceId: string, type: JobType, administrative = false) {
@@ -148,6 +175,7 @@ export class ServiceJobsService {
                     cpuPercent: true,
                     diskMb: true,
                     installStatus: true,
+                    eggConfiguration: true,
                     category: {
                         select: {
                             key: true,
@@ -224,7 +252,7 @@ export class ServiceJobsService {
             }
 
             if (
-                !egg.isEnabled || egg.approvalStatus !== 'APPROVED' ||
+                !egg.isEnabled ||
                 egg.repository.status !== 'ENABLED'
             ) {
                 throw new ConflictException(
@@ -234,9 +262,6 @@ export class ServiceJobsService {
 
             // Revalidate the stored manifest before capturing it.
             const validated = validateEggManifest(egg.manifest);
-            if ((egg.manifest as Record<string, unknown>).catalog) {
-                throw new ConflictException('AGENT_INSTALL_EXECUTION_UNAVAILABLE: repository Eggs require installation contract v2, secure environment delivery, and enforceable disk quotas');
-            }
             const manifest =
                 validated.manifest as unknown as InstallManifest;
 
@@ -263,7 +288,7 @@ export class ServiceJobsService {
 
             if (
                 !service.dockerImage?.trim() ||
-                service.dockerImage !== manifest.runtime.image.trim()
+                (!(egg.manifest as Record<string, unknown>).catalog && service.dockerImage !== manifest.runtime.image.trim())
             ) {
                 throw new BadRequestException(
                     'Service Docker image does not match its egg',
@@ -312,7 +337,7 @@ export class ServiceJobsService {
 
             // Capture only non-secret installation data.
             // Variable values are deliberately excluded.
-            const installConfig: Prisma.InputJsonObject = {
+            const legacyConfig: Prisma.InputJsonObject = {
                 formatVersion: 1,
                 egg: {
                     id: egg.id,
@@ -337,6 +362,9 @@ export class ServiceJobsService {
                     }),
                 ),
             };
+            const installConfig = (egg.manifest as Record<string, unknown>).catalog
+                ? createServiceInstallSnapshotV2(service, { id: egg.id, key: egg.key, version: egg.version }, egg.manifest as unknown as EggManifest, (egg.manifest as unknown as EggManifest).catalog?.install.mode === 'steamcmd' ? await steamInstallProject(tx, service.id, service.nodeId) : (egg.manifest as unknown as EggManifest).catalog?.install.mode === 'minecraft' ? await minecraftInstallProject(tx, service.id, service.nodeId) : undefined) as unknown as Prisma.InputJsonObject
+                : legacyConfig;
 
             // Database record only. No Agent or Docker execution.
             return tx.job.create({

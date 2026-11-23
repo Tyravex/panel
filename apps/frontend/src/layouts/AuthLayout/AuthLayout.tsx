@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router-dom';
+import { BrandMark } from '@/shared/ui/BrandMark';
 import { useTranslation } from 'react-i18next';
 import { ShieldCheck, Server, Users } from 'lucide-react';
 
@@ -61,6 +62,7 @@ export const AuthLayout = () => {
         <section className="flex w-full flex-col items-center gap-6 lg:items-end">
           <div className="flex w-full max-w-md flex-wrap items-center justify-between gap-3 lg:hidden">
             <div className="flex items-center gap-3">
+              <BrandMark decorative variant="detailed" className="size-10" />
               <span className="text-xl font-bold tracking-tight text-text-primary">
                 Tyravex
               </span>

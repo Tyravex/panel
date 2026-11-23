@@ -75,6 +75,13 @@ describe('AgentCommandsService', () => {
 
         expect(database.agentCommand.create).not.toHaveBeenCalled();
     });
+    it('rejects preparation after cancellation has locked and finished the job', async () => {
+        database.job.findUnique.mockResolvedValue({ ...job, status: 'CANCELLED' });
+        await expect(service.prepareInstall(input)).rejects.toThrow('INSTALL job was cancelled');
+        expect(database.agentCommand.create).not.toHaveBeenCalled();
+        expect(database.$queryRaw).toHaveBeenCalledTimes(2);
+    });
+
     it('prepares a durable INSTALL command', async () => {
         const result = await service.prepareInstall(input);
 
@@ -149,6 +156,7 @@ describe('AgentCommandsService', () => {
                 id: command.id,
                 status: AgentCommandStatus.PREPARED,
                 sessionId: null,
+                job: {status:{in:['PENDING','DISPATCHING','QUEUED','RUNNING']},scheduleRuns:{none:{OR:[{status:{not:'RUNNING'}},{expiresAt:{lte:expect.any(Date)}}]}}},
             },
             data: {
                 status: AgentCommandStatus.SENT,

@@ -22,7 +22,7 @@ export const AdminEggsPage = () => {
       .catch((reason: unknown) => { if (!controller.signal.aborted) setError(roleErrorMessage(reason)); }), 200);
     return () => { controller.abort(); window.clearTimeout(timer); };
   }, [query, page, category, tag, revision]);
-  return <div className="space-y-6"><h1 className="text-3xl font-bold">{t('eggs.library')}</h1><EggsNavigation />
+  return <div className="space-y-6"><h1 className="text-3xl font-bold">{t('eggs.library')}</h1><EggsNavigation /><p className="rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm">{t('eggs.activation.libraryHelp')}</p>
     <div className="flex flex-wrap gap-3"><label className="flex-1"><span className="sr-only">{t('common.search')}</span><input maxLength={100} className="w-full rounded-xl border border-border-subtle bg-surface p-3" value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder={t('common.search')} /></label>
       <label><span className="sr-only">{t('adminServices.category')}</span><select className="rounded-xl border border-border-subtle bg-surface p-3" value={category} onChange={(event) => { setCategory(event.target.value); setPage(1); }}>
         <option value="">{t('adminServices.allCategories')}</option>{['server', 'discord_bot', 'telegram_bot', 'other'].map((key) => <option key={key} value={key}>{t(`adminServices.categories.${key}`)}</option>)}
@@ -31,7 +31,8 @@ export const AdminEggsPage = () => {
         <option value="">{t('eggs.allTags')}</option>{tags.map((item) => <option key={item.id} value={item.id}>{item.system ? t(`eggs.systemTags.${item.id.slice(7)}`, { defaultValue: item.name }) : item.name}</option>)}
       </select></label>
       {canCheck && <EggCatalogUpdateCheck onChecked={() => setRevision((value) => value + 1)} />}
-      {canImport && <Link className="rounded-xl bg-primary px-5 py-3 text-white" to="/admin/eggs/import">{t('eggs.import')}</Link>}</div>
+      {canImport && canCheck && <Link className="rounded-xl bg-primary px-5 py-3 text-white" to="/admin/eggs/marketplace">{t('eggs.catalogFlow.addFromCatalog')}</Link>}
+      {canImport && <Link className="rounded-xl border border-border-subtle px-5 py-3" to="/admin/eggs/import">{t('eggs.import')}</Link>}</div>
     {error && <p role="alert">{error}</p>}{!data && !error && <p role="status">{t('common.loading')}</p>}
     {data && <><AdminEggsTable items={data.items} canManage={canManage} />
       <div className="flex items-center gap-4"><button disabled={!data.pagination.hasPreviousPage} onClick={() => setPage((value) => value - 1)}>{t('eggs.previous')}</button><span>{page} / {Math.max(1, data.pagination.totalPages)}</span><button disabled={!data.pagination.hasNextPage} onClick={() => setPage((value) => value + 1)}>{t('eggs.next')}</button></div></>}

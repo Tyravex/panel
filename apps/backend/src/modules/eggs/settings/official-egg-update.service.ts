@@ -21,7 +21,7 @@ export class OfficialEggUpdateService {
       const preview = await this.sync.preview(id);
       const latestVersions: Record<string, string> = {};
       for (const entry of preview.entries) {
-        if (entry.state === 'INVALID' || entry.state === 'CONFLICT') continue;
+        if (!['NEW', 'EXISTS'].includes(entry.state)) continue;
         if (!latestVersions[entry.key] || newerEggVersion(entry.version, latestVersions[entry.key])) latestVersions[entry.key] = entry.version;
       }
       const issues = preview.entries.some((entry) => ['INVALID', 'CONFLICT'].includes(entry.state));

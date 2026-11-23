@@ -8,6 +8,7 @@ import { Server, Socket } from 'socket.io';
 import * as jwt from 'jsonwebtoken';
 
 import { PrismaService } from '@/prisma/prisma.service';
+import { assertSessionActive } from '@/modules/auth/sessions/session-idle.policy';
 
 @WebSocketGateway({
     cors: {
@@ -54,13 +55,14 @@ export class NotificationsGateway
             // Reject tokens belonging to deleted users.
             const user = await this.prisma.user.findUnique({
                 where: { id: userId },
-                select: { id: true },
+                select: { id: true, sessionIdleMinutes:true },
             });
 
             if (!user || !client.connected) {
                 client.disconnect(true);
                 return;
             }
+            assertSessionActive(session,user.sessionIdleMinutes);
 
             let sockets = this.users.get(userId);
 
@@ -128,6 +130,9 @@ export class NotificationsGateway
                 }
 
                 // Recheck the connection after the database query.
+                const user=await this.prisma.user.findUnique({where:{id:userId},select:{sessionIdleMinutes:true}});
+                if(!user)throw new Error('Account unavailable');
+                assertSessionActive(session,user.sessionIdleMinutes);
                 if (socket.connected) {
                     socket.emit('notification', payload);
                 }

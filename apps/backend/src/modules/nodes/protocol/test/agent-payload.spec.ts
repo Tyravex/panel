@@ -4,6 +4,13 @@ import {
 } from '../agent-payload';
 
 describe('Agent protocol payload validation', () => {
+    it('accepts a force flag only for stop and rejects unsupported parameters', () => {
+        const command = { commandId: 'command-1', serviceId: 'service-1', operation: 'service.stop', parameters: { force: true } };
+        expect(isValidAgentPayload('command.execute', command)).toBe(true);
+        expect(isValidAgentPayload('command.execute', { ...command, operation: 'service.restart' })).toBe(false);
+        expect(isValidAgentPayload('command.execute', { ...command, parameters: { force: false } })).toBe(false);
+        expect(isValidAgentPayload('command.execute', { ...command, parameters: { force: true, signal: 'SIGKILL' } })).toBe(false);
+    });
     it('accepts valid hello payload', () => {
         expect(
             isValidAgentPayload('node.hello', {

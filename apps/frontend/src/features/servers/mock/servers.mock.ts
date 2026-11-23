@@ -6,7 +6,7 @@ export interface PreviewServer {
   version: string;
   players: number;
   maxPlayers: number;
-  image: string;
+  image?: string;
 }
 
 // Preview data used only for frontend development.
@@ -20,7 +20,6 @@ export const previewServers: PreviewServer[] = [
     version: "1.21.4",
     players: 12,
     maxPlayers: 100,
-    image: "/images/games/minecraft.png",
   },
   {
     id: 10002,

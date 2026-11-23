@@ -30,11 +30,12 @@ describe('NodesController authorization', () => {
     it.each([
         ['findAll', 'node:read'],
         ['findOne', 'node:read'],
+        ['capabilities', 'node:read'],
         ['remove', 'node:delete'],
     ])('requires %s permission %s', (method, permission) => {
         const permissions = Reflect.getMetadata(
             PERMISSIONS_KEY,
-            NodesController.prototype[method as 'findAll' | 'findOne' | 'remove'],
+            NodesController.prototype[method as 'findAll' | 'findOne' | 'remove' | 'capabilities'],
         );
 
         expect(permissions).toEqual([permission]);

@@ -8,9 +8,14 @@ import { useTranslation } from "react-i18next";
 
 import { useServiceInstallation } from "@/features/services/installation/hooks/useServiceInstallation";
 
+import { OwnerInstallationReadiness } from "./OwnerInstallationReadiness";
+import { OwnerServicePowerControls } from '../../lifecycle/OwnerServicePowerControls';
+
 type ServiceInstallationActionsProps = {
     serviceId: string;
     installStatus?: string | null;
+    compact?: boolean;
+    inline?: boolean;
 };
 
 const jobStatusKeys: Record<string, string> = {
@@ -31,11 +36,14 @@ const clampProgress = (value: number) => {
 export const ServiceInstallationActions = ({
     serviceId,
     installStatus,
+    compact,
+    inline,
 }: ServiceInstallationActionsProps) => {
     const { t } = useTranslation();
 
     const {
         job,
+        readiness,
         activeInstallJob,
         createInstallJob,
         isCheckingJob,
@@ -59,6 +67,9 @@ export const ServiceInstallationActions = ({
         ? jobStatusKeys[job.status]
         : undefined;
 
+    if (installStatus === 'INSTALLED') return <OwnerServicePowerControls serviceId={serviceId} activeJob={job}
+        blocked={isCheckingJob || hasJobLookupError} onQueued={() => activeInstallJob.refetch()} compact={compact} inline={inline} />;
+
     return (
         <section className="space-y-5 rounded-2xl border border-border-subtle bg-surface p-6">
             <div>
@@ -70,6 +81,8 @@ export const ServiceInstallationActions = ({
                     {t("services.installation.job.description")}
                 </p>
             </div>
+
+            {canShowRequestButton && <OwnerInstallationReadiness serviceId={serviceId} query={readiness} />}
 
             {activeInstallJob.isPending ? (
                 <div className="flex items-center gap-3 text-sm text-text-secondary">

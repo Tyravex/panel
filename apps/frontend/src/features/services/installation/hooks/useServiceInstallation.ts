@@ -1,6 +1,8 @@
 import { useActiveServiceInstallJob } from "@/features/services/hooks/useActiveServiceInstallJob";
 import { useCreateServiceInstallJob } from "@/features/services/hooks/useCreateServiceInstallJob";
 
+import { useOwnerInstallationReadiness } from "./useOwnerInstallationReadiness";
+
 export const useServiceInstallation = (
     serviceId: string,
     installStatus?: string | null,
@@ -8,6 +10,7 @@ export const useServiceInstallation = (
     const activeInstallJob = useActiveServiceInstallJob(serviceId);
     const createInstallJob = useCreateServiceInstallJob(serviceId);
 
+    const readiness = useOwnerInstallationReadiness(serviceId);
     const job = activeInstallJob.data;
 
     const isInstallableStatus =
@@ -25,6 +28,8 @@ export const useServiceInstallation = (
     const canRequestInstallation =
         Boolean(serviceId.trim()) &&
         isInstallableStatus &&
+        readiness.data?.ready === true &&
+        !readiness.isError &&
         !isCheckingJob &&
         !hasJobLookupError &&
         !hasActiveJob &&
@@ -49,6 +54,7 @@ export const useServiceInstallation = (
 
     return {
         job,
+        readiness,
         activeInstallJob,
         createInstallJob,
         isCheckingJob,

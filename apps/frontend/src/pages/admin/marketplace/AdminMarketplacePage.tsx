@@ -15,11 +15,11 @@ export const AdminMarketplacePage = () => {
 
                 <h1 className="mt-2 flex items-center gap-3 text-3xl font-bold">
                     <Blocks aria-hidden="true" />
-                    Marketplace
+                    {t('adminPlugins.repositories.pageTitle')}
                 </h1>
 
                 <p className="mt-2 text-text-secondary">
-                    Manage plugin repositories for Tyravex.
+                    {t('adminPlugins.repositories.pageHelp')}
                 </p>
             </header>
 

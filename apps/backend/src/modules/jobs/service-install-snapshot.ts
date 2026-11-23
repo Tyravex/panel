@@ -1,0 +1,142 @@
+import { isApplicationEnvironmentKey } from '@/modules/services/configuration/service-environment.keys';
+import {
+  filesDescriptor,
+  readFilesManifest,
+  emptyFilesManifest,
+} from '@/modules/services/files/project-files.manifest';
+import { BadRequestException } from '@nestjs/common';
+import type {
+  EggManifest,
+  ServiceInstallPayloadV2,
+  ServiceMinecraftProject,
+  ServiceSteamProject,
+} from '@shared/types';
+import { validateValheimEnvironment } from '@/modules/services/steam/valheim-configuration';
+import {
+  buildInstallCatalog,
+  resolveEggSelection,
+  resolveEggVariables,
+} from '@/modules/eggs/catalog/egg-catalog-options';
+import { decryptServiceEnvironment } from '@/modules/services/configuration/service-environment.crypto';
+import { isServiceInstallPayloadV2 } from '@/modules/nodes/protocol/service-install-v2';
+
+interface Configuration {
+  sourceType?: string;
+  filesManifest?: unknown;
+  profileId: string | null;
+  runtimeVersion: string | null;
+  environmentEncrypted: string | null;
+  projectRepositoryUrl: string | null;
+  projectRef: string | null;
+  projectCommit: string | null;
+  projectSubdirectory: string | null;
+}
+export function createServiceInstallSnapshotV2(
+  service: {
+    id: string;
+    nodeId: string | null;
+    memoryMb: number | null;
+    cpuPercent: number | null;
+    diskMb: number | null;
+    eggConfiguration: Configuration | null;
+  },
+  egg: { id: string; key: string; version: string },
+  manifest: EggManifest,
+  minecraft?: ServiceMinecraftProject | ServiceSteamProject,
+) {
+  const isMinecraft = manifest.catalog?.install.mode === 'minecraft';
+  const isSteam = manifest.catalog?.install.mode === 'steamcmd';
+  if (
+    isMinecraft &&
+    (!minecraft ||
+      minecraft.kind !== 'minecraft' ||
+      String(minecraft.javaMajor) !== service.eggConfiguration?.runtimeVersion)
+  )
+    throw new BadRequestException('MINECRAFT_CONFIGURATION_REQUIRED');
+  if (isSteam && minecraft?.kind !== 'steam')
+    throw new BadRequestException('STEAM_PORT_ALLOCATION_INVALID');
+  const configuration = service.eggConfiguration;
+  if (!configuration) throw new BadRequestException('PROJECT_FILES_REQUIRED');
+  const sourceType =
+    configuration.sourceType ??
+    (configuration.projectRepositoryUrl ? 'GIT' : 'FILES');
+  const files = readFilesManifest(configuration.filesManifest);
+  if (
+    !isSteam &&
+    sourceType !== 'FILES' &&
+    (!configuration.projectRepositoryUrl ||
+      !configuration.projectRef ||
+      !configuration.projectCommit)
+  )
+    throw new BadRequestException(
+      sourceType === 'APPLICATION'
+        ? 'APPLICATION_PROFILE_REQUIRED'
+        : 'PUBLIC_GIT_PROJECT_REQUIRED',
+    );
+  const selection = {
+    profileId: configuration.profileId ?? undefined,
+    runtimeVersion: configuration.runtimeVersion ?? undefined,
+  };
+  const catalog = buildInstallCatalog(manifest, selection);
+  if (!catalog) throw new BadRequestException('INSTALL_CONTRACT_V2_REQUIRED');
+  const runtime = resolveEggSelection(manifest, selection);
+  const values = decryptServiceEnvironment(
+    service.id,
+    configuration.environmentEncrypted,
+  );
+  if (Object.values(values).some((value) => /[\r\n\0]/.test(value)))
+    throw new BadRequestException('INVALID_ENVIRONMENT_VALUE');
+  if (isSteam) validateValheimEnvironment(values);
+  for (const variable of resolveEggVariables(manifest, selection.profileId))
+    if (variable.required && !values[variable.name])
+      throw new BadRequestException('REQUIRED_VARIABLES_MISSING');
+  const payload = {
+    formatVersion: 2,
+    serviceId: service.id,
+    jobId: 'validation',
+    nodeId: service.nodeId,
+    egg,
+    runtime: { image: runtime.image },
+    catalog,
+    resources: {
+      memoryMb: service.memoryMb,
+      cpuPercent: service.cpuPercent,
+      diskMb: service.diskMb,
+    },
+    project:
+      isMinecraft || isSteam
+        ? minecraft
+        : sourceType === 'FILES'
+          ? filesDescriptor(files ?? emptyFilesManifest())
+          : {
+              repositoryUrl: configuration.projectRepositoryUrl,
+              reference: configuration.projectRef,
+              commit: configuration.projectCommit,
+              subdirectory: configuration.projectSubdirectory ?? '.',
+            },
+    diskPolicy: 'MONITORED_STOP',
+    variables: [
+      ...resolveEggVariables(manifest, selection.profileId),
+      ...Object.keys(values)
+        .filter(
+          (name) =>
+            isApplicationEnvironmentKey(name) &&
+            !resolveEggVariables(manifest, selection.profileId).some(
+              (variable) => variable.name === name,
+            ),
+        )
+        .map((name) => ({ name, required: false })),
+    ].map((variable) => ({
+      key: variable.name,
+      required: variable.required,
+    })),
+  };
+  if (!isServiceInstallPayloadV2(payload))
+    throw new BadRequestException('Invalid installation configuration');
+  const {
+    jobId: _job,
+    serviceId: _service,
+    ...snapshot
+  } = payload as ServiceInstallPayloadV2;
+  return snapshot;
+}

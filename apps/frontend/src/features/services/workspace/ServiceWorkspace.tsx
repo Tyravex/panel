@@ -1,247 +1,87 @@
-import { useState, type ReactNode } from 'react';
-import { Activity, Cpu, FileText } from 'lucide-react';
+import { ServiceSchedules } from '../schedules/ServiceSchedules';
+import { ServiceDomains } from '@/features/domains/ServiceDomains';
+import { hasNpmTermination, runtimeLogLines } from './console/runtimeLogLines';
+import { workspaceError } from './lib/workspaceError';
+import { RuntimeFileExplorer } from '@/features/service-files/components/RuntimeFileExplorer';
+import { ServiceBackups } from './components/ServiceBackups';
+import { useServiceRuntime } from './hooks/useServiceRuntime';
+import { type ReactNode } from 'react';
+import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ServiceInstallationCenter } from '@/features/services/installation/components/ServiceInstallationCenter';
-import { ServiceStatus } from '@/features/services/components/ServiceStatus';
-import { getServiceKind, type ServiceSection } from './service-workspace.types';
-import { serviceTabs, serviceKindIcons, serviceKindStyles } from './service-workspace.config';
+import { useUnsavedChanges } from '@/shared/lib/useUnsavedChanges';
+import { ServiceInstallationCenter } from '../installation/components/ServiceInstallationCenter';
+import type { ServiceSection, WorkspaceService } from './service-workspace.types';
+import { resolveWorkspaceProfile } from './profiles/workspaceProfiles';
+import { useWorkspacePreferences } from './preferences/useWorkspacePreferences';
+import { ServiceWorkspaceHeader } from './components/ServiceWorkspaceHeader';
+import { ServiceWorkspaceNavigation } from './components/ServiceWorkspaceNavigation';
+import { ServiceResourceSidebar, type ServiceResourceReadings } from './components/ServiceResourceSidebar';
+import { ServiceConsole, type ServiceConsoleLine } from './console/ServiceConsole';
 
 export interface ServiceWorkspaceProps {
-    service: {
-        id: string;
-        name: string;
-        category?: {
-            key: string;
-            name: string;
-        } | null;
-        installStatus?: string | null;
-        server?: {
-            status: string;
-        } | null;
-    };
-
-    /** Preserve the existing installation view in the overview tab. */
-    overview?: ReactNode;
+  service: WorkspaceService;
+  overview?: ReactNode;
+  actions?: ReactNode;
+  supportAction?: ReactNode;
+  supportBanner?: ReactNode;
+  readings?: ServiceResourceReadings;
+  consoleLines?: ServiceConsoleLine[];
+  consoleConnected?: boolean;
 }
 
-export const ServiceWorkspace = ({
-    service,
-    overview,
-}: ServiceWorkspaceProps) => {
-    const { t } = useTranslation();
-    const kind = getServiceKind(service.category?.key);
-    const meta = { label: t(`dashboard.workspace.kinds.${kind}.label`), description: t(`dashboard.workspace.kinds.${kind}.description`) };
-    const KindIcon = serviceKindIcons[kind];
-
-    const [section, setSection] = useState<ServiceSection>("overview");
-
-    const availableTabs = serviceTabs[kind];
-
-    const selected =
-        availableTabs.find((tab) => tab.id === section) ??
-        availableTabs[0];
-
-    const selectedSection = selected.id;
-    const SelectedIcon = selected.icon;
-    const isInstalled = service.installStatus === "INSTALLED";
-
-    return (
-        <div className="space-y-4">
-            {/* Service header */}
-            <header className="relative overflow-hidden rounded-2xl border border-border-subtle bg-surface">
-                <div
-                    className="absolute inset-0 bg-gradient-to-r from-primary/15 via-primary/5 to-transparent"
-                    aria-hidden="true"
-                />
-
-                <div className="relative flex flex-col gap-5 p-5 sm:p-7 lg:flex-row lg:items-center lg:justify-between">
-                    <div className="flex min-w-0 items-center gap-4">
-                        <div className={`flex size-16 shrink-0 items-center justify-center rounded-2xl border ${serviceKindStyles[kind]}`}>
-                            <KindIcon size={31} aria-hidden="true" />
-                        </div>
-
-                        <div className="min-w-0 space-y-1.5">
-                            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
-                                {meta.label}
-                            </p>
-
-                            <h1 className="break-words text-2xl font-bold text-text-primary sm:text-3xl">
-                                {service.name}
-                            </h1>
-
-                            <p className="text-sm text-text-secondary">
-                                {service.category?.name ?? meta.description}
-                            </p>
-
-                            <p className="break-all font-mono text-xs text-text-secondary">
-                                {t("dashboard.services.serviceId")}: {service.id}
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="flex flex-wrap gap-2">
-                        <ServiceStatus
-                            kind="installation"
-                            status={service.installStatus}
-                        />
-
-                        {service.server?.status != null && (
-                            <ServiceStatus
-                                kind="runtime"
-                                status={service.server.status}
-                            />
-                        )}
-                    </div>
-                </div>
-            </header>
-
-            {/* Navigation and content */}
-            {!isInstalled ? (
-                <ServiceInstallationCenter
-                    serviceName={service.name}
-                    installStatus={service.installStatus}
-                >
-                    {overview}
-                </ServiceInstallationCenter>
-            ) : (
-                <div className="grid items-start gap-4 lg:grid-cols-[210px_minmax(0,1fr)]">
-                    <nav
-                        aria-label={t("dashboard.workspace.navigation")}
-                        className="rounded-2xl border border-border-subtle bg-surface p-2"
-                    >
-                        <div className="mb-2 border-b border-border-subtle px-3 py-3 text-xs font-semibold uppercase tracking-wide text-text-secondary">
-                            {meta.label}
-                        </div>
-
-                        <div className="flex gap-1 overflow-x-auto lg:flex-col">
-                            {availableTabs.map((tab) => {
-                                const Icon = tab.icon;
-                                const active = selectedSection === tab.id;
-
-                                return (
-                                    <button
-                                        key={tab.id}
-                                        type="button"
-                                        onClick={() => setSection(tab.id)}
-                                        aria-current={active ? "page" : undefined}
-                                        className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors lg:w-full ${active
-                                            ? "bg-primary/15 font-semibold text-primary"
-                                            : "text-text-secondary hover:bg-white/5 hover:text-text-primary"
-                                            }`}
-                                    >
-                                        <Icon size={17} aria-hidden="true" />
-                                        {t(`dashboard.workspace.tabs.${tab.id}`)}
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </nav>
-
-                    <main className="min-w-0 space-y-4">
-                        {selectedSection === "overview" ? (
-                            <>
-                                {/* Overview cards */}
-                                <div className="grid gap-3 sm:grid-cols-3">
-                                    <div className="rounded-2xl border border-border-subtle bg-surface p-5">
-                                        <Activity
-                                            className="mb-3 text-primary"
-                                            size={20}
-                                            aria-hidden="true"
-                                        />
-
-                                        <p className="text-xs text-text-secondary">
-                                            {t("dashboard.workspace.installation")}
-                                        </p>
-
-                                        <p className="mt-1 font-semibold text-text-primary">
-                                            {service.installStatus ?? t("dashboard.serviceDetails.noData")}
-                                        </p>
-                                    </div>
-
-                                    <div className="rounded-2xl border border-border-subtle bg-surface p-5">
-                                        <Cpu
-                                            className="mb-3 text-primary"
-                                            size={20}
-                                            aria-hidden="true"
-                                        />
-
-                                        <p className="text-xs text-text-secondary">
-                                            {t("dashboard.workspace.resources")}
-                                        </p>
-
-                                        <p className="mt-1 font-semibold text-text-primary">
-                                            {t("dashboard.workspace.noTelemetry")}
-                                        </p>
-                                    </div>
-
-                                    <div className="rounded-2xl border border-border-subtle bg-surface p-5">
-                                        <FileText
-                                            className="mb-3 text-primary"
-                                            size={20}
-                                            aria-hidden="true"
-                                        />
-
-                                        <p className="text-xs text-text-secondary">
-                                            {t("dashboard.workspace.type")}
-                                        </p>
-
-                                        <p className="mt-1 font-semibold text-text-primary">
-                                            {meta.label}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                {/* Existing installation view */}
-                                {overview}
-                            </>
-                        ) : (
-                            <section className="rounded-2xl border border-border-subtle bg-surface p-6 sm:p-8">
-                                <div className="flex items-center gap-3">
-                                    <div className="rounded-xl bg-primary/10 p-3 text-primary">
-                                        <SelectedIcon
-                                            size={22}
-                                            aria-hidden="true"
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <h2 className="text-lg font-semibold text-text-primary">
-                                            {t(`dashboard.workspace.tabs.${selected.id}`)}
-                                        </h2>
-
-                                        <p className="text-sm text-text-secondary">
-                                            {meta.label}
-                                        </p>
-                                    </div>
-                                </div>
-
-                                <div className="mt-6 rounded-xl border border-border-subtle bg-primary/5 p-5">
-                                    <p className="font-medium text-text-primary">
-                                        {t("dashboard.workspace.pendingTitle")}
-                                    </p>
-
-                                    <p className="mt-2 text-sm leading-6 text-text-secondary">
-                                        {t("dashboard.workspace.pendingDescription")}
-                                    </p>
-
-                                    {selectedSection === "extensions" && (
-                                        <p className="mt-3 text-sm text-text-secondary">
-                                            {t("dashboard.workspace.extensionsDescription")}
-                                        </p>
-                                    )}
-
-                                    {(selectedSection === "channels" ||
-                                        selectedSection === "permissions") && (
-                                            <p className="mt-3 text-sm text-text-secondary">
-                                                {t("dashboard.workspace.voiceDescription")}
-                                            </p>
-                                        )}
-                                </div>
-                            </section>
-                        )}
-                    </main>
-                </div>
-            )}
-        </div>
-    );
-};
+export function ServiceWorkspace({ service, overview, actions, supportAction, supportBanner, readings, consoleLines, consoleConnected }: ServiceWorkspaceProps) {
+  const { t } = useTranslation(); const navigate = useNavigate(); const [params, setParams] = useSearchParams(); const guard = useUnsavedChanges(false);
+  const { preferences, update, reset, syncError } = useWorkspacePreferences();
+  const profile = resolveWorkspaceProfile(service.category?.key, service.egg?.key);
+  const section = (params.get('section') ?? 'overview') as ServiceSection;
+  const runtime = useServiceRuntime(service.id, service.installStatus === 'INSTALLED');
+  const fresh = runtime.isSuccess && !runtime.isError && Date.now() - runtime.dataUpdatedAt < 30000;
+  readings = readings ?? (fresh ? runtime.data : undefined);
+  consoleConnected = consoleConnected ?? fresh;
+  consoleLines = consoleLines ?? (fresh ? runtimeLogLines(runtime.data.logs ?? '') : []);
+  const setSection = (value: ServiceSection) => { if (value === 'environment') navigate(`/services/${service.id}/environment`); else setParams(value === 'overview' ? {} : { section: value }); };
+  const selected = profile.sections.includes(section) ? section : 'overview';
+  const isInstalled = service.installStatus === 'INSTALLED';
+  const navigation = <ServiceWorkspaceNavigation profile={profile} section={selected} onSelect={(value) => guard.requestAction(() => setSection(value))}
+    orientation={preferences.navigation} advanced={preferences.advanced} compact={preferences.compact} />;
+  const content = selected === 'overview' ? <>
+    {overview}
+    {runtime.isError && <p role="alert" className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-4 text-sm text-amber-300">{workspaceError(runtime.error, t)}</p>}
+    {hasNpmTermination(consoleLines) && <p role="note" className="rounded-xl border border-sky-400/20 bg-sky-400/5 p-4 text-sm text-sky-200">{t('services.workspace.npmTerminationNote')}</p>}
+    <ServiceConsole preferences={preferences} onChange={update} lines={consoleLines} connected={consoleConnected} />
+    {preferences.advanced && <details className="rounded-2xl border border-border-subtle bg-surface p-4 text-sm">
+      <summary className="cursor-pointer font-medium">{t('services.workspace.technical')}</summary>
+      <dl className="mt-4 grid gap-3 text-xs sm:grid-cols-2">
+        <div><dt className="text-text-secondary">{t('dashboard.services.serviceId')}</dt><dd className="mt-1 break-all font-mono">{service.id}</dd></div>
+        <div><dt className="text-text-secondary">{t('services.configuration.egg')}</dt><dd className="mt-1 break-all font-mono">{service.egg ? `${service.egg.key} / ${service.egg.version ?? '-'}` : '-'}</dd></div>
+      </dl>
+      <p className="mt-3 text-xs text-text-secondary">{t('services.workspace.processNote')}</p>
+    </details>}
+  </> : selected === 'files' ? <RuntimeFileExplorer serviceId={service.id} />
+    : selected === 'environment' ? <Link to={`/services/${service.id}/environment`}>{t('adminServices.environment')}</Link>
+    : selected === 'domains' ? <ServiceDomains serviceId={service.id} />
+    : selected === 'schedules' ? <ServiceSchedules serviceId={service.id} />
+    : selected === 'backups' ? <ServiceBackups serviceId={service.id} running={fresh ? runtime.data.running : undefined} />
+    : <section className="space-y-4 rounded-2xl border border-border-subtle bg-surface p-6">
+      <h2 className="text-xl font-semibold">{t('services.configuration.title')}</h2>
+      <p className="text-sm leading-6 text-text-secondary">{t('services.workspace.settingsHelp')}</p>
+      <Link to={`/services/${service.id}/configuration`} className="inline-flex rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white">{t('services.configuration.action')}</Link>
+      <p className="text-xs text-text-secondary">{t('services.workspace.appearance.local')}</p>
+    </section>;
+  const grid = preferences.navigation === 'side'
+    ? preferences.showResources ? 'xl:grid-cols-[190px_minmax(0,1fr)_260px]' : 'xl:grid-cols-[190px_minmax(0,1fr)]'
+    : preferences.showResources ? 'xl:grid-cols-[minmax(0,1fr)_260px]' : '';
+  return <div className={`min-w-0 ${preferences.compact ? 'space-y-3' : 'space-y-5'}`}>
+    {supportBanner}
+    <ServiceWorkspaceHeader service={service} runtimeRunning={fresh ? runtime.data.running : undefined} profile={profile} preferences={preferences} onChange={update} onReset={reset} actions={isInstalled ? actions : undefined} supportAction={supportAction} />
+    {syncError&&<p role="alert" className="text-sm text-amber-300">{t('services.appearanceProfile.saveFailed')}</p>}
+    {!isInstalled ? <ServiceInstallationCenter serviceName={service.name} installStatus={service.installStatus}>{overview}</ServiceInstallationCenter> : <>
+      {preferences.navigation === 'top' && navigation}
+      <div className={`grid items-start gap-4 ${grid}`}>
+        {preferences.showResources && <div className="order-2 min-w-0 xl:order-3 xl:sticky xl:top-5"><ServiceResourceSidebar limits={service} readings={readings} compact={preferences.compact} /></div>}
+        <main className="order-3 min-w-0 space-y-4 xl:order-2">{content}</main>
+        {preferences.navigation === 'side' && <div className="order-1 min-w-0 xl:order-1 xl:sticky xl:top-5">{navigation}</div>}
+      </div>
+    </>}
+  </div>;
+}

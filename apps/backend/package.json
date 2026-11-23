@@ -13,6 +13,7 @@
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/src/main.js",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
+    "lint:check": "eslint src test",
     "test": "jest",
     "test:integration": "jest --runInBand --runTestsByPath src/rbac/test/rbac.integration.spec.ts",
     "test:watch": "jest --watch",
@@ -20,8 +21,11 @@
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "prisma:generate": "prisma generate",
+    "prisma:validate": "prisma validate",
     "prisma:migrate": "prisma migrate dev",
     "test:database": "node scripts/run-database-tests.cjs",
+    "test:database:temporary": "node scripts/run-temporary-database-tests.cjs",
+    "test:performance:temporary": "node scripts/performance/run-isolated.cjs",
     "test:database:down": "docker compose -f ../../docker-compose.test.yml down"
   },
   "dependencies": {
@@ -35,7 +39,6 @@
     "@types/pg": "^8.16.0",
     "axios": "^1.13.5",
     "bcryptjs": "^3.0.3",
-    "bullmq": "^6.3.14",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.3",
     "cookie-parser": "^1.4.7",
@@ -45,6 +48,7 @@
     "jsonwebtoken": "^9.0.3",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
+    "sharp": "^0.35.5",
     "socket.io": "^4.8.3",
     "ws": "^8.22.0",
     "yauzl": "^3.4.0"

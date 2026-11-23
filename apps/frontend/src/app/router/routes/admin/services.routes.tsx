@@ -1,3 +1,5 @@
+import { AdminServiceFilesPage } from '@/pages/admin/services/AdminServiceFilesPage';
+import { ServiceDomainsPage } from '@/pages/services/ServiceDomainsPage';
 import type { RouteObject } from 'react-router-dom';
 import { adminRoute } from '../../routeFactory';
 import { AdminServicesPage } from '@/pages/admin/services/AdminServicesPage';
@@ -7,8 +9,12 @@ import { AdminServiceEditPage } from '@/pages/admin/services/AdminServiceEditPag
 import { AdminServiceOwnerPage } from '@/pages/admin/services/AdminServiceOwnerPage';
 import { AdminServiceInstallationPage } from '@/pages/admin/services/AdminServiceInstallationPage';
 import { AdminServiceEnvironmentPage } from '@/pages/admin/services/AdminServiceEnvironmentPage';
+import { AdminServiceMinecraftPage } from '@/pages/admin/services/AdminServiceMinecraftPage';
 
 export const servicesRoutes: RouteObject[] = [
+  adminRoute('/admin/services/:id/domains', ['service:read:any', 'service:manage:any'], <ServiceDomainsPage admin />),
+  adminRoute('/admin/services/:id/minecraft', ['service:read:any', 'service:manage:any'], <AdminServiceMinecraftPage />),
+  adminRoute('/admin/services/:id/files', "service:read:any", <AdminServiceFilesPage />),
   adminRoute('/admin/services', "service:read:any", <AdminServicesPage />),
   adminRoute('/admin/services/new', ["service:read:any", "service:create"], <AdminServiceCreatePage />),
   adminRoute('/admin/services/:id', "service:read:any", <AdminServiceDetailsPage />),

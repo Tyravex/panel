@@ -38,7 +38,6 @@ describe('AdminUsersTable navigation', () => {
           createdAt: '2026-01-01T00:00:00.000Z',
           roles: [],
           _count: {
-            servers: 0,
             services: 0,
           },
         },
@@ -71,6 +70,34 @@ describe('AdminUsersTable navigation', () => {
     expect(props.onView).toHaveBeenCalledWith(props.data?.items[0]);
     expect(props.onSelectRoles).not.toHaveBeenCalled();
     expect(props.onEdit).not.toHaveBeenCalled();
+  });
+
+  it('updates the photo when the user avatar changes and restores initials when removed', () => {
+    const props = createProps();
+    const user = props.data!.items[0];
+    user.avatar = 'data:image/webp;base64,Zmlyc3Q=';
+    const { rerender } = render(<AdminUsersTable {...props} />);
+    expect(screen.getByRole('img', { name: user.username }).getAttribute('src')).toBe(user.avatar);
+
+    const updated = { ...props, data: { ...props.data!, items: [{ ...user, avatar: 'data:image/webp;base64,c2Vjb25k' }] } };
+    rerender(<AdminUsersTable {...updated} />);
+    expect(screen.getByRole('img', { name: user.username }).getAttribute('src')).toBe(updated.data.items[0].avatar);
+
+    rerender(<AdminUsersTable {...props} data={{ ...props.data!, items: [{ ...user, avatar: null }] }} />);
+    expect(screen.queryByRole('img', { name: user.username })).toBeNull();
+    expect(screen.getByText('TE')).toBeTruthy();
+  });
+
+  it('falls back to initials after an image failure and displays a new avatar afterwards', () => {
+    const props = createProps();
+    const user = { ...props.data!.items[0], avatar: 'https://example.com/unavailable.webp' };
+    const { rerender } = render(<AdminUsersTable {...props} data={{ ...props.data!, items: [user] }} />);
+    fireEvent.error(screen.getByRole('img', { name: user.username }));
+    expect(screen.queryByRole('img', { name: user.username })).toBeNull();
+    expect(screen.getByText('TE')).toBeTruthy();
+
+    rerender(<AdminUsersTable {...props} data={{ ...props.data!, items: [{ ...user, avatar: 'data:image/webp;base64,bmV3' }] }} />);
+    expect(screen.getByRole('img', { name: user.username }).getAttribute('src')).toBe('data:image/webp;base64,bmV3');
   });
 
   it('opens role management when clicking Roles', () => {

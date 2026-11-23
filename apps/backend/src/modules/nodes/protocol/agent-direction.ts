@@ -20,6 +20,7 @@ export const PANEL_TO_AGENT_TYPES = [
     'node.heartbeat.ack',
     'ownership.snapshot',
     'command.execute',
+    'workspace.request',
     'protocol.error',
 ] as const satisfies readonly AgentMessageType[];
 

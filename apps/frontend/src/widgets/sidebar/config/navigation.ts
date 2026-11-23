@@ -17,7 +17,9 @@ export const adminSections: SidebarSection[] = [
       { path: "/admin/regions", label: "Regions", icon: Globe2, permission: "region:manage" },
       { path: "/admin/locations", label: "Locations", icon: MapPin, permission: "location:manage" },
       { path: "/admin/nodes", label: "Nodes", icon: Network, permission: "node:read" },
+      { path: "/admin/domains", label: "Domains", icon: Globe2, permission: ["settings:read", "node:read"] },
       { path: "/admin/services", label: "Services", icon: Boxes, permission: "service:read:any" },
+      { path: "/admin/artwork", label: "Artwork", icon: Library, permission: "settings:read" },
     ]
   },
   {
@@ -43,6 +45,7 @@ export const adminSections: SidebarSection[] = [
     id: "system", label: "System", icon: Settings, items: [
       { path: "/admin/audit", label: "Audit Logs", icon: ClipboardList, permission: "audit:read" },
       { path: "/admin/settings", label: "Settings", icon: Settings, permission: "settings:read" },
+      { path: "/admin/themes", label: "Themes", icon: Blocks, permission: "settings:read" },
       { label: "Maintenance", icon: Wrench },
       { label: "Security", icon: LockKeyhole },
     ]

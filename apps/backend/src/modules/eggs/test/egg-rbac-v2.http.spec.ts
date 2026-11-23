@@ -32,11 +32,7 @@ describe('Egg administration RBAC v2 HTTP permissions', () => {
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
-      controllers: [
-        EggLibraryController,
-        EggsController,
-        EggStatusController,
-      ],
+      controllers: [EggLibraryController, EggsController, EggStatusController],
       providers: [{ provide: EggsService, useValue: eggsService }],
     })
       .overrideGuard(JwtAuthGuard)
@@ -91,6 +87,30 @@ describe('Egg administration RBAC v2 HTTP permissions', () => {
     await app?.close();
   });
 
+  it('requires egg management to enable during import and validates the option', async () => {
+    asUser(['Administrator'], ['egg:import']);
+    await request(app.getHttpServer())
+      .post('/egg-repositories/repo-1/eggs/import?enable=true')
+      .send({})
+      .expect(403);
+    expect(eggsService.importEgg).not.toHaveBeenCalled();
+    asUser(['Administrator'], ['egg:import', 'egg:manage']);
+    await request(app.getHttpServer())
+      .post('/egg-repositories/repo-1/eggs/import?enable=invalid')
+      .send({})
+      .expect(400);
+    await request(app.getHttpServer())
+      .post('/egg-repositories/repo-1/eggs/import?enable=true')
+      .send({})
+      .expect(201);
+    expect(eggsService.importEgg).toHaveBeenCalledWith(
+      42,
+      'repo-1',
+      {},
+      undefined,
+      true,
+    );
+  });
   const readRoutes = [
     {
       name: 'library list',
@@ -152,14 +172,6 @@ describe('Egg administration RBAC v2 HTTP permissions', () => {
       service: 'setEggStatus',
       success: 200,
     },
-    {
-      name: 'approve Egg',
-      method: 'patch',
-      path: '/eggs/egg-1/approval',
-      body: { status: 'APPROVED' },
-      service: 'setEggApproval',
-      success: 200,
-    },
   ] as const;
 
   describe.each(readRoutes)('GET $name', ({ path, service }) => {
@@ -202,9 +214,12 @@ describe('Egg administration RBAC v2 HTTP permissions', () => {
       };
 
       it('allows a non-Owner with the operation permission', async () => {
-        const required = service === 'importEgg' ? 'egg:import'
-          : service === 'setEggApproval' ? 'egg:approve'
-          : service === 'setEggStatus' ? 'egg:manage' : 'egg-repository:manage';
+        const required =
+          service === 'importEgg'
+            ? 'egg:import'
+            : service === 'setEggStatus'
+              ? 'egg:manage'
+              : 'egg-repository:manage';
         asUser(['Administrator'], [required]);
 
         await sendRequest().expect(success);

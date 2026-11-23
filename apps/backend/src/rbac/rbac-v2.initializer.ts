@@ -2,7 +2,6 @@ import type { PrismaClient } from '@prisma/client';
 import { DEFAULT_RBAC_SETTINGS_ID } from './default-role.service';
 
 import {
-  RBAC_V2_LEGACY_SERVER_PERMISSIONS,
   RBAC_V2_PERMISSIONS,
 } from './rbac-v2.catalog';
 
@@ -81,7 +80,6 @@ export async function initializeRbacV2(
 
     const permissionNames = [
       ...RBAC_V2_PERMISSIONS,
-      ...RBAC_V2_LEGACY_SERVER_PERMISSIONS,
     ];
 
     for (const name of permissionNames) {

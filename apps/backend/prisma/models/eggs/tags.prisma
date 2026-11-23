@@ -1,0 +1,26 @@
+// Shared tags have scopeKey "shared"; personal tags use "user:<id>".
+model EggTag {
+  id          String             @id @default(cuid())
+  name        String
+  slug        String
+  color       String
+  scopeKey    String
+  ownerId     Int?
+  owner       User?              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  assignments EggTagAssignment[]
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  @@unique([scopeKey, slug])
+  @@index([ownerId])
+}
+
+model EggTagAssignment {
+  eggId String
+  tagId String
+  egg   Egg    @relation(fields: [eggId], references: [id], onDelete: Cascade)
+  tag   EggTag @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([eggId, tagId])
+  @@index([tagId])
+}

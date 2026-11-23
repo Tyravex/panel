@@ -1,4 +1,7 @@
 import { Module } from '@nestjs/common';
+import { EggServiceUpdateService } from './catalog/egg-service-update.service';
+import { EggServiceUpdateController } from './catalog/egg-service-update.controller';
+import { ArtworkModule } from '../artwork/artwork.module';
 
 import {
     EggsController,
@@ -19,16 +22,20 @@ import { EggUpdateSettingsController } from './settings/egg-update-settings.cont
 import { EggUpdateSettingsService } from './settings/egg-update-settings.service';
 import { OfficialEggUpdateService } from './settings/official-egg-update.service';
 import { OfficialEggUpdateWorker } from './settings/official-egg-update.worker';
+import { ApplicationCatalogService } from './catalog/application-catalog.service';
+import { ApplicationCatalogController } from './catalog/application-catalog.controller';
 
 @Module({
+    imports: [ArtworkModule],
     controllers: [
+        EggServiceUpdateController,
         EggsController,
         EggStatusController,
         EggLibraryController,
         AdminEggsController,
-        EggCatalogController, EggTagsController, EggUpdateSettingsController,
+        EggCatalogController, EggTagsController, EggUpdateSettingsController, ApplicationCatalogController,
     ],
-    providers: [EggsService, EggRepositorySyncService, RemoteJsonService, EggTagsService, EggLibraryQueryService, EggRepositoryArchiveService,
-      EggUpdateSettingsService, OfficialEggUpdateService, OfficialEggUpdateWorker],
+    providers: [EggServiceUpdateService, EggsService, EggRepositorySyncService, RemoteJsonService, EggTagsService, EggLibraryQueryService, EggRepositoryArchiveService,
+      EggUpdateSettingsService, OfficialEggUpdateService, OfficialEggUpdateWorker, ApplicationCatalogService],
 })
 export class EggsModule { }

@@ -27,8 +27,8 @@ export const ServiceStatus = ({ kind, status }: ServiceStatusProps) => {
 
     const label = (() => {
         if (kind === "installation") {
-            return normalized === "DRAFT"
-                ? t("dashboard.services.draft")
+            return normalized && normalized in installationStyles
+                ? t(`services.status.installationStates.${normalized}`)
                 : status || "—";
         }
         switch (normalized) {
@@ -40,8 +40,8 @@ export const ServiceStatus = ({ kind, status }: ServiceStatusProps) => {
     })();
 
     const typeLabel = kind === "installation"
-        ? t("dashboard.services.installationStatusLabel", { defaultValue: "Installation" })
-        : t("dashboard.services.runtimeStatusLabel", { defaultValue: "Runtime" });
+        ? t("services.status.installation")
+        : t("services.status.runtime");
 
     return (
         <span className={`inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold ${classes}`}>

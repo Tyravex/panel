@@ -5,8 +5,17 @@ import {
   type NestModule,
 } from '@nestjs/common';
 import { raw } from 'express';
+import { PluginUpdaterController } from './updates/plugin-updater.controller';
+import { PluginUpdaterService } from './updates/plugin-updater.service';
+import { PluginCatalogUpdateController } from './updates/catalog/plugin-catalog-update.controller';
+import { PluginCatalogUpdateService } from './updates/catalog/plugin-catalog-update.service';
+import { PluginPackageDownloadService } from './updates/catalog/plugin-package-download.service';
+import { FunctionalPluginController } from './functional/functional-plugin.controller';
+import { FunctionalPluginInstallerService } from './functional/functional-plugin-installer.service';
+import { NativePluginCatalogService } from './marketplace/native/native-plugin-catalog.service';
 
 import { PrismaModule } from '@/prisma/prisma.module';
+import { RbacModule } from '@/rbac/rbac.module';
 
 import { MarketplaceController } from './marketplace/marketplace.controller';
 import { MarketplaceRegistryService } from './marketplace/marketplace-registry.service';
@@ -33,24 +42,32 @@ import { PluginUninstallerService } from './uninstallation/plugin-uninstaller.se
 export const MAX_PLUGIN_UPLOAD_BYTES = 20 * 1024 * 1024;
 
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, RbacModule],
 
   controllers: [
+    FunctionalPluginController,
     MarketplaceController,
     MarketplaceRepositoriesController,
 
     PluginsController,
+    PluginUpdaterController,
+    PluginCatalogUpdateController,
     PluginLifecycleController,
     PluginUninstallerController,
   ],
 
   providers: [
+    FunctionalPluginInstallerService,
+    NativePluginCatalogService,
     MarketplaceRegistryService,
     MarketplaceRepositoriesService,
     MarketplaceCommunityRegistryService,
 
     PluginsService,
     PluginInstallerService,
+    PluginUpdaterService,
+    PluginCatalogUpdateService,
+    PluginPackageDownloadService,
     PluginLifecycleService,
     PluginUninstallerService,
 
@@ -78,7 +95,7 @@ export class PluginsModule implements NestModule {
           inflate: false,
         }),
       )
-      .forRoutes({
+      .forRoutes({ path: 'admin/plugins/:id/update-preview', method: RequestMethod.POST }, { path: 'admin/plugins/:id/update', method: RequestMethod.POST }, {
         path: 'admin/plugins/install',
         method: RequestMethod.POST,
       });

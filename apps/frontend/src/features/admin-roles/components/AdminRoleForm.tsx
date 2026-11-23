@@ -13,13 +13,14 @@ interface AdminRoleFormProps {
   saving: boolean;
   disabled?: boolean;
   creating?: boolean;
+  nameReadOnly?: boolean;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   onCancel: () => void;
 }
 
 export const AdminRoleForm = ({
   name, setName, selected, setSelected, permissions, loading, saving,
-  disabled = false, creating = false, onSubmit, onCancel,
+  disabled = false, creating = false, nameReadOnly = false, onSubmit, onCancel,
 }: AdminRoleFormProps) => {
   const { t } = useTranslation();
   return (
@@ -28,7 +29,7 @@ export const AdminRoleForm = ({
         <label className="block space-y-2 text-sm font-medium">
           <span>{t('adminRoles.roleName')}</span>
           <input required minLength={3} maxLength={50} pattern="[A-Za-z][A-Za-z0-9 _-]{2,49}"
-            value={name} onChange={(event) => setName(event.target.value)}
+            value={name} readOnly={nameReadOnly} onChange={(event) => setName(event.target.value)}
             placeholder={t('adminRoles.roleNamePlaceholder')}
             className="block w-full rounded-xl border border-border-subtle bg-transparent px-4 py-3" />
         </label>

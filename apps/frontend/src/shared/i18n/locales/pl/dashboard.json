@@ -101,7 +101,9 @@
       "previewOn": "Podgląd: WŁ.",
       "serviceId": "ID usługi",
       "subtitle": "Wybierz kategorię, aby wyświetlić swoje usługi.",
-      "title": "Twoje usługi"
+      "title": "Twoje usługi",
+      "notFoundTitle": "Nie znaleziono usługi",
+      "notFoundDescription": "Ta usługa nie istnieje lub nie masz do niej dostępu."
     },
     "serviceDetails": {
       "statusOnline": "Online",
@@ -121,16 +123,38 @@
       "extensionsDescription": "Pluginy i mody będą dostępne dla zgodnych gier, silników i wersji.",
       "voiceDescription": "Zarządzanie usługą głosową będzie dostępne po podłączeniu integracji.",
       "kinds": {
-        "game": { "label": "Serwer gry", "description": "Zarządzaj serwerem gry, graczami i rozszerzeniami." },
-        "bot": { "label": "Bot", "description": "Zarządzaj botem, środowiskiem, logami i modułami." },
-        "voice": { "label": "Usługa głosowa", "description": "Zarządzaj usługą głosową, kanałami i uprawnieniami." },
-        "other": { "label": "Usługa", "description": "Zarządzaj usługami hostingowymi." }
+        "game": {
+          "label": "Serwer gry",
+          "description": "Zarządzaj serwerem gry, graczami i rozszerzeniami."
+        },
+        "bot": {
+          "label": "Bot",
+          "description": "Zarządzaj botem, środowiskiem, logami i modułami."
+        },
+        "voice": {
+          "label": "Usługa głosowa",
+          "description": "Zarządzaj usługą głosową, kanałami i uprawnieniami."
+        },
+        "other": {
+          "label": "Usługa",
+          "description": "Zarządzaj usługami hostingowymi."
+        }
       },
       "tabs": {
-        "overview": "Przegląd", "console": "Konsola", "files": "Pliki",
-        "extensions": "Pluginy / mody", "players": "Gracze", "channels": "Kanały",
-        "permissions": "Uprawnienia", "environment": "Zmienne środowiskowe", "logs": "Logi",
-        "modules": "Moduły", "backups": "Kopie zapasowe", "schedules": "Harmonogramy", "settings": "Ustawienia"
+        "overview": "Przegląd",
+        "console": "Konsola",
+        "files": "Pliki",
+        "extensions": "Pluginy / mody",
+        "players": "Gracze",
+        "channels": "Kanały",
+        "permissions": "Uprawnienia",
+        "environment": "Zmienne środowiskowe",
+        "logs": "Logi",
+        "modules": "Moduły",
+        "backups": "Kopie zapasowe",
+        "schedules": "Harmonogramy",
+        "settings": "Ustawienia",
+        "domains": "Adresy i domeny"
       }
     },
     "username": "Nazwa użytkownika",

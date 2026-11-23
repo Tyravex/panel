@@ -1,7 +1,7 @@
 {
   "profile": {
     "accountDetails": "Dane konta",
-    "description": "Zarządzaj danymi swojego konta.",
+    "description": "Dane konta, zdjęcie profilowe i bezpieczeństwo.",
     "email": "Adres e-mail",
     "firstName": "Imię",
     "firstNamePlaceholder": "Wpisz imię",
@@ -9,12 +9,76 @@
     "lastName": "Nazwisko",
     "lastNamePlaceholder": "Wpisz nazwisko",
     "optionalNamesHint": "Imię i nazwisko są opcjonalne.",
-    "readOnlyHint": "Tych danych nie można zmienić tutaj.",
+    "readOnlyHint": "Nazwa użytkownika i adres e-mail są tylko do odczytu.",
     "save": "Zapisz zmiany",
     "saved": "Zmiany zostały zapisane.",
     "saveError": "Nie udało się zapisać zmian.",
     "saving": "Zapisywanie...",
     "title": "Mój profil",
-    "username": "Nazwa użytkownika"
+    "username": "Nazwa użytkownika",
+    "navigation": "Ustawienia profilu",
+    "tabs": {
+      "account": "Dane konta",
+      "security": "Bezpieczeństwo",
+      "avatar": "Zdjęcie profilowe"
+    },
+    "password": {
+      "title": "Zmień hasło",
+      "description": "Potwierdź obecne hasło, aby ustawić nowe.",
+      "currentPassword": "Obecne hasło",
+      "newPassword": "Nowe hasło",
+      "confirmation": "Powtórz nowe hasło",
+      "show": "Pokaż hasła",
+      "hide": "Ukryj hasła",
+      "requirements": "Minimum 12 znaków, maksymalnie 72 bajty UTF-8. Polskie znaki i emoji mogą zajmować więcej niż jeden bajt.",
+      "sessionNotice": "Po zmianie hasła wszystkie sesje, w tym obecna, zostaną wylogowane. Zaloguj się ponownie nowym hasłem.",
+      "submit": "Zmień hasło i wyloguj",
+      "changed": "Hasło zostało zmienione. Zaloguj się ponownie nowym hasłem.",
+      "errors": {
+        "mismatch": "Nowe hasła muszą być takie same.",
+        "invalid": "Nowe hasło musi mieć co najmniej 12 znaków i maksymalnie 72 bajty UTF-8.",
+        "currentIncorrect": "Obecne hasło jest nieprawidłowe.",
+        "unchanged": "Nowe hasło musi różnić się od obecnego.",
+        "rateLimited": "Zbyt wiele prób. Spróbuj ponownie później.",
+        "failed": "Nie udało się zmienić hasła. Spróbuj ponownie."
+      }
+    },
+    "idle": {
+      "title": "Automatyczne wylogowanie",
+      "description": "Wybierz, po jakim czasie bezczynności zakończyć sesję.",
+      "label": "Wyloguj po bezczynności",
+      "off": "Wyłączone",
+      "options": {
+        "15": "15 minut",
+        "30": "30 minut",
+        "60": "1 godzina",
+        "240": "4 godziny"
+      },
+      "hint": "Aktywność w innych kartach panelu przedłuża sesję. Odświeżanie statystyk i inne zapytania w tle nie przedłużają czasu. Maksymalna długość sesji to nadal 7 dni.",
+      "failed": "Nie udało się zapisać lub przedłużyć sesji. Spróbuj ponownie.",
+      "warningTitle": "Sesja wkrótce wygaśnie",
+      "warning": "Wylogowanie nastąpi za {{count}} s z powodu bezczynności.",
+      "stay": "Pozostań zalogowany"
+    },
+    "avatar": {
+      "title": "Zdjęcie profilowe",
+      "description": "Wybierz zdjęcie, które będzie widoczne przy Twoim koncie. Podgląd pokazuje kwadratowe kadrowanie; po zapisie zdjęcie ma rozmiar 256 × 256 px.",
+      "choose": "Wybierz zdjęcie",
+      "preview": "Podgląd nowego zdjęcia",
+      "invalid": "Wybierz PNG, JPEG lub WebP o rozmiarze do 5 MiB.",
+      "error": "Nie udało się zapisać zdjęcia. Sprawdź format i spróbuj ponownie.",
+      "save": "Zapisz zdjęcie",
+      "saving": "Zapisywanie…",
+      "remove": "Usuń zdjęcie",
+      "cancel": "Anuluj wybór",
+      "saved": "Zdjęcie profilowe zostało zaktualizowane.",
+      "pending": "Niezapisane zmiany",
+      "current": "Obecne zdjęcie",
+      "dropTitle": "Przeciągnij tutaj swoje zdjęcie",
+      "dropHere": "Upuść zdjęcie, aby zobaczyć podgląd",
+      "dropDescription": "Możesz też wybrać plik z komputera. Zdjęcie zostanie zmienione dopiero po zapisaniu.",
+      "chooseAnother": "Wybierz inne zdjęcie",
+      "maxSize": "Maks. 5 MiB"
+    }
   }
 }

@@ -182,6 +182,8 @@
     "usersCount_few": "{{count}} użytkowników",
     "usersCount_many": "{{count}} użytkowników",
     "usersCount_one": "{{count}} użytkownik",
-    "usersCount_other": "{{count}} użytkownika"
+    "usersCount_other": "{{count}} użytkownika",
+    "selectedPermissions_few": "Uprawnienia (wybrano {{count}})",
+    "selectedPermissions_many": "Uprawnienia (wybrano {{count}})"
   }
 }

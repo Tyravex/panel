@@ -6,55 +6,50 @@
  */
 export const RBAC_V2_PERMISSION_GROUPS = {
   services: [
-    'service:read:any',
-    'service:create',
-    'service:manage:any',
-    'service:suspend',
-    'service:unsuspend',
-    'service:delete:any',
-    'service:transfer:any',
-    'service:install:any',
+    "service:read:any",
+    "service:create",
+    "service:manage:any",
+    "service:suspend",
+    "service:unsuspend",
+    "service:delete:any",
+    "service:transfer:any",
+    "service:install:any",
   ],
   eggs: [
-    'egg:read', 'egg:import', 'egg:manage', 'egg:approve',
-    'egg-repository:manage', 'egg-repository:sync',
+    "egg:read",
+    "egg:import",
+    "egg:manage",
+    "egg-repository:manage",
+    "egg-repository:sync",
   ],
   infrastructure: [
-    'node:read',
-    'node:manage',
-    'node:delete',
-    'location:manage',
-    'region:manage',
+    "node:read",
+    "node:manage",
+    "node:delete",
+    "location:manage",
+    "region:manage",
   ],
   users: [
-    'user:read',
-    'user:create',
-    'user:manage',
-    'user:suspend',
-    'user:delete',
+    "user:read",
+    "user:create",
+    "user:manage",
+    "user:suspend",
+    "user:delete",
   ],
-  roles: [
-    'role:read',
-    'role:manage',
-    'role:assign',
-  ],
-  billing: [
-    'billing:read',
-    'billing:manage',
-    'billing:refund',
-  ],
+  roles: ["role:read", "role:manage", "role:assign"],
+  billing: ["billing:read", "billing:manage", "billing:refund"],
   plugins: [
-    'plugin:read',
-    'plugin:manage',
-    'plugin:delete',
-    'marketplace:manage',
+    "plugin:read",
+    "plugin:manage",
+    "plugin:delete",
+    "marketplace:manage",
   ],
   system: [
-    'audit:read',
-    'settings:read',
-    'settings:manage',
-    'backup:manage',
-    'job:manage',
+    "audit:read",
+    "settings:read",
+    "settings:manage",
+    "backup:manage",
+    "job:manage",
   ],
 } as const;
 
@@ -69,13 +64,9 @@ export const RBAC_V2_PERMISSIONS = [
   ...RBAC_V2_PERMISSION_GROUPS.system,
 ] as const;
 
-export type RbacV2Permission =
-  (typeof RBAC_V2_PERMISSIONS)[number];
+export type RbacV2Permission = (typeof RBAC_V2_PERMISSIONS)[number];
 
-export type RbacV2PermissionGroup =
-  keyof typeof RBAC_V2_PERMISSION_GROUPS;
+export type RbacV2PermissionGroup = keyof typeof RBAC_V2_PERMISSION_GROUPS;
 
-export const isRbacV2Permission = (
-  value: string,
-): value is RbacV2Permission =>
+export const isRbacV2Permission = (value: string): value is RbacV2Permission =>
   (RBAC_V2_PERMISSIONS as readonly string[]).includes(value);

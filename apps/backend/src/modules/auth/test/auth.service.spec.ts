@@ -114,6 +114,14 @@ describe('AuthService sessions', () => {
     expect(sessionFindUnique).not.toHaveBeenCalled();
   });
 
+  it('cannot refresh an idle-expired session even with an unexpired refresh token',async()=>{
+    jwtVerify.mockReturnValue({sub:1,email:'test@example.com',sid:'idle-session',tokenType:'refresh'});
+    sessionFindUnique.mockResolvedValue({id:'idle-session',userId:1,expiresAt:new Date(Date.now()+60000),revokedAt:null,lastActivityAt:new Date(Date.now()-16*60000)});
+    userFindUnique.mockResolvedValue({isActive:true,sessionIdleMinutes:15});
+    await expect(service.refreshToken('refresh-token')).rejects.toThrow(UnauthorizedException);
+    expect(jwtSign).not.toHaveBeenCalled();expect(sessionUpdateMany).toHaveBeenCalledWith(expect.objectContaining({where:expect.objectContaining({id:'idle-session',userId:1}),data:{revokedAt:expect.any(Date)}}));
+  });
+
   it('rejects refresh tokens for revoked sessions', async () => {
     jwtVerify.mockReturnValue({
       sub: 1,

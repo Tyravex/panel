@@ -9,16 +9,27 @@ export const ServiceInstallationReadiness = ({ serviceId, onReady }: { serviceId
   const [readiness, setReadiness] = useState<Awaited<ReturnType<typeof adminServicesApi.compatibility>> | null>(null);
   const [updates, setUpdates] = useState<Awaited<ReturnType<typeof adminServicesApi.updates>>>([]);
   const [error, setError] = useState('');
+  const [updatesError, setUpdatesError] = useState('');
+  const [revision, setRevision] = useState(0);
   useEffect(() => {
-    let active = true; onReady?.(false);
-    void Promise.all([adminServicesApi.compatibility(serviceId), adminServicesApi.updates(serviceId)])
-      .then(([status, versions]) => { if (active) { setReadiness(status); setUpdates(versions); onReady?.(status.ready); } })
-      .catch((reason) => { if (active) setError(getApiErrorMessage(reason)); });
+    let active = true; onReady?.(false); setError(''); setUpdatesError(''); setReadiness(null);
+    void Promise.allSettled([adminServicesApi.compatibility(serviceId), adminServicesApi.updates(serviceId)])
+      .then(([status, versions]) => {
+        if (!active) return;
+        if (status.status === 'fulfilled') { setReadiness(status.value); onReady?.(status.value.ready); }
+        else setError(getApiErrorMessage(status.reason));
+        if (versions.status === 'fulfilled') setUpdates(versions.value);
+        else { setUpdates([]); setUpdatesError(getApiErrorMessage(versions.reason)); }
+      });
     return () => { active = false; };
-  }, [serviceId, onReady]);
+  }, [serviceId, onReady, revision]);
   return <section className="space-y-3 rounded-2xl border border-border-subtle p-6"><h2 className="text-xl font-semibold">{t('adminServices.installationReadiness')}</h2>
+    <button type="button" className="rounded-lg border border-border-subtle px-3 py-2" onClick={() => setRevision((value) => value + 1)}>{t('common.refresh')}</button>
     {error && <p role="alert">{error}</p>}
     {!readiness && !error && <p role="status">{t('common.loading')}</p>}
+    {updatesError && <p className="text-sm text-amber-300">{t('adminServices.updateCheckFailed')}: {updatesError}</p>}
+    {readiness?.ready && <p className="text-emerald-300" role="status">{t('adminServices.readyToInstall')}</p>}
+    {readiness?.blockers.includes('MINECRAFT_CONFIGURATION_REQUIRED') && <Link className="inline-flex text-primary underline" to={`/admin/services/${serviceId}/minecraft`}>{t('services.minecraft.title')}</Link>}
     {readiness && <><ul className="space-y-2">{readiness.blockers.map((blocker) => <li className="text-amber-300" key={blocker}>{t(`adminServices.installationBlockers.${blocker}`)}</li>)}</ul>
       {!!readiness.missingVariables.length && <p className="font-mono text-sm">{readiness.missingVariables.join(', ')}</p>}
     </>}

@@ -1,3 +1,4 @@
+import type { ServiceSummary } from '@shared/types';
 
 import { api } from '@/shared/api/client';
 
@@ -6,18 +7,7 @@ export interface ServiceCategory {
   name: string;
 }
 
-export interface UserService {
-  id: string;
-  name: string;
-  userId: number | null;
-  categoryId: string;
-  category: ServiceCategory;
-  serverId: number | null;
-  server: { id: number; status: string } | null;
-  installStatus?: string;
-  createdAt: string;
-  updatedAt: string;
-}
+export type UserService = ServiceSummary;
 
 export type ServiceInstallJobStatus =
   | 'PENDING'
@@ -26,8 +16,10 @@ export type ServiceInstallJobStatus =
   | 'RUNNING';
 
 export interface ActiveServiceInstallJob {
+  outcomeUnknown?: boolean;
+  canReconcile?: boolean;
   id: string;
-  type: 'INSTALL';
+  type: 'INSTALL' | 'START' | 'STOP' | 'RESTART';
   status: ServiceInstallJobStatus;
   progress: number;
   createdAt: string;
@@ -51,11 +43,12 @@ export const getUserService = async (
 export const getActiveServiceInstallJob = async (
   serviceId: string,
 ): Promise<ActiveServiceInstallJob | null> => {
-  const response = await api.get<ActiveServiceInstallJob | null>(
+  const response = await api.get<ActiveServiceInstallJob | null | '' | undefined>(
     `/services/${encodeURIComponent(serviceId)}/jobs/active`,
   );
 
-  return response.data;
+  // An empty HTTP body is returned by Axios as an empty string.
+  return response.data === '' ? null : response.data ?? null;
 };
 
 export const createServiceInstallJob = async (
@@ -67,4 +60,13 @@ export const createServiceInstallJob = async (
   );
 
   return response.data;
+};
+
+export type ServicePowerAction = 'START' | 'STOP' | 'RESTART' | 'KILL';
+export const requestServicePower = async (serviceId: string, action: ServicePowerAction): Promise<void> => {
+  await api.post(`/services/${encodeURIComponent(serviceId)}/jobs/power`, { action });
+};
+
+export const reconcileServicePower = async (serviceId: string): Promise<void> => {
+  await api.post(`/services/${encodeURIComponent(serviceId)}/jobs/reconcile`);
 };

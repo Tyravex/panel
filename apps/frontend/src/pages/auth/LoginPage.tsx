@@ -11,6 +11,8 @@ import { AuthSubmitButton } from '@/features/auth/components/AuthSubmitButton';
 import { api } from '@/shared/api/client';
 
 type LoginNavigationState = {
+  sessionExpired?: boolean;
+  passwordChanged?: boolean;
   logoutWarning?: boolean;
 };
 
@@ -98,15 +100,19 @@ export const LoginPage = () => {
 
           <div className="space-y-1">
             <p className="font-semibold">
-              {t('auth.logout.warningTitle')}
+              {t('logout.warningTitle')}
             </p>
 
             <p>
-              {t('auth.logout.warningDescription')}
+              {t('logout.warningDescription')}
             </p>
           </div>
         </div>
       )}
+
+      {(location.state as LoginNavigationState|null)?.sessionExpired&&<p role="alert" className="mb-6 rounded-xl border border-status-warning/30 bg-status-warning/10 p-4 text-sm">{t('auth.session.expired')}</p>}
+
+      {(location.state as LoginNavigationState|null)?.passwordChanged&&<p role="status" className="mb-6 rounded-xl border border-status-success/30 bg-status-success/10 p-4 text-sm text-status-success">{t('profile.password.changed')}</p>}
 
       <form onSubmit={submit} className="space-y-5">
         <AuthInput

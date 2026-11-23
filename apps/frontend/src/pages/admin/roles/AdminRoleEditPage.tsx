@@ -11,6 +11,7 @@ import { SurfaceCard } from '@/shared/ui/SurfaceCard';
 import { RoleChangeSummary } from '@/features/admin-roles/components/RoleChangeSummary';
 import { getRoleChanges, type RoleChanges } from '@/features/admin-roles/lib/roleChanges';
 import { useUnsavedChanges } from '@/shared/lib/useUnsavedChanges';
+import { PluginRoleBadges } from '@/features/support-center/components/PluginRoleBadges';
 
 export const AdminRoleEditPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -100,6 +101,7 @@ export const AdminRoleEditPage = () => {
           <ArrowLeft size={16} aria-hidden="true" />{t('adminRoles.backToRoles')}
         </Link>
         <h1 className="text-3xl font-bold">{t('adminRoles.editRole')}</h1>
+        {role?.management && <PluginRoleBadges management={role.management} />}
         <p className="text-text-secondary">{t('adminRoles.editDescription')}</p>
       </header>
       {canManage && loading && <p role="status">{t('adminRoles.loadingRole')}</p>}
@@ -110,7 +112,7 @@ export const AdminRoleEditPage = () => {
       {canEdit && <SurfaceCard>
         <AdminRoleForm name={name} setName={(value) => { setNoChanges(false); setName(value); }}
           selected={selected} setSelected={(value) => { setNoChanges(false); setSelected(value); }}
-          permissions={catalog} loading={loading} saving={saving} disabled={!!pending}
+          permissions={catalog} loading={loading} saving={saving} disabled={!!pending} nameReadOnly={!!role.management?.protected}
           onSubmit={submit} onCancel={() => navigate('/admin/roles')} />
       </SurfaceCard>}
       <RoleChangeSummary open={!unsaved.blocked && !!pending && canEdit && pending.roleId === id} changes={pending?.changes ?? null}

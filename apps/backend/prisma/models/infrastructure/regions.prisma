@@ -1,0 +1,12 @@
+model Region {
+  id          String  @id @default(cuid())
+  name        String
+  code        String  @unique
+  description String?
+
+  locations Location[]
+  nodes     Node[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

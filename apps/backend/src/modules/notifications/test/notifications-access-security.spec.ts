@@ -96,6 +96,14 @@ describe('Notifications HTTP access boundaries', () => {
         await request(app.getHttpServer()).patch('/notifications/7/read').expect(401);
         expect(notificationUpdateMany).not.toHaveBeenCalled();
     });
+    it('requires authentication for bulk updates and always scopes them to the JWT user', async () => {
+        await request(app.getHttpServer()).patch('/notifications/read-all').expect(401);
+        expect(notificationUpdateMany).not.toHaveBeenCalled();
+        notificationUpdateMany.mockResolvedValue({ count: 2 });
+        await request(app.getHttpServer()).patch('/notifications/read-all')
+            .set('Authorization', `Bearer ${token()}`).send({ userId: 99 }).expect(200, { count: 2 });
+        expect(notificationUpdateMany).toHaveBeenCalledWith({ where: { userId: 12, read: false }, data: { read: true } });
+    });
 
     it.each(['0', '-1', 'not-a-number', '1.5', '9007199254740992'])(
         'does not update a notification with invalid ID %s', async (id) => {

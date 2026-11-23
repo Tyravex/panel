@@ -1,0 +1,27 @@
+model PanelTheme {
+  id             String          @id @default(cuid())
+  key            String          @unique
+  name           String          @db.VarChar(100)
+  description    String?         @db.VarChar(500)
+  source         String
+  tokens         Json
+  isEnabled      Boolean         @default(false)
+  userSelectable Boolean         @default(true)
+  version        Int             @default(1)
+  pluginId       String?
+  plugin         Plugin?         @relation(fields: [pluginId], references: [id], onDelete: Cascade)
+  users          User[]
+  defaults       ThemeSettings[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([isEnabled, userSelectable])
+  @@index([pluginId])
+}
+
+model ThemeSettings {
+  id             Int         @id @default(1)
+  defaultThemeId String?
+  defaultTheme   PanelTheme? @relation(fields: [defaultThemeId], references: [id], onDelete: SetNull)
+  updatedAt      DateTime    @updatedAt
+}

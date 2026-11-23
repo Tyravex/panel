@@ -1,4 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
+import { baseThemeTokens } from '../../../themes/theme-tokens';
 
 import {
     inspectPluginZip,
@@ -131,12 +132,20 @@ const makeValidEntries = (): TestZipEntry[] => [
 ];
 
 describe('Plugin ZIP reader', () => {
+    it('accepts a declarative theme package and rejects executable extras',async()=>{
+      const theme={schemaVersion:1,id:'example.theme',type:'theme',version:'1.0.0',themes:[{key:'aurora',name:'Aurora',tokens:baseThemeTokens}]};
+      const entries=[{name:'manifest.json',data:Buffer.from(JSON.stringify(theme))}];
+      expect((await inspectPluginZip(makeZip(entries))).manifest.type).toBe('theme');
+      await expect(inspectPluginZip(makeZip([...entries,{name:'theme.css',data:Buffer.from('body{}')}]))).rejects.toThrow();
+    });
     it('accepts a valid ZIP package', async () => {
         const result = await inspectPluginZip(
             makeZip(makeValidEntries()),
         );
 
         expect(result.manifest.id).toBe('example.language');
+        if (result.manifest.type !== 'language') throw new Error('Expected language fixture');
+        if (result.manifest.type !== 'language') throw new Error('Expected language fixture');
         expect(result.manifest.language.code).toBe('fr');
         expect(result.entries).toHaveLength(2);
         expect(result.totalExtractedBytes).toBeGreaterThan(0);

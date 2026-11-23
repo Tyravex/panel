@@ -101,7 +101,9 @@
       "previewOn": "Preview: ON",
       "serviceId": "Service ID",
       "subtitle": "Choose a category to view your services.",
-      "title": "Your services"
+      "title": "Your services",
+      "notFoundTitle": "Service not found",
+      "notFoundDescription": "This service does not exist or you do not have access to it."
     },
     "serviceDetails": {
       "statusOnline": "Online",
@@ -121,16 +123,38 @@
       "extensionsDescription": "Plugins and mods will be available for compatible games, engines, and versions.",
       "voiceDescription": "Voice management will be available after the service integration is connected.",
       "kinds": {
-        "game": { "label": "Game server", "description": "Manage your game server, players, and extensions." },
-        "bot": { "label": "Bot", "description": "Manage your bot, environment, logs, and modules." },
-        "voice": { "label": "Voice service", "description": "Manage your voice service, channels, and permissions." },
-        "other": { "label": "Service", "description": "Manage your hosted services." }
+        "game": {
+          "label": "Game server",
+          "description": "Manage your game server, players, and extensions."
+        },
+        "bot": {
+          "label": "Bot",
+          "description": "Manage your bot, environment, logs, and modules."
+        },
+        "voice": {
+          "label": "Voice service",
+          "description": "Manage your voice service, channels, and permissions."
+        },
+        "other": {
+          "label": "Service",
+          "description": "Manage your hosted services."
+        }
       },
       "tabs": {
-        "overview": "Overview", "console": "Console", "files": "Files",
-        "extensions": "Plugins / mods", "players": "Players", "channels": "Channels",
-        "permissions": "Permissions", "environment": "Environment variables", "logs": "Logs",
-        "modules": "Modules", "backups": "Backups", "schedules": "Schedules", "settings": "Settings"
+        "overview": "Overview",
+        "console": "Console",
+        "files": "Files",
+        "extensions": "Plugins / mods",
+        "players": "Players",
+        "channels": "Channels",
+        "permissions": "Permissions",
+        "environment": "Environment variables",
+        "logs": "Logs",
+        "modules": "Modules",
+        "backups": "Backups",
+        "schedules": "Schedules",
+        "settings": "Settings",
+        "domains": "Addresses and domains"
       }
     },
     "username": "Username",

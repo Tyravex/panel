@@ -1,4 +1,6 @@
 export type {
   NodeStatus,
   NodeRecord,
-} from './node.types';
+  NodeCredentials,
+  UpdateNodeRequest,
+} from "./node.types";

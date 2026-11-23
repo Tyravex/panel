@@ -50,7 +50,7 @@ const removeUnavailableResources = (enabledCodes: Set<string>): void => {
   }
 };
 
-const refreshSnapshot = async (): Promise<LanguageSnapshot> => {
+const refreshSnapshot = async (reloadResources = false): Promise<LanguageSnapshot> => {
   try {
     const initialOptions = await getLanguageOptions();
     const initialEnabledCodes = new Set(
@@ -65,7 +65,7 @@ const refreshSnapshot = async (): Promise<LanguageSnapshot> => {
         option.enabled &&
         isValidLanguageCode(option.code) &&
         !BUILT_IN_LANGUAGES.has(option.code.toLowerCase()) &&
-        !registeredPluginLanguages.has(option.code),
+        (reloadResources || !registeredPluginLanguages.has(option.code)),
     );
 
     // Fetch translations into memory first. Do not register them yet.
@@ -93,6 +93,7 @@ const refreshSnapshot = async (): Promise<LanguageSnapshot> => {
         return;
       }
       try {
+        if (reloadResources) unregisterPluginTranslations(option.code);
         if (!hasLanguageResources(option.code)) {
           registerPluginTranslations(option.code, translations[index]!);
         }
@@ -134,10 +135,10 @@ const refreshSnapshot = async (): Promise<LanguageSnapshot> => {
   }
 };
 
-const getSnapshot = (): Promise<LanguageSnapshot> => {
+const getSnapshot = (reloadResources = false): Promise<LanguageSnapshot> => {
   if (pendingRefresh) return pendingRefresh;
 
-  const refresh = refreshSnapshot();
+  const refresh = refreshSnapshot(reloadResources);
   pendingRefresh = refresh;
   void refresh.then(
     () => {
@@ -155,6 +156,12 @@ export const getAvailableLanguages = async (): Promise<Language[]> =>
 
 export const getAvailableLanguageOptions = async (): Promise<LanguageOption[]> =>
   (await getSnapshot()).options;
+
+/** Reload validated plugin resources after a package update, retaining old resources on download failure. */
+export const reloadPluginLanguageResources = async (): Promise<void> => {
+  if (pendingRefresh) await pendingRefresh;
+  await getSnapshot(true);
+};
 
 export const resolveActiveLanguage = (
   preferredLanguage: string,
