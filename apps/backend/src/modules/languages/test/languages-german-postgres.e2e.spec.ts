@@ -1,10 +1,9 @@
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { randomUUID } from 'node:crypto';
-import { existsSync } from 'node:fs';
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { resolve, join } from 'node:path';
+import { join } from 'node:path';
 import request from 'supertest';
 
 import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
@@ -12,10 +11,10 @@ import { LanguagesModule } from '@/modules/languages/languages.module';
 import { PLUGIN_STORAGE_ENV_KEY } from '@/modules/plugins/storage/plugin-storage.config';
 import { PrismaService } from '@/prisma/prisma.service';
 import { PermissionsGuard } from '@/rbac/guards/permissions.guard';
+import { createGermanLanguageZip } from '@/test/fixtures/plugins/german-language.fixture';
 
 const PLUGIN_ID = 'tyravex.language.german';
 const LANGUAGE_CODE = 'de';
-const ZIP_NAME = 'tyravex.language.german-1.0.0-fixed.zip';
 
 function requireTestDatabaseUrl(value: string | undefined): string {
     if (!value) {
@@ -41,21 +40,6 @@ function requireTestDatabaseUrl(value: string | undefined): string {
 }
 
 const databaseUrl = requireTestDatabaseUrl(process.env.TEST_DATABASE_URL);
-
-function findRepositoryFile(relativePath: string): string {
-    const candidates = [
-        resolve(process.cwd(), relativePath),
-        resolve(process.cwd(), '../..', relativePath),
-    ];
-
-    const found = candidates.find((candidate) => existsSync(candidate));
-
-    if (!found) {
-        throw new Error(`Required repository file not found: ${relativePath}`);
-    }
-
-    return found;
-}
 
 function isTranslationTree(value: unknown): value is Record<string, unknown> {
     return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -169,8 +153,7 @@ describe('German multi-file language plugin PostgreSQL HTTP E2E', () => {
 
     it('installs German ZIP, serves 19 sections, disables and re-enables via HTTP', async () => {
         const server = app!.getHttpServer();
-        const zipPath = findRepositoryFile(`artifacts/${ZIP_NAME}`);
-        const archive = await readFile(zipPath);
+        const archive = createGermanLanguageZip();
 
         const before = await request(server).get('/languages').expect(200);
         expect(

@@ -2,9 +2,10 @@ import { requireIntegrationDatabase } from '@/test/test-database.guard';
 import { randomUUID } from 'node:crypto';
 import { mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { isAbsolute, join, resolve } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 
 import { PrismaService } from '@/prisma/prisma.service';
+import { createGermanLanguageZip } from '@/test/fixtures/plugins/german-language.fixture';
 
 import { PluginInstallerService } from '../../installation/plugin-installer.service';
 import { PLUGIN_STORAGE_ENV_KEY } from '../../storage/plugin-storage.config';
@@ -13,10 +14,6 @@ import { inspectPluginZip } from '../../package/plugin-zip-reader';
 const safeDatabaseUrl = requireIntegrationDatabase();
 const pluginId = 'tyravex.language.german';
 const languageCode = 'de';
-const archivePath = resolve(
-    __dirname,
-    '../../../../../../../artifacts/tyravex.language.german-1.0.0-fixed.zip',
-);
 
 describe('German multi-file language plugin PostgreSQL integration', () => {
     let prisma: PrismaService;
@@ -76,10 +73,9 @@ describe('German multi-file language plugin PostgreSQL integration', () => {
             throw new Error('German plugin or language already exists in test DB; refusing to modify it.');
         }
 
-        const archive = await readFile(archivePath);
+        const archive = createGermanLanguageZip();
         const inspected = await inspectPluginZip(archive);
         expect(inspected.manifest.id).toBe(pluginId);
-        if (inspected.manifest.type !== 'language') throw new Error('Expected language fixture');
         if (inspected.manifest.type !== 'language') throw new Error('Expected language fixture');
         expect(inspected.manifest.language.code).toBe(languageCode);
         expect(inspected.manifest.translations).toMatchObject({
