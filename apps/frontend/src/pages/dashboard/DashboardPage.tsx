@@ -20,6 +20,7 @@ import { ServiceFeedback } from '@/features/services/components/ServiceFeedback'
 import { ServiceStatus } from '@/features/services/components/ServiceStatus';
 import { useServiceDashboardData } from '@/features/services/hooks/useServiceDashboardData';
 import { useUser } from '@/shared/store/user';
+import { usePanelBranding } from '@/shared/branding/branding';
 import { getServiceKind, type ServiceKind } from '@/features/services/lib/serviceKind';
 
 type Category = 'all' | ServiceKind;
@@ -35,6 +36,7 @@ const categoryIcon = (key: string | undefined) => {
 
 export const DashboardPage = () => {
   const user = useUser((state) => state.user);
+  const { panelName } = usePanelBranding();
   const { t } = useTranslation();
   const [activeCategory, setActiveCategory] = useState<Category>('all');
   const { servicesQuery, services, categoryCounts } = useServiceDashboardData(user?.id);
@@ -94,7 +96,7 @@ export const DashboardPage = () => {
       <section className="relative overflow-hidden rounded-3xl border border-border-subtle bg-surface p-6 sm:p-8">
         <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary">
           <ShieldCheck size={14} aria-hidden="true" />
-          Tyravex Panel
+          {panelName}
         </div>
         <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">
           {t('dashboard.welcome', { username: user?.username || 'User' })}

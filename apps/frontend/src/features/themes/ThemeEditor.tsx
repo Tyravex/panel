@@ -5,6 +5,7 @@ import { getApiErrorMessage } from "@/shared/lib/getApiErrorMessage";
 import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
 import { colorKeys, type PanelTheme } from "./theme";
 import { ThemePreview } from "./ThemePreview";
+import { InfoTip } from "@/shared/ui/InfoTip";
 export function ThemeEditor({
   theme,
   clone,
@@ -132,17 +133,22 @@ export function ThemeEditor({
             </p>
           )}
           {(["isEnabled", "userSelectable"] as const).map((key) => (
-            <label key={key} className="flex gap-2">
-              <input
-                type="checkbox"
-                checked={draft[key]}
-                onChange={(e) => {
-                  setChanged(true);
-                  setDraft({ ...draft, [key]: e.target.checked });
-                }}
-              />
-              {t(`appearance.${key}`)}
-            </label>
+            <div key={key} className="flex items-center gap-2">
+              <label className="flex gap-2">
+                <input
+                  type="checkbox"
+                  checked={draft[key]}
+                  onChange={(e) => {
+                    setChanged(true);
+                    setDraft({ ...draft, [key]: e.target.checked });
+                  }}
+                />
+                {t(`appearance.${key}`)}
+              </label>
+              <InfoTip label={t(`appearance.${key}Info`)}>
+                {t(`appearance.${key}Help`)}
+              </InfoTip>
+            </div>
           ))}
         </fieldset>
         {error && (

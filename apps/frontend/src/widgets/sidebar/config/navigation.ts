@@ -45,7 +45,6 @@ export const adminSections: SidebarSection[] = [
     id: "system", label: "System", icon: Settings, items: [
       { path: "/admin/audit", label: "Audit Logs", icon: ClipboardList, permission: "audit:read" },
       { path: "/admin/settings", label: "Settings", icon: Settings, permission: "settings:read" },
-      { path: "/admin/themes", label: "Themes", icon: Blocks, permission: "settings:read" },
       { label: "Maintenance", icon: Wrench },
       { label: "Security", icon: LockKeyhole },
     ]

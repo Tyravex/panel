@@ -2,6 +2,7 @@
   "adminAudit": {
     "action": "Działanie",
     "actions": {
+      "PANEL_BRANDING_CHANGED": "Zmieniono markę panelu",
       "ROLE_ASSIGNED": "Przypisano rolę",
       "ROLE_CREATED": "Utworzono rolę",
       "ROLE_DELETED": "Usunięto rolę",
@@ -34,6 +35,7 @@
     "pageOf": "Strona {{page}} z {{pages}}",
     "target": "Obiekt",
     "targets": {
+      "PANEL_SETTING": "Ustawienia panelu",
       "ROLE": "Rola",
       "USER": "Użytkownik"
     },

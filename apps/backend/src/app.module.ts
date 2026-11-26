@@ -3,6 +3,7 @@ import { NodeNetworkModule } from '@/modules/node-network/node-network.module';
 import { ServiceSchedulesModule } from '@/modules/service-schedules/service-schedules.module';
 import { ThemesModule } from '@/modules/themes/themes.module';
 import { ArtworkModule } from '@/modules/artwork/artwork.module';
+import { BrandingModule } from '@/modules/branding/branding.module';
 import { AdminOverviewModule } from '@/modules/admin-overview/admin-overview.module';
 import { Module } from '@nestjs/common';
 import { SupportCenterModule } from '@/modules/support-center/support-center.module';
@@ -65,6 +66,7 @@ import { AdminAuditModule } from '@/modules/audit/admin-audit.module';
     NodeNetworkModule,
     ThemesModule,
     ArtworkModule,
+    BrandingModule,
     AdminOverviewModule,
     ServiceSchedulesModule,
     EggsModule,

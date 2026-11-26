@@ -1,8 +1,10 @@
 import { Bot, Play } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { themeStyle, type ThemeTokens } from "./theme";
+import { usePanelBranding } from '@/shared/branding/branding';
 export function ThemePreview({ tokens }: { tokens: ThemeTokens }) {
   const { t } = useTranslation();
+  const { panelName } = usePanelBranding();
   return (
     <div
       style={themeStyle(tokens)}
@@ -11,7 +13,7 @@ export function ThemePreview({ tokens }: { tokens: ThemeTokens }) {
       <div className="flex items-center justify-between border-b border-border-subtle bg-surface p-4">
         <span className="flex items-center gap-2 font-semibold">
           <Bot size={20} className="text-primary" />
-          Tyravex
+          {panelName}
         </span>
         <span className="size-2 rounded-full bg-status-success" />
       </div>

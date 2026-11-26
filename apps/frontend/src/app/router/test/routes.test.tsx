@@ -5,6 +5,10 @@ import { appRoutes } from '../routes';
 
 describe('Modular route composition', () => {
   it.each([
+    ['/admin/settings/personalization', '/admin/settings/personalization'],
+    ['/admin/settings/personalization/branding', '/admin/settings/personalization/branding'],
+    ['/admin/settings/personalization/themes', '/admin/settings/personalization/themes'],
+    ['/admin/themes', '/admin/themes'],
     ['/admin/artwork/new', '/admin/artwork/new'],
     ['/admin/artwork/a1/edit', '/admin/artwork/:id/edit'],
     ['/admin/domains', '/admin/domains'],

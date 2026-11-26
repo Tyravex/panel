@@ -1,0 +1,12 @@
+// Instance identity is independent of user-selected themes and service artwork.
+model PanelBrandingSettings {
+  id        Int      @id @default(1)
+  panelName String   @db.VarChar(60)
+  shortName String? @db.VarChar(24)
+  loginBackgroundHash String? @db.VarChar(64)
+  loginBackgroundDim Int @default(65)
+  footerLinks Json @default("[]")
+  logoHash  String?  @db.VarChar(64)
+  iconHash  String?  @db.VarChar(64)
+  updatedAt DateTime @updatedAt
+}

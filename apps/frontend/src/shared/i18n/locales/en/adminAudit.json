@@ -2,6 +2,7 @@
   "adminAudit": {
     "action": "Action",
     "actions": {
+      "PANEL_BRANDING_CHANGED": "Panel branding changed",
       "ROLE_ASSIGNED": "Role assigned",
       "ROLE_CREATED": "Role created",
       "ROLE_DELETED": "Role deleted",
@@ -32,6 +33,7 @@
     "pageOf": "Page {{page}} of {{pages}}",
     "target": "Target",
     "targets": {
+      "PANEL_SETTING": "Panel settings",
       "ROLE": "Role",
       "USER": "User"
     },

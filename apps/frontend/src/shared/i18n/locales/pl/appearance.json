@@ -1,5 +1,9 @@
 {
   "appearance": {
+    "isEnabledInfo": "Informacje o włączeniu motywu",
+    "isEnabledHelp": "Włączony motyw może być używany przez panel. Wyłączone motywy nie są dostępne do wyboru.",
+    "userSelectableInfo": "Informacje o wyborze motywu przez użytkownika",
+    "userSelectableHelp": "Pozwól użytkownikom wybrać ten włączony motyw w ustawieniach wyglądu. Domyślny wygląd panelu ustala się osobno.",
     "themes": "Motywy",
     "artwork": "Grafiki usług",
     "chooseDescription": "Wybierz motyw udostępniony przez administratora. Wybór zapisujemy na Twoim koncie.",

@@ -6,8 +6,10 @@ import { useAuthStore } from "@/app/store/auth.store";
 import { loadOverview } from "./overview.api";
 import { OverviewMetrics } from "./OverviewMetrics";
 import { OverviewNodes } from "./OverviewNodes";
+import { usePanelBranding } from '@/shared/branding/branding';
 export function AdminOverview() {
   const { t, i18n } = useTranslation();
+  const { panelName } = usePanelBranding();
   const userId = useAuthStore((s) => s.user?.id);
   const session = useAuthStore((s) => s.sessionVersion);
   const query = useQuery({
@@ -62,7 +64,7 @@ export function AdminOverview() {
     <div className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6">
       <div>
         <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
-          Tyravex
+          {panelName}
         </p>
         <h1 className="text-3xl font-bold">{t("appearance.overview.title")}</h1>
         <p className="mt-2 text-text-secondary">

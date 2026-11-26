@@ -24,6 +24,7 @@ type AuditResponse = {
 };
 
 const actions = [
+    'PANEL_BRANDING_CHANGED',
     'USER_CREATED',
     'USER_UPDATED',
     'USER_ENABLED',

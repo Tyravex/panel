@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { BrandMark } from '@/shared/ui/BrandMark';
+import { usePanelBranding } from '@/shared/branding/branding';
 import { SupportNavigationLink } from '@/features/support-center/components/SupportNavigationLink';
 import { NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -20,6 +21,7 @@ interface SidebarProps {
 
 export function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
   const { t } = useTranslation();
+  const { panelName, shortName, logoUrl } = usePanelBranding();
   const { pathname } = useLocation();
   const user = useAuthStore((state) => state.user);
   const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
@@ -52,9 +54,12 @@ export function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
         to={isAdmin ? "/admin" : "/dashboard"}
         onClick={onNavigate}
         className="flex shrink-0 items-center gap-3 px-3 pb-4"
+        title={panelName}
       >
-        <BrandMark decorative className="size-10" />
-        <span className="text-xl font-bold tracking-tight">tyravex</span>
+        {logoUrl ? <BrandMark className="h-10 max-w-full" variant="detailed" /> : <>
+          <BrandMark decorative className="size-10" />
+          <span className="truncate text-xl font-bold tracking-tight" title={panelName}>{shortName || panelName}</span>
+        </>}
       </NavLink>
 
       <nav
@@ -99,7 +104,7 @@ export function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
       <footer className="shrink-0 space-y-3 border-t border-border-subtle pt-3">
         {/* The switch stays pinned to the bottom and navigates to real routes. */}
         <PanelSwitcher isAdmin={isAdmin} onNavigate={onNavigate} />
-        <p className="px-3 text-xs text-text-secondary">Tyravex Panel</p>
+        <p className="truncate px-3 text-xs text-text-secondary" title={panelName}>{panelName}</p>
       </footer>
     </aside>
   );

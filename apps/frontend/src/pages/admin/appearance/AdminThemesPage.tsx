@@ -6,6 +6,11 @@ import { useAuthStore } from "@/app/store/auth.store";
 import { ThemePreview } from "@/features/themes/ThemePreview";
 import { ThemeEditor } from "@/features/themes/ThemeEditor";
 import type { PanelTheme } from "@/features/themes/theme";
+import { AdminSettingsLayout } from '@/features/admin-settings/components/AdminSettingsLayout';
+import { personalizationPath } from '@/features/admin-settings/config/settingsNavigation';
+import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
+import { InfoTip } from '@/shared/ui/InfoTip';
 export function AdminThemesPage() {
   const { t } = useTranslation();
   const client = useQueryClient();
@@ -34,9 +39,10 @@ export function AdminThemesPage() {
     void client.invalidateQueries({ queryKey: ["theme-default"] });
   };
   return (
-    <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6">
+    <AdminSettingsLayout activeTab="personalization"><div className="space-y-6">
+      <Link to={personalizationPath} className="inline-flex items-center gap-2 text-sm text-text-secondary hover:text-primary"><ArrowLeft size={16} aria-hidden="true" />{t('adminSettings.personalization.back')}</Link>
       <h1 className="text-3xl font-bold">{t("appearance.themes")}</h1>
-      <p className="text-text-secondary">{t("appearance.adminDescription")}</p>
+      <div className="flex items-center gap-2"><p className="text-text-secondary">{t("appearance.adminDescription")}</p><InfoTip label={t('adminSettings.personalization.themeInfo')}>{t('adminSettings.personalization.themesHelp')}</InfoTip></div>
       {(query.isError || error) && (
         <p role="alert" className="text-status-danger">
           {t("appearance.failed")}
@@ -123,6 +129,6 @@ export function AdminThemesPage() {
       <p className="text-sm text-text-secondary">
         {t("appearance.pluginHint")}
       </p>
-    </div>
+    </div></AdminSettingsLayout>
   );
 }

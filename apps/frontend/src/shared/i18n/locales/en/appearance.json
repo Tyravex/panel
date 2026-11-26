@@ -1,5 +1,9 @@
 {
   "appearance": {
+    "isEnabledInfo": "Theme activation information",
+    "isEnabledHelp": "An enabled theme can be used by the panel. Disabled themes are unavailable for selection.",
+    "userSelectableInfo": "User theme selection information",
+    "userSelectableHelp": "Allow users to choose this enabled theme in their appearance settings. The panel default is managed separately.",
     "themes": "Themes",
     "artwork": "Artwork",
     "chooseDescription": "Choose a theme published by the administrator. Your choice is saved to your account.",

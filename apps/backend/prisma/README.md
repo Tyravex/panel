@@ -25,6 +25,7 @@
 | `models/plugins/languages.prisma` | Language registry |
 | `models/appearance/artwork.prisma` | Artwork assets and assignments |
 | `models/appearance/themes.prisma` | Themes and selection defaults |
+| `models/appearance/branding.prisma` | Instance name and references to normalized panel logo/icon assets |
 | `models/operations/jobs.prisma` | Durable service jobs |
 | `models/operations/agent-commands.prisma` | Agent command identity and observed outcomes |
 | `models/system/settings.prisma` | Instance settings |
@@ -33,7 +34,7 @@
 
 Keep related enums beside their models. A model has exactly one owning file; cross-domain relations do not require duplicate definitions or imports. Keep schema examples and backup `.prisma` files outside this directory because it is loaded recursively.
 
-The `models/` directory has one organizational level: `identity`, `infrastructure`, `services`, `eggs`, `plugins`, `appearance`, `operations` and `system`. Its 26 files contain 41 models and 11 enums. Add definitions to the owning domain rather than introducing a new folder for every individual model.
+The `models/` directory has one organizational level: `identity`, `infrastructure`, `services`, `eggs`, `plugins`, `appearance`, `operations` and `system`. Its 27 files contain 42 models and 11 enums. Add definitions to the owning domain rather than introducing a new folder for every individual model.
 
 ## Boundaries
 

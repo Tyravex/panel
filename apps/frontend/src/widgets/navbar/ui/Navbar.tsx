@@ -1,5 +1,6 @@
 import { Menu } from "lucide-react";
 import { BrandMark } from "@/shared/ui/BrandMark";
+import { usePanelBranding } from '@/shared/branding/branding';
 import { useTranslation } from "react-i18next";
 import type { RefObject } from "react";
 import { useLocation } from "react-router-dom";
@@ -19,6 +20,7 @@ export const Navbar = ({
   mobileMenuTriggerRef,
 }: NavbarProps) => {
   const { t } = useTranslation();
+  const { panelName, shortName } = usePanelBranding();
   const { pathname } = useLocation();
   const title = pathname.startsWith("/profile")
     ? "profile.title"
@@ -51,7 +53,7 @@ export const Navbar = ({
           <div className="flex min-w-0 items-center gap-2 lg:hidden">
             <BrandMark decorative className="size-8" />
             <span className="truncate text-base font-bold tracking-tight text-text-primary">
-              tyravex
+              {shortName || panelName}
             </span>
           </div>
 
@@ -60,7 +62,7 @@ export const Navbar = ({
             <p className="text-sm font-semibold text-text-primary">
               {t(title)}
             </p>
-            <p className="text-xs text-text-secondary">Tyravex Panel</p>
+            <p className="max-w-80 truncate text-xs text-text-secondary" title={panelName}>{panelName}</p>
           </div>
         </div>
 

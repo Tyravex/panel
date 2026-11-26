@@ -1,4 +1,4 @@
-import { useTranslation } from 'react-i18next';
+import { usePanelBranding } from '@/shared/branding/branding';
 
 type AuthHeaderProps = {
     title: string;
@@ -6,12 +6,12 @@ type AuthHeaderProps = {
 };
 
 export const AuthHeader = ({ title, description }: AuthHeaderProps) => {
-    const { t } = useTranslation();
+    const { panelName } = usePanelBranding();
 
     return (
         <header className="mb-8">
             <p className="mb-2 text-sm font-semibold tracking-wider text-primary">
-                {t('auth.brand')}
+                {panelName}
             </p>
 
             <h2 className="text-3xl font-bold tracking-tight">

@@ -1,5 +1,9 @@
 import { Outlet } from 'react-router-dom';
 import { BrandMark } from '@/shared/ui/BrandMark';
+import { PoweredByTyravex } from '@/shared/ui/PoweredByTyravex';
+import { usePanelBranding } from '@/shared/branding/branding';
+import { brandingAssetUrl } from '@/shared/branding/branding.api';
+import { PanelFooterLinks } from '@/shared/ui/PanelFooterLinks';
 import { useTranslation } from 'react-i18next';
 import { ShieldCheck, Server, Users } from 'lucide-react';
 
@@ -8,9 +12,12 @@ import { AuthLanguageSwitcher } from '@/features/auth/components/AuthLanguageSwi
 
 export const AuthLayout = () => {
   const { t } = useTranslation();
+  const { panelName, loginBackgroundUrl, loginBackgroundDim } = usePanelBranding();
+  const background = brandingAssetUrl(loginBackgroundUrl);
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-background text-text-primary">
+      {background && <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url("${background}")` }}><div className="absolute inset-0 bg-black" style={{ opacity: (loginBackgroundDim ?? 65) / 100 }} /></div>}
       {/* Decorative background */}
       <div
         aria-hidden="true"
@@ -63,8 +70,8 @@ export const AuthLayout = () => {
           <div className="flex w-full max-w-md flex-wrap items-center justify-between gap-3 lg:hidden">
             <div className="flex items-center gap-3">
               <BrandMark decorative variant="detailed" className="size-10" />
-              <span className="text-xl font-bold tracking-tight text-text-primary">
-                Tyravex
+              <span title={panelName} className="max-w-[45vw] truncate text-xl font-bold tracking-tight text-text-primary">
+                {panelName}
               </span>
 
               <span
@@ -81,6 +88,7 @@ export const AuthLayout = () => {
           </div>
 
           <Outlet />
+          <div className="w-full max-w-md space-y-3 text-center"><PanelFooterLinks /><PoweredByTyravex /></div>
         </section>
       </main>
     </div>
