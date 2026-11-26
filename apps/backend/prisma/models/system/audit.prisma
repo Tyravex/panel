@@ -17,10 +17,21 @@ model AdminAuditLog {
   // Never store secrets in audit metadata.
   metadata Json?
 
+  // Immutable display context captured by the database insert trigger.
+  actorSnapshot  Json?
+  targetSnapshot Json?
+
   createdAt DateTime @default(now())
 
   @@index([createdAt])
   @@index([actorId, createdAt])
   @@index([action, createdAt])
   @@index([targetType, targetId])
+}
+
+// Disabled by default. Expiry is performed in bounded, coordinated batches.
+model AuditSettings {
+  id            Int      @id @default(1)
+  retentionDays Int?
+  updatedAt     DateTime @updatedAt
 }

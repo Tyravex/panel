@@ -6,7 +6,7 @@ describe('Egg version deletion', () => {
       $queryRaw: jest.fn().mockResolvedValue([{ id: 'repo' }]),
       egg: {
         findUnique: jest.fn().mockResolvedValue({ repositoryId: 'repo' }),
-        delete: jest.fn().mockResolvedValue({ key: 'bot', version: '1.0.0' }),
+        delete: jest.fn().mockResolvedValue({ name: 'Discord Bot', key: 'bot', version: '1.0.0' }),
       },
       service: { count: jest.fn().mockResolvedValue(used) },
       adminAuditLog: { create: jest.fn() },
@@ -29,6 +29,7 @@ describe('Egg version deletion', () => {
         actorId: 7,
         action: 'EGG_REMOVED',
         targetId: 'egg',
+        metadata: { name: 'Discord Bot', key: 'bot', version: '1.0.0' },
       }),
     });
   });

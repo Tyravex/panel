@@ -6,7 +6,7 @@ describe('safe artwork library removal', () => {
   function setup() {
     const tx = {
       artworkAsset: {
-        findUnique: jest.fn().mockResolvedValue({ id: 'asset' }),
+        findUnique: jest.fn().mockResolvedValue({ id: 'asset', name: 'Discord banner' }),
         delete: jest.fn(),
       },
       artworkChoice: {
@@ -55,6 +55,7 @@ describe('safe artwork library removal', () => {
         action: 'ARTWORK_ASSET_REMOVED',
         targetType: 'ARTWORK_ASSET',
         targetId: 'asset',
+        metadata: { name: 'Discord banner' },
       },
     });
   });

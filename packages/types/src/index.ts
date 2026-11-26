@@ -2,6 +2,7 @@ export * from "./account";
 export * from "./admin";
 export * from "./artwork";
 export * from "./auth";
+export * from "./audit";
 export * from "./branding";
 export * from "./domains";
 export * from "./eggs";

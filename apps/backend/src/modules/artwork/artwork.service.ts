@@ -136,6 +136,7 @@ export class ArtworkService {
             action: 'ARTWORK_ASSET_REMOVED',
             targetType: 'ARTWORK_ASSET',
             targetId: id,
+            metadata: { name: asset.name },
           },
         });
         return { removed: true };

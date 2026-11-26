@@ -501,7 +501,7 @@ export class EggsService {
           action: 'EGG_REMOVED',
           targetType: 'EGG',
           targetId: id,
-          metadata: { key: egg.key, version: egg.version },
+          metadata: { name: egg.name, key: egg.key, version: egg.version },
         },
       });
       return { removed: true };

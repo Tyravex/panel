@@ -1,4 +1,5 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Header, Query, UseGuards } from '@nestjs/common';
+import type { AuditFilters } from '@shared/types';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { Permissions } from '../../rbac/decorators/permissions.decorator';
 import { PermissionsGuard } from '../../rbac/guards/permissions.guard';
@@ -8,14 +9,16 @@ import { AdminAuditService } from './admin-audit.service';
 @UseGuards(JwtAuthGuard, PermissionsGuard)
 @Permissions('audit:read')
 export class AdminAuditController {
-  constructor(private readonly audit: AdminAuditService) { }
-
+  constructor(private readonly audit: AdminAuditService) {}
+  @Get('export')
+  @Header('Content-Type', 'text/csv; charset=utf-8')
+  @Header('Content-Disposition', 'attachment; filename="tyravex-audit.csv"')
+  @Header('Cache-Control', 'no-store')
+  export(@Query() filters: AuditFilters) {
+    return this.audit.export(filters);
+  }
   @Get()
-  list(
-    @Query('page') page?: string,
-    @Query('action') action?: string,
-    @Query('actorId') actorId?: string,
-  ) {
-    return this.audit.list(page, action, actorId);
+  list(@Query() filters: AuditFilters) {
+    return this.audit.list(filters);
   }
 }

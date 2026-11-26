@@ -1,45 +1,32 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { Prisma, PrismaClient } from '@prisma/client';
+import { ConflictException, Injectable } from '@nestjs/common';
+import { AUDIT_EXPORT_LIMIT, type AuditFilters } from '@shared/types';
 import { PrismaService } from '../../prisma/prisma.service';
+import { parseAuditQuery } from './query/audit-query';
+import {
+  auditSelect,
+  auditExportSelect,
+  presentAudit,
+} from './presentation/audit-presenter';
+import { auditCsv } from './export/audit-csv';
 
 @Injectable()
 export class AdminAuditService {
   constructor(private readonly prisma: PrismaService) {}
 
   async list(
-    rawPage?: string,
+    input: AuditFilters | string = {},
     rawAction?: string,
     rawActorId?: string,
   ) {
-    const page = rawPage === undefined ? 1 : Number(rawPage);
-
-    if (!Number.isSafeInteger(page) || page < 1 || page > 100000) {
-      throw new BadRequestException('Invalid page');
-    }
-
-    const action = rawAction?.trim();
-    if (action && !/^[A-Z_]{3,64}$/.test(action)) {
-      throw new BadRequestException('Invalid action');
-    }
-
-    const actorId = rawActorId === undefined
-      ? undefined
-      : Number(rawActorId);
-
-    if (
-      actorId !== undefined &&
-      (!Number.isSafeInteger(actorId) || actorId <= 0)
-    ) {
-      throw new BadRequestException('Invalid actor ID');
-    }
-
-    const where: Prisma.AdminAuditLogWhereInput = {
-      ...(action ? { action } : {}),
-      ...(actorId !== undefined ? { actorId } : {}),
-    };
-
-    const limit = 20;
-
+    const query =
+      typeof input === 'string'
+        ? {
+            page: input,
+            ...(rawAction ? { action: rawAction } : {}),
+            ...(rawActorId !== undefined ? { actorId: rawActorId } : {}),
+          }
+        : input;
+    const { page, limit, where } = parseAuditQuery(query);
     const [total, items] = await this.prisma.$transaction([
       this.prisma.adminAuditLog.count({ where }),
       this.prisma.adminAuditLog.findMany({
@@ -47,27 +34,28 @@ export class AdminAuditService {
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         skip: (page - 1) * limit,
         take: limit,
-        select: {
-          id: true,
-          actorId: true,
-          actor: {
-            select: { id: true, username: true },
-          },
-          action: true,
-          targetType: true,
-          targetId: true,
-          metadata: true,
-          createdAt: true,
-        },
+        select: auditSelect,
       }),
     ]);
-
     return {
-      items,
+      items: items.map(presentAudit),
       total,
       page,
       limit,
       pages: Math.ceil(total / limit),
     };
+  }
+
+  async export(query: AuditFilters) {
+    const { where } = parseAuditQuery(query);
+    const items = await this.prisma.adminAuditLog.findMany({
+      where,
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: AUDIT_EXPORT_LIMIT + 1,
+      select: auditExportSelect,
+    });
+    if (items.length > AUDIT_EXPORT_LIMIT)
+      throw new ConflictException('AUDIT_EXPORT_LIMIT_EXCEEDED');
+    return auditCsv(items.map(presentAudit));
   }
 }
