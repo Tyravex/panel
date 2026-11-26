@@ -13,6 +13,15 @@ export const AUDIT_MODULE_TARGETS: Record<AuditModule, readonly string[]> = {
 
 const groups: Record<AuditModule, readonly string[]> = {
   accounts: [
+    "AUTH_LOGIN_FAILED",
+    "AUTH_LOGIN_BLOCKED",
+    "ACCOUNT_MFA_ENABLED",
+    "ACCOUNT_MFA_DISABLED",
+    "ACCOUNT_MFA_RECOVERY_REGENERATED",
+    "ACCOUNT_SESSION_REVOKED",
+    "ACCOUNT_SESSIONS_REVOKED",
+    "ACCOUNT_PASSWORD_RESET",
+    "ACCOUNT_EMAIL_VERIFIED",
     "USER_CREATED",
     "USER_UPDATED",
     "USER_ENABLED",
@@ -108,6 +117,10 @@ const groups: Record<AuditModule, readonly string[]> = {
     "THEME_DEFAULT_CHANGED",
   ],
   system: [
+    "SYSTEM_CONFIGURATION_UPDATED",
+    "PANEL_BACKUP_CREATED",
+    "PANEL_BACKUP_VERIFIED",
+    "PANEL_BACKUP_DOWNLOADED",
     "PANEL_BRANDING_CHANGED",
     "REGISTRATION_SETTING_CHANGED",
     "DEFAULT_ROLE_CHANGED",

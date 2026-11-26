@@ -23,6 +23,10 @@
     "users": "Użytkownicy",
     "themes": "Motywy",
     "artwork": "Grafiki usług",
-    "domains": "Domeny"
+    "domains": "Domeny",
+    "system": "System",
+    "mail": "Poczta",
+    "panelbackups": "Kopie panelu",
+    "diagnostics": "Diagnostyka"
   }
 }

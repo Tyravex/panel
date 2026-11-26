@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Outlet, useLocation } from "react-router-dom";
 import { X } from "lucide-react";
@@ -6,19 +6,21 @@ import { X } from "lucide-react";
 import { Sidebar } from "@/widgets/sidebar/Sidebar";
 import { Navbar } from "@/widgets/navbar/ui/Navbar";
 import { Footer } from "@/widgets/footer/Footer";
+import { MaintenanceBanner } from "@/features/admin-settings/system/components/MaintenanceBanner";
+import { MfaEnrollmentNotice } from "@/features/profile/security/components/MfaEnrollmentNotice";
 
 export const MainLayout = () => {
   const { t } = useTranslation();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
+  const [mobileMenuPath, setMobileMenuPath] = useState<string | null>(null);
+  const isMobileMenuOpen = mobileMenuPath === location.pathname;
+  const setIsMobileMenuOpen = useCallback(
+    (open: boolean) => setMobileMenuPath(open ? location.pathname : null),
+    [location.pathname],
+  );
 
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileMenuRef = useRef<HTMLDivElement>(null);
-
-  // Close the mobile menu when the route changes.
-  useEffect(() => {
-    setIsMobileMenuOpen(false);
-  }, [location.pathname]);
 
   // Manage keyboard focus and prevent background scrolling.
   useEffect(() => {
@@ -62,10 +64,7 @@ export const MainLayout = () => {
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last.focus();
-      } else if (
-        !event.shiftKey &&
-        document.activeElement === last
-      ) {
+      } else if (!event.shiftKey && document.activeElement === last) {
         event.preventDefault();
         first.focus();
       }
@@ -82,7 +81,7 @@ export const MainLayout = () => {
         trigger.focus();
       }
     };
-  }, [isMobileMenuOpen]);
+  }, [isMobileMenuOpen, setIsMobileMenuOpen]);
 
   return (
     <div className="min-h-screen bg-background text-text-primary">
@@ -100,7 +99,11 @@ export const MainLayout = () => {
             id="main-content"
             className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8"
           >
-            <div className={`mx-auto w-full ${/^\/services\/[^/]+\/?$/.test(location.pathname) ? '' : 'max-w-[1600px]'}`}>
+            <div
+              className={`mx-auto w-full ${/^\/services\/[^/]+\/?$/.test(location.pathname) ? "" : "max-w-[1600px]"}`}
+            >
+              <MaintenanceBanner />
+              <MfaEnrollmentNotice />
               <Outlet />
             </div>
           </main>
@@ -111,10 +114,7 @@ export const MainLayout = () => {
 
       {/* Mobile navigation dialog */}
       {isMobileMenuOpen && (
-        <div
-          className="fixed inset-0 z-50 lg:hidden"
-          role="presentation"
-        >
+        <div className="fixed inset-0 z-50 lg:hidden" role="presentation">
           <button
             type="button"
             aria-label={t("layout.navigation.closeMenu")}
@@ -130,10 +130,7 @@ export const MainLayout = () => {
             aria-label={t("layout.navigation.menu")}
             className="absolute inset-y-0 left-0 w-64 max-w-[85vw] shadow-2xl"
           >
-            <Sidebar
-              mobile
-              onNavigate={() => setIsMobileMenuOpen(false)}
-            />
+            <Sidebar mobile onNavigate={() => setIsMobileMenuOpen(false)} />
 
             <button
               type="button"

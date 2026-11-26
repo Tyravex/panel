@@ -2,12 +2,18 @@ import {
   BadRequestException,
   Injectable,
   UnauthorizedException,
+  Optional,
 } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
-import { assertSessionActive, enforceSessionIdle } from './session-idle.policy';
+import { enforceSessionIdle } from './session-idle.policy';
+import { ConfigurationRepository } from '@/modules/system-settings/configuration/configuration.repository';
+import { effectiveIdleMinutes } from '@shared/types';
 @Injectable()
 export class SessionIdleService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly configuration?: ConfigurationRepository,
+  ) {}
   async read(userId: number, id: string) {
     const [user, session] = await Promise.all([
       this.prisma.user.findUniqueOrThrow({
@@ -16,25 +22,46 @@ export class SessionIdleService {
       }),
       this.prisma.session.findFirst({
         where: { id, userId, revokedAt: null, expiresAt: { gt: new Date() } },
-        select: { lastActivityAt: true, expiresAt: true },
+        select: { lastActivityAt: true, expiresAt: true, createdAt: true },
       }),
     ]);
     if (!session) throw new UnauthorizedException();
+    const policy = this.configuration
+      ? (await this.configuration.read('security')).value
+      : null;
+    const maximumMinutes = policy?.maxIdleMinutes ?? null;
+    const minutes = effectiveIdleMinutes(
+      user.sessionIdleMinutes,
+      maximumMinutes,
+    );
     await enforceSessionIdle(
       this.prisma,
       session,
-      user.sessionIdleMinutes,
+      minutes,
       id,
       userId,
+      policy?.absoluteLifetimeHours,
     );
     return {
-      minutes: user.sessionIdleMinutes,
+      minutes,
+      ...(this.configuration ? { maximumMinutes } : {}),
       lastActivityAt: session.lastActivityAt,
-      expiresAt: session.expiresAt,
+      expiresAt: policy
+        ? new Date(
+            Math.min(
+              session.expiresAt.getTime(),
+              session.createdAt.getTime() +
+                policy.absoluteLifetimeHours * 3600000,
+            ),
+          )
+        : session.expiresAt,
       serverTime: new Date(),
     };
   }
   async save(userId: number, id: string, raw: unknown) {
+    const maximum = this.configuration
+      ? (await this.configuration.read('security')).value.maxIdleMinutes
+      : null;
     const input = raw as Record<string, unknown>;
     if (
       !input ||
@@ -52,18 +79,20 @@ export class SessionIdleService {
         select: { sessionIdleMinutes: true },
       });
       const now = new Date();
+      const previousMinutes = effectiveIdleMinutes(
+        previous.sessionIdleMinutes,
+        maximum,
+      );
       const changed = await tx.session.updateMany({
         where: {
           id,
           userId,
           revokedAt: null,
           expiresAt: { gt: now },
-          ...(previous.sessionIdleMinutes
+          ...(previousMinutes
             ? {
                 lastActivityAt: {
-                  gt: new Date(
-                    now.getTime() - previous.sessionIdleMinutes * 60000,
-                  ),
+                  gt: new Date(now.getTime() - previousMinutes * 60000),
                 },
               }
             : {}),
@@ -71,9 +100,11 @@ export class SessionIdleService {
         data: { lastActivityAt: now },
       });
       if (!changed.count) throw new UnauthorizedException();
-      const limits = [previous.sessionIdleMinutes, input.minutes].filter(
-        (value): value is number => typeof value === 'number',
-      );
+      const limits = [
+        previous.sessionIdleMinutes,
+        input.minutes,
+        maximum,
+      ].filter((value): value is number => typeof value === 'number');
       if (limits.length)
         await tx.session.updateMany({
           where: {
@@ -111,16 +142,20 @@ export class SessionIdleService {
         select: { sessionIdleMinutes: true },
       });
       const now = new Date();
+      const minutes = effectiveIdleMinutes(
+        user.sessionIdleMinutes,
+        policy.maximumMinutes,
+      );
       const changed = await tx.session.updateMany({
         where: {
           id,
           userId,
           revokedAt: null,
           expiresAt: { gt: now },
-          ...(user.sessionIdleMinutes
+          ...(minutes
             ? {
                 lastActivityAt: {
-                  gt: new Date(now.getTime() - user.sessionIdleMinutes * 60000),
+                  gt: new Date(now.getTime() - minutes * 60000),
                 },
               }
             : {}),
@@ -131,7 +166,7 @@ export class SessionIdleService {
         throw new UnauthorizedException('SESSION_IDLE_EXPIRED');
       return {
         ...policy,
-        minutes: user.sessionIdleMinutes,
+        minutes,
         lastActivityAt: now,
         serverTime: now,
       };

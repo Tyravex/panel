@@ -1,0 +1,28 @@
+// Secrets are encrypted with an environment-owned key; recovery codes are hashed.
+model UserMfa {
+  userId           Int       @id
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  encryptedSecret  String?
+  pendingSecret    String?
+  pendingExpiresAt DateTime?
+  enabledAt        DateTime?
+  lastCounter      BigInt?
+  recoveryHashes   Json      @default("[]")
+  updatedAt        DateTime  @updatedAt
+}
+
+// Opaque, expiring authentication proofs. Raw tokens are never persisted.
+model AuthenticationChallenge {
+  id         String    @id @default(cuid())
+  tokenHash  String    @unique @db.VarChar(64)
+  userId     Int
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  purpose    String    @db.VarChar(30)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  attempts   Int       @default(0)
+  createdAt  DateTime  @default(now())
+
+  @@index([userId, purpose, expiresAt])
+  @@index([expiresAt])
+}

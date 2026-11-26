@@ -4,7 +4,7 @@ import { useAuthStore } from "@/app/store/auth.store";
 import { Avatar } from "@/shared/ui/Avatar";
 import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
 import { ProfileForm } from "@/features/profile/account/components/ProfileForm";
-import { PasswordChangeForm } from "@/features/profile/security/components/PasswordChangeForm";
+import { AccountSecurityPanel } from "@/features/profile/security/components/AccountSecurityPanel";
 import { AvatarSettings } from "@/features/profile/avatar/components/AvatarSettings";
 import { ProfileNavigation } from "@/features/profile/components/ProfileNavigation";
 import {
@@ -59,7 +59,7 @@ export const ProfilePage = () => {
         {tab === "account" ? (
           <ProfileForm />
         ) : tab === "security" ? (
-          <PasswordChangeForm />
+          <AccountSecurityPanel />
         ) : (
           <AvatarSettings />
         )}

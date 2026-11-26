@@ -1,6 +1,17 @@
 import * as bcrypt from 'bcryptjs';
+import type { Prisma } from '@prisma/client';
 import { enforceSessionIdle } from './sessions/session-idle.policy';
-import { ConflictException, ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  Optional,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { ConfigurationRepository } from '@/modules/system-settings/configuration/configuration.repository';
+import { effectiveIdleMinutes } from '@shared/types';
+import { admitSession } from './sessions/session-admission';
+import { tokenHash } from './security/totp';
 import { AuthTokenResponse, JWTPayload, UserDTO } from '@shared/types';
 import { PrismaService } from '@/prisma/prisma.service';
 import { JwtService } from '@nestjs/jwt';
@@ -16,7 +27,8 @@ export class AuthService {
     private readonly jwtService: JwtService,
     private readonly notificationsGateway: NotificationsGateway,
     private readonly registrationSettings?: RegistrationSettingsService,
-  ) { }
+    @Optional() private readonly configuration?: ConfigurationRepository,
+  ) {}
 
   async validateUser(
     usernameOrEmail: string,
@@ -24,10 +36,7 @@ export class AuthService {
   ): Promise<UserDTO | null> {
     const user = await this.prisma.user.findFirst({
       where: {
-        OR: [
-          { email: usernameOrEmail },
-          { username: usernameOrEmail },
-        ],
+        OR: [{ email: usernameOrEmail }, { username: usernameOrEmail }],
       },
       include: {
         roles: {
@@ -51,17 +60,46 @@ export class AuthService {
     return this.toUserDTO(user);
   }
 
-  async login(user: UserDTO): Promise<AuthTokenResponse> {
+  async authenticatedUser(userId: number): Promise<UserDTO> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: {
+        roles: { include: { role: { include: { permissions: true } } } },
+      },
+    });
+    if (!user?.isActive) throw new UnauthorizedException('Account disabled');
+    return this.toUserDTO(user);
+  }
+
+  async login(
+    user: UserDTO,
+    context?: { ipAddress?: string; userAgent?: string; mfaVerifiedAt?: Date },
+  ): Promise<AuthTokenResponse> {
     if (!process.env.JWT_REFRESH_SECRET) {
       throw new Error('JWT_REFRESH_SECRET missing');
     }
 
-    const session = await this.prisma.session.create({
-      data: {
+    const policy = this.configuration
+      ? (await this.configuration.read('security')).value
+      : null;
+    const lifetimeHours = policy?.absoluteLifetimeHours ?? 168;
+    const { session, revokedIds } = await admitSession(
+      this.prisma,
+      {
         userId: user.id,
-        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        ...(context
+          ? {
+              ipAddress: context.ipAddress?.slice(0, 64),
+              userAgent: context.userAgent?.slice(0, 256),
+              mfaVerifiedAt: context.mfaVerifiedAt,
+            }
+          : {}),
+        expiresAt: new Date(Date.now() + lifetimeHours * 3600000),
       },
-    });
+      policy?.maxConcurrentSessions ?? null,
+      !!this.configuration,
+    );
+    revokedIds.forEach((id) => this.notificationsGateway.disconnectSession(id));
 
     const payload = {
       sub: user.id,
@@ -85,11 +123,21 @@ export class AuthService {
         tokenType: 'refresh',
       },
       {
-        expiresIn: '7d',
+        expiresIn: this.configuration
+          ? Math.max(
+              1,
+              Math.floor((session.expiresAt.getTime() - Date.now()) / 1000),
+            )
+          : '7d',
         secret: process.env.JWT_REFRESH_SECRET,
       },
     );
 
+    if (context)
+      await this.prisma.session.update({
+        where: { id: session.id },
+        data: { refreshTokenHash: tokenHash(refresh_token) },
+      });
     return { access_token, refresh_token, user };
   }
 
@@ -132,16 +180,44 @@ export class AuthService {
       ) {
         throw new UnauthorizedException('Invalid session');
       }
+      if (
+        session.refreshTokenHash &&
+        session.refreshTokenHash !== tokenHash(refreshToken)
+      )
+        throw new UnauthorizedException('Invalid refresh token');
+      if (session.refreshTokenHash === null)
+        await this.prisma.session.updateMany({
+          where: {
+            id: session.id,
+            userId,
+            revokedAt: null,
+            refreshTokenHash: null,
+          },
+          data: { refreshTokenHash: tokenHash(refreshToken) },
+        });
 
       // A valid session cannot restore access to a disabled account.
       const account = await this.prisma.user.findUnique({
         where: { id: userId },
-        select: { isActive: true, sessionIdleMinutes:true },
+        select: { isActive: true, sessionIdleMinutes: true },
       });
       if (!account?.isActive) {
         throw new UnauthorizedException('Account disabled');
       }
-      await enforceSessionIdle(this.prisma,session,account.sessionIdleMinutes,payload.sid,userId);
+      const policy = this.configuration
+        ? (await this.configuration.read('security')).value
+        : null;
+      await enforceSessionIdle(
+        this.prisma,
+        session,
+        effectiveIdleMinutes(
+          account.sessionIdleMinutes,
+          policy?.maxIdleMinutes,
+        ),
+        payload.sid,
+        userId,
+        policy?.absoluteLifetimeHours,
+      );
 
       const access_token = this.jwtService.sign({
         sub: userId,
@@ -186,8 +262,12 @@ export class AuthService {
             username: validated.username,
             email: validated.email,
             password: hashed,
-            ...(validated.firstName !== undefined ? { firstName: validated.firstName } : {}),
-            ...(validated.lastName !== undefined ? { lastName: validated.lastName } : {}),
+            ...(validated.firstName !== undefined
+              ? { firstName: validated.firstName }
+              : {}),
+            ...(validated.lastName !== undefined
+              ? { lastName: validated.lastName }
+              : {}),
           },
           {
             id: true,
@@ -212,22 +292,36 @@ export class AuthService {
       );
     } catch (error: unknown) {
       // Map only recognized unique fields to user-friendly messages.
-      if (error !== null && typeof error === 'object' &&
-        'code' in error && error.code === 'P2002') {
+      if (
+        error !== null &&
+        typeof error === 'object' &&
+        'code' in error &&
+        error.code === 'P2002'
+      ) {
         const meta = 'meta' in error ? error.meta : undefined;
-        const target = meta !== null && typeof meta === 'object' &&
-          'target' in meta ? meta.target : undefined;
-        const fields = Array.isArray(target) &&
+        const target =
+          meta !== null && typeof meta === 'object' && 'target' in meta
+            ? meta.target
+            : undefined;
+        const fields =
+          Array.isArray(target) &&
           target.every((field) => typeof field === 'string')
-          ? target : typeof target === 'string' ? [target] : [];
+            ? target
+            : typeof target === 'string'
+              ? [target]
+              : [];
 
         if (fields.length === 1 && fields[0] === 'username') {
-          throw new ConflictException('Ta nazwa użytkownika jest już zajęta. Wybierz inną.');
+          throw new ConflictException(
+            'Ta nazwa użytkownika jest już zajęta. Wybierz inną.',
+          );
         }
         if (fields.length === 1 && fields[0] === 'email') {
           throw new ConflictException('Ten adres e-mail jest już używany.');
         }
-        throw new ConflictException('Nie można utworzyć konta z podanymi danymi.');
+        throw new ConflictException(
+          'Nie można utworzyć konta z podanymi danymi.',
+        );
       }
       throw error;
     }
@@ -315,21 +409,33 @@ export class AuthService {
   }
 
   // Map a database user to a public DTO without exposing credentials.
-  private toUserDTO(user: any): UserDTO {
-    const memberships = Array.isArray(user.roles)
-      ? user.roles
-      : [];
+  private toUserDTO(
+    user: Pick<
+      Prisma.UserGetPayload<{
+        include: {
+          roles: { include: { role: { include: { permissions: true } } } };
+        };
+      }>,
+      | 'id'
+      | 'username'
+      | 'email'
+      | 'avatar'
+      | 'language'
+      | 'roles'
+      | 'createdAt'
+      | 'updatedAt'
+    >,
+  ): UserDTO {
+    const memberships = Array.isArray(user.roles) ? user.roles : [];
 
     const roles: string[] = memberships.map(
-      (membership: any) => membership.role.name,
+      (membership) => membership.role.name,
     );
 
     const permissions: string[] = [
       ...new Set<string>(
-        memberships.flatMap((membership: any) =>
-          membership.role.permissions.map(
-            (permission: any) => permission.name as string,
-          ),
+        memberships.flatMap((membership) =>
+          membership.role.permissions.map((permission) => permission.name),
         ),
       ),
     ];

@@ -46,7 +46,8 @@
       "VALHEIM_CONFIGURATION_INVALID": "Uzupełnij prawidłową nazwę serwera, świata i hasło Valheim (5–64 znaków).",
       "STEAM_PORT_PAIR_UNAVAILABLE": "Brak dwóch kolejnych wolnych portów UDP w puli węzła.",
       "STEAM_PORT_ALLOCATION_INVALID": "Przydział portów Valheim jest niezgodny z węzłem usługi.",
-      "VALHEIM_BINARY_REQUIRED": "Brak pliku serwera Valheim. Sprawdź wynik instalacji SteamCMD."
+      "VALHEIM_BINARY_REQUIRED": "Brak pliku serwera Valheim. Sprawdź wynik instalacji SteamCMD.",
+      "EMAIL_VERIFICATION_REQUIRED": "Właściciel usługi musi najpierw potwierdzić adres e-mail w profilu."
     },
     "jobHistory": "Ostatnie zadania instalacji",
     "backToList": "Wróć do usług",

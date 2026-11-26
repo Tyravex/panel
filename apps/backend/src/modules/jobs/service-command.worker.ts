@@ -3,12 +3,14 @@ import {
   Logger,
   OnModuleDestroy,
   OnModuleInit,
+  Optional,
 } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
 import { AgentCommandsService } from '@/modules/nodes/transport/commands/agent-commands.service';
 import { AgentWebSocketLifecycle } from '@/modules/nodes/transport/websocket/agent-websocket.lifecycle';
 import { mapServiceInstallPayload } from './service-install-payload.mapper';
 import type { AgentCommandPayload } from '@/modules/nodes/protocol/agent-protocol';
+import { MaintenancePolicy } from '@/modules/system-settings/maintenance/maintenance.policy';
 
 @Injectable()
 export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
@@ -20,6 +22,7 @@ export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
     private readonly prisma: PrismaService,
     private readonly commands: AgentCommandsService,
     private readonly transport: AgentWebSocketLifecycle,
+    @Optional() private readonly maintenance?: MaintenancePolicy,
   ) {}
   onModuleInit() {
     if (process.env.SERVICE_AGENT_COMMANDS_ENABLED !== 'true') return;
@@ -49,7 +52,8 @@ export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
     if (!connected.length) return;
     const jobs = await this.prisma.job.findMany({
       where: {
-        serviceId: { not: null },        service: { nodeId: { in: connected } },
+        serviceId: { not: null },
+        service: { nodeId: { in: connected } },
         status: { in: ['PENDING', 'QUEUED'] },
         OR: [
           { agentCommands: { none: {} } },
@@ -62,6 +66,11 @@ export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
     });
     const dispatchedNodes = new Set<string>();
     for (const job of jobs) {
+      if (
+        job.type === 'INSTALL' &&
+        (await this.maintenance?.paused('installations'))
+      )
+        continue;
       if (this.stopped) return;
       const nodeId = job.service?.nodeId;
       if (!job.serviceId || !nodeId || !this.transport.isNodeConnected(nodeId))
@@ -83,18 +92,40 @@ export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
               'service.disk-monitor.v1',
               'service.environment-only.v1',
             ]
-          : job.type === 'STOP' ? ['service.lifecycle.v1'] : ['service.lifecycle.v1', 'service.environment-only.v1'];
-      const forcedStop = job.type === 'STOP' && (job.installConfig as { force?: unknown } | null)?.force === true;
+          : job.type === 'STOP'
+            ? ['service.lifecycle.v1']
+            : ['service.lifecycle.v1', 'service.environment-only.v1'];
+      const forcedStop =
+        job.type === 'STOP' &&
+        (job.installConfig as { force?: unknown } | null)?.force === true;
       if (forcedStop) required.push('service.kill.v1');
-      if ((job.installConfig as { project?: { kind?: string } } | null)?.project?.kind === 'minecraft') required.push('service.minecraft.v1');
-      if ((job.installConfig as { project?: { kind?: string } } | null)?.project?.kind === 'steam') required.push('service.steamcmd.valheim.v1');
+      if (
+        (job.installConfig as { project?: { kind?: string } } | null)?.project
+          ?.kind === 'minecraft'
+      )
+        required.push('service.minecraft.v1');
+      if (
+        (job.installConfig as { project?: { kind?: string } } | null)?.project
+          ?.kind === 'steam'
+      )
+        required.push('service.steamcmd.valheim.v1');
       if (!required.every((entry) => capabilities.includes(entry))) continue;
       try {
         let payload: AgentCommandPayload;
         if (job.type === 'INSTALL') {
           const parameters = mapServiceInstallPayload(job, nodeId);
-          if (parameters.formatVersion === 2 && parameters.project.kind === 'files' && !capabilities.includes('service.project-files.v1')) continue;
-          if (parameters.formatVersion === 2 && parameters.catalog.install.packageManager === 'pnpm' && !capabilities.includes('service.package-manager.pnpm.v1')) continue;
+          if (
+            parameters.formatVersion === 2 &&
+            parameters.project.kind === 'files' &&
+            !capabilities.includes('service.project-files.v1')
+          )
+            continue;
+          if (
+            parameters.formatVersion === 2 &&
+            parameters.catalog.install.packageManager === 'pnpm' &&
+            !capabilities.includes('service.package-manager.pnpm.v1')
+          )
+            continue;
           if (parameters.formatVersion !== 2)
             throw new Error('INSTALL_CONTRACT_V2_REQUIRED');
           await this.prisma.job.updateMany({
@@ -120,7 +151,12 @@ export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
           };
           const operation = operations[job.type];
           if (!operation) throw new Error('Unsupported service operation');
-          const startParameters = job.type === 'STOP' ? (forcedStop ? { force: true } : {}) : mapServiceInstallPayload({ ...job, type: 'INSTALL' }, nodeId);
+          const startParameters =
+            job.type === 'STOP'
+              ? forcedStop
+                ? { force: true }
+                : {}
+              : mapServiceInstallPayload({ ...job, type: 'INSTALL' }, nodeId);
           const snapshot = job.installConfig as { nodeId?: string } | null;
           if (snapshot?.nodeId !== nodeId)
             throw new Error('Service node changed');

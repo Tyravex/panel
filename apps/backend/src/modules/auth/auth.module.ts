@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { PassportModule } from '@nestjs/passport';
 import { NotificationsModule } from '@/modules/notifications/notifications.module';
 import { AuthService } from './auth.service';
@@ -13,18 +14,67 @@ import { PermissionsGuard } from '@/rbac/guards/permissions.guard';
 import { RegistrationRateLimitStore } from './registration-rate-limit.store';
 import { SessionIdleController } from './sessions/session-idle.controller';
 import { SessionIdleService } from './sessions/session-idle.service';
+import { SensitiveActionsService } from './security/sensitive-actions.service';
+import { SessionSecurityController } from './security/session-security.controller';
+import { SessionSecurityService } from './security/session-security.service';
+import { MfaService } from './security/mfa.service';
+import {
+  AccountMfaController,
+  MfaLoginController,
+} from './security/mfa.controller';
+import { ConfigurationCoreModule } from '@/modules/system-settings/configuration-core.module';
+import { AccountRecoveryService } from './security/account-recovery.service';
+import {
+  AccountRecoveryController,
+  EmailVerificationController,
+} from './security/account-recovery.controller';
 
 @Module({
   imports: [
+    ConfigurationCoreModule,
     PassportModule,
     NotificationsModule,
-    JwtModule.register({
-      secret: process.env.JWT_SECRET,
-      signOptions: { expiresIn: '1h' },
+    JwtModule.registerAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        secret: config.getOrThrow<string>('JWT_SECRET'),
+        signOptions: { expiresIn: '1h' },
+      }),
     }),
   ],
-  controllers: [AuthController, RegistrationSettingsController, SessionIdleController],
-  providers: [SessionIdleService, AuthService, RegistrationSettingsService, RegistrationRateLimitGuard, JwtStrategy, JwtAuthGuard, PermissionsGuard, RegistrationRateLimitStore ],
-  exports: [JwtModule, JwtAuthGuard, RegistrationSettingsService, RegistrationRateLimitStore],
+  controllers: [
+    AuthController,
+    RegistrationSettingsController,
+    SessionIdleController,
+    SessionSecurityController,
+    AccountMfaController,
+    MfaLoginController,
+    AccountRecoveryController,
+    EmailVerificationController,
+  ],
+  providers: [
+    AccountRecoveryService,
+    MfaService,
+    SessionSecurityService,
+    SensitiveActionsService,
+    SessionIdleService,
+    AuthService,
+    RegistrationSettingsService,
+    RegistrationRateLimitGuard,
+    JwtStrategy,
+    JwtAuthGuard,
+    PermissionsGuard,
+    RegistrationRateLimitStore,
+  ],
+  exports: [
+    JwtModule,
+    JwtAuthGuard,
+    RegistrationSettingsService,
+    RegistrationRateLimitStore,
+    SensitiveActionsService,
+    MfaService,
+    AccountRecoveryService,
+  ],
 })
-export class AuthModule { }
+export class AuthModule {}

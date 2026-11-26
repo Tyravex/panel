@@ -1,0 +1,25 @@
+// Durable control-plane work. Payloads containing delivery tokens are encrypted.
+model SystemTask {
+  id               String    @id @default(cuid())
+  kind             String    @db.VarChar(30)
+  status           String    @default("PENDING") @db.VarChar(20)
+  dedupeKey        String?   @unique
+  payload          Json?
+  encryptedPayload String?
+  result           Json?
+  errorCode        String?   @db.VarChar(100)
+  actorId          Int?
+  actorName        String?   @db.VarChar(100)
+  workerId         String?
+  leaseUntil       DateTime?
+  scheduledAt      DateTime  @default(now())
+  startedAt        DateTime?
+  finishedAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([status, scheduledAt])
+  @@index([kind, createdAt])
+  @@index([status, finishedAt, id])
+  @@index([status, finishedAt, id])
+}

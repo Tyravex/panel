@@ -35,6 +35,7 @@ export type ServiceAppearancePreferences = {
   fontSize: 12 | 14 | 16;
 };
 export interface SessionIdlePolicy {
+  maximumMinutes?: number | null;
   minutes: number | null;
   lastActivityAt: string;
   expiresAt: string;

@@ -58,7 +58,9 @@
       "failed": "Nie udało się zapisać lub przedłużyć sesji. Spróbuj ponownie.",
       "warningTitle": "Sesja wkrótce wygaśnie",
       "warning": "Wylogowanie nastąpi za {{count}} s z powodu bezczynności.",
-      "stay": "Pozostań zalogowany"
+      "stay": "Pozostań zalogowany",
+      "policyMinutes": "{{count}} min — polityka panelu",
+      "policyMaximum": "Administrator wymaga wylogowania po maksymalnie {{count}} min bezczynności."
     },
     "avatar": {
       "title": "Zdjęcie profilowe",
@@ -79,6 +81,39 @@
       "dropDescription": "Możesz też wybrać plik z komputera. Zdjęcie zostanie zmienione dopiero po zapisaniu.",
       "chooseAnother": "Wybierz inne zdjęcie",
       "maxSize": "Maks. 5 MiB"
+    },
+    "security": {
+      "mfaTitle": "Uwierzytelnianie dwuskładnikowe (2FA)",
+      "mfaHelp": "Chroń konto kodem z aplikacji uwierzytelniającej. Zapisz kody odzyskiwania przed zakończeniem konfiguracji.",
+      "enabled": "2FA włączone",
+      "disabled": "2FA wyłączone",
+      "enrollmentOff": "Administrator nie włączył jeszcze konfiguracji 2FA.",
+      "keyMissing": "Administrator musi skonfigurować klucz szyfrowania na serwerze.",
+      "password": "Bieżące hasło",
+      "setupHelp": "Dodaj ręcznie poniższy klucz do aplikacji TOTP (6 cyfr, 30 sekund) albo otwórz aplikację poniższym odnośnikiem. Następnie wpisz wygenerowany kod.",
+      "openAuthenticator": "Otwórz aplikację uwierzytelniającą",
+      "setup": "Skonfiguruj 2FA",
+      "confirm": "Potwierdź kod i włącz",
+      "regenerate": "Wygeneruj nowe kody odzyskiwania",
+      "disableMfa": "Wyłącz 2FA i wyloguj",
+      "recoveryHelp": "Te kody zobaczysz tylko teraz. Każdy działa raz. Zapisz je w bezpiecznym miejscu poza panelem. Nowy zestaw unieważnia poprzednie kody.",
+      "savedCodes": "Kody zapisane — ukryj",
+      "codesRemaining": "Pozostałe kody odzyskiwania: {{count}}",
+      "error": "Operacja nie powiodła się. Sprawdź hasło i kod; wymagane przez administratora 2FA nie może zostać wyłączone.",
+      "sessions": "Aktywne sesje",
+      "sessionsHelp": "Unieważnij dostęp na urządzeniach, których już nie używasz. Bieżącą sesję zakończ przyciskiem Wyloguj.",
+      "unknownDevice": "Nieznane urządzenie",
+      "currentSession": "Bieżąca sesja",
+      "revoke": "Unieważnij sesję",
+      "revokeOthers": "Wyloguj pozostałe urządzenia",
+      "moreSessions": "Wyświetlono 50 sesji. Aby unieważnić wszystkie pozostałe, użyj przycisku poniżej.",
+      "emailTitle": "Weryfikacja adresu e-mail",
+      "emailHelp": "Potwierdź adres, aby móc otrzymywać wiadomości dotyczące konta. Wysyłka wymaga skonfigurowanej poczty panelu.",
+      "emailVerified": "Adres e-mail został potwierdzony.",
+      "verifyEmail": "Wyślij link weryfikacyjny",
+      "emailQueued": "Wiadomość została dodana do kolejki wysyłki.",
+      "emailUnavailable": "Wysyłka jest niedostępna albo hasło jest nieprawidłowe.",
+      "requiredNotice": "Administrator wymaga 2FA. Skonfiguruj je w profilu przed końcem okresu przejściowego:"
     }
   }
 }

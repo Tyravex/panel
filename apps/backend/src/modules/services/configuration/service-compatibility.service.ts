@@ -1,91 +1,251 @@
 import { decryptServiceEnvironment } from './service-environment.crypto';
 import { validateValheimEnvironment } from '../steam/valheim-configuration';
 import { ServiceWorkspaceBroker } from '../workspace/service-workspace.broker';
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { ConfigurationRepository } from '@/modules/system-settings/configuration/configuration.repository';
+import { installationEmailMissing } from './installation-email-policy';
 import { PrismaService } from '@/prisma/prisma.service';
 import { ServiceEnvironmentService } from './service-environment.service';
 import type { EggManifest } from '@shared/types';
 import { AgentWebSocketLifecycle } from '@/modules/nodes/transport/websocket/agent-websocket.lifecycle';
 import { ServiceProjectFilesService } from '../files/service-project-files.service';
-import { readFilesManifest, fileProjectBlockers } from '../files/project-files.manifest';
+import {
+  readFilesManifest,
+  fileProjectBlockers,
+} from '../files/project-files.manifest';
 import { buildInstallCatalog } from '@/modules/eggs/catalog/egg-catalog-options';
 
 @Injectable()
 export class ServiceCompatibilityService {
-  constructor(private readonly prisma: PrismaService, private readonly environment: ServiceEnvironmentService,
-    private readonly agent: AgentWebSocketLifecycle, private readonly files?: ServiceProjectFilesService, private readonly workspace?: ServiceWorkspaceBroker) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly environment: ServiceEnvironmentService,
+    private readonly agent: AgentWebSocketLifecycle,
+    private readonly files?: ServiceProjectFilesService,
+    private readonly workspace?: ServiceWorkspaceBroker,
+    @Optional() private readonly configuration?: ConfigurationRepository,
+  ) {}
 
   async get(serviceId: string) {
-    const service = await this.prisma.service.findUnique({ where: { id: serviceId }, include: { egg: { include: { repository: true } }, eggConfiguration: true } });
+    const service = await this.prisma.service.findUnique({
+      where: { id: serviceId },
+      include: {
+        egg: { include: { repository: true } },
+        eggConfiguration: true,
+      },
+    });
     if (!service) throw new NotFoundException('Service not found');
     const blockers: string[] = [];
+    if (
+      this.configuration &&
+      (await this.configuration.read('security')).value
+        .requireVerifiedEmailForInstall &&
+      (await installationEmailMissing(this.prisma, service))
+    )
+      blockers.push('EMAIL_VERIFICATION_REQUIRED');
     if (!service.egg) blockers.push('EGG_REQUIRED');
     if (!service.nodeId) blockers.push('NODE_REQUIRED');
-    if (service.egg && (!service.egg.isEnabled || service.egg.repository.status !== 'ENABLED')) blockers.push('EGG_UNAVAILABLE');
-    const catalog = (service.egg?.manifest as unknown as EggManifest | undefined)?.catalog;
-    const effectiveCatalog = service.egg ? buildInstallCatalog(service.egg.manifest as unknown as EggManifest, { profileId: service.eggConfiguration?.profileId ?? undefined, runtimeVersion: service.eggConfiguration?.runtimeVersion ?? undefined }) : null;
+    if (
+      service.egg &&
+      (!service.egg.isEnabled || service.egg.repository.status !== 'ENABLED')
+    )
+      blockers.push('EGG_UNAVAILABLE');
+    const catalog = (
+      service.egg?.manifest as unknown as EggManifest | undefined
+    )?.catalog;
+    const effectiveCatalog = service.egg
+      ? buildInstallCatalog(service.egg.manifest as unknown as EggManifest, {
+          profileId: service.eggConfiguration?.profileId ?? undefined,
+          runtimeVersion: service.eggConfiguration?.runtimeVersion ?? undefined,
+        })
+      : null;
     const metadata = await this.environment.metadata(serviceId);
     if (metadata.missing.length) blockers.push('REQUIRED_VARIABLES_MISSING');
-    const nodeConnected = !!service.nodeId && this.agent.isNodeConnected(service.nodeId);
-    const capabilities = nodeConnected ? this.agent.getNodeCapabilities(service.nodeId!) : [];
-    const requiredCapabilities = catalog ? ['service.install.v2', 'service.environment.secure.v1', 'service.disk-monitor.v1', 'service.environment-only.v1'] : ['service.install.v1', 'service.disk-quota.v1'];
+    const nodeConnected =
+      !!service.nodeId && this.agent.isNodeConnected(service.nodeId);
+    const capabilities = nodeConnected
+      ? this.agent.getNodeCapabilities(service.nodeId!)
+      : [];
+    const requiredCapabilities = catalog
+      ? [
+          'service.install.v2',
+          'service.environment.secure.v1',
+          'service.disk-monitor.v1',
+          'service.environment-only.v1',
+        ]
+      : ['service.install.v1', 'service.disk-quota.v1'];
     const minecraft = catalog?.install.mode === 'minecraft';
     const steam = catalog?.install.mode === 'steamcmd';
     if (steam) {
       requiredCapabilities.push('service.steamcmd.valheim.v1');
-      if (nodeConnected && !capabilities.includes('service.steamcmd.valheim.v1')) blockers.push('AGENT_STEAM_UNAVAILABLE');
-      if ((service.memoryMb ?? 0) < 4096 || (service.diskMb ?? 0) < 10240) blockers.push('VALHEIM_RESOURCES_REQUIRED');
-      try { validateValheimEnvironment(decryptServiceEnvironment(serviceId, service.eggConfiguration?.environmentEncrypted)); } catch { blockers.push('VALHEIM_CONFIGURATION_INVALID'); }
+      if (
+        nodeConnected &&
+        !capabilities.includes('service.steamcmd.valheim.v1')
+      )
+        blockers.push('AGENT_STEAM_UNAVAILABLE');
+      if ((service.memoryMb ?? 0) < 4096 || (service.diskMb ?? 0) < 10240)
+        blockers.push('VALHEIM_RESOURCES_REQUIRED');
+      try {
+        validateValheimEnvironment(
+          decryptServiceEnvironment(
+            serviceId,
+            service.eggConfiguration?.environmentEncrypted,
+          ),
+        );
+      } catch {
+        blockers.push('VALHEIM_CONFIGURATION_INVALID');
+      }
     }
     if (minecraft) {
       requiredCapabilities.push('service.minecraft.v1');
-      const configuration = await this.prisma.serviceMinecraftConfiguration.findUnique({ where: { serviceId } });
-      const allocation = await this.prisma.servicePortAllocation.findUnique({ where: { serviceId } });
-      if (!configuration?.eulaAcceptedAt || !allocation || allocation.nodeId !== service.nodeId || configuration.javaMajor.toString() !== service.eggConfiguration?.runtimeVersion) blockers.push('MINECRAFT_CONFIGURATION_REQUIRED');
-      if ((service.memoryMb ?? 0) < 1024 || (service.diskMb ?? 0) < 1024) blockers.push('INVALID_RESOURCE_LIMITS');
+      const configuration =
+        await this.prisma.serviceMinecraftConfiguration.findUnique({
+          where: { serviceId },
+        });
+      const allocation = await this.prisma.servicePortAllocation.findUnique({
+        where: { serviceId },
+      });
+      if (
+        !configuration?.eulaAcceptedAt ||
+        !allocation ||
+        allocation.nodeId !== service.nodeId ||
+        configuration.javaMajor.toString() !==
+          service.eggConfiguration?.runtimeVersion
+      )
+        blockers.push('MINECRAFT_CONFIGURATION_REQUIRED');
+      if ((service.memoryMb ?? 0) < 1024 || (service.diskMb ?? 0) < 1024)
+        blockers.push('INVALID_RESOURCE_LIMITS');
     }
     // An offline node has unknown capabilities, not proven missing installer support.
-    if (nodeConnected && service.egg && !requiredCapabilities.filter(entry => entry !== 'service.minecraft.v1').every((entry) => capabilities.includes(entry))) blockers.push('AGENT_INSTALL_EXECUTION_UNAVAILABLE');
-    if (minecraft && nodeConnected && !capabilities.includes('service.minecraft.v1')) blockers.push('AGENT_MINECRAFT_UNAVAILABLE');
+    if (
+      nodeConnected &&
+      service.egg &&
+      !requiredCapabilities
+        .filter((entry) => entry !== 'service.minecraft.v1')
+        .every((entry) => capabilities.includes(entry))
+    )
+      blockers.push('AGENT_INSTALL_EXECUTION_UNAVAILABLE');
+    if (
+      minecraft &&
+      nodeConnected &&
+      !capabilities.includes('service.minecraft.v1')
+    )
+      blockers.push('AGENT_MINECRAFT_UNAVAILABLE');
     if (effectiveCatalog?.install.packageManager === 'pnpm') {
       requiredCapabilities.push('service.package-manager.pnpm.v1');
-      if (nodeConnected && !capabilities.includes('service.package-manager.pnpm.v1')) blockers.push('AGENT_PACKAGE_MANAGER_UNAVAILABLE');
+      if (
+        nodeConnected &&
+        !capabilities.includes('service.package-manager.pnpm.v1')
+      )
+        blockers.push('AGENT_PACKAGE_MANAGER_UNAVAILABLE');
     }
-    if (process.env.SERVICE_AGENT_COMMANDS_ENABLED !== 'true' || !catalog) blockers.push('PANEL_INSTALL_DISPATCH_UNAVAILABLE');
-    const sourceType = service.eggConfiguration?.sourceType ?? (service.eggConfiguration?.projectRepositoryUrl || service.eggConfiguration?.projectCommit ? 'GIT' : 'FILES');
+    if (process.env.SERVICE_AGENT_COMMANDS_ENABLED !== 'true' || !catalog)
+      blockers.push('PANEL_INSTALL_DISPATCH_UNAVAILABLE');
+    const sourceType =
+      service.eggConfiguration?.sourceType ??
+      (service.eggConfiguration?.projectRepositoryUrl ||
+      service.eggConfiguration?.projectCommit
+        ? 'GIT'
+        : 'FILES');
     if (catalog && !minecraft && !steam && sourceType === 'FILES') {
       requiredCapabilities.push('service.project-files.v1');
-      if (nodeConnected && !capabilities.includes('service.project-files.v1')) blockers.push('AGENT_FILE_SOURCE_UNAVAILABLE');
-    } else if (catalog && !minecraft && !steam && !service.eggConfiguration?.projectCommit) blockers.push(sourceType === 'APPLICATION' ? 'APPLICATION_PROFILE_REQUIRED' : 'PUBLIC_GIT_PROJECT_REQUIRED');
+      if (nodeConnected && !capabilities.includes('service.project-files.v1'))
+        blockers.push('AGENT_FILE_SOURCE_UNAVAILABLE');
+    } else if (
+      catalog &&
+      !minecraft &&
+      !steam &&
+      !service.eggConfiguration?.projectCommit
+    )
+      blockers.push(
+        sourceType === 'APPLICATION'
+          ? 'APPLICATION_PROFILE_REQUIRED'
+          : 'PUBLIC_GIT_PROJECT_REQUIRED',
+      );
     if (service.nodeId && !nodeConnected) blockers.push('NODE_OFFLINE');
     if (!service.userId) blockers.push('OWNER_REQUIRED');
-    if (!service.memoryMb || service.memoryMb < 128 || !service.cpuPercent || service.cpuPercent > 100 || !service.diskMb) blockers.push('INVALID_RESOURCE_LIMITS');
+    if (
+      !service.memoryMb ||
+      service.memoryMb < 128 ||
+      !service.cpuPercent ||
+      service.cpuPercent > 100 ||
+      !service.diskMb
+    )
+      blockers.push('INVALID_RESOURCE_LIMITS');
     const startBlockers = [...blockers];
-    if (service.installStatus === 'INSTALLED' && capabilities.includes('service.workspace.v1') && this.workspace && service.userId) {
-      try { const runtime = await this.workspace.status(service.userId, serviceId);
-        if (Array.isArray(runtime.startBlockers)) startBlockers.push(...runtime.startBlockers.filter((value): value is string => typeof value === 'string'));
+    if (
+      service.installStatus === 'INSTALLED' &&
+      capabilities.includes('service.workspace.v1') &&
+      this.workspace &&
+      service.userId
+    ) {
+      try {
+        const runtime = await this.workspace.status(service.userId, serviceId);
+        if (Array.isArray(runtime.startBlockers))
+          startBlockers.push(
+            ...runtime.startBlockers.filter(
+              (value): value is string => typeof value === 'string',
+            ),
+          );
         else startBlockers.push('AGENT_WORKSPACE_UNAVAILABLE');
-      } catch { startBlockers.push('AGENT_WORKSPACE_UNAVAILABLE'); }
-    } else if (sourceType === 'FILES' && !minecraft && !steam) startBlockers.push(...(this.files ? await this.files.blockers(service) : fileProjectBlockers(readFilesManifest(service.eggConfiguration?.filesManifest), effectiveCatalog)));
-    return { canKill: nodeConnected && capabilities.includes('service.kill.v1'), startReady: startBlockers.length === 0, startBlockers, ready: blockers.length === 0, contractVersion: catalog ? 2 : 1, blockers, missingVariables: metadata.missing,
-      requiredCapabilities, agentCapabilities: capabilities, nodeConnected,
-      catalog: service.egg ? buildInstallCatalog(service.egg.manifest as unknown as EggManifest, {
-        profileId: service.eggConfiguration?.profileId ?? undefined, runtimeVersion: service.eggConfiguration?.runtimeVersion ?? undefined,
-      }) : null };
+      } catch {
+        startBlockers.push('AGENT_WORKSPACE_UNAVAILABLE');
+      }
+    } else if (sourceType === 'FILES' && !minecraft && !steam)
+      startBlockers.push(
+        ...(this.files
+          ? await this.files.blockers(service)
+          : fileProjectBlockers(
+              readFilesManifest(service.eggConfiguration?.filesManifest),
+              effectiveCatalog,
+            )),
+      );
+    return {
+      canKill: nodeConnected && capabilities.includes('service.kill.v1'),
+      startReady: startBlockers.length === 0,
+      startBlockers,
+      ready: blockers.length === 0,
+      contractVersion: catalog ? 2 : 1,
+      blockers,
+      missingVariables: metadata.missing,
+      requiredCapabilities,
+      agentCapabilities: capabilities,
+      nodeConnected,
+      catalog: service.egg
+        ? buildInstallCatalog(service.egg.manifest as unknown as EggManifest, {
+            profileId: service.eggConfiguration?.profileId ?? undefined,
+            runtimeVersion:
+              service.eggConfiguration?.runtimeVersion ?? undefined,
+          })
+        : null,
+    };
   }
 
   async updates(serviceId: string) {
-    const service = await this.prisma.service.findUnique({ where: { id: serviceId }, include: { egg: true } });
+    const service = await this.prisma.service.findUnique({
+      where: { id: serviceId },
+      include: { egg: true },
+    });
     if (!service) throw new NotFoundException('Service not found');
     if (!service.egg) return [];
     if (!/^\d+\.\d+\.\d+$/.test(service.egg.version)) return [];
     const current = service.egg.version.split('.').map(BigInt);
-    const candidates = await this.prisma.egg.findMany({ where: { repositoryId: service.egg.repositoryId, key: service.egg.key, isEnabled: true, repository: { status: 'ENABLED' } },
-      select: { id: true, name: true, version: true } });
+    const candidates = await this.prisma.egg.findMany({
+      where: {
+        repositoryId: service.egg.repositoryId,
+        key: service.egg.key,
+        isEnabled: true,
+        repository: { status: 'ENABLED' },
+      },
+      select: { id: true, name: true, version: true },
+    });
     return candidates.filter((entry) => {
       if (!/^\d+\.\d+\.\d+$/.test(entry.version)) return false;
       const next = entry.version.split('.').map(BigInt);
-      for (let index = 0; index < 3; index++) { if (next[index] > current[index]) return true; if (next[index] < current[index]) return false; }
+      for (let index = 0; index < 3; index++) {
+        if (next[index] > current[index]) return true;
+        if (next[index] < current[index]) return false;
+      }
       return false;
     });
   }

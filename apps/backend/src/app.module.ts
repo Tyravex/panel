@@ -4,6 +4,8 @@ import { ServiceSchedulesModule } from '@/modules/service-schedules/service-sche
 import { ThemesModule } from '@/modules/themes/themes.module';
 import { ArtworkModule } from '@/modules/artwork/artwork.module';
 import { BrandingModule } from '@/modules/branding/branding.module';
+import { SystemSettingsModule } from '@/modules/system-settings/system-settings.module';
+import { ConfigurationCoreModule } from '@/modules/system-settings/configuration-core.module';
 import { AdminOverviewModule } from '@/modules/admin-overview/admin-overview.module';
 import { Module } from '@nestjs/common';
 import { SupportCenterModule } from '@/modules/support-center/support-center.module';
@@ -46,6 +48,8 @@ import { AdminAuditModule } from '@/modules/audit/admin-audit.module';
 
     // Core
     PrismaModule,
+    ConfigurationCoreModule,
+    SystemSettingsModule,
     ObservabilityModule,
     RbacModule,
 
@@ -83,4 +87,4 @@ import { AdminAuditModule } from '@/modules/audit/admin-audit.module';
   controllers: [],
   providers: [],
 })
-export class AppModule { }
+export class AppModule {}

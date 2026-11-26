@@ -58,7 +58,9 @@
       "failed": "Could not save the setting or extend the session. Please try again.",
       "warningTitle": "Your session is about to expire",
       "warning": "You will be signed out in {{count}} s due to inactivity.",
-      "stay": "Stay signed in"
+      "stay": "Stay signed in",
+      "policyMinutes": "{{count}} min — panel policy",
+      "policyMaximum": "The administrator requires sign-out after at most {{count}} minutes of inactivity."
     },
     "avatar": {
       "title": "Profile picture",
@@ -79,6 +81,39 @@
       "dropDescription": "Or choose a file from your computer. Your picture changes only after saving.",
       "chooseAnother": "Choose another picture",
       "maxSize": "Up to 5 MiB"
+    },
+    "security": {
+      "mfaTitle": "Two-factor authentication (2FA)",
+      "mfaHelp": "Protect your account with an authenticator code. Save recovery codes before completing setup.",
+      "enabled": "2FA enabled",
+      "disabled": "2FA disabled",
+      "enrollmentOff": "The administrator has not enabled 2FA enrollment.",
+      "keyMissing": "The administrator must configure the encryption key on the server.",
+      "password": "Current password",
+      "setupHelp": "Add this key to a TOTP app (6 digits, 30 seconds), or use the link below. Then enter the generated code.",
+      "openAuthenticator": "Open authenticator app",
+      "setup": "Set up 2FA",
+      "confirm": "Confirm code and enable",
+      "regenerate": "Generate new recovery codes",
+      "disableMfa": "Disable 2FA and sign out",
+      "recoveryHelp": "These codes are shown only now. Each works once. Store them safely outside the panel. A new set invalidates previous codes.",
+      "savedCodes": "Codes saved — hide",
+      "codesRemaining": "Recovery codes remaining: {{count}}",
+      "error": "The operation failed. Check the password and code; administrator-required 2FA cannot be disabled.",
+      "sessions": "Active sessions",
+      "sessionsHelp": "Revoke access on devices you no longer use. End the current session using Sign out.",
+      "unknownDevice": "Unknown device",
+      "currentSession": "Current session",
+      "revoke": "Revoke session",
+      "revokeOthers": "Sign out other devices",
+      "moreSessions": "Showing 50 sessions. Use the button below to revoke all other sessions.",
+      "emailTitle": "Email verification",
+      "emailHelp": "Verify your email to receive account messages. Delivery requires configured panel mail.",
+      "emailVerified": "Your email address is verified.",
+      "verifyEmail": "Send verification link",
+      "emailQueued": "The message was queued for delivery.",
+      "emailUnavailable": "Mail delivery is unavailable or the password is incorrect.",
+      "requiredNotice": "The administrator requires 2FA. Set it up in your profile before the grace period ends:"
     }
   }
 }

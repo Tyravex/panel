@@ -5,7 +5,7 @@ import type { NotificationHistoryDto } from './notification-history.dto';
 
 @Injectable()
 export class NotificationsService {
-  constructor(private prisma: PrismaService) { }
+  constructor(private prisma: PrismaService) {}
 
   async create(userId: number, content: string) {
     return this.prisma.notification.create({
@@ -26,26 +26,83 @@ export class NotificationsService {
   async history(userId: number, query: NotificationHistoryDto) {
     const conditions: Prisma.NotificationWhereInput[] = [{ userId }];
     if (query.cursor) conditions.push({ id: { lt: query.cursor } });
-    if (query.q?.trim()) conditions.push({ content: { contains: query.q.trim(), mode: 'insensitive' } });
-    if (query.serviceId) conditions.push({ OR: [
-      { content: { contains: `"serviceId":"${query.serviceId}"` } },
-      { content: { endsWith: `(${query.serviceId}).` } },
-      { content: `Installation requested for service ${query.serviceId}. Waiting for execution.` },
-    ] });
-    const statuses = query.status === 'success' ? ['COMPLETED'] : query.status === 'error' ? ['FAILED'] : query.status === 'warning' ? ['SKIPPED', 'UNKNOWN'] : [];
-    const classified: Prisma.NotificationWhereInput[] = ['COMPLETED', 'FAILED', 'SKIPPED', 'UNKNOWN'].flatMap(status => [
-      { content: { startsWith: 'tyravex:schedule:v1:', contains: `"status":"${status}"` } },
-      { content: { startsWith: 'Service schedule ', contains: `: ${status} (` } },
+    if (query.q?.trim())
+      conditions.push({
+        content: { contains: query.q.trim(), mode: 'insensitive' },
+      });
+    if (query.serviceId)
+      conditions.push({
+        OR: [
+          { content: { contains: `"serviceId":"${query.serviceId}"` } },
+          { content: { endsWith: `(${query.serviceId}).` } },
+          {
+            content: `Installation requested for service ${query.serviceId}. Waiting for execution.`,
+          },
+        ],
+      });
+    const statuses =
+      query.status === 'success'
+        ? ['COMPLETED']
+        : query.status === 'error'
+          ? ['FAILED']
+          : query.status === 'warning'
+            ? ['SKIPPED', 'UNKNOWN']
+            : [];
+    const classified: Prisma.NotificationWhereInput[] = [
+      'COMPLETED',
+      'FAILED',
+      'SKIPPED',
+      'UNKNOWN',
+    ].flatMap((status) => [
+      {
+        content: {
+          startsWith: 'tyravex:schedule:v1:',
+          contains: `"status":"${status}"`,
+        },
+      },
+      {
+        content: { startsWith: 'Service schedule ', contains: `: ${status} (` },
+      },
     ]);
+    const systemError: Prisma.NotificationWhereInput = {
+      content: {
+        startsWith: 'tyravex:system:v1:',
+        contains: '"severity":"error"',
+      },
+    };
+    classified.push(systemError);
     if (query.status === 'unread') conditions.push({ read: false });
-    if (statuses.length) conditions.push({ OR: statuses.flatMap(status => [
-      { content: { startsWith: 'tyravex:schedule:v1:', contains: `"status":"${status}"` } },
-      { content: { startsWith: 'Service schedule ', contains: `: ${status} (` } },
-    ]) });
+    if (statuses.length)
+      conditions.push({
+        OR: [
+          ...statuses.flatMap((status) => [
+            {
+              content: {
+                startsWith: 'tyravex:schedule:v1:',
+                contains: `"status":"${status}"`,
+              },
+            },
+            {
+              content: {
+                startsWith: 'Service schedule ',
+                contains: `: ${status} (`,
+              },
+            },
+          ]),
+          ...(query.status === 'error' ? [systemError] : []),
+        ],
+      });
     if (query.status === 'info') conditions.push({ NOT: { OR: classified } });
     const limit = query.limit ?? 25;
-    const rows = await this.prisma.notification.findMany({ where: { AND: conditions }, orderBy: { id: 'desc' }, take: limit + 1 });
-    return { items: rows.slice(0, limit), nextCursor: rows.length > limit ? rows[limit - 1].id : null };
+    const rows = await this.prisma.notification.findMany({
+      where: { AND: conditions },
+      orderBy: { id: 'desc' },
+      take: limit + 1,
+    });
+    return {
+      items: rows.slice(0, limit),
+      nextCursor: rows.length > limit ? rows[limit - 1].id : null,
+    };
   }
 
   async markAllAsRead(userId: number) {
@@ -58,8 +115,12 @@ export class NotificationsService {
   }
 
   async markAsRead(id: number, userId: number) {
-    if (!Number.isSafeInteger(id) || id <= 0 ||
-      !Number.isSafeInteger(userId) || userId <= 0) {
+    if (
+      !Number.isSafeInteger(id) ||
+      id <= 0 ||
+      !Number.isSafeInteger(userId) ||
+      userId <= 0
+    ) {
       return null;
     }
 

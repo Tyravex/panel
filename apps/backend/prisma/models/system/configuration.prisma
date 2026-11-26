@@ -1,0 +1,21 @@
+// Versioned, secret-free administrative configuration.
+model SystemConfiguration {
+  section   String   @id @db.VarChar(30)
+  value     Json
+  version   Int      @default(1)
+  updatedAt DateTime @updatedAt
+}
+
+// Immutable configuration snapshots; identity remains readable after account deletion.
+model ConfigurationRevision {
+  id        String   @id @default(cuid())
+  section   String   @db.VarChar(30)
+  version   Int
+  value     Json
+  actorId   Int?
+  actorName String   @db.VarChar(100)
+  createdAt DateTime @default(now())
+
+  @@unique([section, version])
+  @@index([section, createdAt])
+}

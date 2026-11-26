@@ -1,14 +1,14 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import { AlertTriangle } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { AlertTriangle } from "lucide-react";
 
-import { useAuth } from '@/features/auth/hooks/useAuth';
-import { AuthCard } from '@/features/auth/components/AuthCard';
-import { AuthHeader } from '@/features/auth/components/AuthHeader';
-import { AuthInput } from '@/features/auth/components/AuthInput';
-import { AuthSubmitButton } from '@/features/auth/components/AuthSubmitButton';
-import { api } from '@/shared/api/client';
+import { useAuth } from "@/features/auth/hooks/useAuth";
+import { AuthCard } from "@/features/auth/components/AuthCard";
+import { AuthHeader } from "@/features/auth/components/AuthHeader";
+import { AuthInput } from "@/features/auth/components/AuthInput";
+import { AuthSubmitButton } from "@/features/auth/components/AuthSubmitButton";
+import { api } from "@/shared/api/client";
 
 type LoginNavigationState = {
   sessionExpired?: boolean;
@@ -20,23 +20,24 @@ export const LoginPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
-  const { login } = useAuth();
+  const { login, completeMfa } = useAuth();
+  const [challenge, setChallenge] = useState<string | null>(null),
+    [code, setCode] = useState("");
 
-  const [usernameOrEmail, setUsernameOrEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [usernameOrEmail, setUsernameOrEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [registrationEnabled, setRegistrationEnabled] = useState(false);
 
   const logoutWarning =
-    (location.state as LoginNavigationState | null)
-      ?.logoutWarning === true;
+    (location.state as LoginNavigationState | null)?.logoutWarning === true;
 
   useEffect(() => {
     const controller = new AbortController();
 
     api
-      .get<{ enabled: boolean }>('/auth/registration-settings', {
+      .get<{ enabled: boolean }>("/auth/registration-settings", {
         signal: controller.signal,
       })
       .then(({ data }) => {
@@ -62,19 +63,24 @@ export const LoginPage = () => {
     setError(null);
 
     try {
-      const authenticated = await login({
-        usernameOrEmail,
-        password,
-      });
+      const authenticated = challenge
+        ? await completeMfa(challenge, code)
+        : await login({
+            usernameOrEmail,
+            password,
+          });
 
-      if (authenticated) {
-        navigate('/dashboard', {
+      if (authenticated === true) {
+        navigate("/dashboard", {
           replace: true,
           state: null,
         });
+      } else if (authenticated && typeof authenticated === "object") {
+        setChallenge(authenticated.challengeToken);
+        setPassword("");
       }
     } catch {
-      setError(t('auth.login.error'));
+      setError(t("auth.login.error"));
     } finally {
       setIsSubmitting(false);
     }
@@ -83,8 +89,8 @@ export const LoginPage = () => {
   return (
     <AuthCard>
       <AuthHeader
-        title={t('auth.login.title')}
-        description={t('auth.login.description')}
+        title={t("auth.login.title")}
+        description={t("auth.login.description")}
       />
 
       {logoutWarning && (
@@ -99,43 +105,89 @@ export const LoginPage = () => {
           />
 
           <div className="space-y-1">
-            <p className="font-semibold">
-              {t('logout.warningTitle')}
-            </p>
+            <p className="font-semibold">{t("logout.warningTitle")}</p>
 
-            <p>
-              {t('logout.warningDescription')}
-            </p>
+            <p>{t("logout.warningDescription")}</p>
           </div>
         </div>
       )}
 
-      {(location.state as LoginNavigationState|null)?.sessionExpired&&<p role="alert" className="mb-6 rounded-xl border border-status-warning/30 bg-status-warning/10 p-4 text-sm">{t('auth.session.expired')}</p>}
+      {(location.state as LoginNavigationState | null)?.sessionExpired && (
+        <p
+          role="alert"
+          className="mb-6 rounded-xl border border-status-warning/30 bg-status-warning/10 p-4 text-sm"
+        >
+          {t("auth.session.expired")}
+        </p>
+      )}
 
-      {(location.state as LoginNavigationState|null)?.passwordChanged&&<p role="status" className="mb-6 rounded-xl border border-status-success/30 bg-status-success/10 p-4 text-sm text-status-success">{t('profile.password.changed')}</p>}
+      {(location.state as LoginNavigationState | null)?.passwordChanged && (
+        <p
+          role="status"
+          className="mb-6 rounded-xl border border-status-success/30 bg-status-success/10 p-4 text-sm text-status-success"
+        >
+          {t("profile.password.changed")}
+        </p>
+      )}
 
       <form onSubmit={submit} className="space-y-5">
-        <AuthInput
-          id="login-identity"
-          label={t('auth.login.identity')}
-          type="text"
-          placeholder={t('auth.login.identityPlaceholder')}
-          autoComplete="username"
-          required
-          value={usernameOrEmail}
-          onChange={(event) => setUsernameOrEmail(event.target.value)}
-        />
+        {challenge ? (
+          <>
+            <p className="text-sm text-text-secondary">
+              {t("auth.security.mfaLoginHelp")}
+            </p>
+            <AuthInput
+              id="login-mfa"
+              label={t("auth.security.code")}
+              type="text"
+              autoComplete="one-time-code"
+              required
+              maxLength={128}
+              value={code}
+              onChange={(event) => setCode(event.target.value)}
+            />
+            <button
+              type="button"
+              className="text-sm text-primary"
+              onClick={() => {
+                setChallenge(null);
+                setCode("");
+              }}
+            >
+              {t("auth.security.backLogin")}
+            </button>
+          </>
+        ) : (
+          <>
+            <AuthInput
+              id="login-identity"
+              label={t("auth.login.identity")}
+              type="text"
+              placeholder={t("auth.login.identityPlaceholder")}
+              autoComplete="username"
+              required
+              value={usernameOrEmail}
+              onChange={(event) => setUsernameOrEmail(event.target.value)}
+            />
 
-        <AuthInput
-          id="login-password"
-          label={t('auth.login.password')}
-          type="password"
-          placeholder={t('auth.login.passwordPlaceholder')}
-          autoComplete="current-password"
-          required
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
+            <AuthInput
+              id="login-password"
+              label={t("auth.login.password")}
+              type="password"
+              placeholder={t("auth.login.passwordPlaceholder")}
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+            <Link
+              to="/forgot-password"
+              className="inline-block text-sm text-primary"
+            >
+              {t("auth.security.forgot")}
+            </Link>
+          </>
+        )}
 
         {error && (
           <p role="alert" className="text-sm text-red-400">
@@ -145,20 +197,19 @@ export const LoginPage = () => {
 
         <AuthSubmitButton
           isSubmitting={isSubmitting}
-          label={t('auth.login.submit')}
-          submittingLabel={t('auth.login.submitting')}
+          label={t("auth.login.submit")}
+          submittingLabel={t("auth.login.submitting")}
         />
       </form>
 
       {registrationEnabled && (
         <div className="mt-6 border-t border-border-subtle pt-6 text-center text-sm text-text-secondary">
-          {t('auth.login.noAccount')}{' '}
-
+          {t("auth.login.noAccount")}{" "}
           <Link
             to="/register"
             className="font-semibold text-primary hover:underline"
           >
-            {t('auth.login.registerLink')}
+            {t("auth.login.registerLink")}
           </Link>
         </div>
       )}

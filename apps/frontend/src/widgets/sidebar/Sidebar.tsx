@@ -1,18 +1,22 @@
 import { useMemo } from "react";
-import { BrandMark } from '@/shared/ui/BrandMark';
-import { usePanelBranding } from '@/shared/branding/branding';
-import { SupportNavigationLink } from '@/features/support-center/components/SupportNavigationLink';
+import { BrandMark } from "@/shared/ui/BrandMark";
+import { usePanelBranding } from "@/shared/branding/branding";
+import { SupportNavigationLink } from "@/features/support-center/components/SupportNavigationLink";
 import { NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/app/store/auth.store";
 import { UserNavigation } from "@/features/navigation";
 import { adminSections, accountSection } from "./config/navigation";
-import type { SidebarItem, SidebarSection as Section } from "./config/navigation";
+import type {
+  SidebarItem,
+  SidebarSection as Section,
+} from "./config/navigation";
 import { SidebarNavItem } from "./components/SidebarNavItem";
 import { SidebarSection } from "./components/SidebarSection";
 import { PanelSwitcher } from "./components/PanelSwitcher";
 import { FavoriteServices } from "./components/FavoriteServices";
 import { useSidebarSections } from "./hooks/useSidebarSections";
+import { matchesPermissions } from "@/shared/lib/permissions";
 
 interface SidebarProps {
   mobile?: boolean;
@@ -33,8 +37,12 @@ export function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
 
   const visible = (item: SidebarItem) =>
     (!item.ownerOnly || !!user?.roles?.includes("Owner")) &&
-    (!item.permission || (typeof item.permission === "string" ? [item.permission] : item.permission)
-      .every((permission) => !!user?.permissions?.includes(permission)));
+    (!item.permission ||
+      matchesPermissions(
+        user?.permissions ?? [],
+        item.permission,
+        item.permissionMatch,
+      ));
 
   const filtered: Section[] = sections
     .map((section) => ({
@@ -56,10 +64,19 @@ export function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
         className="flex shrink-0 items-center gap-3 px-3 pb-4"
         title={panelName}
       >
-        {logoUrl ? <BrandMark className="h-10 max-w-full" variant="detailed" /> : <>
-          <BrandMark decorative className="size-10" />
-          <span className="truncate text-xl font-bold tracking-tight" title={panelName}>{shortName || panelName}</span>
-        </>}
+        {logoUrl ? (
+          <BrandMark className="h-10 max-w-full" variant="detailed" />
+        ) : (
+          <>
+            <BrandMark decorative className="size-10" />
+            <span
+              className="truncate text-xl font-bold tracking-tight"
+              title={panelName}
+            >
+              {shortName || panelName}
+            </span>
+          </>
+        )}
       </NavLink>
 
       <nav
@@ -104,7 +121,12 @@ export function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
       <footer className="shrink-0 space-y-3 border-t border-border-subtle pt-3">
         {/* The switch stays pinned to the bottom and navigates to real routes. */}
         <PanelSwitcher isAdmin={isAdmin} onNavigate={onNavigate} />
-        <p className="truncate px-3 text-xs text-text-secondary" title={panelName}>{panelName}</p>
+        <p
+          className="truncate px-3 text-xs text-text-secondary"
+          title={panelName}
+        >
+          {panelName}
+        </p>
       </footer>
     </aside>
   );

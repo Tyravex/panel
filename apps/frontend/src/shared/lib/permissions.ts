@@ -1,10 +1,30 @@
 import type { User } from "@/entities/User";
 
+export type PermissionMatch = "all" | "any";
+export function matchesPermissions(
+  permissions: readonly string[],
+  required: string | readonly string[],
+  match: PermissionMatch = "all",
+): boolean {
+  const names = typeof required === "string" ? [required] : required;
+  return match === "any"
+    ? names.some((name) => permissions.includes(name))
+    : names.every((name) => permissions.includes(name));
+}
+
 // Keep the administration entry point aligned with permission-gated admin routes.
 const ADMIN_ACCESS_PERMISSIONS = [
-  'support:read',
-  "service:read:any", "service:create", "service:manage:any", "service:transfer:any", "service:install:any",
-  "egg:read", "egg:import", "egg:manage", "egg-repository:manage", "egg-repository:sync",
+  "support:read",
+  "service:read:any",
+  "service:create",
+  "service:manage:any",
+  "service:transfer:any",
+  "service:install:any",
+  "egg:read",
+  "egg:import",
+  "egg:manage",
+  "egg-repository:manage",
+  "egg-repository:sync",
   "node:manage",
   "region:manage",
   "location:manage",
@@ -19,6 +39,11 @@ const ADMIN_ACCESS_PERMISSIONS = [
   "role:assign",
   "audit:read",
   "settings:read",
+  "maintenance:read",
+  "security:read",
+  "system:read",
+  "mail:read",
+  "backup:read",
 ] as const;
 
 export const hasAdminAccess = (user: User | null | undefined): boolean => {

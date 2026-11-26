@@ -23,6 +23,10 @@
     "users": "Users",
     "themes": "Themes",
     "artwork": "Artwork",
-    "domains": "Domains"
+    "domains": "Domains",
+    "system": "System",
+    "mail": "Mail",
+    "panelbackups": "Panel backups",
+    "diagnostics": "Diagnostics"
   }
 }

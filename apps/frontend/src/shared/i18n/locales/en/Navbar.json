@@ -76,7 +76,15 @@
       "next": "Next",
       "page": "Page",
       "repeated_one": "{{count}} occurrence",
-      "repeated_other": "{{count}} occurrences"
+      "repeated_other": "{{count}} occurrences",
+      "system_nodeOffline": "The node is unavailable.",
+      "system_jobFailed": "A service job failed.",
+      "system_backupFailed": "A panel backup failed.",
+      "openSystem": "Open details",
+      "system_diskLow": "Panel disk space is running low.",
+      "system_certificateExpiring": "The agent connection certificate expires soon or is invalid.",
+      "system_backupStorageLow": "Panel backup storage is approaching its quota.",
+      "system_smtpFailed": "Mail delivery failed."
     },
     "ProfileDropdown": {
       "language": "Language",

@@ -88,15 +88,34 @@ export function SessionTimeoutSettings() {
           >
             <option value="off">{t("profile.idle.off")}</option>
             {[15, 30, 60, 240].map((minutes) => (
-              <option key={minutes} value={minutes}>
+              <option
+                key={minutes}
+                value={minutes}
+                disabled={
+                  query.data?.maximumMinutes != null &&
+                  minutes > query.data.maximumMinutes
+                }
+              >
                 {t(`profile.idle.options.${minutes}`)}
               </option>
             ))}
+            {value != null && ![15, 30, 60, 240].includes(value) && (
+              <option value={value}>
+                {t("profile.idle.policyMinutes", { count: value })}
+              </option>
+            )}
           </select>
         </label>
       )}
       <p className="text-xs leading-5 text-text-secondary">
         {t("profile.idle.hint")}
+        {query.data?.maximumMinutes != null && (
+          <span className="mt-2 block">
+            {t("profile.idle.policyMaximum", {
+              count: query.data.maximumMinutes,
+            })}
+          </span>
+        )}
       </p>
       {(error || query.isError) && (
         <p role="alert" className="text-sm text-status-danger">

@@ -36,6 +36,10 @@ export class ChangePasswordService {
         where: { userId, revokedAt: null },
         data: { revokedAt: new Date() },
       });
+      await tx.authenticationChallenge.updateMany({
+        where: { userId, consumedAt: null },
+        data: { consumedAt: new Date() },
+      });
       await tx.adminAuditLog.create({
         data: {
           actorId: userId,

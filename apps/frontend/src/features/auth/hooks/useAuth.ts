@@ -1,6 +1,6 @@
-import { loginApi, meApi } from '../api/auth.api';
-import { useAuthStore } from '@/app/store/auth.store';
-import { useUser } from '@/shared/store/user';
+import { loginApi, meApi, mfaVerifyApi } from "../api/auth.api";
+import { useAuthStore } from "@/app/store/auth.store";
+import { useUser } from "@/shared/store/user";
 
 interface LoginCredentials {
   usernameOrEmail: string;
@@ -8,12 +8,7 @@ interface LoginCredentials {
 }
 
 export const useAuth = () => {
-  const handleLogin = async (data: LoginCredentials) => {
-    const sessionVersion = useAuthStore.getState().sessionVersion;
-
-    // The backend sets the JWT in an HttpOnly cookie.
-    await loginApi(data);
-
+  const hydrate = async (sessionVersion: number) => {
     // Fetch the authenticated user using that cookie.
     const response = await meApi();
 
@@ -28,10 +23,26 @@ export const useAuth = () => {
     useUser.getState().setUser(user);
 
     // Remove tokens left by the old localStorage-based login flow.
-    localStorage.removeItem('token');
-    localStorage.removeItem('access_token');
+    localStorage.removeItem("token");
+    localStorage.removeItem("access_token");
     return true;
   };
-
-  return { login: handleLogin };
+  const handleLogin = async (data: LoginCredentials) => {
+    const version = useAuthStore.getState().sessionVersion;
+    const response = await loginApi(data);
+    if (useAuthStore.getState().sessionVersion !== version) return false;
+    if (
+      response.data &&
+      "mfaRequired" in response.data &&
+      response.data.mfaRequired
+    )
+      return response.data;
+    return hydrate(version);
+  };
+  const completeMfa = async (challengeToken: string, code: string) => {
+    const version = useAuthStore.getState().sessionVersion;
+    await mfaVerifyApi({ challengeToken, code });
+    return hydrate(version);
+  };
+  return { login: handleLogin, completeMfa };
 };

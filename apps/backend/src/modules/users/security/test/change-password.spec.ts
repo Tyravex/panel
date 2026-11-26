@@ -8,11 +8,28 @@ describe('Account password changes', () => {
   const newPassword = 'New-Test-Password-2026';
   let oldHash: string;
   const tx = {
-    user: { updateMany: jest.fn() },
+    user: {
+      updateMany: jest.fn<
+        Promise<{ count: number }>,
+        [
+          {
+            where: { id: number; isActive: boolean; password: string };
+            data: { password: string };
+          },
+        ]
+      >(),
+    },
     session: { updateMany: jest.fn() },
+    authenticationChallenge: { updateMany: jest.fn() },
     adminAuditLog: { create: jest.fn() },
   };
-  const prisma = { user: { findUnique: jest.fn() }, $transaction: jest.fn() };
+  const prisma = {
+    user: { findUnique: jest.fn() },
+    $transaction: jest.fn<
+      Promise<void>,
+      [(transaction: typeof tx) => Promise<void>]
+    >(),
+  };
   let service: ChangePasswordService;
   beforeAll(async () => {
     oldHash = await bcrypt.hash(currentPassword, 4);
@@ -38,9 +55,13 @@ describe('Account password changes', () => {
     expect(update.data.password).not.toBe(newPassword);
     expect(tx.session.updateMany).toHaveBeenCalledWith({
       where: { userId: 42, revokedAt: null },
-      data: { revokedAt: expect.any(Date) },
+      data: { revokedAt: expect.any(Date) as Date },
     });
     const audit = JSON.stringify(tx.adminAuditLog.create.mock.calls);
+    expect(tx.authenticationChallenge.updateMany).toHaveBeenCalledWith({
+      where: { userId: 42, consumedAt: null },
+      data: { consumedAt: expect.any(Date) as Date },
+    });
     expect(audit).not.toContain(currentPassword);
     expect(audit).not.toContain(newPassword);
     expect(audit).not.toContain(oldHash);

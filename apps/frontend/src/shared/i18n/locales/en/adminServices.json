@@ -46,7 +46,8 @@
       "VALHEIM_CONFIGURATION_INVALID": "Enter a valid server name, world name and Valheim password (5–64 characters).",
       "STEAM_PORT_PAIR_UNAVAILABLE": "No two consecutive UDP ports are available in the node pool.",
       "STEAM_PORT_ALLOCATION_INVALID": "The Valheim port allocation does not match the service node.",
-      "VALHEIM_BINARY_REQUIRED": "The Valheim server binary is missing. Check the SteamCMD installation result."
+      "VALHEIM_BINARY_REQUIRED": "The Valheim server binary is missing. Check the SteamCMD installation result.",
+      "EMAIL_VERIFICATION_REQUIRED": "The service owner must verify their email in the profile first."
     },
     "jobHistory": "Recent installation jobs",
     "backToList": "Back to services",

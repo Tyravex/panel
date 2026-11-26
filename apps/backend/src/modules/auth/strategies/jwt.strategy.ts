@@ -1,17 +1,30 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  Injectable,
+  UnauthorizedException,
+  ForbiddenException,
+  Optional,
+} from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 import { Request } from 'express';
 import { PrismaService } from '@/prisma/prisma.service';
 import { JWTPayload, UserDTO } from '@shared/types';
 import { enforceSessionIdle } from '../sessions/session-idle.policy';
+import { effectiveIdleMinutes } from '@shared/types';
+import { ConfigurationRepository } from '@/modules/system-settings/configuration/configuration.repository';
 
-const cookieExtractor = (req: Request): string | null =>
-  req?.cookies?.access_token ?? null;
+const cookieExtractor = (req: Request): string | null => {
+  const token: unknown = (req?.cookies as Record<string, unknown> | undefined)
+    ?.access_token;
+  return typeof token === 'string' ? token : null;
+};
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor(private readonly prisma: PrismaService) {
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly configuration?: ConfigurationRepository,
+  ) {
     const secret = process.env.JWT_SECRET;
 
     if (!secret) {
@@ -25,10 +38,16 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       ]),
       ignoreExpiration: false,
       secretOrKey: secret,
+      passReqToCallback: true,
     });
   }
 
-  async validate(payload: JWTPayload): Promise<UserDTO> {
+  async validate(
+    requestOrPayload: Request | JWTPayload,
+    incomingPayload?: JWTPayload,
+  ): Promise<UserDTO> {
+    const payload = incomingPayload ?? (requestOrPayload as JWTPayload);
+    const request = incomingPayload ? (requestOrPayload as Request) : undefined;
     if (payload.tokenType !== 'access') {
       throw new UnauthorizedException('Invalid access token type');
     }
@@ -77,7 +96,42 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     }
 
     const roles = user.roles.map((membership) => membership.role.name);
-    await enforceSessionIdle(this.prisma,session,user.sessionIdleMinutes,payload.sid,userId);
+    const policy = this.configuration
+      ? await this.configuration.read('security')
+      : null;
+    await enforceSessionIdle(
+      this.prisma,
+      session,
+      effectiveIdleMinutes(
+        user.sessionIdleMinutes,
+        policy?.value.maxIdleMinutes,
+      ),
+      payload.sid,
+      userId,
+      policy?.value.absoluteLifetimeHours,
+    );
+    const setupAllowed =
+      request &&
+      (request.path === '/auth/me' ||
+        request.path === '/auth/logout' ||
+        request.path === '/auth/activity' ||
+        request.path.startsWith('/user/security/'));
+    const administrative = user.roles.some(
+      (membership) => membership.role.permissions.length > 0,
+    );
+    const graceUntil = policy?.value.mfaRequiredSince
+      ? Date.parse(policy.value.mfaRequiredSince) +
+        policy.value.mfaGraceHours * 3600000
+      : Infinity;
+    if (
+      request &&
+      policy?.value.requireAdminMfa &&
+      administrative &&
+      !session.mfaVerifiedAt &&
+      Date.now() >= graceUntil &&
+      !setupAllowed
+    )
+      throw new ForbiddenException('MFA_SETUP_REQUIRED');
 
     const permissions = [
       ...new Set(

@@ -13,6 +13,11 @@ model Session {
   expiresAt      DateTime
   lastActivityAt DateTime  @default(now())
   revokedAt      DateTime?
+  ipAddress      String? @db.VarChar(64)
+  userAgent      String? @db.VarChar(256)
+  mfaVerifiedAt  DateTime?
+  reauthenticatedAt DateTime?
+  refreshTokenHash String? @db.VarChar(64)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

@@ -80,7 +80,15 @@
       "repeated_one": "{{count}} wystąpienie",
       "repeated_few": "{{count}} wystąpienia",
       "repeated_many": "{{count}} wystąpień",
-      "repeated_other": "{{count}} wystąpienia"
+      "repeated_other": "{{count}} wystąpienia",
+      "system_nodeOffline": "Węzeł jest niedostępny.",
+      "system_jobFailed": "Zadanie usługi zakończyło się błędem.",
+      "system_backupFailed": "Kopia panelu zakończyła się błędem.",
+      "openSystem": "Otwórz szczegóły",
+      "system_diskLow": "Mało wolnego miejsca na dysku panelu.",
+      "system_certificateExpiring": "Certyfikat połączeń agenta wkrótce wygasa lub jest nieprawidłowy.",
+      "system_backupStorageLow": "Magazyn kopii panelu zbliża się do ustawionego limitu.",
+      "system_smtpFailed": "Wysyłka poczty zakończyła się błędem."
     },
     "ProfileDropdown": {
       "language": "Język",

@@ -23,6 +23,9 @@ model User {
   // Global permissions are granted through roles, not service ownership.
   roles     UserRole[]
   sessions  Session[]
+  mfa       UserMfa?
+  authenticationChallenges AuthenticationChallenge[]
+  emailVerifiedAt DateTime?
   auditLogs AdminAuditLog[]
 
   schedules           ServiceSchedule[]

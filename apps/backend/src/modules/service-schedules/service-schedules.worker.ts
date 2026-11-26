@@ -3,8 +3,10 @@ import {
   Logger,
   OnModuleInit,
   OnModuleDestroy,
+  Optional,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { MaintenancePolicy } from '@/modules/system-settings/maintenance/maintenance.policy';
 import type { ServiceScheduleRun } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { ServiceJobsService } from '@/modules/jobs/service-jobs.service';
@@ -34,6 +36,7 @@ export class ServiceSchedulesWorker implements OnModuleInit, OnModuleDestroy {
     private readonly workspace: ServiceWorkspaceBroker,
     private readonly notifications: NotificationsService,
     private readonly gateway: NotificationsGateway,
+    @Optional() private readonly maintenance?: MaintenancePolicy,
   ) {}
   onModuleInit() {
     if (process.env.SERVICE_AGENT_COMMANDS_ENABLED !== 'true') return;
@@ -79,6 +82,7 @@ export class ServiceSchedulesWorker implements OnModuleInit, OnModuleDestroy {
           });
       }
       if (this.stopped) return;
+      if (await this.maintenance?.paused('schedules')) return;
       const due = await this.prisma.serviceSchedule.findMany({
         where: { enabled: true, nextRunAt: { lte: new Date() } },
         orderBy: { nextRunAt: 'asc' },
@@ -247,18 +251,33 @@ export class ServiceSchedulesWorker implements OnModuleInit, OnModuleDestroy {
         finishedAt: new Date(),
       },
     });
-    if (changed.count) await this.notify(run, status, errorCode ?? run.errorCode);
+    if (changed.count)
+      await this.notify(run, status, errorCode ?? run.errorCode);
   }
-  private async notify(run: ServiceScheduleRun, status: string, errorCode: string | null = run.errorCode) {
+  private async notify(
+    run: ServiceScheduleRun,
+    status: string,
+    errorCode: string | null = run.errorCode,
+  ) {
     try {
       const service = await this.prisma.service.findFirst({
-          where: { id: run.serviceId, userId: run.ownerId },
-          select: { id: true, name: true, schedules: { where: { id: run.scheduleId }, select: { name: true } } },
-        });
+        where: { id: run.serviceId, userId: run.ownerId },
+        select: {
+          id: true,
+          name: true,
+          schedules: { where: { id: run.scheduleId }, select: { name: true } },
+        },
+      });
       if (!service) return;
       const item = await this.notifications.create(
         run.ownerId,
-        scheduleNotification(run, status, service.name ?? run.serviceId, service.schedules?.[0]?.name ?? run.scheduleId, errorCode),
+        scheduleNotification(
+          run,
+          status,
+          service.name ?? run.serviceId,
+          service.schedules?.[0]?.name ?? run.scheduleId,
+          errorCode,
+        ),
       );
       await this.gateway.sendToUser(run.ownerId, item);
     } catch {

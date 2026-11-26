@@ -1,0 +1,47 @@
+import { Link } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import type { ConfigurationSection } from "@shared/types";
+import { useAuthStore } from "@/app/store/auth.store";
+import { AdminSettingsLayout } from "@/features/admin-settings/components/AdminSettingsLayout";
+import { ConfigurationEditor } from "@/features/admin-settings/system/components/ConfigurationEditor";
+import {
+  configurationOverviewPath,
+  configurationTab,
+  securityViewFields,
+  type SecurityView,
+} from "@/features/admin-settings/system/config/configurationViews";
+
+export function AdminConfigurationEditorPage({
+  section,
+  view,
+}: {
+  section: ConfigurationSection;
+  view?: SecurityView;
+}) {
+  const { t } = useTranslation(),
+    user = useAuthStore((state) => state.user),
+    version = useAuthStore((state) => state.sessionVersion);
+  return (
+    <AdminSettingsLayout activeTab={configurationTab(section)}>
+      <div className="space-y-5">
+        <Link
+          to={configurationOverviewPath(section)}
+          className="inline-flex items-center gap-2 text-sm text-text-secondary hover:text-primary"
+        >
+          <ArrowLeft size={16} aria-hidden="true" />
+          {t("adminSettings.overview.back")}
+        </Link>
+        <ConfigurationEditor
+          section={section}
+          fields={view ? securityViewFields[view] : undefined}
+          titleKey={
+            view ? `adminSettings.overview.security.${view}.title` : undefined
+          }
+          permissions={user?.permissions ?? []}
+          sessionKey={`${user?.id}:${version}`}
+        />
+      </div>
+    </AdminSettingsLayout>
+  );
+}

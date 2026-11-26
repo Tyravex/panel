@@ -1,25 +1,38 @@
 import {
-  Controller, Post, Get, Res, Req, Body, UseGuards,
-  UnauthorizedException, BadRequestException, ForbiddenException,
+  Controller,
+  Post,
+  Get,
+  Res,
+  Req,
+  Body,
+  UseGuards,
+  UnauthorizedException,
+  BadRequestException,
+  ForbiddenException,
+  Optional,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { RegistrationSettingsService } from './registration-settings.service';
 import { RegistrationRateLimitGuard } from './guards/registration-rate-limit.guard';
 import { Response, Request } from 'express';
-import { AuthLoginRequest } from '@shared/types';
+import { AuthLoginRequest, type UserDTO } from '@shared/types';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { validateRegistrationInput } from './registration-input.validator';
+import { MfaService } from './security/mfa.service';
 
 @Controller('auth')
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly registrationSettings?: RegistrationSettingsService,
-  ) { }
+    @Optional() private readonly mfa?: MfaService,
+  ) {}
 
   @Get('registration-settings')
   async registrationStatus() {
-    return { enabled: await this.registrationSettings?.isRegistrationEnabled() };
+    return {
+      enabled: await this.registrationSettings?.isRegistrationEnabled(),
+    };
   }
 
   @UseGuards(RegistrationRateLimitGuard)
@@ -43,13 +56,32 @@ export class AuthController {
   async login(
     @Body() body: AuthLoginRequest,
     @Res({ passthrough: true }) res: Response,
+    @Req() request?: Request,
   ) {
-    if (!body?.usernameOrEmail || !body?.password) {
+    if (
+      !body ||
+      typeof body.usernameOrEmail !== 'string' ||
+      !body.usernameOrEmail.trim() ||
+      body.usernameOrEmail.length > 320 ||
+      typeof body.password !== 'string' ||
+      !body.password ||
+      body.password.length > 128
+    ) {
       throw new BadRequestException('Missing usernameOrEmail or password');
     }
-    const user = await this.authService.validateUser(body.usernameOrEmail, body.password);
+    const user = await this.authService.validateUser(
+      body.usernameOrEmail,
+      body.password,
+    );
     if (!user) throw new UnauthorizedException('Invalid credentials');
-    const { access_token, refresh_token } = await this.authService.login(user);
+    const challenge = await this.mfa?.beginLogin(user.id);
+    if (challenge) return challenge;
+    const { access_token, refresh_token } = request
+      ? await this.authService.login(user, {
+          ipAddress: request.ip ?? request.socket?.remoteAddress,
+          userAgent: request.get?.('user-agent'),
+        })
+      : await this.authService.login(user);
     res.cookie('access_token', access_token, {
       httpOnly: true,
       sameSite: 'lax',
@@ -65,7 +97,7 @@ export class AuthController {
 
   @UseGuards(JwtAuthGuard)
   @Get('me')
-  me(@Req() req: Request & { user: any }) {
+  me(@Req() req: Request & { user: UserDTO }) {
     return req.user;
   }
 
@@ -74,8 +106,11 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const refreshToken = req.cookies?.refresh_token;
-    if (!refreshToken) throw new UnauthorizedException('No refresh token');
+    const refreshToken: unknown = (
+      req.cookies as Record<string, unknown> | undefined
+    )?.refresh_token;
+    if (typeof refreshToken !== 'string' || !refreshToken)
+      throw new UnauthorizedException('No refresh token');
     const { access_token } = await this.authService.refreshToken(refreshToken);
     res.cookie('access_token', access_token, {
       httpOnly: true,
@@ -86,12 +121,13 @@ export class AuthController {
   }
 
   @Post('logout')
-  async logout(
-    @Req() req: Request,
-    @Res({ passthrough: true }) res: Response,
-  ) {
-    const refreshToken = req.cookies?.refresh_token;
-    const accessToken = req.cookies?.access_token;
+  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    const refreshToken: unknown = (
+      req.cookies as Record<string, unknown> | undefined
+    )?.refresh_token;
+    const accessToken: unknown = (
+      req.cookies as Record<string, unknown> | undefined
+    )?.access_token;
     try {
       if (typeof refreshToken === 'string' && refreshToken) {
         try {

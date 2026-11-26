@@ -1,10 +1,20 @@
-import { Bell, Settings, Shield, Users, Package, Palette } from "lucide-react";
+import {
+  Bell,
+  Settings,
+  Shield,
+  Users,
+  Package,
+  Palette,
+  Wrench,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { AdminSettingsTab } from "../config/settingsNavigation";
+import { canReadSettingsTab } from "../config/settingsNavigation";
 export type { AdminSettingsTab } from "../config/settingsNavigation";
 
 type AdminSettingsTabsProps = {
+  permissions?: readonly string[];
   activeTab: AdminSettingsTab;
   onTabChange: (tab: AdminSettingsTab) => void;
 };
@@ -18,6 +28,11 @@ const tabs = [
     icon: Palette,
   },
   { id: "security", labelKey: "adminSettings.tabs.security", icon: Shield },
+  {
+    id: "maintenance",
+    labelKey: "adminSettings.tabs.maintenance",
+    icon: Wrench,
+  },
   { id: "system", labelKey: "adminSettings.tabs.system", icon: Settings },
   {
     id: "notifications",
@@ -27,6 +42,7 @@ const tabs = [
 ] as const;
 
 export const AdminSettingsTabs = ({
+  permissions,
   activeTab,
   onTabChange,
 }: AdminSettingsTabsProps) => {
@@ -37,26 +53,28 @@ export const AdminSettingsTabs = ({
       aria-label={t("adminSettings.tabs.navigationLabel")}
       className="flex gap-1 overflow-x-auto border-b border-white/10"
     >
-      {tabs.map(({ id, labelKey, icon: Icon }) => {
-        const selected = activeTab === id;
+      {tabs
+        .filter(({ id }) => !permissions || canReadSettingsTab(id, permissions))
+        .map(({ id, labelKey, icon: Icon }) => {
+          const selected = activeTab === id;
 
-        return (
-          <button
-            key={id}
-            type="button"
-            aria-current={selected ? "page" : undefined}
-            onClick={() => onTabChange(id)}
-            className={`flex shrink-0 items-center gap-2 border-b-2 px-5 py-4 text-sm font-medium transition-colors ${
-              selected
-                ? "border-primary text-primary"
-                : "border-transparent text-text-secondary hover:text-white"
-            }`}
-          >
-            <Icon size={18} aria-hidden="true" />
-            <span>{t(labelKey)}</span>
-          </button>
-        );
-      })}
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-current={selected ? "page" : undefined}
+              onClick={() => onTabChange(id)}
+              className={`flex shrink-0 items-center gap-2 border-b-2 px-5 py-4 text-sm font-medium transition-colors ${
+                selected
+                  ? "border-primary text-primary"
+                  : "border-transparent text-text-secondary hover:text-white"
+              }`}
+            >
+              <Icon size={18} aria-hidden="true" />
+              <span>{t(labelKey)}</span>
+            </button>
+          );
+        })}
     </nav>
   );
 };
