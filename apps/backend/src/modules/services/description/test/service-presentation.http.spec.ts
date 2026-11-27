@@ -71,8 +71,12 @@ describe('Service presentation HTTP boundaries', () => {
       .post('/services/dashboard/metrics')
       .set('x-owner', '7')
       .send({ ids: ['service'] })
-      .expect(201);
-    expect(metrics.read).toHaveBeenCalledWith(7, { ids: ['service'] });
+      .expect(200);
+    expect(metrics.read).toHaveBeenCalledWith(
+      7,
+      { ids: ['service'] },
+      undefined,
+    );
     await request(app.getHttpServer())
       .patch('/services/service/description')
       .set('x-owner', '7')

@@ -5,6 +5,7 @@ export const WORKSPACE_READS = [
   'files.tree',
   'files.readChunk',
   'runtime.status',
+  'runtime.metrics',
   'runtime.command-status',
   'backup.list',
   'backup.read',
@@ -62,7 +63,7 @@ export function validateWorkspaceRequest(
         value.length > 512 ||
         !value.startsWith('/') ||
         value.includes('\\') ||
-        /[\0-\x1f]/.test(value) ||
+        [...value].some((character) => character.charCodeAt(0) <= 31) ||
         value.split('/').some((part) => part === '..' || part === '.')
       )
         throw new BadRequestException('Invalid service path');
@@ -81,7 +82,7 @@ export function validateWorkspaceRequest(
   for (const key of ['expectedHash', 'expectedRevision'] as const)
     if (
       args[key] !== undefined &&
-      (typeof args[key] !== 'string' || (args[key] as string).length > 128)
+      (typeof args[key] !== 'string' || args[key].length > 128)
     )
       throw new BadRequestException('Invalid file revision');
   if (
@@ -99,7 +100,7 @@ export function validateWorkspaceRequest(
     )
       throw new BadRequestException('Invalid archive selection');
     const paths = new Set<string>();
-    for (const raw of args.entries) {
+    for (const raw of args.entries as unknown[]) {
       if (
         !raw ||
         typeof raw !== 'object' ||

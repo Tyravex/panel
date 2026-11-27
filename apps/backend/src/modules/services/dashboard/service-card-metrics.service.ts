@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Injectable,
+  Logger,
   NotFoundException,
   type OnModuleDestroy,
 } from '@nestjs/common';
@@ -11,6 +12,13 @@ import {
 import { PrismaService } from '@/prisma/prisma.service';
 import { AgentWebSocketLifecycle } from '@/modules/nodes/transport/websocket/agent-websocket.lifecycle';
 import { ServiceWorkspaceBroker } from '../workspace/service-workspace.broker';
+import { performance } from 'node:perf_hooks';
+import { positiveInteger } from '@/prisma/database-pool.config';
+import {
+  operationalError,
+  operationalId,
+} from '@/infrastructure/observability/operational-error';
+import { CardMetricsDiagnostics } from './card-metrics-diagnostics';
 
 const unavailable = (
   serviceId: string,
@@ -47,9 +55,23 @@ export function cardMetrics(
 }
 @Injectable()
 export class ServiceCardMetricsService implements OnModuleDestroy {
+  private readonly logger = new Logger(ServiceCardMetricsService.name);
+  private readonly slowMs = positiveInteger(
+    process.env,
+    'PERFORMANCE_SLOW_HTTP_MS',
+    1000,
+    1,
+    600000,
+  );
   private readonly cache = new Map<
     string,
-    { promise: Promise<ServiceCardMetrics>; until: number; pending: boolean }
+    {
+      promise: Promise<ServiceCardMetrics>;
+      until: number;
+      pending: boolean;
+      value?: ServiceCardMetrics;
+      staleUntil: number;
+    }
   >();
   private readonly queue: {
     start: () => void;
@@ -68,16 +90,25 @@ export class ServiceCardMetricsService implements OnModuleDestroy {
       request.reject(new Error('METRICS_STOPPED'));
     this.cache.clear();
   }
-  private schedule(work: () => Promise<Record<string, unknown>>) {
+  private schedule(
+    work: () => Promise<Record<string, unknown>>,
+    diagnostics: CardMetricsDiagnostics,
+  ) {
     if (this.stopped || (this.active >= 6 && this.queue.length >= 48))
       return Promise.reject(new Error('METRICS_BUSY'));
     return new Promise<Record<string, unknown>>((resolve, reject) => {
+      const queuedAt = performance.now();
       const start = () => {
         if (this.stopped) {
           reject(new Error('METRICS_STOPPED'));
           return;
         }
         this.active++;
+        diagnostics.queueMaxMs = Math.max(
+          diagnostics.queueMaxMs,
+          performance.now() - queuedAt,
+        );
+        diagnostics.workspaceReads++;
         void Promise.resolve()
           .then(work)
           .then(resolve, reject)
@@ -90,13 +121,20 @@ export class ServiceCardMetricsService implements OnModuleDestroy {
       else this.queue.push({ start, reject });
     });
   }
-  private async deadline(serviceId: string, work: Promise<ServiceCardMetrics>) {
+  private async deadline(
+    serviceId: string,
+    work: Promise<ServiceCardMetrics>,
+    diagnostics: CardMetricsDiagnostics,
+  ) {
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       return await Promise.race([
         work,
         new Promise<ServiceCardMetrics>((resolve) => {
-          timer = setTimeout(() => resolve(unavailable(serviceId)), 5000);
+          timer = setTimeout(() => {
+            diagnostics.deadlines++;
+            resolve(unavailable(serviceId));
+          }, 5000);
           timer.unref();
         }),
       ]);
@@ -104,7 +142,7 @@ export class ServiceCardMetricsService implements OnModuleDestroy {
       if (timer) clearTimeout(timer);
     }
   }
-  async read(ownerId: number, body: unknown) {
+  async read(ownerId: number, body: unknown, requestId?: string) {
     if (
       !body ||
       typeof body !== 'object' ||
@@ -124,61 +162,103 @@ export class ServiceCardMetricsService implements OnModuleDestroy {
     )
       throw new BadRequestException('INVALID_SERVICE_METRICS_REQUEST');
     const requested = ids as string[];
-    const services = await this.prisma.service.findMany({
-      where: { id: { in: requested }, userId: ownerId },
-      select: { id: true, nodeId: true, installStatus: true },
-    });
-    if (services.length !== requested.length)
-      throw new NotFoundException('Service not found');
-    const byId = new Map(services.map((service) => [service.id, service]));
-    return Promise.all(
-      requested.map(async (serviceId) => {
-        const service = byId.get(serviceId)!;
-        if (service.installStatus !== 'INSTALLED')
-          return unavailable(serviceId, 'not-installed');
-        if (!service.nodeId || !this.agent.isNodeConnected(service.nodeId))
-          return unavailable(serviceId, 'agent-offline');
-        const session = this.agent.getNodeSessionId(service.nodeId);
-        if (
-          !session ||
-          !this.agent
-            .getNodeCapabilities(service.nodeId)
-            .includes('service.workspace.v1')
-        )
-          return unavailable(serviceId);
-        const key = `${ownerId}:${serviceId}:${service.nodeId}:${session}`;
-        let entry = this.cache.get(key);
-        if (!entry || (!entry.pending && entry.until <= Date.now())) {
-          if (this.cache.size >= 256) {
-            const evicted = [...this.cache].find(
-              ([, value]) => !value.pending,
-            )?.[0];
-            if (evicted) this.cache.delete(evicted);
-          }
-          const next = {
-            pending: true,
-            until: 0,
-            promise: Promise.resolve(unavailable(serviceId)),
-          };
-          next.promise = this.schedule(() =>
-            this.broker.status(ownerId, serviceId),
+    const diagnostics = new CardMetricsDiagnostics();
+    let failure: ReturnType<typeof operationalError> | undefined;
+    try {
+      const databaseStarted = performance.now();
+      const services = await this.prisma.service
+        .findMany({
+          where: { id: { in: requested }, userId: ownerId },
+          select: { id: true, nodeId: true, installStatus: true },
+        })
+        .finally(() =>
+          diagnostics.observe('database', performance.now() - databaseStarted),
+        );
+      if (services.length !== requested.length)
+        throw new NotFoundException('Service not found');
+      const byId = new Map(services.map((service) => [service.id, service]));
+      return await Promise.all(
+        requested.map(async (serviceId) => {
+          const service = byId.get(serviceId)!;
+          if (service.installStatus !== 'INSTALLED')
+            return unavailable(serviceId, 'not-installed');
+          if (!service.nodeId || !this.agent.isNodeConnected(service.nodeId))
+            return unavailable(serviceId, 'agent-offline');
+          const session = this.agent.getNodeSessionId(service.nodeId);
+          if (
+            !session ||
+            !this.agent
+              .getNodeCapabilities(service.nodeId)
+              .includes('service.workspace.v1')
           )
-            .then(
-              (result) => cardMetrics(serviceId, result),
-              () => unavailable(serviceId),
+            return unavailable(serviceId);
+          const key = `${ownerId}:${serviceId}:${service.nodeId}:${session}`;
+          let entry = this.cache.get(key);
+          if (!entry || (!entry.pending && entry.until <= Date.now())) {
+            if (this.cache.size >= 256) {
+              const evicted = [...this.cache].find(
+                ([, value]) => !value.pending,
+              )?.[0];
+              if (evicted) this.cache.delete(evicted);
+              else return unavailable(serviceId);
+            }
+            const previous = entry;
+            const next: NonNullable<typeof entry> = {
+              pending: true,
+              until: 0,
+              promise: Promise.resolve(unavailable(serviceId)),
+              value: previous?.value,
+              staleUntil: previous?.staleUntil ?? 0,
+            };
+            next.promise = this.schedule(
+              () =>
+                this.broker.metrics(ownerId, serviceId, diagnostics.observe),
+              diagnostics,
             )
-            .then((result) => {
-              next.pending = false;
-              next.until =
-                Date.now() +
-                (result.availability === 'available' ? 15000 : 2000);
-              return result;
-            });
-          entry = next;
-          this.cache.set(key, entry);
-        }
-        return this.deadline(serviceId, entry.promise);
-      }),
-    );
+              .then(
+                (result) => cardMetrics(serviceId, result),
+                () => unavailable(serviceId),
+              )
+              .then((result) => {
+                next.pending = false;
+                next.until =
+                  Date.now() +
+                  (result.availability === 'available' ? 15000 : 2000);
+                next.value = result;
+                next.staleUntil =
+                  result.availability === 'available' ? Date.now() + 30000 : 0;
+                return result;
+              });
+            entry = next;
+            this.cache.set(key, entry);
+          } else diagnostics.cacheHits++;
+          // Return a recent snapshot while refreshing, never a reading older than 30 seconds.
+          if (
+            entry.pending &&
+            entry.value?.availability === 'available' &&
+            entry.staleUntil > Date.now()
+          ) {
+            diagnostics.staleHits++;
+            return entry.value;
+          }
+          return this.deadline(serviceId, entry.promise, diagnostics);
+        }),
+      );
+    } catch (error) {
+      failure = operationalError(error);
+      throw error;
+    } finally {
+      if (diagnostics.durationMs >= this.slowMs || diagnostics.deadlines) {
+        this.logger.warn(
+          JSON.stringify({
+            event: 'service_dashboard_metrics_slow',
+            requestId: operationalId(requestId),
+            serviceCount: requested.length,
+            ...diagnostics.snapshot(),
+            ...failure,
+          }),
+        );
+      }
+    }
   }
 }

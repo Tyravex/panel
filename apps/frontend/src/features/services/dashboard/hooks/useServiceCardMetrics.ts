@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import type { ServiceSummary } from "@shared/types";
 import { useAuthStore } from "@/app/store/auth.store";
 import { serviceDashboardApi } from "../api/serviceDashboard.api";
+import { metricsExpiry } from "../lib/metricsExpiry";
 
 export function useServiceCardMetrics(
   services: readonly ServiceSummary[],
@@ -29,9 +30,9 @@ export function useServiceCardMetrics(
     const reading = query.dataUpdatedAt;
     const timer = window.setTimeout(
       () => setExpiredReading(reading),
-      Math.max(0, reading + 30000 - Date.now()),
+      Math.max(0, metricsExpiry(reading, query.data) - Date.now()),
     );
     return () => window.clearTimeout(timer);
-  }, [query.dataUpdatedAt]);
+  }, [query.data, query.dataUpdatedAt]);
   return { ...query, expired: expiredReading === query.dataUpdatedAt };
 }

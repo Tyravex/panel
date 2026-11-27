@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
 import { positiveInteger } from '@/prisma/database-pool.config';
 import { PerformanceMetricsService } from './performance-metrics.service';
+import type { HttpRequestContext } from './http-request-context';
 
 @Injectable()
 export class HttpPerformanceMiddleware implements NestMiddleware {
@@ -20,6 +21,7 @@ export class HttpPerformanceMiddleware implements NestMiddleware {
 
   use(request: Request, response: Response, next: NextFunction): void {
     const requestId = randomUUID();
+    (request as Request & HttpRequestContext).performanceRequestId = requestId;
     const started = performance.now();
     response.setHeader('X-Request-Id', requestId);
     this.metrics.begin();

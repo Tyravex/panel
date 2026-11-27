@@ -1,6 +1,14 @@
 import { assertScheduleReservation } from '@/modules/service-schedules/schedule-reservation';
-import { finishSupportOperation, lockSupportAuditPlugin } from '@/modules/support-center/access/support-operation-audit';
-import { authorizeSupportWorkspace, lockSupportPlugin, type SupportWorkspaceAccess, type StoredSupportWorkspaceAccess } from '@/modules/support-center/access/support-access.policy';
+import {
+  finishSupportOperation,
+  lockSupportAuditPlugin,
+} from '@/modules/support-center/access/support-operation-audit';
+import {
+  authorizeSupportWorkspace,
+  lockSupportPlugin,
+  type SupportWorkspaceAccess,
+  type StoredSupportWorkspaceAccess,
+} from '@/modules/support-center/access/support-access.policy';
 import {
   ConflictException,
   ForbiddenException,
@@ -11,6 +19,9 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { createHash, randomUUID } from 'node:crypto';
+import { performance } from 'node:perf_hooks';
+import type { WorkspaceTimingObserver } from './workspace-timing';
+import { decodeWorkspaceArguments } from './workspace-arguments';
 import { PrismaService } from '@/prisma/prisma.service';
 import { NodesService } from '@/modules/nodes/nodes.service';
 import { AgentWebSocketLifecycle } from '@/modules/nodes/transport/websocket/agent-websocket.lifecycle';
@@ -61,16 +72,41 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
     this.runtimeCache.clear();
   }
   async status(actorId: number, serviceId: string, administrative = false) {
+    return this.readRuntime(actorId, serviceId, administrative, false);
+  }
+  async metrics(
+    actorId: number,
+    serviceId: string,
+    timing?: WorkspaceTimingObserver,
+  ) {
+    return this.readRuntime(actorId, serviceId, false, true, timing);
+  }
+  private async readRuntime(
+    actorId: number,
+    serviceId: string,
+    administrative: boolean,
+    metricsOnly: boolean,
+    timing?: WorkspaceTimingObserver,
+  ) {
+    const started = performance.now();
     const service = await this.prisma.service.findFirst({
       where: { id: serviceId, ...(!administrative ? { userId: actorId } : {}) },
       select: { nodeId: true, installStatus: true },
     });
+    timing?.('database', performance.now() - started);
     if (!service) throw new NotFoundException('Service not found');
     const session =
       service.nodeId && this.agent.getNodeSessionId(service.nodeId);
     if (!session || service.installStatus !== 'INSTALLED')
       throw new ConflictException('AGENT_WORKSPACE_UNAVAILABLE');
-    const key = `${serviceId}:${actorId}:${service.nodeId}:${session}:${administrative}`;
+    const operation =
+      metricsOnly &&
+      this.agent
+        .getNodeCapabilities(service.nodeId!)
+        .includes('service.metrics.v1')
+        ? 'runtime.metrics'
+        : 'runtime.status';
+    const key = `${serviceId}:${actorId}:${service.nodeId}:${session}:${administrative}:${operation}`;
     const cached = this.runtimeCache.get(key);
     if (cached && cached.expires > Date.now()) return cached.promise;
     if (this.runtimeCache.size >= 128)
@@ -78,9 +114,12 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
     const promise = this.execute(
       actorId,
       serviceId,
-      'runtime.status',
+      operation,
       {},
       administrative,
+      undefined,
+      undefined,
+      timing,
     ).catch((reason) => {
       this.runtimeCache.delete(key);
       throw reason;
@@ -96,6 +135,7 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
     administrative = false,
     scheduleRunId?: string,
     supportAccess?: SupportWorkspaceAccess,
+    timing?: WorkspaceTimingObserver,
   ): Promise<Record<string, unknown>> {
     validateWorkspaceRequest(operation, args);
     if (!isWorkspaceRead(operation))
@@ -104,13 +144,27 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
     if (this.waiting.size >= 64)
       throw new ServiceUnavailableException('Workspace is busy');
     const id = randomUUID();
+    const preparedAt = performance.now();
     const row = await this.prisma.$transaction(async (tx) => {
       if (supportAccess) await lockSupportPlugin(tx);
       await tx.$queryRaw`SELECT "id" FROM "Service" WHERE "id" = ${serviceId} FOR UPDATE`;
       const service = await tx.service.findUnique({ where: { id: serviceId } });
-      if (!service || (!administrative && !supportAccess && service.userId !== actorId))
+      if (
+        !service ||
+        (!administrative && !supportAccess && service.userId !== actorId)
+      )
         throw new NotFoundException('Service not found');
-      if (supportAccess) await authorizeSupportWorkspace(tx, actorId, serviceId, operation, args, supportAccess, true, id);
+      if (supportAccess)
+        await authorizeSupportWorkspace(
+          tx,
+          actorId,
+          serviceId,
+          operation,
+          args,
+          supportAccess,
+          true,
+          id,
+        );
       if (service.installStatus !== 'INSTALLED' || !service.nodeId)
         throw new ConflictException(
           'Service environment must be installed first',
@@ -123,6 +177,13 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
           .includes('service.workspace.v1')
       )
         throw new ConflictException('AGENT_WORKSPACE_UNAVAILABLE');
+      if (
+        operation === 'runtime.metrics' &&
+        !this.agent
+          .getNodeCapabilities(service.nodeId)
+          .includes('service.metrics.v1')
+      )
+        throw new ConflictException('AGENT_METRICS_UNAVAILABLE');
       if (
         [
           'files.copy',
@@ -190,12 +251,32 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
           expiresAt: new Date(Date.now() + 180000),
           requestEncrypted: encryptServiceEnvironment(
             `workspace:${serviceId}`,
-            { payload: JSON.stringify(args), ...(supportAccess ? { support: JSON.stringify({ ...supportAccess, ownerId: service.userId, auditVersion: 2 }) } : {}) },
+            {
+              payload: JSON.stringify(args),
+              ...(supportAccess
+                ? {
+                    support: JSON.stringify({
+                      ...supportAccess,
+                      ownerId: service.userId,
+                      auditVersion: 2,
+                    }),
+                  }
+                : {}),
+            },
           ),
         },
       });
     });
+    timing?.('database', performance.now() - preparedAt);
     return new Promise((resolve, reject) => {
+      const sentAt = performance.now();
+      const done = (error?: unknown, value?: Record<string, unknown>) => {
+        timing?.('agentRoundTrip', performance.now() - sentAt);
+        if (error instanceof Error) reject(error);
+        else if (error !== undefined)
+          reject(new ServiceUnavailableException('WORKSPACE_OPERATION_FAILED'));
+        else resolve(value ?? {});
+      };
       const timer = setTimeout(
         () => {
           this.waiting.delete(id);
@@ -204,9 +285,19 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
               where: { id, status: { in: ['SENT', 'EXECUTING'] } },
               data: { status: 'UNKNOWN', finishedAt: new Date() },
             })
-            .then(async changed => { if (supportAccess && changed.count) await this.prisma.$transaction(tx => finishSupportOperation(tx, id, 'UNKNOWN', 'WORKSPACE_OUTCOME_UNKNOWN')); })
+            .then(async (changed) => {
+              if (supportAccess && changed.count)
+                await this.prisma.$transaction((tx) =>
+                  finishSupportOperation(
+                    tx,
+                    id,
+                    'UNKNOWN',
+                    'WORKSPACE_OUTCOME_UNKNOWN',
+                  ),
+                );
+            })
             .catch(() => {});
-          reject(
+          done(
             new ConflictException(
               isWorkspaceRead(operation)
                 ? 'WORKSPACE_TIMEOUT'
@@ -219,7 +310,11 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
           ? 125000
           : 45000,
       );
-      this.waiting.set(id, { resolve, reject, timer });
+      this.waiting.set(id, {
+        resolve: (value) => done(undefined, value),
+        reject: (error) => done(error),
+        timer,
+      });
       if (
         !this.agent.sendWorkspaceRequest(
           row.nodeId,
@@ -235,9 +330,19 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
             where: { id, status: 'SENT' },
             data: { status: 'FAILED', finishedAt: new Date() },
           })
-          .then(async changed => { if (supportAccess && changed.count) await this.prisma.$transaction(tx => finishSupportOperation(tx, id, 'FAILED', 'AGENT_WORKSPACE_UNAVAILABLE')); })
+          .then(async (changed) => {
+            if (supportAccess && changed.count)
+              await this.prisma.$transaction((tx) =>
+                finishSupportOperation(
+                  tx,
+                  id,
+                  'FAILED',
+                  'AGENT_WORKSPACE_UNAVAILABLE',
+                ),
+              );
+          })
           .catch(() => {});
-        reject(new ConflictException('AGENT_WORKSPACE_UNAVAILABLE'));
+        done(new ConflictException('AGENT_WORKSPACE_UNAVAILABLE'));
       }
       // Read results are short lived; mutation records remain available for audit/reconciliation.
       void this.prisma.serviceWorkspaceOperation
@@ -259,15 +364,29 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
         .catch(() => {});
     });
   }
-  private supportContext(row: { serviceId: string; requestEncrypted: string | null }): StoredSupportWorkspaceAccess | undefined {
+  private supportContext(row: {
+    serviceId: string;
+    requestEncrypted: string | null;
+  }): StoredSupportWorkspaceAccess | undefined {
     try {
-      const value = decryptServiceEnvironment(`workspace:${row.serviceId}`, row.requestEncrypted).support;
+      const value = decryptServiceEnvironment(
+        `workspace:${row.serviceId}`,
+        row.requestEncrypted,
+      ).support;
       if (!value) return undefined;
       const parsed = JSON.parse(value) as StoredSupportWorkspaceAccess;
-      if (!Number.isSafeInteger(parsed.ownerId) || parsed.ownerId <= 0 ||
-          ![parsed.ticketId, parsed.grantId].every(id => typeof id === 'string' && /^[a-f0-9-]{36}$/.test(id))) return undefined;
+      if (
+        !Number.isSafeInteger(parsed.ownerId) ||
+        parsed.ownerId <= 0 ||
+        ![parsed.ticketId, parsed.grantId].every(
+          (id) => typeof id === 'string' && /^[a-f0-9-]{36}$/.test(id),
+        )
+      )
+        return undefined;
       return parsed;
-    } catch { return undefined; }
+    } catch {
+      return undefined;
+    }
   }
   private async authorize(
     nodeId: string,
@@ -284,13 +403,18 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
       where: { id },
       include: { service: { select: { nodeId: true, userId: true } } },
     });
-    const supportAccess = row && !row.administrative && row.service.userId !== row.actorId ? this.supportContext(row) : undefined;
+    const supportAccess =
+      row && !row.administrative && row.service.userId !== row.actorId
+        ? this.supportContext(row)
+        : undefined;
     if (
       !row ||
       row.nodeId !== nodeId ||
       row.sessionId !== sessionId ||
       row.service.nodeId !== nodeId ||
-      (!row.administrative && row.service.userId !== row.actorId && (!supportAccess || supportAccess.ownerId !== row.service.userId)) ||
+      (!row.administrative &&
+        row.service.userId !== row.actorId &&
+        (!supportAccess || supportAccess.ownerId !== row.service.userId)) ||
       row.expiresAt < new Date()
     )
       throw new ForbiddenException('Workspace request expired or reassigned');
@@ -307,13 +431,28 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
       if (
         !current ||
         current.nodeId !== nodeId ||
-        (!row.administrative && current.userId !== row.actorId && current.userId !== row.supportAccess?.ownerId) ||
+        (!row.administrative &&
+          current.userId !== row.actorId &&
+          current.userId !== row.supportAccess?.ownerId) ||
         !this.agent.isCurrentNodeSession(nodeId, sessionId)
       )
         throw new ForbiddenException('Workspace ownership changed');
       if (row.supportAccess) {
-        const args = JSON.parse(decryptServiceEnvironment(`workspace:${row.serviceId}`, row.requestEncrypted).payload);
-        await authorizeSupportWorkspace(tx, row.actorId, row.serviceId, row.operation, args, row.supportAccess, false);
+        const args = decodeWorkspaceArguments(
+          decryptServiceEnvironment(
+            `workspace:${row.serviceId}`,
+            row.requestEncrypted,
+          ).payload,
+        );
+        await authorizeSupportWorkspace(
+          tx,
+          row.actorId,
+          row.serviceId,
+          row.operation,
+          args,
+          row.supportAccess,
+          false,
+        );
       }
       return tx.serviceWorkspaceOperation.updateMany({
         where: { id, status: 'SENT' },
@@ -327,7 +466,7 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
       serviceId: row.serviceId,
       nodeId,
       operation: row.operation,
-      args: JSON.parse(
+      args: decodeWorkspaceArguments(
         decryptServiceEnvironment(
           `workspace:${row.serviceId}`,
           row.requestEncrypted,
@@ -358,7 +497,8 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
       throw new ForbiddenException('Workspace request not executing');
     const success = result.ok === true;
     const updated = await this.prisma.$transaction(async (tx) => {
-      if (row.supportAccess?.auditVersion === 2) await lockSupportAuditPlugin(tx);
+      if (row.supportAccess?.auditVersion === 2)
+        await lockSupportAuditPlugin(tx);
       await tx.$queryRaw`SELECT "id" FROM "Service" WHERE "id" = ${row.serviceId} FOR UPDATE`;
       const current = await tx.service.findUnique({
         where: { id: row.serviceId },
@@ -366,7 +506,9 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
       if (
         !current ||
         current.nodeId !== nodeId ||
-        (!row.administrative && current.userId !== row.actorId && current.userId !== row.supportAccess?.ownerId) ||
+        (!row.administrative &&
+          current.userId !== row.actorId &&
+          current.userId !== row.supportAccess?.ownerId) ||
         !this.agent.isCurrentNodeSession(nodeId, sessionId)
       )
         throw new ForbiddenException('Workspace ownership changed');
@@ -390,13 +532,21 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
                 redacted: true,
                 operation: row.operation,
               }),
-              ...(row.supportAccess ? { support: JSON.stringify(row.supportAccess) } : {}),
+              ...(row.supportAccess
+                ? { support: JSON.stringify(row.supportAccess) }
+                : {}),
             },
           ),
           finishedAt: new Date(),
         },
       });
-      if (changed.count && row.supportAccess?.auditVersion === 2) await finishSupportOperation(tx, id, success ? 'SUCCEEDED' : 'FAILED', result.error);
+      if (changed.count && row.supportAccess?.auditVersion === 2)
+        await finishSupportOperation(
+          tx,
+          id,
+          success ? 'SUCCEEDED' : 'FAILED',
+          result.error,
+        );
       return changed;
     });
     if (updated.count !== 1)

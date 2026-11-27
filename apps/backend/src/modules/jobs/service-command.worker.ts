@@ -11,6 +11,10 @@ import { AgentWebSocketLifecycle } from '@/modules/nodes/transport/websocket/age
 import { mapServiceInstallPayload } from './service-install-payload.mapper';
 import type { AgentCommandPayload } from '@/modules/nodes/protocol/agent-protocol';
 import { MaintenancePolicy } from '@/modules/system-settings/maintenance/maintenance.policy';
+import {
+  serviceCommandDiagnostic,
+  type ServiceCommandContext,
+} from './service-command-diagnostics';
 
 @Injectable()
 export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
@@ -18,6 +22,7 @@ export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
   private busy = false;
   private stopped = false;
   private readonly logger = new Logger(ServiceCommandWorker.name);
+  private context: ServiceCommandContext = { stage: 'load-outcomes' };
   constructor(
     private readonly prisma: PrismaService,
     private readonly commands: AgentCommandsService,
@@ -36,12 +41,18 @@ export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
   async tick() {
     if (this.busy || this.stopped) return;
     this.busy = true;
+    this.context = { stage: 'load-outcomes' };
     try {
       await this.projectOutcomes();
+      this.context = { stage: 'load-jobs' };
       await this.dispatch();
-    } catch {
+    } catch (error) {
       this.logger.warn(
-        'Service command coordination failed; no sent command will be retried automatically.',
+        serviceCommandDiagnostic(
+          'service_command_coordination_failed',
+          this.context,
+          error,
+        ),
       );
     } finally {
       this.busy = false;
@@ -66,6 +77,12 @@ export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
     });
     const dispatchedNodes = new Set<string>();
     for (const job of jobs) {
+      this.context = {
+        stage: 'check-node',
+        jobId: job.id,
+        serviceId: job.serviceId,
+        nodeId: job.service?.nodeId ?? undefined,
+      };
       if (
         job.type === 'INSTALL' &&
         (await this.maintenance?.paused('installations'))
@@ -111,6 +128,7 @@ export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
         required.push('service.steamcmd.valheim.v1');
       if (!required.every((entry) => capabilities.includes(entry))) continue;
       try {
+        this.context.stage = 'prepare-command';
         let payload: AgentCommandPayload;
         if (job.type === 'INSTALL') {
           const parameters = mapServiceInstallPayload(job, nodeId);
@@ -137,6 +155,7 @@ export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
             serviceId: job.serviceId,
             nodeId,
           });
+          this.context.commandId = command.id;
           payload = {
             commandId: command.id,
             serviceId: job.serviceId,
@@ -175,6 +194,7 @@ export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
               jobCommandKey: `service:${job.id}`,
             },
           });
+          this.context.commandId = command.id;
           if (
             command.nodeId !== nodeId ||
             command.serviceId !== job.serviceId ||
@@ -198,9 +218,18 @@ export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
             data: { installStatus: 'INSTALLING' },
           });
         if (this.stopped) return;
+        this.context.stage = 'send-command';
         if (await this.transport.sendDurableCommand(nodeId, payload))
           dispatchedNodes.add(nodeId);
-      } catch {
+      } catch (error) {
+        this.logger.warn(
+          serviceCommandDiagnostic(
+            'service_command_dispatch_failed',
+            this.context,
+            error,
+          ),
+        );
+        this.context.stage = 'dispatch-recovery';
         // Only fail before any transport claim. SENT/ACCEPTED/UNKNOWN may already have effects.
         const sent = await this.prisma.agentCommand.findFirst({
           where: {
@@ -252,7 +281,14 @@ export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
       },
       take: 100,
     });
-    for (const command of commands)
+    for (const command of commands) {
+      this.context = {
+        stage: 'project-outcome',
+        commandId: command.id,
+        jobId: command.jobId,
+        serviceId: command.serviceId,
+        nodeId: command.nodeId,
+      };
       await this.prisma.$transaction(async (tx) => {
         if (command.operation === 'service.install')
           await tx.$queryRaw`SELECT "id" FROM "Service" WHERE "id" = ${command.serviceId} FOR UPDATE`;
@@ -296,5 +332,6 @@ export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
             data: { installStatus: success ? 'INSTALLED' : 'FAILED' },
           });
       });
+    }
   }
 }

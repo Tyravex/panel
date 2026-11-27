@@ -1,4 +1,6 @@
 import type { PrismaService } from '@/prisma/prisma.service';
+import { Logger } from '@nestjs/common';
+import type { WorkspaceTimingObserver } from '../../workspace/workspace-timing';
 import type { ServiceWorkspaceBroker } from '../../workspace/service-workspace.broker';
 import type { AgentWebSocketLifecycle } from '@/modules/nodes/transport/websocket/agent-websocket.lifecycle';
 import {
@@ -34,7 +36,7 @@ describe('Batched service card telemetry', () => {
     capabilities.mockReturnValue(['service.workspace.v1']);
     metrics = new ServiceCardMetricsService(
       { service: { findMany } } as unknown as PrismaService,
-      { status } as unknown as ServiceWorkspaceBroker,
+      { metrics: status } as unknown as ServiceWorkspaceBroker,
       {
         isNodeConnected: connected,
         getNodeSessionId: session,
@@ -45,6 +47,7 @@ describe('Batched service card telemetry', () => {
   afterEach(() => {
     metrics.onModuleDestroy();
     jest.useRealTimers();
+    jest.restoreAllMocks();
   });
   it('coalesces concurrent reads but still checks ownership on every request', async () => {
     const results = await Promise.all([
@@ -75,6 +78,65 @@ describe('Batched service card telemetry', () => {
     session.mockReturnValue('session-2');
     await metrics.read(7, { ids: ['service-1'] });
     expect(status).toHaveBeenCalledTimes(2);
+  });
+  it('returns a recent snapshot while refreshing and refuses it after the 30-second age limit', async () => {
+    jest.useFakeTimers();
+    const first = await metrics.read(7, { ids: ['service-1'] });
+    let resolve!: (value: Record<string, unknown>) => void;
+    status.mockImplementationOnce(
+      () =>
+        new Promise((done) => {
+          resolve = done;
+        }),
+    );
+    await jest.advanceTimersByTimeAsync(15001);
+    expect(await metrics.read(7, { ids: ['service-1'] })).toEqual(first);
+    expect(status).toHaveBeenCalledTimes(2);
+    await jest.advanceTimersByTimeAsync(15000);
+    const expired = metrics.read(7, { ids: ['service-1'] });
+    await jest.advanceTimersByTimeAsync(5001);
+    expect((await expired)[0].availability).toBe('unavailable');
+    resolve({ running: false, memoryBytes: 0 });
+    await jest.advanceTimersByTimeAsync(0);
+    expect((await metrics.read(7, { ids: ['service-1'] }))[0]).toMatchObject({
+      running: false,
+      memoryBytes: 0,
+    });
+  });
+  it('logs correlated timing stages without agent payloads or exception messages', async () => {
+    const warn = jest
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
+    Object.defineProperty(metrics, 'slowMs', { value: 0 });
+    status.mockImplementation(
+      (_owner: number, _id: string, observe: WorkspaceTimingObserver) => {
+        observe('database', 12);
+        observe('agentRoundTrip', 450);
+        return Promise.resolve({
+          running: true,
+          memoryBytes: 123,
+          logs: 'secret-log',
+          environment: 'secret-token',
+        });
+      },
+    );
+    const requestId = '8f4c33ae-1ed7-498b-9e32-5835355e6aec';
+    await metrics.read(7, { ids: ['service-1'] }, requestId);
+    const entry = JSON.parse(String(warn.mock.calls[0][0])) as Record<
+      string,
+      unknown
+    >;
+    expect(entry).toMatchObject({
+      requestId,
+      serviceCount: 1,
+      agentRoundTripMaxMs: 450,
+      workspaceReads: 1,
+      deadlines: 0,
+    });
+    expect(entry.databaseTotalMs).toEqual(expect.any(Number));
+    expect(JSON.stringify(entry)).not.toMatch(
+      /secret|environment|logs|service-1/,
+    );
   });
   it('reports agent availability without inventing a stopped process or zero usage', async () => {
     connected.mockReturnValue(false);
