@@ -1,12 +1,13 @@
 import { Menu } from "lucide-react";
 import { BrandMark } from "@/shared/ui/BrandMark";
-import { usePanelBranding } from '@/shared/branding/branding';
+import { usePanelBranding } from "@/shared/branding/branding";
 import { useTranslation } from "react-i18next";
 import type { RefObject } from "react";
 import { useLocation } from "react-router-dom";
 
 import { NotificationsDropdown } from "./NotificationsDropdown";
 import { ProfileDropdown } from "./ProfileDropdown";
+import { PrivacyModeToggle } from "./PrivacyModeToggle";
 
 interface NavbarProps {
   onOpenMobileMenu: () => void;
@@ -62,11 +63,17 @@ export const Navbar = ({
             <p className="text-sm font-semibold text-text-primary">
               {t(title)}
             </p>
-            <p className="max-w-80 truncate text-xs text-text-secondary" title={panelName}>{panelName}</p>
+            <p
+              className="max-w-80 truncate text-xs text-text-secondary"
+              title={panelName}
+            >
+              {panelName}
+            </p>
           </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+          <PrivacyModeToggle />
           <NotificationsDropdown />
           <ProfileDropdown />
         </div>

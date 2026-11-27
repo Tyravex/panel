@@ -101,6 +101,27 @@
         "administrator": "Administrator",
         "user": "Użytkownik"
       }
+    },
+    "Privacy": {
+      "title": "Tryb prywatności",
+      "toggle": "Przełącz tryb prywatności",
+      "options": "Ustawienia trybu prywatności",
+      "enabled": "Tryb prywatności włączony",
+      "disabled": "Tryb prywatności wyłączony",
+      "hideAddresses": "Maskuj adresy usług",
+      "hideEmails": "W tym trybie maskuj również e-maile",
+      "hiddenEmail": "Ukryty adres e-mail",
+      "hiddenAddress": "Ukryty adres usługi",
+      "help": "Maskuje adresy, porty, wartości DNS, tokeny, hasła, wartości zmiennych środowiskowych, sekrety 2FA i rozpoznane pliki z danymi uwierzytelniającymi. Maskowanie e-maili jest opcjonalne. Treść konsoli i pozostały tekst nie są filtrowane. Ustawienia są zapisywane w tej przeglądarce. Skrót: Ctrl+Shift+H; na macOS również ⌘+Shift+H.",
+      "editHint": "Aby edytować ukryte pole, wyłącz tryb prywatności w navbarze.",
+      "enable": "Włącz tryb prywatności",
+      "description": "Rozmywa adresy IP, e-maile, klucze i hasła podczas udostępniania ekranu.",
+      "emailOptional": "Maskowanie e-maili włączasz osobno.",
+      "hiddenSecret": "Ukryty sekret",
+      "revealBlocked": "Wyłącz tryb prywatności w górnym menu, aby odsłonić tę wartość.",
+      "fileHidden": "Treść pliku ukryta przez tryb prywatności",
+      "fileHelp": "Wyłącz tryb prywatności w górnym menu, aby zobaczyć lub edytować ten plik z danymi uwierzytelniającymi.",
+      "draftPreserved": "Twoje niezapisane zmiany zostały zachowane."
     }
   }
 }

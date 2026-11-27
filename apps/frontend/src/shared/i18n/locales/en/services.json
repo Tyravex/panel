@@ -556,6 +556,15 @@
         "RESTART": "Restart",
         "KILL": "Force stop"
       }
+    },
+    "description": {
+      "title": "Service description",
+      "label": "Your description",
+      "help": "A short description shown on the service card. You can edit it after installation without changing service operation.",
+      "edit": "Edit description",
+      "empty": "No description added yet.",
+      "length": "{{count}} / {{limit}} characters",
+      "saveError": "Could not save the description. Refresh configuration and try again; another tab may have changed it."
     }
   }
 }

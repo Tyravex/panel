@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, Copy, KeyRound, X } from "lucide-react";
 import type { NodeCredentials } from "../api/nodesApi";
+import { PrivateField } from "@/shared/privacy/ui/PrivateValue";
 import {
   generateAgentApiToken,
   generateAgentConfig,
@@ -89,15 +90,17 @@ export const NodeTokenDialog = ({
         </p>
 
         <div className="mt-5 flex gap-2">
-          <input
-            aria-label={t("adminNodes.tokenLabel")}
-            type="text"
-            readOnly
-            value={credentials.token}
-            autoComplete="off"
-            spellCheck={false}
-            className="min-w-0 flex-1 rounded-xl border border-border-subtle bg-transparent px-3 py-3 font-mono text-sm"
-          />
+          <PrivateField kind="secret" className="min-w-0 flex-1">
+            <input
+              aria-label={t("adminNodes.tokenLabel")}
+              type="text"
+              readOnly
+              value={credentials.token}
+              autoComplete="off"
+              spellCheck={false}
+              className="min-w-0 flex-1 rounded-xl border border-border-subtle bg-transparent px-3 py-3 font-mono text-sm"
+            />
+          </PrivateField>
 
           <button
             type="button"
@@ -125,20 +128,22 @@ export const NodeTokenDialog = ({
             {t("adminNodes.agentPanelUrlLabel")}
           </label>
 
-          <input
-            id="agent-panel-url"
-            type="url"
-            value={panelUrl}
-            onChange={(event) => {
-              setPanelUrl(event.target.value);
-              setConfigCopied(false);
-              setConfigError("");
-            }}
-            placeholder="https://panel.example.com"
-            autoComplete="off"
-            spellCheck={false}
-            className="mt-2 w-full rounded-xl border border-border-subtle bg-transparent px-3 py-3 font-mono text-sm"
-          />
+          <PrivateField className="mt-2">
+            <input
+              id="agent-panel-url"
+              type="url"
+              value={panelUrl}
+              onChange={(event) => {
+                setPanelUrl(event.target.value);
+                setConfigCopied(false);
+                setConfigError("");
+              }}
+              placeholder="https://panel.example.com"
+              autoComplete="off"
+              spellCheck={false}
+              className="mt-2 w-full rounded-xl border border-border-subtle bg-transparent px-3 py-3 font-mono text-sm"
+            />
+          </PrivateField>
 
           {configError && (
             <p role="alert" className="mt-3 text-sm text-red-400">

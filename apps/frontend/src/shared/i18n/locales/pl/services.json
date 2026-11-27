@@ -556,6 +556,15 @@
         "RESTART": "Restart",
         "KILL": "Wymuszone zatrzymanie"
       }
+    },
+    "description": {
+      "title": "Opis usługi",
+      "label": "Twój opis",
+      "help": "Krótki opis widoczny na karcie usługi. Możesz go zmieniać także po instalacji; nie wpływa na działanie usługi.",
+      "edit": "Edytuj opis",
+      "empty": "Nie dodano jeszcze opisu.",
+      "length": "{{count}} / {{limit}} znaków",
+      "saveError": "Nie udało się zapisać opisu. Odśwież konfigurację i spróbuj ponownie; mogła zostać zmieniona w innej karcie."
     }
   }
 }

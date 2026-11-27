@@ -1,22 +1,23 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import { useAuthStore } from '@/app/store/auth.store';
-import { getAdminUser } from '@/features/admin-users/api/admin-users.api';
-import { AdminUserServices } from '@/features/admin-users/components/AdminUserServices';
-import { AdminUsersBackLink } from '@/features/admin-users/components/AdminUsersBackLink';
-import { SurfaceCard } from '@/shared/ui/SurfaceCard';
-import type { AdminUser } from '@shared/types';
+import { useCallback, useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { useAuthStore } from "@/app/store/auth.store";
+import { getAdminUser } from "@/features/admin-users/api/admin-users.api";
+import { AdminUserServices } from "@/features/admin-users/components/AdminUserServices";
+import { AdminUsersBackLink } from "@/features/admin-users/components/AdminUsersBackLink";
+import { SurfaceCard } from "@/shared/ui/SurfaceCard";
+import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
+import type { AdminUser } from "@shared/types";
 
 export const AdminUserDetailsPage = () => {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const me = useAuthStore((state) => state.user);
 
-  const canManage = !!me?.permissions?.includes('user:manage');
+  const canManage = !!me?.permissions?.includes("user:manage");
   const canViewRoles =
-    !!me?.permissions?.includes('user:read') &&
-    !!me?.permissions?.includes('role:read');
+    !!me?.permissions?.includes("user:read") &&
+    !!me?.permissions?.includes("role:read");
 
   const userId =
     id && /^[1-9]\d*$/.test(id) && Number.isSafeInteger(Number(id))
@@ -26,7 +27,6 @@ export const AdminUserDetailsPage = () => {
   const [user, setUser] = useState<AdminUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-
 
   const load = useCallback(
     async (signal?: AbortSignal) => {
@@ -67,8 +67,6 @@ export const AdminUserDetailsPage = () => {
     return () => controller.abort();
   }, [load]);
 
-
-
   return (
     <div className="space-y-6">
       <header className="space-y-4">
@@ -80,17 +78,17 @@ export const AdminUserDetailsPage = () => {
               aria-hidden="true"
               className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-border-subtle bg-primary/10 text-xl font-bold text-primary"
             >
-              {user?.username?.charAt(0).toUpperCase() ?? '?'}
+              {user?.username?.charAt(0).toUpperCase() ?? "?"}
             </div>
 
             <div className="min-w-0">
               <h1 className="break-words text-3xl font-bold">
-                {user?.username ?? t('adminUsers.userDetails')}
+                {user?.username ?? t("adminUsers.userDetails")}
               </h1>
 
               {user && (
                 <p className="mt-1 break-all text-sm text-text-secondary">
-                  {user.email}
+                  <PrivateValue kind="email" value={user.email} />
                 </p>
               )}
             </div>
@@ -103,7 +101,7 @@ export const AdminUserDetailsPage = () => {
                   to={`/admin/users/${user.id}/roles`}
                   className="rounded-xl border border-border-subtle px-5 py-2.5 text-sm font-semibold transition hover:bg-white/5"
                 >
-                  {t('adminUsers.manageRoles')}
+                  {t("adminUsers.manageRoles")}
                 </Link>
               )}
 
@@ -112,7 +110,7 @@ export const AdminUserDetailsPage = () => {
                   to={`/admin/users/${user.id}/edit`}
                   className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
                 >
-                  {t('adminUsers.editUser')}
+                  {t("adminUsers.editUser")}
                 </Link>
               )}
             </div>
@@ -122,13 +120,13 @@ export const AdminUserDetailsPage = () => {
 
       {loading && (
         <p role="status" className="text-text-secondary">
-          {t('adminUsers.loading')}
+          {t("adminUsers.loading")}
         </p>
       )}
 
       {!loading && error && (
         <p role="alert" className="text-red-400">
-          {t('adminUsers.userLoadError')}
+          {t("adminUsers.userLoadError")}
         </p>
       )}
 
@@ -136,13 +134,13 @@ export const AdminUserDetailsPage = () => {
         <>
           <SurfaceCard>
             <h2 className="mb-5 text-xl font-semibold">
-              {t('adminUsers.identitySection')}
+              {t("adminUsers.identitySection")}
             </h2>
 
             <dl className="grid gap-5 sm:grid-cols-2">
               <div>
                 <dt className="text-sm text-text-secondary">
-                  {t('adminUsers.username')}
+                  {t("adminUsers.username")}
                 </dt>
                 <dd className="mt-1 break-words font-medium">
                   {user.username}
@@ -151,47 +149,43 @@ export const AdminUserDetailsPage = () => {
 
               <div>
                 <dt className="text-sm text-text-secondary">
-                  {t('adminUsers.email')}
+                  {t("adminUsers.email")}
                 </dt>
                 <dd className="mt-1 break-all font-medium">
-                  {user.email}
+                  <PrivateValue kind="email" value={user.email} />
                 </dd>
               </div>
 
               <div>
                 <dt className="text-sm text-text-secondary">
-                  {t('adminUsers.firstName')}
+                  {t("adminUsers.firstName")}
                 </dt>
-                <dd className="mt-1 font-medium">
-                  {user.firstName || '—'}
-                </dd>
+                <dd className="mt-1 font-medium">{user.firstName || "—"}</dd>
               </div>
 
               <div>
                 <dt className="text-sm text-text-secondary">
-                  {t('adminUsers.lastName')}
+                  {t("adminUsers.lastName")}
                 </dt>
-                <dd className="mt-1 font-medium">
-                  {user.lastName || '—'}
-                </dd>
+                <dd className="mt-1 font-medium">{user.lastName || "—"}</dd>
               </div>
 
               <div>
                 <dt className="text-sm text-text-secondary">
-                  {t('adminUsers.accountStatus')}
+                  {t("adminUsers.accountStatus")}
                 </dt>
                 <dd className="mt-2">
                   <span
                     className={
                       user.isActive
-                        ? 'inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-sm font-semibold text-emerald-300'
-                        : 'inline-flex rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 text-sm font-semibold text-red-300'
+                        ? "inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-sm font-semibold text-emerald-300"
+                        : "inline-flex rounded-full border border-red-500/30 bg-red-500/10 px-3 py-1 text-sm font-semibold text-red-300"
                     }
                   >
                     {t(
                       user.isActive
-                        ? 'adminUsers.active'
-                        : 'adminUsers.disabled',
+                        ? "adminUsers.active"
+                        : "adminUsers.disabled",
                     )}
                   </span>
                 </dd>
@@ -199,22 +193,22 @@ export const AdminUserDetailsPage = () => {
 
               <div>
                 <dt className="text-sm text-text-secondary">
-                  {t('adminUsers.preferredLanguage')}
+                  {t("adminUsers.preferredLanguage")}
                 </dt>
                 <dd className="mt-1 font-medium">
-                  {user.language === 'pl'
-                    ? t('adminUsers.languagePolish')
-                    : user.language === 'en'
-                      ? t('adminUsers.languageEnglish')
-                      : user.language || '—'}
+                  {user.language === "pl"
+                    ? t("adminUsers.languagePolish")
+                    : user.language === "en"
+                      ? t("adminUsers.languageEnglish")
+                      : user.language || "—"}
                 </dd>
               </div>
             </dl>
           </SurfaceCard>
 
-          <section aria-label={t('adminUsers.rolesPermissionsSection')}>
+          <section aria-label={t("adminUsers.rolesPermissionsSection")}>
             <h2 className="mb-4 text-xl font-semibold">
-              {t('adminUsers.rolesPermissionsSection')}
+              {t("adminUsers.rolesPermissionsSection")}
             </h2>
 
             <SurfaceCard>
@@ -231,7 +225,7 @@ export const AdminUserDetailsPage = () => {
                 </div>
               ) : (
                 <p className="text-sm text-text-secondary">
-                  {t('adminUsers.noRolesAssigned')}
+                  {t("adminUsers.noRolesAssigned")}
                 </p>
               )}
             </SurfaceCard>

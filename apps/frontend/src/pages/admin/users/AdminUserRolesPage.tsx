@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import { getAdminUser } from '@/features/admin-users/api/admin-users.api';
-import { RoleManagementPanel } from '@/features/admin-users/components/RoleManagementPanel';
-import type { AdminUser } from '@shared/types';
+import { useCallback, useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { getAdminUser } from "@/features/admin-users/api/admin-users.api";
+import { RoleManagementPanel } from "@/features/admin-users/components/RoleManagementPanel";
+import type { AdminUser } from "@shared/types";
+import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 
 export const AdminUserRolesPage = () => {
   const { t } = useTranslation();
@@ -61,21 +62,19 @@ export const AdminUserRolesPage = () => {
     <div className="space-y-6">
       <header className="space-y-3">
         <Link
-          to={userId === null ? '/admin/users' : `/admin/users/${userId}`}
+          to={userId === null ? "/admin/users" : `/admin/users/${userId}`}
           className="inline-flex items-center gap-2 text-sm text-text-secondary transition-colors hover:text-primary"
         >
           <span aria-hidden="true">←</span>
-          {t('adminUsers.backToUserDetails')}
+          {t("adminUsers.backToUserDetails")}
         </Link>
 
         <div>
-          <h1 className="text-3xl font-bold">
-            {t('adminUsers.manageRoles')}
-          </h1>
+          <h1 className="text-3xl font-bold">{t("adminUsers.manageRoles")}</h1>
 
           {user && (
             <p className="mt-2 text-sm text-text-secondary">
-              {user.username} · {user.email}
+              {user.username} · <PrivateValue kind="email" value={user.email} />
             </p>
           )}
         </div>
@@ -83,13 +82,13 @@ export const AdminUserRolesPage = () => {
 
       {loading && (
         <p role="status" className="text-text-secondary">
-          {t('adminUsers.loading')}
+          {t("adminUsers.loading")}
         </p>
       )}
 
       {!loading && error && (
         <p role="alert" className="text-red-400">
-          {t('adminUsers.userLoadError')}
+          {t("adminUsers.userLoadError")}
         </p>
       )}
 
@@ -97,7 +96,6 @@ export const AdminUserRolesPage = () => {
         <RoleManagementPanel
           key={user.id}
           user={user}
-
           onChanged={() => void load()}
         />
       )}

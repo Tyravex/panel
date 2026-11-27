@@ -8,6 +8,7 @@ import { api } from "@/shared/api/client";
 import { useAuthStore } from "@/app/store/auth.store";
 import { useUser } from "@/shared/store/user";
 import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { usePrivateValue } from "@/shared/privacy/model/privacyMode.store";
 
 export function PasswordChangeForm() {
   const { t } = useTranslation();
@@ -19,6 +20,8 @@ export function PasswordChangeForm() {
     confirmation: "",
   });
   const [visible, setVisible] = useState(false);
+  const privateSecrets = usePrivateValue("secret");
+  const canReveal = visible && !privateSecrets;
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
   const [error, setError] = useState("");
@@ -115,7 +118,7 @@ export function PasswordChangeForm() {
                     ? "current-password"
                     : "new-password"
                 }
-                type={visible ? "text" : "password"}
+                type={canReveal ? "text" : "password"}
                 minLength={key === "currentPassword" ? 1 : 12}
                 maxLength={128}
                 value={values[key]}
@@ -130,12 +133,14 @@ export function PasswordChangeForm() {
         )}
         <button
           type="button"
-          aria-pressed={visible}
+          aria-pressed={canReveal}
+          disabled={privateSecrets}
+          title={privateSecrets ? t("Navbar.Privacy.revealBlocked") : undefined}
           onClick={() => setVisible(!visible)}
-          className="flex items-center gap-2 text-sm text-text-secondary hover:text-primary"
+          className="flex items-center gap-2 text-sm text-text-secondary hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {visible ? <EyeOff size={17} /> : <Eye size={17} />}{" "}
-          {t(visible ? "profile.password.hide" : "profile.password.show")}
+          {canReveal ? <EyeOff size={17} /> : <Eye size={17} />}{" "}
+          {t(canReveal ? "profile.password.hide" : "profile.password.show")}
         </button>
         <p className="text-xs leading-5 text-text-secondary">
           {t("profile.password.requirements")}

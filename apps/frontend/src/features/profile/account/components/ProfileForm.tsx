@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useProfile } from "../hooks/useProfile";
+import { PrivateField } from "@/shared/privacy/ui/PrivateValue";
 
 export const ProfileForm = () => {
   const { t } = useTranslation();
@@ -48,12 +49,14 @@ export const ProfileForm = () => {
           >
             {t("profile.email")}
           </label>
-          <input
-            id="profile-email"
-            value={user?.email ?? ""}
-            readOnly
-            className="w-full rounded-xl border border-border-subtle bg-surface p-3 text-text-secondary outline-none"
-          />
+          <PrivateField kind="email">
+            <input
+              id="profile-email"
+              value={user?.email ?? ""}
+              readOnly
+              className="w-full rounded-xl border border-border-subtle bg-surface p-3 text-text-secondary outline-none"
+            />
+          </PrivateField>
         </div>
       </div>
 

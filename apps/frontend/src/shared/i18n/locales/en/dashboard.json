@@ -158,6 +158,22 @@
       }
     },
     "username": "Username",
-    "welcome": "Welcome, {{username}}!"
+    "welcome": "Welcome, {{username}}!",
+    "cards": {
+      "resources": "Service resource usage",
+      "resourceLimit": "of {{value}}",
+      "noLimit": "No limit",
+      "noDescription": "Add your own description in service configuration.",
+      "noAddress": "No connection address assigned",
+      "copyAddress": "Copy connection address",
+      "addressCopied": "Connection address copied",
+      "copyFailed": "Could not copy the address.",
+      "measuredAt": "Last reading: {{time}}",
+      "notInstalled": "Metrics will be available after installation.",
+      "agentOffline": "Agent disconnected — no current reading.",
+      "noMetrics": "No current resource usage data.",
+      "pagination": "Service pages",
+      "page": "Page {{page}} of {{pages}}"
+    }
   }
 }

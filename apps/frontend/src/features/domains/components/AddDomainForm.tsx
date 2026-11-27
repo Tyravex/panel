@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { AddServiceDomain, ServiceDomainsView } from "@shared/types";
+import { PrivateField } from "@/shared/privacy/ui/PrivateValue";
+import { usePrivateValue } from "@/shared/privacy/model/privacyMode.store";
 
 export function AddDomainForm({
   data,
@@ -16,6 +18,7 @@ export function AddDomainForm({
   onAdd: (input: AddServiceDomain) => Promise<boolean>;
 }) {
   const { t } = useTranslation();
+  const privateAddresses = usePrivateValue();
   const [kind, setKind] = useState<"MANAGED" | "CUSTOM">(
     lockedKind ?? "MANAGED",
   );
@@ -84,7 +87,9 @@ export function AddDomainForm({
               )}
               {data.zones.map((zone) => (
                 <option key={zone.id} value={zone.id}>
-                  {zone.hostname}
+                  {privateAddresses
+                    ? t("Navbar.Privacy.hiddenAddress")
+                    : zone.hostname}
                 </option>
               ))}
             </select>
@@ -92,18 +97,20 @@ export function AddDomainForm({
         )}
         <label className="block text-sm">
           {t(kind === "MANAGED" ? "domains.prefix" : "domains.hostname")}
-          <input
-            required
-            maxLength={kind === "MANAGED" ? 32 : 253}
-            pattern={
-              kind === "MANAGED" ? "[a-z0-9]([a-z0-9-]*[a-z0-9])?" : undefined
-            }
-            autoCapitalize="none"
-            autoCorrect="off"
-            className="mt-2 block w-full rounded-xl border border-border-subtle bg-background p-3"
-            value={name}
-            onChange={(event) => setName(event.target.value.toLowerCase())}
-          />
+          <PrivateField>
+            <input
+              required
+              maxLength={kind === "MANAGED" ? 32 : 253}
+              pattern={
+                kind === "MANAGED" ? "[a-z0-9]([a-z0-9-]*[a-z0-9])?" : undefined
+              }
+              autoCapitalize="none"
+              autoCorrect="off"
+              className="mt-2 block w-full rounded-xl border border-border-subtle bg-background p-3"
+              value={name}
+              onChange={(event) => setName(event.target.value.toLowerCase())}
+            />
+          </PrivateField>
         </label>
         <label className="block text-sm">
           {t("domains.alias")}

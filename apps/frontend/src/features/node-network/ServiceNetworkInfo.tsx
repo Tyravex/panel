@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { InfoTip } from "@/shared/ui/InfoTip";
 import { networkApi } from "./network.api";
 import { networkError } from "./networkError";
+import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 export function ServiceNetworkInfo({
   serviceId,
   admin = false,
@@ -49,7 +50,9 @@ export function ServiceNetworkInfo({
               className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-subtle p-3"
             >
               <code className="select-all break-all text-sm">
-                {row.address ?? `${row.port}/${row.protocol}`}
+                <PrivateValue
+                  value={row.address ?? `${row.port}/${row.protocol}`}
+                />
               </code>
               <span className="text-xs text-text-secondary">
                 {row.protocol.toUpperCase()} · {row.label} ·{" "}

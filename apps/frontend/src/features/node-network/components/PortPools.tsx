@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { NodeNetworkView, NetworkProtocol } from "@shared/types";
 import { InfoTip } from "@/shared/ui/InfoTip";
+import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
+import { usePrivateValue } from "@/shared/privacy/model/privacyMode.store";
 export function PortPools({
   data,
   busy,
@@ -28,6 +30,7 @@ export function PortPools({
   onRelease: (id: string) => void;
 }) {
   const { t } = useTranslation();
+  const privateAddresses = usePrivateValue();
   const [selected, setSelected] = useState("");
   const [offset, setOffset] = useState(0);
   const [serviceId, setService] = useState("");
@@ -82,8 +85,11 @@ export function PortPools({
             >
               {data.pools.map((row) => (
                 <option key={row.id} value={row.id}>
-                  {row.label || row.protocol.toUpperCase()} · {row.startPort}–
-                  {row.endPort} / {row.protocol.toUpperCase()}
+                  {row.label || row.protocol.toUpperCase()} ·{" "}
+                  {privateAddresses
+                    ? t("Navbar.Privacy.hiddenAddress")
+                    : `${row.startPort}–${row.endPort}`}{" "}
+                  / {row.protocol.toUpperCase()}
                   {!row.isEnabled ? ` · ${t("network.disabled")}` : ""}
                 </option>
               ))}
@@ -185,7 +191,7 @@ export function PortPools({
                   return (
                     <tr key={port} className="border-t border-border-subtle">
                       <td className="p-3 font-mono">
-                        {port}/{pool.protocol}
+                        <PrivateValue value={`${port}/${pool.protocol}`} />
                       </td>
                       <td
                         className={`p-3 text-xs ${row ? "text-amber-200" : "text-emerald-300"}`}
@@ -260,8 +266,9 @@ export function PortPools({
                 {t("network.previous")}
               </button>
               <span>
-                {pool.startPort + offset}–
-                {Math.min(pool.endPort, pool.startPort + offset + 49)}
+                <PrivateValue
+                  value={`${pool.startPort + offset}–${Math.min(pool.endPort, pool.startPort + offset + 49)}`}
+                />
               </span>
               <button
                 type="button"
@@ -285,7 +292,7 @@ export function PortPools({
           {outside.map((row) => (
             <p key={row.id} className="text-sm">
               <code>
-                {row.port}/{row.protocol}
+                <PrivateValue value={`${row.port}/${row.protocol}`} />
               </code>{" "}
               · {row.serviceName ?? t("network.occupied")} ·{" "}
               {t(row.primary ? "network.primary" : "network.reserved")}

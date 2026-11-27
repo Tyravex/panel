@@ -9,6 +9,8 @@ export type ServiceInstallationState =
 export interface ServiceSummary {
   id: string;
   name: string;
+  description?: string | null;
+  connectionAddress?: string | null;
   userId: number | null;
   categoryId: string;
   category: { key: string; name: string };

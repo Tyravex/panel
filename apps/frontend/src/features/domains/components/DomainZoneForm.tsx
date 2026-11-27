@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { DomainZone, DomainZoneInput } from "@shared/types";
+import { PrivateField } from "@/shared/privacy/ui/PrivateValue";
 
 export function DomainZoneForm({
   zone,
@@ -53,15 +54,17 @@ export function DomainZoneForm({
       <fieldset disabled={busy} className="grid gap-4 md:grid-cols-2">
         <label className="block text-sm">
           {t("domains.zone")}
-          <input
-            required
-            maxLength={253}
-            value={value.hostname}
-            onChange={(event) =>
-              setValue({ ...value, hostname: event.target.value })
-            }
-            className="mt-2 block w-full rounded-xl border border-border-subtle bg-background p-3"
-          />
+          <PrivateField>
+            <input
+              required
+              maxLength={253}
+              value={value.hostname}
+              onChange={(event) =>
+                setValue({ ...value, hostname: event.target.value })
+              }
+              className="mt-2 block w-full rounded-xl border border-border-subtle bg-background p-3"
+            />
+          </PrivateField>
         </label>
         <label className="block text-sm">
           {t("domains.provider")}

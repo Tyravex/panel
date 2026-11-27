@@ -20,6 +20,7 @@ export class ServiceOwnerConfigurationService {
       select: {
         id: true,
         name: true,
+        description: true,
         installStatus: true,
         updatedAt: true,
         dockerImage: true,
@@ -100,24 +101,29 @@ export class ServiceOwnerConfigurationService {
     // Reject foreign services before resolving remote Git metadata; save rechecks ownership under lock.
     const current = await this.get(ownerId, id);
     const sameEgg = !input.eggId || input.eggId === current.egg?.id;
-    const projectChanged = input.sourceType !== 'FILES' && input.sourceType !== 'APPLICATION' && [
-      'projectRepositoryUrl',
-      'projectRef',
-      'projectSubdirectory',
-    ].some(
-      (key) => input[key as keyof OwnerServiceConfigurationDto] !== undefined,
-    );
+    const projectChanged =
+      input.sourceType !== 'FILES' &&
+      input.sourceType !== 'APPLICATION' &&
+      ['projectRepositoryUrl', 'projectRef', 'projectSubdirectory'].some(
+        (key) => input[key as keyof OwnerServiceConfigurationDto] !== undefined,
+      );
     const project = projectChanged
       ? {
           projectRepositoryUrl:
             input.projectRepositoryUrl ??
-            (sameEgg ? current.eggConfiguration?.projectRepositoryUrl : undefined) ??
+            (sameEgg
+              ? current.eggConfiguration?.projectRepositoryUrl
+              : undefined) ??
             '',
           projectRef:
-            input.projectRef ?? (sameEgg ? current.eggConfiguration?.projectRef : undefined) ?? '',
+            input.projectRef ??
+            (sameEgg ? current.eggConfiguration?.projectRef : undefined) ??
+            '',
           projectSubdirectory:
             input.projectSubdirectory ??
-            (sameEgg ? current.eggConfiguration?.projectSubdirectory : undefined) ??
+            (sameEgg
+              ? current.eggConfiguration?.projectSubdirectory
+              : undefined) ??
             '.',
         }
       : {};

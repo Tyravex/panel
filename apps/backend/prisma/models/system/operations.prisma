@@ -21,5 +21,4 @@ model SystemTask {
   @@index([status, scheduledAt])
   @@index([kind, createdAt])
   @@index([status, finishedAt, id])
-  @@index([status, finishedAt, id])
 }

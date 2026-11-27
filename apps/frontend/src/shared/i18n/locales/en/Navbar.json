@@ -97,6 +97,27 @@
         "administrator": "Administrator",
         "user": "User"
       }
+    },
+    "Privacy": {
+      "title": "Privacy mode",
+      "toggle": "Toggle privacy mode",
+      "options": "Privacy mode settings",
+      "enabled": "Privacy mode on",
+      "disabled": "Privacy mode off",
+      "hideAddresses": "Mask service addresses",
+      "hideEmails": "Also mask email addresses in this mode",
+      "hiddenEmail": "Hidden email address",
+      "hiddenAddress": "Hidden service address",
+      "help": "Masks addresses, ports, DNS values, tokens, passwords, environment values, 2FA secrets and recognized credential files. Email masking is optional. Console output and other free text are not filtered. Preferences are saved in this browser. Shortcut: Ctrl+Shift+H; also ⌘+Shift+H on macOS.",
+      "editHint": "Turn off privacy mode in the navbar to edit this hidden field.",
+      "enable": "Enable privacy mode",
+      "description": "Blurs IP addresses, e-mails, keys and passwords for screen sharing.",
+      "emailOptional": "Email masking is optional.",
+      "hiddenSecret": "Hidden secret",
+      "revealBlocked": "Turn off privacy mode in the navbar to reveal this value.",
+      "fileHidden": "File contents hidden by privacy mode",
+      "fileHelp": "Turn off privacy mode in the navbar to view or edit this credential file.",
+      "draftPreserved": "Your unsaved changes are preserved."
     }
   }
 }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { InfoTip } from "@/shared/ui/InfoTip";
+import { PrivateField } from "@/shared/privacy/ui/PrivateValue";
 export function NodeConnectionForm({
   host,
   busy,
@@ -35,16 +36,18 @@ export function NodeConnectionForm({
             {t("network.connectionHostHelp")}
           </InfoTip>
         </div>
-        <input
-          id="node-connection-host"
-          maxLength={253}
-          placeholder="localhost"
-          autoCapitalize="none"
-          autoCorrect="off"
-          className="block w-full rounded-xl border border-border-subtle bg-background p-3 font-mono text-sm"
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-        />
+        <PrivateField>
+          <input
+            id="node-connection-host"
+            maxLength={253}
+            placeholder="localhost"
+            autoCapitalize="none"
+            autoCorrect="off"
+            className="block w-full rounded-xl border border-border-subtle bg-background p-3 font-mono text-sm"
+            value={value}
+            onChange={(event) => setValue(event.target.value)}
+          />
+        </PrivateField>
         <p className="text-xs text-text-secondary">{t("network.localHelp")}</p>
         <button className="rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white">
           {t("network.save")}

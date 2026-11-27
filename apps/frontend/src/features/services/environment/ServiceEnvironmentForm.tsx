@@ -1,9 +1,10 @@
 import { environmentKeyEditable } from "./environmentKeys";
 import { parseEnvironmentFile } from "./parseEnvironmentFile";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useEffectEvent, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { workspaceError } from "../workspace/lib/workspaceError";
 import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { usePrivateValue } from "@/shared/privacy/model/privacyMode.store";
 import type {
   EnvironmentFormMetadata,
   EnvironmentVariable,
@@ -26,6 +27,7 @@ export const ServiceEnvironmentForm = ({
   onSaved?: () => Promise<unknown> | void;
 }) => {
   const { t } = useTranslation();
+  const privateSecrets = usePrivateValue("secret");
   const [metadata, setMetadata] = useState<EnvironmentFormMetadata | null>(
     null,
   );
@@ -39,6 +41,9 @@ export const ServiceEnvironmentForm = ({
   const [saved, setSaved] = useState(false);
   const dirty = Object.keys(values).length > 0;
   const guard = useUnsavedChanges(dirty);
+  const reportLoadError = useEffectEvent((reason: unknown) => {
+    setError(workspaceError(reason, t));
+  });
   useEffect(() => {
     let active = true;
     setLoading(true);
@@ -51,7 +56,7 @@ export const ServiceEnvironmentForm = ({
         if (active) setMetadata(value);
       })
       .catch((reason) => {
-        if (active) setError(workspaceError(reason, t));
+        if (active) reportLoadError(reason);
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -234,7 +239,8 @@ export const ServiceEnvironmentForm = ({
               <input
                 disabled={!environmentKeyEditable(variable.name, declaredKeys)}
                 type={
-                  variable.secret && !revealed.includes(variable.name)
+                  privateSecrets ||
+                  (variable.secret && !revealed.includes(variable.name))
                     ? "password"
                     : "text"
                 }
@@ -278,25 +284,42 @@ export const ServiceEnvironmentForm = ({
                 </span>
               )}
             </label>
-            {variable.secret && (Object.prototype.hasOwnProperty.call(fileValues,variable.name)||typeof values[variable.name]==='string'&&values[variable.name]!=='') && (
-              <button
-                type="button"
-                className="rounded-xl border border-border-subtle px-4 py-3"
-                onClick={() =>
-                  setRevealed((previous) =>
-                    previous.includes(variable.name)
-                      ? previous.filter((name) => name !== variable.name)
-                      : [...previous, variable.name],
-                  )
-                }
-              >
-                {t(
-                  revealed.includes(variable.name)
-                    ? "services.envFile.hide"
-                    : Object.prototype.hasOwnProperty.call(fileValues,variable.name)?"services.envFile.show":"services.envFile.showEntered",
-                )}
-              </button>
-            )}
+            {variable.secret &&
+              (Object.prototype.hasOwnProperty.call(
+                fileValues,
+                variable.name,
+              ) ||
+                (typeof values[variable.name] === "string" &&
+                  values[variable.name] !== "")) && (
+                <button
+                  type="button"
+                  disabled={privateSecrets}
+                  title={
+                    privateSecrets
+                      ? t("Navbar.Privacy.revealBlocked")
+                      : undefined
+                  }
+                  className="rounded-xl border border-border-subtle px-4 py-3 disabled:cursor-not-allowed disabled:opacity-50"
+                  onClick={() =>
+                    setRevealed((previous) =>
+                      previous.includes(variable.name)
+                        ? previous.filter((name) => name !== variable.name)
+                        : [...previous, variable.name],
+                    )
+                  }
+                >
+                  {t(
+                    !privateSecrets && revealed.includes(variable.name)
+                      ? "services.envFile.hide"
+                      : Object.prototype.hasOwnProperty.call(
+                            fileValues,
+                            variable.name,
+                          )
+                        ? "services.envFile.show"
+                        : "services.envFile.showEntered",
+                  )}
+                </button>
+              )}
             <button
               type="button"
               disabled={!environmentKeyEditable(variable.name, declaredKeys)}

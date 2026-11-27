@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { CheckCircle2, Copy, Globe, Trash2 } from "lucide-react";
 import type { ServiceDomainView } from "@shared/types";
 import { DomainRecords } from "./DomainRecords";
+import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 
 export function ServiceDomainCard({
   domain,
@@ -36,7 +37,7 @@ export function ServiceDomainCard({
         <div>
           <h2 className="flex items-center gap-2 break-all text-lg font-semibold">
             <Globe size={20} />
-            {domain.hostname}
+            <PrivateValue value={domain.hostname} />
           </h2>
           <p className="mt-1 text-xs text-text-secondary">
             {t(
@@ -58,7 +59,7 @@ export function ServiceDomainCard({
       )}
       <div className="flex flex-wrap items-center gap-2">
         <code className="select-all rounded-lg bg-background px-3 py-2 text-sm">
-          {domain.connection}
+          <PrivateValue value={domain.connection} />
         </code>
         <button
           type="button"

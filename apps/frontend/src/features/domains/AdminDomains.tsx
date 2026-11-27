@@ -8,6 +8,7 @@ import { domainError } from "./lib/domainError";
 import { DomainSettingsForm } from "./components/DomainSettingsForm";
 import { DomainZoneForm } from "./components/DomainZoneForm";
 import { NodeDomainEndpointForm } from "./components/NodeDomainEndpointForm";
+import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 
 export function AdminDomains() {
   const { t } = useTranslation();
@@ -100,7 +101,9 @@ export function AdminDomains() {
                   className="rounded-2xl border border-border-subtle bg-surface p-5"
                   key={zone.id}
                 >
-                  <h3 className="font-semibold">{zone.hostname}</h3>
+                  <h3 className="font-semibold">
+                    <PrivateValue value={zone.hostname} />
+                  </h3>
                   <p className="mt-2 text-sm text-text-secondary">
                     {zone.provider} ·{" "}
                     {t(
@@ -130,9 +133,7 @@ export function AdminDomains() {
             )}
           </section>
           <section className="space-y-4">
-            <h2 className="text-xl font-semibold">
-              {t("domains.endpoints")}
-            </h2>
+            <h2 className="text-xl font-semibold">{t("domains.endpoints")}</h2>
             <div className="grid gap-4 lg:grid-cols-2">
               {query.data.nodes.map((node) => (
                 <NodeDomainEndpointForm

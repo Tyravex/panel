@@ -158,6 +158,22 @@
       }
     },
     "username": "Nazwa użytkownika",
-    "welcome": "Witaj, {{username}}!"
+    "welcome": "Witaj, {{username}}!",
+    "cards": {
+      "resources": "Zużycie zasobów usługi",
+      "resourceLimit": "z {{value}}",
+      "noLimit": "Brak limitu",
+      "noDescription": "Dodaj własny opis w konfiguracji usługi.",
+      "noAddress": "Brak przypisanego adresu połączenia",
+      "copyAddress": "Kopiuj adres połączenia",
+      "addressCopied": "Adres połączenia skopiowany",
+      "copyFailed": "Nie udało się skopiować adresu.",
+      "measuredAt": "Ostatni odczyt: {{time}}",
+      "notInstalled": "Statystyki będą dostępne po instalacji.",
+      "agentOffline": "Agent jest rozłączony — brak bieżącego odczytu.",
+      "noMetrics": "Brak aktualnych danych o zużyciu zasobów.",
+      "pagination": "Strony usług",
+      "page": "Strona {{page}} z {{pages}}"
+    }
   }
 }

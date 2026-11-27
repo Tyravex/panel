@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { Download, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { usePrivateValue } from "@/shared/privacy/model/privacyMode.store";
+import { isSensitiveFile } from "@/shared/privacy/lib/sensitiveFile";
+import { PrivateFileNotice } from "@/shared/privacy/ui/PrivateFileNotice";
+import { FilePreviewMedia } from "./FilePreviewMedia";
 import type { DemoEntry } from "../../types/files.types";
 import {
   isEditableFile,
@@ -34,58 +38,47 @@ export function FilesPreview({
   onDownload,
 }: Props) {
   const { t } = useTranslation();
+  const privateSecrets = usePrivateValue("secret");
+  const hideFile =
+    privateSecrets &&
+    (isSensitiveFile(entry.path) || isSensitiveFile(entry.name));
   const extension = entry.name.toLowerCase().split(".").pop() ?? "";
   const isImage = IMAGE_EXTENSIONS.has(extension);
   const isPdf = extension === "pdf";
   const isText = isEditableFile(entry);
-  const [url, setUrl] = useState<string | null>(null);
-  const [loadedText, setLoadedText] = useState<string | null>(null);
-  const [readError, setReadError] = useState(false);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (!binary || (!isImage && !isPdf)) {
-      setUrl(null);
-      return;
-    }
-    // Use the expected MIME type; some uploaded Blobs have application/octet-stream.
-    const objectUrl = URL.createObjectURL(
-      new Blob([binary], { type: MIME[extension] }),
-    );
-    setUrl(objectUrl);
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [binary, extension, isImage, isPdf]);
+  const [decoded, setDecoded] = useState<{
+    source: Blob;
+    text: string | null;
+    failed: boolean;
+  } | null>(null);
+  const shouldRead =
+    !hideFile &&
+    isText &&
+    text === undefined &&
+    !!binary &&
+    binary.size <= MAX_TEXT_EDITOR_BYTES;
+  const current = decoded?.source === binary ? decoded : null;
+  const loading = shouldRead && current === null;
+  const readError = current?.failed === true;
 
   useEffect(() => {
     let active = true;
-    setLoadedText(null);
-    setReadError(false);
-    setLoading(false);
-    if (
-      !isText ||
-      text !== undefined ||
-      !binary ||
-      binary.size > MAX_TEXT_EDITOR_BYTES
-    )
-      return;
-    setLoading(true);
+    if (!shouldRead || !binary) return;
     void binary
       .arrayBuffer()
       .then((bytes) => {
         const decoded = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
         if (decoded.includes("\0")) throw new Error("Binary content");
-        if (active) setLoadedText(decoded);
+        if (active)
+          setDecoded({ source: binary, text: decoded, failed: false });
       })
       .catch(() => {
-        if (active) setReadError(true);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+        if (active) setDecoded({ source: binary, text: null, failed: true });
       });
     return () => {
       active = false;
     };
-  }, [binary, isText, text]);
+  }, [binary, shouldRead]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -98,7 +91,7 @@ export function FilesPreview({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onClose]);
 
-  const availableText = text ?? loadedText;
+  const availableText = text ?? current?.text;
   const hasContent = text !== undefined || binary !== undefined;
   const unsupported = t("servers.files.preview.unavailable", {
     defaultValue: "Preview is not available for this file.",
@@ -159,24 +152,20 @@ export function FilesPreview({
           </div>
         </header>
         <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto p-5 text-text-secondary">
-          {!hasContent ? (
+          {hideFile ? (
+            <PrivateFileNotice />
+          ) : !hasContent ? (
             <div className="max-w-lg text-center">
               {t("servers.files.preview.demoMissing", {
                 defaultValue:
                   "This demo file has metadata only. Its original content is not available for preview.",
               })}
             </div>
-          ) : isImage && url ? (
-            <img
-              src={url}
-              alt={entry.name}
-              className="max-h-full max-w-full object-contain"
-            />
-          ) : isPdf && url ? (
-            <iframe
-              title={entry.name}
-              src={url}
-              className="h-full min-h-[350px] w-full rounded-lg bg-white"
+          ) : (isImage || isPdf) && binary ? (
+            <FilePreviewMedia
+              binary={binary}
+              mime={MIME[extension]}
+              name={entry.name}
             />
           ) : isText &&
             availableText !== null &&

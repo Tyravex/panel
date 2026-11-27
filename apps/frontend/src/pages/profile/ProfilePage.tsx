@@ -2,6 +2,7 @@ import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/app/store/auth.store";
 import { Avatar } from "@/shared/ui/Avatar";
+import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
 import { ProfileForm } from "@/features/profile/account/components/ProfileForm";
 import { AccountSecurityPanel } from "@/features/profile/security/components/AccountSecurityPanel";
@@ -36,7 +37,7 @@ export const ProfilePage = () => {
           <div className="min-w-0">
             <h1 className="truncate text-2xl font-bold">{user?.username}</h1>
             <p className="truncate text-sm text-text-secondary">
-              {user?.email}
+              <PrivateValue kind="email" value={user?.email} />
             </p>
           </div>
         </div>

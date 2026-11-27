@@ -2,11 +2,14 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "@/shared/api/client";
+import { usePrivateValue } from "@/shared/privacy/model/privacyMode.store";
+import { PrivateField } from "@/shared/privacy/ui/PrivateValue";
 import { accountSecurityApi } from "../api/account-security.api";
 import { SecurityCard, securityInput, securityButton } from "./SecurityCard";
 
 export function MfaSettings({ sessionKey }: { sessionKey: string }) {
   const { t } = useTranslation();
+  const privateSecrets = usePrivateValue("secret");
   const query = useQuery({
     queryKey: ["account-mfa", sessionKey],
     queryFn: ({ signal }) => accountSecurityApi.mfa(signal),
@@ -102,15 +105,17 @@ export function MfaSettings({ sessionKey }: { sessionKey: string }) {
               {setup && (
                 <div className="space-y-3 rounded-xl border border-primary/30 bg-primary/5 p-4">
                   <p className="text-sm">{t("profile.security.setupHelp")}</p>
-                  <code className="block break-all select-all text-lg">
-                    {setup.secret}
-                  </code>
-                  <a
-                    className="inline-block text-sm text-primary underline"
-                    href={setup.uri}
-                  >
-                    {t("profile.security.openAuthenticator")}
-                  </a>
+                  <PrivateField kind="secret">
+                    <code className="block break-all select-all text-lg">
+                      {setup.secret}
+                    </code>
+                    <a
+                      className="inline-block text-sm text-primary underline"
+                      href={setup.uri}
+                    >
+                      {t("profile.security.openAuthenticator")}
+                    </a>
+                  </PrivateField>
                 </div>
               )}
               {(setup || data?.enabled) && (
@@ -118,7 +123,7 @@ export function MfaSettings({ sessionKey }: { sessionKey: string }) {
                   {t("auth.security.code")}
                   <input
                     className={securityInput}
-                    type="text"
+                    type={privateSecrets ? "password" : "text"}
                     maxLength={128}
                     autoComplete="one-time-code"
                     value={code}
@@ -168,13 +173,15 @@ export function MfaSettings({ sessionKey }: { sessionKey: string }) {
       {codes.length > 0 && (
         <div className="space-y-4 rounded-xl border border-status-warning/40 p-4">
           <p>{t("profile.security.recoveryHelp")}</p>
-          <div className="grid gap-2 font-mono text-sm sm:grid-cols-2">
-            {codes.map((value) => (
-              <code key={value} className="select-all">
-                {value}
-              </code>
-            ))}
-          </div>
+          <PrivateField kind="secret">
+            <div className="grid gap-2 font-mono text-sm sm:grid-cols-2">
+              {codes.map((value) => (
+                <code key={value} className="select-all">
+                  {value}
+                </code>
+              ))}
+            </div>
+          </PrivateField>
           <button
             className={securityButton}
             type="button"

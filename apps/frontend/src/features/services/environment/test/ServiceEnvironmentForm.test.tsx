@@ -1,6 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { usePrivacyMode } from "@/shared/privacy/model/privacyMode.store";
 import { renderWithUnsavedChanges } from "@/shared/lib/test/renderWithUnsavedChanges";
 import { ServiceEnvironmentForm } from "../ServiceEnvironmentForm";
 const mocks = vi.hoisted(() => ({ t: (key: string) => key }));
@@ -9,6 +16,7 @@ const api = { load: vi.fn(), save: vi.fn() };
 afterEach(cleanup);
 beforeEach(() => {
   vi.clearAllMocks();
+  usePrivacyMode.setState({ enabled: false, hideEmails: false });
   api.load.mockResolvedValue({
     variables: [{ name: "TOKEN", secret: true, required: true }],
     configured: ["TOKEN"],
@@ -19,6 +27,50 @@ beforeEach(() => {
   api.save.mockResolvedValue({ configured: ["TOKEN"] });
 });
 describe("Shared owner environment form", () => {
+  it("masks revealed secrets and ordinary env values without discarding or saving edits", async () => {
+    api.load.mockResolvedValue({
+      variables: [
+        { name: "TOKEN", secret: true, required: true },
+        { name: "MODE", secret: false, required: false },
+      ],
+      configured: ["TOKEN"],
+      required: ["TOKEN"],
+      missing: [],
+      editable: true,
+      fileStatus: "loaded",
+      fileValues: { TOKEN: "fixture-file-token", MODE: "development" },
+    });
+    renderWithUnsavedChanges(
+      <ServiceEnvironmentForm serviceId="service-1" api={api} />,
+    );
+    const token = await screen.findByLabelText<HTMLInputElement>(/TOKEN/);
+    const mode = screen.getByLabelText<HTMLInputElement>(/MODE/);
+    fireEvent.click(
+      screen.getByRole("button", { name: "services.envFile.show" }),
+    );
+    expect(token.type).toBe("text");
+    fireEvent.change(token, { target: { value: "fixture-draft-token" } });
+    act(() => usePrivacyMode.getState().setEnabled(true));
+    expect(token.type).toBe("password");
+    expect(mode.type).toBe("password");
+    expect(token.value).toBe("fixture-draft-token");
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", {
+        name: "services.envFile.show",
+      }).disabled,
+    ).toBe(true);
+    expect(api.save).not.toHaveBeenCalled();
+    expect(api.load).toHaveBeenCalledTimes(1);
+    act(() => usePrivacyMode.getState().setEnabled(false));
+    expect(mode.type).toBe("text");
+    expect(token.value).toBe("fixture-draft-token");
+    fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+    await waitFor(() =>
+      expect(api.save).toHaveBeenCalledWith("service-1", {
+        TOKEN: "fixture-draft-token",
+      }),
+    );
+  });
   it("hides existing secrets and blocks installation while edits are unsaved or saving", async () => {
     const blocked = vi.fn();
     const saved = vi.fn();

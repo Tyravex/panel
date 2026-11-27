@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { InfoTip } from "@/shared/ui/InfoTip";
 import { useTranslation } from "react-i18next";
 import type { NodeDomainEndpointInput } from "@shared/types";
+import { PrivateField } from "@/shared/privacy/ui/PrivateValue";
 
 export function NodeDomainEndpointForm({
   node,
@@ -41,15 +42,17 @@ export function NodeDomainEndpointForm({
                 {t(`network.${key}Help`)}
               </InfoTip>
             </div>
-            <input
-              id={`${fieldId}-${key}`}
-              required={key === "hostname"}
-              className="mt-2 block w-full rounded-xl border border-border-subtle bg-background p-3 font-mono text-sm"
-              value={value[key] ?? ""}
-              onChange={(event) =>
-                setValue({ ...value, [key]: event.target.value || null })
-              }
-            />
+            <PrivateField>
+              <input
+                id={`${fieldId}-${key}`}
+                required={key === "hostname"}
+                className="mt-2 block w-full rounded-xl border border-border-subtle bg-background p-3 font-mono text-sm"
+                value={value[key] ?? ""}
+                onChange={(event) =>
+                  setValue({ ...value, [key]: event.target.value || null })
+                }
+              />
+            </PrivateField>
           </div>
         ))}
         <p className="text-xs text-text-secondary">

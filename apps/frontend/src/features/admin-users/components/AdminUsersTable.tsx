@@ -1,7 +1,8 @@
-import { useTranslation } from 'react-i18next';
-import type { Dispatch, FormEvent, SetStateAction } from 'react';
-import type { AdminUser, UsersResponse } from '@shared/types';
-import { Avatar } from '@/shared/ui/Avatar';
+import { useTranslation } from "react-i18next";
+import type { Dispatch, FormEvent, SetStateAction } from "react";
+import type { AdminUser, UsersResponse } from "@shared/types";
+import { Avatar } from "@/shared/ui/Avatar";
+import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 
 type Props = {
   search: string;
@@ -57,7 +58,7 @@ export const AdminUsersTable = ({
           className="flex min-w-0 flex-1 gap-2"
         >
           <label className="sr-only" htmlFor="admin-users-search">
-            {t('adminUsers.search')}
+            {t("adminUsers.search")}
           </label>
 
           <input
@@ -65,7 +66,7 @@ export const AdminUsersTable = ({
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder={t('adminUsers.searchPlaceholder')}
+            placeholder={t("adminUsers.searchPlaceholder")}
             className="min-w-0 flex-1 rounded-xl border border-border-subtle bg-white/[0.03] px-4 py-2.5 text-sm outline-none transition focus:border-primary"
           />
 
@@ -74,13 +75,13 @@ export const AdminUsersTable = ({
             disabled={loading}
             className="rounded-xl border border-border-subtle px-4 py-2.5 text-sm font-medium transition hover:bg-white/5 disabled:opacity-40"
           >
-            {t('adminUsers.search')}
+            {t("adminUsers.search")}
           </button>
         </form>
 
         <div className="sm:w-52">
           <label className="sr-only" htmlFor="admin-users-status">
-            {t('adminUsers.statusFilter')}
+            {t("adminUsers.statusFilter")}
           </label>
 
           <select
@@ -89,9 +90,9 @@ export const AdminUsersTable = ({
             onChange={(event) => onStatusFilter(event.target.value)}
             className="w-full rounded-xl border border-border-subtle bg-surface px-4 py-2.5 text-sm"
           >
-            <option value="all">{t('adminUsers.allStatuses')}</option>
-            <option value="active">{t('adminUsers.active')}</option>
-            <option value="disabled">{t('adminUsers.disabled')}</option>
+            <option value="all">{t("adminUsers.allStatuses")}</option>
+            <option value="active">{t("adminUsers.active")}</option>
+            <option value="disabled">{t("adminUsers.disabled")}</option>
           </select>
         </div>
       </div>
@@ -102,19 +103,19 @@ export const AdminUsersTable = ({
             <thead className="border-b border-border-subtle bg-white/[0.03] text-xs uppercase tracking-wider text-text-secondary">
               <tr>
                 <th scope="col" className="px-5 py-4">
-                  {t('adminUsers.user')}
+                  {t("adminUsers.user")}
                 </th>
                 <th scope="col" className="px-4 py-4">
-                  {t('adminUsers.status')}
+                  {t("adminUsers.status")}
                 </th>
                 <th scope="col" className="px-4 py-4">
-                  {t('adminUsers.roles')}
+                  {t("adminUsers.roles")}
                 </th>
                 <th scope="col" className="px-4 py-4 text-center">
-                  {t('adminUsers.services')}
+                  {t("adminUsers.services")}
                 </th>
                 <th scope="col" className="px-5 py-4 text-right">
-                  {t('adminUsers.actions')}
+                  {t("adminUsers.actions")}
                 </th>
               </tr>
             </thead>
@@ -122,9 +123,7 @@ export const AdminUsersTable = ({
             <tbody className="divide-y divide-border-subtle">
               {data?.items.map((user) => {
                 const isCurrentUser = user.id === currentUserId;
-                const roleNames = user.roles.map(
-                  (entry) => entry.role.name,
-                );
+                const roleNames = user.roles.map((entry) => entry.role.name);
 
                 return (
                   <tr
@@ -148,7 +147,7 @@ export const AdminUsersTable = ({
                             {user.username}
                           </button>
                           <span className="block max-w-[260px] truncate text-xs text-text-secondary">
-                            {user.email}
+                            <PrivateValue kind="email" value={user.email} />
                           </span>
                         </div>
                       </div>
@@ -158,14 +157,14 @@ export const AdminUsersTable = ({
                       <span
                         className={
                           user.isActive
-                            ? 'inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-300'
-                            : 'inline-flex rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-xs font-medium text-red-300'
+                            ? "inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-300"
+                            : "inline-flex rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-xs font-medium text-red-300"
                         }
                       >
                         {t(
                           user.isActive
-                            ? 'adminUsers.active'
-                            : 'adminUsers.disabled',
+                            ? "adminUsers.active"
+                            : "adminUsers.disabled",
                         )}
                       </span>
                     </td>
@@ -182,9 +181,7 @@ export const AdminUsersTable = ({
                             </span>
                           ))
                         ) : (
-                          <span className="text-xs text-text-secondary">
-                            —
-                          </span>
+                          <span className="text-xs text-text-secondary">—</span>
                         )}
                       </div>
                     </td>
@@ -201,7 +198,7 @@ export const AdminUsersTable = ({
                             onClick={() => onSelectRoles(user)}
                             className="rounded-lg border border-border-subtle px-3 py-2 text-xs font-medium transition hover:bg-white/5"
                           >
-                            {t('adminUsers.roles')}
+                            {t("adminUsers.roles")}
                           </button>
                         )}
 
@@ -211,7 +208,7 @@ export const AdminUsersTable = ({
                             onClick={() => onEdit(user)}
                             className="rounded-lg border border-border-subtle px-3 py-2 text-xs font-medium transition hover:bg-white/5"
                           >
-                            {t('adminUsers.edit')}
+                            {t("adminUsers.edit")}
                           </button>
                         )}
 
@@ -222,14 +219,14 @@ export const AdminUsersTable = ({
                             onClick={() => onChangeStatus(user)}
                             className={
                               user.isActive
-                                ? 'rounded-lg border border-red-500/30 px-3 py-2 text-xs font-medium text-red-300 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-40'
-                                : 'rounded-lg border border-emerald-500/30 px-3 py-2 text-xs font-medium text-emerald-300 transition hover:bg-emerald-500/10 disabled:cursor-not-allowed disabled:opacity-40'
+                                ? "rounded-lg border border-red-500/30 px-3 py-2 text-xs font-medium text-red-300 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-40"
+                                : "rounded-lg border border-emerald-500/30 px-3 py-2 text-xs font-medium text-emerald-300 transition hover:bg-emerald-500/10 disabled:cursor-not-allowed disabled:opacity-40"
                             }
                           >
                             {t(
                               user.isActive
-                                ? 'adminUsers.disable'
-                                : 'adminUsers.enable',
+                                ? "adminUsers.disable"
+                                : "adminUsers.enable",
                             )}
                           </button>
                         )}
@@ -243,27 +240,33 @@ export const AdminUsersTable = ({
         </div>
 
         {loading && (
-          <p role="status" className="px-5 py-8 text-center text-sm text-text-secondary">
-            {t('adminUsers.loading')}
+          <p
+            role="status"
+            className="px-5 py-8 text-center text-sm text-text-secondary"
+          >
+            {t("adminUsers.loading")}
           </p>
         )}
 
         {!loading && error && (
-          <p role="alert" className="px-5 py-8 text-center text-sm text-red-400">
+          <p
+            role="alert"
+            className="px-5 py-8 text-center text-sm text-red-400"
+          >
             {error}
           </p>
         )}
 
         {!loading && !error && data?.items.length === 0 && (
           <p className="px-5 py-10 text-center text-sm text-text-secondary">
-            {t('adminUsers.empty')}
+            {t("adminUsers.empty")}
           </p>
         )}
 
         {data && data.pages > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle px-5 py-4">
             <p className="text-xs text-text-secondary">
-              {t('adminUsers.count', { count: data.total })}
+              {t("adminUsers.count", { count: data.total })}
             </p>
 
             <div className="flex items-center gap-3">
@@ -273,7 +276,7 @@ export const AdminUsersTable = ({
                 onClick={() => setPage((value) => Math.max(1, value - 1))}
                 className="rounded-lg border border-border-subtle px-3 py-2 text-xs transition hover:bg-white/5 disabled:opacity-40"
               >
-                {t('adminUsers.previous')}
+                {t("adminUsers.previous")}
               </button>
 
               <span className="text-xs tabular-nums text-text-secondary">
@@ -286,7 +289,7 @@ export const AdminUsersTable = ({
                 onClick={() => setPage((value) => value + 1)}
                 className="rounded-lg border border-border-subtle px-3 py-2 text-xs transition hover:bg-white/5 disabled:opacity-40"
               >
-                {t('adminUsers.next')}
+                {t("adminUsers.next")}
               </button>
             </div>
           </div>

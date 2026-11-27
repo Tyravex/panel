@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { ServiceDomainEntitlementsView } from "@shared/types";
 import { api } from "@/shared/api/client";
 import { domainError } from "../lib/domainError";
+import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 
 export function DomainEntitlementsForm({ serviceId }: { serviceId: string }) {
   const { t } = useTranslation();
@@ -103,7 +104,7 @@ export function DomainEntitlementsForm({ serviceId }: { serviceId: string }) {
                       zone.id,
                     )}
                   />
-                  {zone.hostname}
+                  <PrivateValue value={zone.hostname} />
                 </label>
               ))}
             </fieldset>

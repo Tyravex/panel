@@ -5,10 +5,20 @@ import { ChevronDown, LogOut, Settings } from "lucide-react";
 import { useAuthStore } from "@/app/store/auth.store";
 import { useLogout } from "@/features/auth/model/useLogout";
 import { profileTabs } from "@/features/profile/config/profileTabs";
-import { Avatar } from '@/shared/ui/Avatar';
+import { Avatar } from "@/shared/ui/Avatar";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 
 export const ProfileDropdown = () => {
+  const location = useLocation();
+  return (
+    <ProfileMenu
+      key={`${location.pathname}${location.search}${location.hash}`}
+    />
+  );
+};
+
+const ProfileMenu = () => {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -16,11 +26,6 @@ export const ProfileDropdown = () => {
   const { logout } = useLogout();
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const location = useLocation();
-  useEffect(
-    () => setIsOpen(false),
-    [location.pathname, location.search, location.hash],
-  );
   useEffect(() => {
     if (!isOpen) return;
     const click = (event: PointerEvent) => {
@@ -92,7 +97,12 @@ export const ProfileDropdown = () => {
         className="flex min-h-10 items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-primary/10"
       >
         <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-accent text-xs font-bold text-background">
-          <Avatar src={user?.avatar} name={user?.username ?? 'U'} variant="solid" className="size-full rounded-full" />
+          <Avatar
+            src={user?.avatar}
+            name={user?.username ?? "U"}
+            variant="solid"
+            className="size-full rounded-full"
+          />
         </span>
         <span className="hidden min-w-0 max-w-36 flex-col items-start sm:flex">
           <span className="w-full truncate text-sm font-semibold text-text-primary">
@@ -118,7 +128,7 @@ export const ProfileDropdown = () => {
           <div className="mb-2 rounded-xl border border-border-subtle bg-surface p-4">
             <p className="truncate font-semibold">{user?.username}</p>
             <p className="mt-1 truncate text-xs text-text-secondary">
-              {user?.email}
+              <PrivateValue kind="email" value={user?.email} />
             </p>
             <span className="mt-3 inline-block rounded-lg bg-primary/10 px-2 py-1 text-xs text-primary">
               {roleLabel}

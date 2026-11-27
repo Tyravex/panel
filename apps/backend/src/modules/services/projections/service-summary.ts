@@ -1,9 +1,26 @@
 import type { Prisma } from '@prisma/client';
 import type { ServiceSummary } from '@shared/types';
+import { serviceConnectionAddress } from './service-connection-address';
 
 export const serviceSummarySelect = {
   id: true,
   name: true,
+  description: true,
+  nodeId: true,
+  node: {
+    select: {
+      connectionHost: true,
+      domainEndpoint: { select: { hostname: true } },
+    },
+  },
+  portAllocation: { select: { nodeId: true, hostPort: true } },
+  minecraftConfiguration: { select: { serviceId: true } },
+  domains: {
+    where: { isPrimary: true, status: 'ACTIVE' },
+    orderBy: { createdAt: 'asc' },
+    take: 1,
+    select: { hostname: true },
+  },
   userId: true,
   categoryId: true,
   installStatus: true,
@@ -33,6 +50,8 @@ export function toServiceSummary(row: SelectedService): ServiceSummary {
   return {
     id: row.id,
     name: row.name,
+    description: row.description ?? null,
+    connectionAddress: serviceConnectionAddress(row),
     userId: row.userId,
     categoryId: row.categoryId,
     installStatus: row.installStatus,

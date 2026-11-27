@@ -2,6 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Editor, { type OnMount } from "@monaco-editor/react";
 import { useTranslation } from "react-i18next";
 import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { usePrivateValue } from "@/shared/privacy/model/privacyMode.store";
+import { isSensitiveFile } from "@/shared/privacy/lib/sensitiveFile";
+import { PrivateFileNotice } from "@/shared/privacy/ui/PrivateFileNotice";
 import {
   AlertCircle,
   ArrowLeft,
@@ -97,7 +100,26 @@ const getLanguageLabel = (language: string): string => {
   return labels[language] ?? language;
 };
 
-export const ServerFileEditor = ({
+export function ServerFileEditor(props: Props) {
+  const [source, setSource] = useState({
+    filePath: props.filePath,
+    initialContent: props.initialContent,
+    revision: 0,
+  });
+  if (
+    source.filePath !== props.filePath ||
+    source.initialContent !== props.initialContent
+  ) {
+    setSource({
+      filePath: props.filePath,
+      initialContent: props.initialContent,
+      revision: source.revision + 1,
+    });
+  }
+  return <FileEditorSession key={source.revision} {...props} />;
+}
+
+const FileEditorSession = ({
   fileName,
   filePath,
   initialContent,
@@ -107,6 +129,9 @@ export const ServerFileEditor = ({
   writable = isDemoMode,
 }: Props) => {
   const { t } = useTranslation();
+  const privateSecrets = usePrivateValue("secret");
+  const hideFile =
+    privateSecrets && (isSensitiveFile(filePath) || isSensitiveFile(fileName));
   const [content, setContent] = useState(initialContent);
   const [savedContent, setSavedContent] = useState(initialContent);
   const [saving, setSaving] = useState(false);
@@ -135,14 +160,6 @@ export const ServerFileEditor = ({
     () => new TextEncoder().encode(content).length,
     [content],
   );
-
-  useEffect(() => {
-    setContent(initialContent);
-    setSavedContent(initialContent);
-    setShowSaved(false);
-    setShowDiscardDialog(false);
-    setCursorPosition({ line: 1, column: 1 });
-  }, [filePath, initialContent]);
 
   useEffect(() => {
     if (!showDiscardDialog) return;
@@ -344,56 +361,60 @@ export const ServerFileEditor = ({
       </div>
 
       <div className="h-[520px] bg-[#080d16] sm:h-[620px]">
-        <Editor
-          height="100%"
-          path={`${isDemoMode ? "tyravex-demo" : "tyravex-service"}://${filePath}`}
-          language={language}
-          value={content}
-          theme="vs-dark"
-          loading={
-            <div className="flex h-full items-center justify-center bg-[#080d16] text-sm text-text-secondary">
-              {t("servers.files.editorUi.loading")}
-            </div>
-          }
-          onMount={handleEditorMount}
-          onChange={(value) => {
-            setContent(value ?? "");
-            setShowSaved(false);
-          }}
-          options={{
-            readOnly: !writable,
-            automaticLayout: true,
-            fontFamily: "Consolas, 'Cascadia Code', 'Fira Code', monospace",
-            fontSize: 13,
-            lineHeight: 24,
-            lineNumbers: "on",
-            minimap: {
-              enabled: true,
-              maxColumn: 80,
-            },
-            wordWrap: "off",
-            scrollBeyondLastLine: false,
-            renderWhitespace: "selection",
-            smoothScrolling: true,
-            cursorBlinking: "smooth",
-            cursorSmoothCaretAnimation: "on",
-            bracketPairColorization: {
-              enabled: true,
-            },
-            guides: {
-              bracketPairs: true,
-              indentation: true,
-            },
-            autoIndent: "advanced",
-            formatOnPaste: true,
-            tabSize: 2,
-            insertSpaces: true,
-            padding: {
-              top: 16,
-              bottom: 16,
-            },
-          }}
-        />
+        {hideFile ? (
+          <PrivateFileNotice hasDraft={isDirty} />
+        ) : (
+          <Editor
+            height="100%"
+            path={`${isDemoMode ? "tyravex-demo" : "tyravex-service"}://${filePath}`}
+            language={language}
+            value={content}
+            theme="vs-dark"
+            loading={
+              <div className="flex h-full items-center justify-center bg-[#080d16] text-sm text-text-secondary">
+                {t("servers.files.editorUi.loading")}
+              </div>
+            }
+            onMount={handleEditorMount}
+            onChange={(value) => {
+              setContent(value ?? "");
+              setShowSaved(false);
+            }}
+            options={{
+              readOnly: !writable,
+              automaticLayout: true,
+              fontFamily: "Consolas, 'Cascadia Code', 'Fira Code', monospace",
+              fontSize: 13,
+              lineHeight: 24,
+              lineNumbers: "on",
+              minimap: {
+                enabled: true,
+                maxColumn: 80,
+              },
+              wordWrap: "off",
+              scrollBeyondLastLine: false,
+              renderWhitespace: "selection",
+              smoothScrolling: true,
+              cursorBlinking: "smooth",
+              cursorSmoothCaretAnimation: "on",
+              bracketPairColorization: {
+                enabled: true,
+              },
+              guides: {
+                bracketPairs: true,
+                indentation: true,
+              },
+              autoIndent: "advanced",
+              formatOnPaste: true,
+              tabSize: 2,
+              insertSpaces: true,
+              padding: {
+                top: 16,
+                bottom: 16,
+              },
+            }}
+          />
+        )}
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle px-4 py-3 text-xs text-text-secondary">

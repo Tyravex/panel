@@ -1,5 +1,6 @@
 import type { DomainRecord } from "@shared/types";
 import { useTranslation } from "react-i18next";
+import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 
 export function DomainRecords({ records }: { records: DomainRecord[] }) {
   const { t } = useTranslation();
@@ -23,9 +24,11 @@ export function DomainRecords({ records }: { records: DomainRecord[] }) {
               key={`${record.type}:${record.name}`}
             >
               <td className="p-3">{record.type}</td>
-              <td className="p-3 font-mono break-all">{record.name}</td>
+              <td className="p-3 font-mono break-all">
+                <PrivateValue value={record.name} />
+              </td>
               <td className="p-3 font-mono break-all select-all">
-                {record.content}
+                <PrivateValue value={record.content} />
               </td>
             </tr>
           ))}

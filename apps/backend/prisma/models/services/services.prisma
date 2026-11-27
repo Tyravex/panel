@@ -28,6 +28,7 @@ enum ServiceInstallStatus {
 model Service {
   id   String @id @default(cuid())
   name String
+  description String? @db.Text
 
   // Ownership may be unset until the service is assigned.
   userId Int?
