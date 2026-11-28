@@ -18,6 +18,7 @@ model DomainZone {
   enabled        Boolean         @default(false)
   userSelectable Boolean         @default(true)
   automatic      Boolean         @default(false)
+  allowedEggKeys String[]        @default([])
   domains        ServiceDomain[]
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt

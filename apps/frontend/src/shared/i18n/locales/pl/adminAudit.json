@@ -100,7 +100,13 @@
       "PANEL_BACKUP_VERIFIED": "Sprawdzono integralność kopii",
       "PANEL_BACKUP_DOWNLOADED": "Pobrano kopię panelu",
       "AUTH_LOGIN_FAILED": "Nieudana próba logowania",
-      "AUTH_LOGIN_BLOCKED": "Zablokowano próby logowania"
+      "AUTH_LOGIN_BLOCKED": "Zablokowano próby logowania",
+      "NODE_ADDRESS_ADDED": "Dodano adres węzła",
+      "NODE_ADDRESS_UPDATED": "Zmieniono adres węzła",
+      "NODE_ADDRESS_REMOVED": "Usunięto adres węzła",
+      "NODE_PORT_ENABLED": "Włączono port",
+      "NODE_PORT_DISABLED": "Wyłączono port",
+      "NODE_PORT_REMOVED": "Usunięto port z puli"
     },
     "activityHistory": "Historia aktywności",
     "actorId": "ID administratora",

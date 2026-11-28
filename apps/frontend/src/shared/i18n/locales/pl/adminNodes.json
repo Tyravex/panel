@@ -121,6 +121,33 @@
       "other": "Offline / inne",
       "nodes": "węzłów",
       "countryUnknown": "Nieznany kraj"
+    },
+    "services": {
+      "noPermission": "Brak uprawnienia do przeglądania usług przypisanych do węzła.",
+      "help": "Usługi przypisane do tego węzła. Stan instalacji nie oznacza, że aplikacja jest uruchomiona.",
+      "search": "Szukaj według nazwy lub ID",
+      "installStatus": "Stan instalacji",
+      "name": "Usługa",
+      "egg": "Egg",
+      "connection": "Adres i porty",
+      "empty": "Brak usług pasujących do filtrów.",
+      "loadError": "Nie udało się pobrać usług węzła. Spróbuj ponownie.",
+      "status": {
+        "DRAFT": "Szkic",
+        "PENDING_INSTALL": "Oczekuje na instalację",
+        "INSTALLING": "Instalowanie",
+        "INSTALLED": "Zainstalowano",
+        "FAILED": "Instalacja nieudana"
+      }
+    },
+    "agent": {
+      "connected": "Agent połączony",
+      "disconnected": "Agent rozłączony",
+      "loadError": "Nie udało się sprawdzić połączenia agenta. Spróbuj ponownie.",
+      "connectionHelp": "Połączenie dotyczy agenta węzła, a nie stanu uruchomienia usług.",
+      "capabilities": "Obsługiwane funkcje — szczegóły techniczne",
+      "noCapabilities": "Brak zgłoszonych funkcji. Połącz agenta, aby pobrać aktualne informacje.",
+      "services": "Pokaż przypisane usługi"
     }
   }
 }

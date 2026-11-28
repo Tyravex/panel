@@ -43,14 +43,21 @@ export function cardMetrics(
     value[key] >= 0
       ? value[key]
       : null;
+  const sampleAt =
+    typeof value.sampledAt === 'string' ? Date.parse(value.sampledAt) : NaN;
+  const unknownSample =
+    value.metricsFresh === false ||
+    (Number.isFinite(sampleAt) && Date.now() - sampleAt >= 15000);
   return {
     serviceId,
     availability: 'available',
     running: value.running,
-    memoryBytes: number('memoryBytes'),
-    cpuPercent: number('cpuPercent'),
+    memoryBytes: unknownSample ? null : number('memoryBytes'),
+    cpuPercent: unknownSample ? null : number('cpuPercent'),
     diskBytes: number('diskBytes'),
-    measuredAt: new Date().toISOString(),
+    measuredAt: Number.isFinite(sampleAt)
+      ? new Date(sampleAt).toISOString()
+      : new Date().toISOString(),
   };
 }
 @Injectable()

@@ -6,7 +6,8 @@ import { ConfigurationRepository } from '@/modules/system-settings/configuration
 import { installationEmailMissing } from './installation-email-policy';
 import { PrismaService } from '@/prisma/prisma.service';
 import { ServiceEnvironmentService } from './service-environment.service';
-import type { EggManifest } from '@shared/types';
+import { resolveEggNetwork, type EggManifest } from '@shared/types';
+import { networkBlockers } from '@/modules/node-network/service-network.policy';
 import { AgentWebSocketLifecycle } from '@/modules/nodes/transport/websocket/agent-websocket.lifecycle';
 import { ServiceProjectFilesService } from '../files/service-project-files.service';
 import {
@@ -32,6 +33,9 @@ export class ServiceCompatibilityService {
       include: {
         egg: { include: { repository: true } },
         eggConfiguration: true,
+        node: { include: { domainEndpoint: true } },
+        portAllocation: { include: { address: true } },
+        portReservations: true,
       },
     });
     if (!service) throw new NotFoundException('Service not found');
@@ -76,6 +80,37 @@ export class ServiceCompatibilityService {
       : ['service.install.v1', 'service.disk-quota.v1'];
     const minecraft = catalog?.install.mode === 'minecraft';
     const steam = catalog?.install.mode === 'steamcmd';
+    const requirements = resolveEggNetwork(
+      service.egg?.manifest as unknown as EggManifest | undefined,
+    );
+    blockers.push(
+      ...networkBlockers(
+        requirements,
+        service.portAllocation?.address?.alias ??
+          service.portAllocation?.address?.host ??
+          service.node?.connectionHost ??
+          service.node?.domainEndpoint?.hostname,
+        service.portAllocation ?? null,
+        service.portReservations ?? [],
+        service.nodeId,
+      ),
+    );
+    if (
+      service.portAllocation?.bindIp &&
+      service.portAllocation.bindIp !== '0.0.0.0'
+    ) {
+      requiredCapabilities.push('service.network.addresses.v1');
+      if (
+        nodeConnected &&
+        !capabilities.includes('service.network.addresses.v1')
+      )
+        blockers.push('AGENT_NETWORK_UNAVAILABLE');
+    }
+    if (!minecraft && !steam && service.portAllocation) {
+      requiredCapabilities.push('service.network.v1');
+      if (nodeConnected && !capabilities.includes('service.network.v1'))
+        blockers.push('AGENT_NETWORK_UNAVAILABLE');
+    }
     if (steam) {
       requiredCapabilities.push('service.steamcmd.valheim.v1');
       if (
@@ -180,7 +215,7 @@ export class ServiceCompatibilityService {
       service.userId
     ) {
       try {
-        const runtime = await this.workspace.status(service.userId, serviceId);
+        const runtime = await this.workspace.preflight(service.userId, serviceId);
         if (Array.isArray(runtime.startBlockers))
           startBlockers.push(
             ...runtime.startBlockers.filter(

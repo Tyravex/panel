@@ -204,4 +204,9 @@ describe('Batched service card telemetry', () => {
       memoryBytes: null,
     });
   });
+  it('retains the sampler timestamp and removes expired CPU and memory readings', () => {
+    const sampledAt = new Date(Date.now() - 20000).toISOString();
+    expect(cardMetrics('service', { running: true, cpuPercent: 10, memoryBytes: 100, diskBytes: 200, sampledAt, metricsFresh: true })).toMatchObject({ cpuPercent: null, memoryBytes: null, diskBytes: 200, measuredAt: sampledAt });
+    expect(cardMetrics('service', { running: true, cpuPercent: 0, memoryBytes: 0, metricsFresh: false })).toMatchObject({ cpuPercent: null, memoryBytes: null });
+  });
 });

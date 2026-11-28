@@ -7,9 +7,9 @@ import {
 import { BadRequestException } from '@nestjs/common';
 import type {
   EggManifest,
-  ServiceInstallPayloadV2,
   ServiceMinecraftProject,
   ServiceSteamProject,
+  ServicePortBinding,
 } from '@shared/types';
 import { validateValheimEnvironment } from '@/modules/services/steam/valheim-configuration';
 import {
@@ -43,6 +43,7 @@ export function createServiceInstallSnapshotV2(
   egg: { id: string; key: string; version: string },
   manifest: EggManifest,
   minecraft?: ServiceMinecraftProject | ServiceSteamProject,
+  network?: ServicePortBinding[],
 ) {
   const isMinecraft = manifest.catalog?.install.mode === 'minecraft';
   const isSteam = manifest.catalog?.install.mode === 'steamcmd';
@@ -115,6 +116,7 @@ export function createServiceInstallSnapshotV2(
               subdirectory: configuration.projectSubdirectory ?? '.',
             },
     diskPolicy: 'MONITORED_STOP',
+    ...(!isMinecraft && !isSteam && network?.length ? { network } : {}),
     variables: [
       ...resolveEggVariables(manifest, selection.profileId),
       ...Object.keys(values)
@@ -133,10 +135,8 @@ export function createServiceInstallSnapshotV2(
   };
   if (!isServiceInstallPayloadV2(payload))
     throw new BadRequestException('Invalid installation configuration');
-  const {
-    jobId: _job,
-    serviceId: _service,
-    ...snapshot
-  } = payload as ServiceInstallPayloadV2;
+  const snapshot = { ...payload };
+  Reflect.deleteProperty(snapshot, 'jobId');
+  Reflect.deleteProperty(snapshot, 'serviceId');
   return snapshot;
 }

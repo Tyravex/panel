@@ -1,5 +1,7 @@
 import type { MinecraftVersion } from "./minecraft.types";
 export interface MinecraftServiceConfiguration {
+  addressId?: string | null;
+  addresses?: import("../../network").ServiceAddressOption[];
   serviceId: string;
   editable: boolean;
   expectedUpdatedAt: string;
@@ -13,6 +15,7 @@ export interface MinecraftServiceConfiguration {
   } | null;
 }
 export interface SaveMinecraftConfiguration {
+  addressId?: string;
   expectedUpdatedAt: string;
   version: string;
   hostPort: number;

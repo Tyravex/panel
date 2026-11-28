@@ -4,6 +4,7 @@ import type {
   NodeCredentials,
   NodeRecord,
   UpdateNodeRequest,
+  NodeServicesPage,
 } from "@shared/types";
 export type {
   NodeCredentials,
@@ -13,6 +14,18 @@ export type {
 } from "@shared/types";
 
 export const nodesApi = {
+  async services(
+    id: string,
+    params: { page: number; search?: string; status?: string },
+    signal?: AbortSignal,
+  ): Promise<NodeServicesPage> {
+    return (
+      await api.get<NodeServicesPage>(
+        `/nodes/${encodeURIComponent(id)}/services`,
+        { signal, params },
+      )
+    ).data;
+  },
   async capabilities(
     id: string,
     signal?: AbortSignal,

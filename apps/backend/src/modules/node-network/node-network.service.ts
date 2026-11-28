@@ -3,11 +3,32 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
-import type { NodeNetworkView, ServiceNetworkView } from '@shared/types';
+import {
+  resolveEggNetwork,
+  type EggManifest,
+  type NodeNetworkView,
+  type ServiceNetworkView,
+} from '@shared/types';
+import { ServiceWorkspaceBroker } from '@/modules/services/workspace/service-workspace.broker';
+import { AgentWebSocketLifecycle } from '@/modules/nodes/transport/websocket/agent-websocket.lifecycle';
+import { networkBindings, networkBlockers } from './service-network.policy';
+import { inspectPublication } from './port-publication';
+import { adoptLegacyAddress } from './addresses/adopt-legacy-address';
+import { lockAddressDomains } from './addresses/address-domain-lock';
 import { object } from '../domains/policy/domain-validation';
+import {
+  selectNodeAddress,
+  bindingConflictWhere,
+  WILDCARD_BIND,
+} from './addresses/address-policy';
+import {
+  addressCounts,
+  toNodeAddress,
+} from './addresses/node-addresses.service';
 import {
   addressScope,
   connectionAddress,
@@ -16,11 +37,16 @@ import {
   poolInput,
   port,
   protocol,
+  networkAddressId,
 } from './network-validation';
 
 @Injectable()
 export class NodeNetworkService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly workspace?: ServiceWorkspaceBroker,
+    @Optional() private readonly agent?: AgentWebSocketLifecycle,
+  ) {}
   async get(
     nodeId: string,
     includeServices: boolean,
@@ -30,36 +56,50 @@ export class NodeNetworkService {
       select: { id: true, name: true, connectionHost: true },
     });
     if (!node) throw new NotFoundException('NETWORK_NODE_NOT_FOUND');
-    const [pools, primary, reservations, services] = await Promise.all([
-      this.prisma.nodePortPool.findMany({
-        where: { nodeId },
-        orderBy: [{ protocol: 'asc' }, { startPort: 'asc' }],
-      }),
-      this.prisma.servicePortAllocation.findMany({
-        where: { nodeId },
-        include: { service: { select: { name: true, installStatus: true } } },
-      }),
-      this.prisma.nodePortReservation.findMany({
-        where: { nodeId },
-        include: { service: { select: { name: true } } },
-        orderBy: { hostPort: 'asc' },
-      }),
-      includeServices
-        ? this.prisma.service.findMany({
-            where: { nodeId },
-            select: { id: true, name: true, installStatus: true },
-            orderBy: { name: 'asc' },
-          })
-        : [],
-    ]);
+    const [pools, primary, reservations, services, addresses] =
+      await Promise.all([
+        this.prisma.nodePortPool.findMany({
+          where: { nodeId },
+          include: { exclusions: { select: { hostPort: true, state: true } } },
+          orderBy: [{ protocol: 'asc' }, { startPort: 'asc' }],
+        }),
+        this.prisma.servicePortAllocation.findMany({
+          where: { nodeId },
+          include: {
+            service: {
+              select: { name: true, egg: { select: { name: true } } },
+            },
+          },
+        }),
+        this.prisma.nodePortReservation.findMany({
+          where: { nodeId },
+          include: { service: { select: { name: true } } },
+          orderBy: { hostPort: 'asc' },
+        }),
+        includeServices
+          ? this.prisma.service.findMany({
+              where: { nodeId },
+              select: { id: true, name: true, installStatus: true },
+              orderBy: { name: 'asc' },
+            })
+          : [],
+        this.prisma.nodeAddress.findMany({
+          where: { nodeId },
+          orderBy: [{ isDefault: 'desc' }, { name: 'asc' }],
+          include: { _count: { select: addressCounts } },
+        }),
+      ]);
     return {
       nodeId,
       nodeName: node.name,
       connectionHost: node.connectionHost,
       pools: pools as NodeNetworkView['pools'],
       services,
+      addresses: addresses.map(toNodeAddress),
       allocations: [
         ...primary.map((row) => ({
+          addressId: row.addressId,
+          bindIp: row.bindIp,
           id: includeServices
             ? `primary:${row.serviceId}`
             : `primary:${row.hostPort}`,
@@ -68,29 +108,21 @@ export class NodeNetworkService {
           serviceId: includeServices ? row.serviceId : null,
           serviceName: includeServices ? row.service.name : null,
           label: includeServices
-            ? row.protocol === 'udp'
-              ? 'Valheim'
-              : 'Minecraft'
+            ? (row.service.egg?.name ?? row.service.name)
             : '',
-          published: row.service.installStatus === 'INSTALLED',
+          published: false,
           primary: true,
         })),
         ...reservations.map((row) => ({
+          addressId: row.addressId,
+          bindIp: row.bindIp,
           id: row.id,
           port: row.hostPort,
           protocol: row.protocol as 'tcp' | 'udp',
           serviceId: includeServices ? row.serviceId : null,
           serviceName: includeServices ? row.service.name : null,
           label: includeServices ? row.label : '',
-          published:
-            row.label === 'valheim-query' &&
-            primary.some(
-              (item) =>
-                item.serviceId === row.serviceId &&
-                item.protocol === 'udp' &&
-                item.hostPort + 1 === row.hostPort &&
-                item.service.installStatus === 'INSTALLED',
-            ),
+          published: false,
           primary: false,
         })),
       ],
@@ -100,11 +132,46 @@ export class NodeNetworkService {
     const body = object(input, ['connectionHost']);
     const host = connectionHost(body.connectionHost);
     return this.prisma.$transaction(async (tx) => {
+      await this.lockNode(tx, nodeId);
       const node = await tx.node.findUnique({
         where: { id: nodeId },
         select: { id: true },
       });
       if (!node) throw new NotFoundException('NETWORK_NODE_NOT_FOUND');
+      const address = await tx.nodeAddress.findFirst({
+        where: { nodeId, isDefault: true },
+      });
+      if (address && !host)
+        throw new ConflictException('NETWORK_ADDRESS_REQUIRED');
+      if (address && address.host !== host) {
+        const targets = await tx.servicePortAllocation.findMany({
+          where: { addressId: address.id },
+          select: { serviceId: true },
+        });
+        const ids = targets.map((row) => row.serviceId);
+        await lockAddressDomains(tx, ids);
+        if (ids.length)
+          await tx.serviceDomain.updateMany({
+            where: {
+              serviceId: { in: ids },
+              status: { in: ['ACTIVE', 'ERROR'] },
+            },
+            data: { status: 'PENDING', checkedAt: null },
+          });
+      }
+      if (host) {
+        if (address)
+          await tx.nodeAddress.update({
+            where: { id: address.id },
+            data: { host },
+          });
+        else {
+          const created = await tx.nodeAddress.create({
+            data: { nodeId, name: 'Default', host, isDefault: true },
+          });
+          await adoptLegacyAddress(tx, nodeId, created.id);
+        }
+      }
       await tx.node.update({
         where: { id: nodeId },
         data: { connectionHost: host },
@@ -117,10 +184,13 @@ export class NodeNetworkService {
     const data = poolInput(input);
     return this.prisma.$transaction(async (tx) => {
       await this.lockNode(tx, nodeId);
+      const address = await selectNodeAddress(tx, nodeId, data.addressId);
+      const bindIp = address?.bindIp ?? WILDCARD_BIND;
       if (
         await tx.nodePortPool.count({
           where: {
             nodeId,
+            bindIp,
             protocol: data.protocol,
             startPort: { lte: data.endPort },
             endPort: { gte: data.startPort },
@@ -130,7 +200,9 @@ export class NodeNetworkService {
         throw new ConflictException('NETWORK_POOL_OVERLAP');
       if ((await tx.nodePortPool.count({ where: { nodeId } })) >= 100)
         throw new BadRequestException('NETWORK_POOL_LIMIT');
-      const row = await tx.nodePortPool.create({ data: { nodeId, ...data } });
+      const row = await tx.nodePortPool.create({
+        data: { ...data, nodeId, addressId: address?.id ?? null, bindIp },
+      });
       await this.audit(tx, actorId, 'NODE_PORT_POOL_ADDED', nodeId);
       return row;
     });
@@ -164,6 +236,9 @@ export class NodeNetworkService {
       if (!pool) throw new NotFoundException('NETWORK_POOL_NOT_FOUND');
       const where = {
         nodeId,
+        ...(pool.addressId
+          ? { addressId: pool.addressId }
+          : { bindIp: pool.bindIp ?? WILDCARD_BIND }),
         protocol: pool.protocol,
         hostPort: { gte: pool.startPort, lte: pool.endPort },
       };
@@ -178,7 +253,13 @@ export class NodeNetworkService {
     });
   }
   async reserve(actorId: number, nodeId: string, input: unknown) {
-    const body = object(input, ['serviceId', 'port', 'protocol', 'label']);
+    const body = object(input, [
+      'serviceId',
+      'port',
+      'protocol',
+      'label',
+      'addressId',
+    ]);
     if (typeof body.serviceId !== 'string' || body.serviceId.length > 100)
       throw new BadRequestException('NETWORK_INVALID_INPUT');
     const serviceId = body.serviceId;
@@ -194,19 +275,35 @@ export class NodeNetworkService {
       if (!service || service.nodeId !== nodeId)
         throw new BadRequestException('NETWORK_SERVICE_NODE_MISMATCH');
       await this.lockNode(tx, nodeId);
+      const address = await selectNodeAddress(
+        tx,
+        nodeId,
+        body.addressId === undefined
+          ? undefined
+          : networkAddressId(body.addressId),
+      );
+      const bindIp = address?.bindIp ?? WILDCARD_BIND;
       if (
         !(await tx.nodePortPool.count({
           where: {
             nodeId,
             protocol: transport,
             isEnabled: true,
+            addressId: address?.id ?? null,
+            bindIp,
             startPort: { lte: hostPort },
             endPort: { gte: hostPort },
+            exclusions: { none: { hostPort } },
           },
         }))
       )
         throw new ConflictException('NETWORK_PORT_OUTSIDE_POOL');
-      const where = { nodeId, hostPort, protocol: transport };
+      const where = {
+        nodeId,
+        hostPort,
+        protocol: transport,
+        ...bindingConflictWhere(bindIp),
+      };
       if (
         (await tx.servicePortAllocation.count({ where })) ||
         (await tx.nodePortReservation.count({ where }))
@@ -215,7 +312,15 @@ export class NodeNetworkService {
       if ((await tx.nodePortReservation.count({ where: { serviceId } })) >= 20)
         throw new ConflictException('NETWORK_RESERVATION_LIMIT');
       const row = await tx.nodePortReservation.create({
-        data: { nodeId, serviceId, hostPort, protocol: transport, label },
+        data: {
+          nodeId,
+          serviceId,
+          hostPort,
+          protocol: transport,
+          label,
+          addressId: address?.id ?? null,
+          bindIp,
+        },
       });
       await this.audit(tx, actorId, 'NODE_PORT_RESERVED', nodeId);
       return row;
@@ -224,10 +329,23 @@ export class NodeNetworkService {
   async release(actorId: number, nodeId: string, id: string) {
     return this.prisma.$transaction(async (tx) => {
       await this.lockNode(tx, nodeId);
+      const reservation = await tx.nodePortReservation.findFirst({
+        where: { id, nodeId },
+        include: {
+          service: { select: { egg: { select: { manifest: true } } } },
+        },
+      });
+      const requirements = resolveEggNetwork(
+        reservation?.service.egg?.manifest as unknown as
+          | EggManifest
+          | undefined,
+      );
       if (
-        await tx.nodePortReservation.findFirst({
-          where: { id, nodeId, label: 'valheim-query' },
-        })
+        reservation &&
+        (reservation.label === 'valheim-query' ||
+          requirements.ports
+            .slice(1)
+            .some((slot) => slot.name === reservation.label))
       )
         throw new ConflictException('NETWORK_MANAGED_PORT');
       const result = await tx.nodePortReservation.deleteMany({
@@ -250,19 +368,95 @@ export class NodeNetworkService {
       },
       include: {
         node: { include: { domainEndpoint: true } },
-        portAllocation: true,
+        egg: true,
+        portAllocation: { include: { address: true } },
         portReservations: true,
       },
     });
     if (!service) throw new NotFoundException('NETWORK_SERVICE_NOT_FOUND');
     const host =
+      service.portAllocation?.address?.alias ??
+      service.portAllocation?.address?.host ??
       service.node?.connectionHost ??
       service.node?.domainEndpoint?.hostname ??
       null;
+    const requirements = resolveEggNetwork(
+      service.egg?.manifest as unknown as EggManifest | undefined,
+    );
+    const bindings = networkBindings(
+      requirements,
+      service.portAllocation,
+      service.portReservations,
+      service.nodeId,
+    );
+    let runtime: Record<string, unknown> | undefined;
+    if (
+      service.installStatus === 'INSTALLED' &&
+      service.nodeId &&
+      service.userId &&
+      this.agent
+        ?.getNodeCapabilities(service.nodeId)
+        .includes('service.network.inspect.v1')
+    ) {
+      try {
+        runtime = await this.workspace?.network(service.userId, serviceId);
+      } catch {
+        /* Keep publication unknown when the agent cannot confirm it. */
+      }
+    }
+    const publications = inspectPublication(bindings, runtime);
+    const addresses = service.nodeId
+      ? await this.prisma.nodeAddress.findMany({
+          where: {
+            nodeId: service.nodeId,
+            OR: [
+              { isEnabled: true },
+              { id: service.portAllocation?.addressId ?? '' },
+            ],
+          },
+          orderBy: [{ isDefault: 'desc' }, { name: 'asc' }],
+          select: {
+            id: true,
+            name: true,
+            host: true,
+            alias: true,
+            isDefault: true,
+            isEnabled: true,
+          },
+        })
+      : [];
     return {
       serviceId,
+      addressId: service.portAllocation?.addressId ?? null,
+      addresses: addresses.map(({ alias, ...address }) => ({
+        ...address,
+        host: alias ?? address.host,
+      })),
       connectionHost: host,
       addressScope: host ? addressScope(host) : null,
+      requirements,
+      blockers: networkBlockers(
+        requirements,
+        host,
+        service.portAllocation,
+        service.portReservations,
+        service.nodeId,
+      ),
+      editable:
+        ['DRAFT', 'FAILED'].includes(service.installStatus) ||
+        (service.installStatus === 'INSTALLED' &&
+          runtime?.running === false &&
+          !!service.nodeId &&
+          !!this.agent
+            ?.getNodeCapabilities(service.nodeId)
+            .includes('service.network.v1')),
+      expectedUpdatedAt: service.updatedAt?.toISOString(),
+      inspection:
+        service.installStatus !== 'INSTALLED'
+          ? 'not-installed'
+          : runtime?.portsVerified === true
+            ? 'confirmed'
+            : 'unavailable',
       allocations: [
         ...(service.portAllocation &&
         service.portAllocation.nodeId === service.nodeId
@@ -270,11 +464,14 @@ export class NodeNetworkService {
               {
                 port: service.portAllocation.hostPort,
                 protocol: service.portAllocation.protocol as 'tcp' | 'udp',
-                label:
-                  service.portAllocation.protocol === 'udp'
-                    ? 'Valheim'
-                    : 'Minecraft',
-                published: service.installStatus === 'INSTALLED',
+                label: requirements.ports[0]?.name ?? 'primary',
+                primary: true,
+                containerPort: requirements.ports[0]?.containerPort,
+                publication:
+                  service.installStatus !== 'INSTALLED'
+                    ? ('RESERVED' as const)
+                    : (publications[0]?.publication ?? ('UNKNOWN' as const)),
+                published: publications[0]?.publication === 'CONFIRMED',
                 address: host
                   ? connectionAddress(host, service.portAllocation.hostPort)
                   : null,
@@ -287,11 +484,18 @@ export class NodeNetworkService {
             port: row.hostPort,
             protocol: row.protocol as 'tcp' | 'udp',
             label: row.label,
-            published:
-              row.label === 'valheim-query' &&
-              service.installStatus === 'INSTALLED' &&
-              service.portAllocation?.protocol === 'udp' &&
-              service.portAllocation.hostPort + 1 === row.hostPort,
+            primary: false,
+            containerPort: publications.find((port) => port.name === row.label)
+              ?.containerPort,
+            publication:
+              service.installStatus !== 'INSTALLED'
+                ? ('RESERVED' as const)
+                : (publications.find((port) => port.name === row.label)
+                    ?.publication ?? ('UNKNOWN' as const)),
+            published: publications.some(
+              (port) =>
+                port.name === row.label && port.publication === 'CONFIRMED',
+            ),
             address: host ? connectionAddress(host, row.hostPort) : null,
           })),
       ],

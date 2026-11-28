@@ -20,9 +20,25 @@ import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from '@/rbac/guards/permissions.guard';
 import { Permissions } from '@/rbac/decorators/permissions.decorator';
 import { ServiceWorkspaceBroker } from './service-workspace.broker';
-import { isWorkspaceRead } from './workspace-contract';
+import {
+  isWorkspaceRead,
+  validateWorkspaceRequest,
+} from './workspace-contract';
+import type { HttpRequestContext } from '@/infrastructure/observability/http-request-context';
+import { workspaceHttpTiming } from './workspace-http-timing';
 
-type Actor = { user: { id: number } };
+type Actor = { user: { id: number } } & HttpRequestContext;
+const runtimeReads = [
+  'runtime.status',
+  'runtime.metrics',
+  'runtime.logs',
+  'runtime.preflight',
+  'runtime.network',
+] as const;
+type RuntimeRead = (typeof runtimeReads)[number];
+function isRuntimeRead(operation: string): operation is RuntimeRead {
+  return (runtimeReads as readonly string[]).includes(operation);
+}
 function command(body: unknown) {
   if (
     !body ||
@@ -73,9 +89,28 @@ export class ServiceWorkspaceController {
     @Body() body: unknown,
   ) {
     const value = command(body);
-    return value.operation === 'runtime.status'
-      ? this.broker.status(req.user.id, id)
-      : this.broker.execute(req.user.id, id, value.operation, value.args);
+    validateWorkspaceRequest(value.operation, value.args);
+    const timing = workspaceHttpTiming(req, value.operation, id);
+    return (
+      isRuntimeRead(value.operation)
+        ? this.broker.readRuntime(
+            req.user.id,
+            id,
+            value.operation,
+            false,
+            timing.observe,
+          )
+        : this.broker.execute(
+            req.user.id,
+            id,
+            value.operation,
+            value.args,
+            false,
+            undefined,
+            undefined,
+            timing.observe,
+          )
+    ).then(timing.finish);
   }
   @Post('upload') @UseInterceptors(upload()) upload(
     @Req() req: Actor,
@@ -233,9 +268,28 @@ export class AdminServiceWorkspaceController {
   @Header('Cache-Control', 'no-store')
   execute(@Req() req: Actor, @Param('id') id: string, @Body() body: unknown) {
     const value = command(body);
-    return value.operation === 'runtime.status'
-      ? this.broker.status(req.user.id, id, true)
-      : this.broker.execute(req.user.id, id, value.operation, value.args, true);
+    validateWorkspaceRequest(value.operation, value.args);
+    const timing = workspaceHttpTiming(req, value.operation, id);
+    return (
+      isRuntimeRead(value.operation)
+        ? this.broker.readRuntime(
+            req.user.id,
+            id,
+            value.operation,
+            true,
+            timing.observe,
+          )
+        : this.broker.execute(
+            req.user.id,
+            id,
+            value.operation,
+            value.args,
+            true,
+            undefined,
+            undefined,
+            timing.observe,
+          )
+    ).then(timing.finish);
   }
   @Post('upload')
   @Permissions('service:manage:any')

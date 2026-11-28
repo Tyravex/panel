@@ -9,6 +9,7 @@
     "jobs": "Jobs",
     "maintenance": "Maintenance",
     "locations": "Locations",
+    "regionsandlocations": "Regions and locations",
     "nodes": "Nodes",
     "regions": "Regions",
     "overview": "Overview",
@@ -27,6 +28,7 @@
     "system": "System",
     "mail": "Mail",
     "panelbackups": "Panel backups",
-    "diagnostics": "Diagnostics"
+    "diagnostics": "Diagnostics",
+    "network": "Network"
   }
 }

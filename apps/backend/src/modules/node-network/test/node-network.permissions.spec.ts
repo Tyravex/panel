@@ -19,7 +19,7 @@ describe('network permissions', () => {
           PERMISSIONS_KEY,
           NodeNetworkController.prototype[method],
         ),
-      ).toEqual(['node:read', 'node:manage']),
+      ).toEqual(['node:read', 'node:manage', 'network:manage']),
   );
   it.each(['reserve', 'release'] as const)(
     'requires both node and service management for %s',
@@ -34,6 +34,7 @@ describe('network permissions', () => {
         'node:manage',
         'service:read:any',
         'service:manage:any',
+        'network:manage',
       ]),
   );
 });

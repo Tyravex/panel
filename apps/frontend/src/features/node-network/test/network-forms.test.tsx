@@ -67,6 +67,7 @@ function panel() {
         canEdit
         canReserve
         onToggle={vi.fn()}
+        onPortState={vi.fn()}
         onRemove={vi.fn()}
         onReserve={reserve}
         onRelease={release}

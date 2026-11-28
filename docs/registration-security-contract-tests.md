@@ -28,7 +28,7 @@ With explicit permission to run disposable database tests:
 pnpm --filter backend run test:database:temporary
 ```
 
-The runner creates PostgreSQL on loopback port 55433 and Redis on an allocated loopback port, applies migrations only to the test database, runs the configured integration/E2E suites, and removes both owned containers. It does not load or use the application database/Redis configuration. Ownership labels are checked before cleanup, including failure paths.
+The runner creates PostgreSQL and Redis on allocated loopback ports, applies migrations only to the test database, runs the configured integration/E2E suites, and removes both owned containers. It does not load or use the application database/Redis configuration. The active runner passes the allocated PostgreSQL port to the database guard; standalone tests retain the fixed-port policy. Ownership labels are checked before cleanup, including failure paths.
 
 The security contract is intentionally excluded from the ordinary unit-test command. Direct execution requires both an isolated TEST_DATABASE_URL/DATABASE_URL and the runner's disposable Redis environment marker; missing prerequisites fail instead of silently skipping the cases. The existing inspection-oriented `test:database` command also supplies disposable Redis, while retaining its PostgreSQL inspection behavior.
 

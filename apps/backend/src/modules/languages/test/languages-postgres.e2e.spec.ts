@@ -10,36 +10,12 @@ import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { LanguagesModule } from '@/modules/languages/languages.module';
 import { PrismaService } from '@/prisma/prisma.service';
 import { PermissionsGuard } from '@/rbac/guards/permissions.guard';
+import { requireIntegrationDatabase } from '@/test/test-database.guard';
 
 import { PLUGIN_STORAGE_ENV_KEY } from
     '@/modules/plugins/storage/plugin-storage.config';
 
-function requireTestDatabaseUrl(value: string | undefined): string {
-    if (!value) {
-        throw new Error('TEST_DATABASE_URL is required.');
-    }
-
-    const url = new URL(value);
-
-    if (
-        url.protocol !== 'postgresql:' ||
-        url.hostname !== '127.0.0.1' ||
-        url.port !== '55433' ||
-        url.pathname !== '/tyravex_integration' ||
-        url.username !== 'tyravex_test' ||
-        url.searchParams.get('schema') !== 'public'
-    ) {
-        throw new Error(
-            'Refusing to run outside the isolated PostgreSQL test database.',
-        );
-    }
-
-    return value;
-}
-
-const databaseUrl = requireTestDatabaseUrl(
-    process.env.TEST_DATABASE_URL,
-);
+const databaseUrl = requireIntegrationDatabase();
 
 const CRC_TABLE = new Uint32Array(256);
 

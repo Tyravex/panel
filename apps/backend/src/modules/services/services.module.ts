@@ -1,6 +1,6 @@
 import { ServiceBotIdentityService } from './identity/service-bot-identity.service';
 import { ServiceBotIdentityController } from './identity/service-bot-identity.controller';
-import { ServiceWorkspaceBroker } from './workspace/service-workspace.broker';
+import { ServiceWorkspaceModule } from './workspace/service-workspace.module';
 import {
   ServiceWorkspaceController,
   AdminServiceWorkspaceController,
@@ -47,8 +47,8 @@ import { ServiceCardMetricsService } from './dashboard/service-card-metrics.serv
 
 @Module({
   // Minecraft configuration remains separate from bot source configuration.
-  exports: [ServiceProjectFilesService, ServiceWorkspaceBroker],
-  imports: [NodesModule],
+  exports: [ServiceProjectFilesService, ServiceWorkspaceModule],
+  imports: [NodesModule, ServiceWorkspaceModule],
   controllers: [
     ServiceDescriptionController,
     AdminServiceDescriptionController,
@@ -75,7 +75,6 @@ import { ServiceCardMetricsService } from './dashboard/service-card-metrics.serv
     MinecraftVersionsService,
     ServiceMinecraftService,
     ServiceBotIdentityService,
-    ServiceWorkspaceBroker,
     ProjectFilesStore,
     ServiceProjectFilesService,
     AgentProjectFilesService,

@@ -49,6 +49,7 @@ export interface EggManifest {
   variables?: { name: string; required: boolean; secret: boolean }[];
   catalog?: import("./egg-catalog.types").EggCatalogOptions;
   artwork?: import("../artwork").EggArtwork;
+  network?: import("./network/egg-network.types").EggNetwork;
 }
 
 export interface AdminEgg extends EggLibraryItem {

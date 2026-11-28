@@ -1,9 +1,10 @@
 import { NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { SidebarItem } from "../config/navigation";
+import { SidebarNavGroup } from "./SidebarNavGroup";
 
-type Props = { item: SidebarItem; onNavigate?: () => void };
-export function SidebarNavItem({ item, onNavigate }: Props) {
+type Props = { item: SidebarItem; onNavigate?: () => void; nested?: boolean };
+export function SidebarNavItem({ item, onNavigate, nested = false }: Props) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const excluded = item.excludeActivePaths?.some(
@@ -11,11 +12,24 @@ export function SidebarNavItem({ item, onNavigate }: Props) {
   );
   const Icon = item.icon;
   const label = t(
-    `navigation.${item.label.toLowerCase().replace(/\W+/g, "")}`,
+    item.labelKey ??
+      `navigation.${item.label.toLowerCase().replace(/\W+/g, "")}`,
     { defaultValue: item.label },
   );
-  const base =
-    "flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors";
+  const base = `flex items-center gap-3 text-sm font-medium transition-colors ${nested ? "rounded-lg px-3 py-2" : "rounded-xl px-4 py-2.5"}`;
+  if (item.children?.length)
+    return (
+      <SidebarNavGroup item={item} onNavigate={onNavigate}>
+        {item.children.map((child) => (
+          <SidebarNavItem
+            key={child.path ?? child.label}
+            item={child}
+            nested
+            onNavigate={onNavigate}
+          />
+        ))}
+      </SidebarNavGroup>
+    );
   if (!item.path)
     return (
       <div

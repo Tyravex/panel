@@ -24,7 +24,7 @@ async function withTemporaryPostgres(run) {
       '--label',
       `tyravex.database-test=${id}`,
       '--publish',
-      '127.0.0.1:55433:5432',
+      '127.0.0.1::5432',
       '--tmpfs',
       '/var/lib/postgresql/data',
       '--env',
@@ -59,7 +59,17 @@ async function withTemporaryPostgres(run) {
       await new Promise((resolve) => setTimeout(resolve, 300));
     }
     if (!ready) throw new Error('Temporary PostgreSQL did not become ready.');
-    const url = `postgresql://tyravex_test:${password}@127.0.0.1:55433/tyravex_integration?schema=public`;
+    const item = JSON.parse(docker(['inspect', name]))[0];
+    const port = item.NetworkSettings.Ports['5432/tcp'][0].HostPort;
+    if (
+      item.Name !== `/${name}` ||
+      item.Config.Labels?.['tyravex.database-test'] !== id ||
+      item.NetworkSettings.Ports['5432/tcp'][0].HostIp !== '127.0.0.1' ||
+      !/^\d{4,5}$/.test(port) ||
+      Number(port) > 65535
+    )
+      throw new Error('Temporary PostgreSQL binding could not be verified.');
+    const url = `postgresql://tyravex_test:${password}@127.0.0.1:${port}/tyravex_integration?schema=public`;
     await run(url);
   } finally {
     const raw = docker(['inspect', name], true);

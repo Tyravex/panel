@@ -37,6 +37,7 @@ model Node {
   servicePortAllocations ServicePortAllocation[]
   portPools              NodePortPool[]
   portReservations       NodePortReservation[]
+  addresses              NodeAddress[]
   domainEndpoint         NodeDomainEndpoint?
 
   @@index([status])

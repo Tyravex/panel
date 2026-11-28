@@ -20,6 +20,7 @@ export interface DomainZoneInput {
   enabled: boolean;
   userSelectable: boolean;
   automatic: boolean;
+  allowedEggKeys?: string[];
 }
 export interface DomainZone extends DomainZoneInput {
   id: string;
@@ -66,6 +67,7 @@ export interface DomainAdministrationView {
   settings: DomainSettingsInput;
   zones: DomainZone[];
   providerConfigured: boolean;
+  eggs?: { key: string; name: string; category: string }[];
   nodes: {
     id: string;
     name: string;

@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
+import { lockAddressDomains } from '@/modules/node-network/addresses/address-domain-lock';
 import type {
   DomainAdministrationView,
   DomainSettingsInput,
@@ -51,23 +52,57 @@ export class DomainAdminService {
       })) ?? defaultDomainSettings
     );
   }
-  async get(): Promise<DomainAdministrationView> {
-    const [settings, zones, nodes] = await Promise.all([
+  async checkZone(id: string) {
+    const zone = await this.prisma.domainZone.findUniqueOrThrow({
+      where: { id },
+    });
+    if (zone.provider !== 'CLOUDFLARE')
+      throw new BadRequestException('DOMAIN_INVALID_PROVIDER');
+    try {
+      return await this.cloudflare.checkZone(zone);
+    } catch (error) {
+      throw new BadRequestException(
+        error instanceof Error && /^DOMAIN_[A-Z_]+$/.test(error.message)
+          ? error.message
+          : 'DOMAIN_PROVIDER_UNAVAILABLE',
+      );
+    }
+  }
+  async get(includeNodes = true): Promise<DomainAdministrationView> {
+    const [settings, zones, nodes, eggs] = await Promise.all([
       this.settings(),
       this.prisma.domainZone.findMany({ orderBy: { hostname: 'asc' } }),
-      this.prisma.node.findMany({
-        select: {
-          id: true,
-          name: true,
-          domainEndpoint: { select: endpointSelect },
-        },
-        orderBy: { name: 'asc' },
+      includeNodes
+        ? this.prisma.node.findMany({
+            select: {
+              id: true,
+              name: true,
+              domainEndpoint: { select: endpointSelect },
+            },
+            orderBy: { name: 'asc' },
+          })
+        : [],
+      this.prisma.egg.findMany({
+        distinct: ['key'],
+        select: { key: true, name: true, manifest: true },
+        orderBy: { key: 'asc' },
       }),
     ]);
     return {
       settings,
       zones: zones as DomainAdministrationView['zones'],
       providerConfigured: this.cloudflare.configured(),
+      eggs: eggs.map((egg) => ({
+        key: egg.key,
+        name: egg.name,
+        category:
+          egg.manifest &&
+          typeof egg.manifest === 'object' &&
+          !Array.isArray(egg.manifest) &&
+          typeof egg.manifest.category === 'string'
+            ? egg.manifest.category
+            : 'other',
+      })),
       nodes: nodes.map((node) => ({
         id: node.id,
         name: node.name,
@@ -119,8 +154,21 @@ export class DomainAdminService {
       'enabled',
       'userSelectable',
       'automatic',
+      'allowedEggKeys',
     ]);
     const name = hostname(value.hostname);
+    if (
+      value.allowedEggKeys !== undefined &&
+      (!Array.isArray(value.allowedEggKeys) ||
+        value.allowedEggKeys.length > 200 ||
+        value.allowedEggKeys.some(
+          (key: unknown) =>
+            typeof key !== 'string' ||
+            !/^[a-z0-9]+(?:[.-][a-z0-9]+)*$/.test(key) ||
+            key.length > 100,
+        ))
+    )
+      throw new BadRequestException('DOMAIN_INVALID_EGG_RULE');
     if (
       !['MANUAL', 'CLOUDFLARE'].includes(value.provider as string) ||
       !(
@@ -133,10 +181,13 @@ export class DomainAdminService {
     const data = {
       hostname: name,
       provider: value.provider as string,
-      providerZoneId: value.providerZoneId as string | null,
+      providerZoneId: value.providerZoneId,
       enabled: bool(value.enabled),
       userSelectable: bool(value.userSelectable),
       automatic: bool(value.automatic),
+      ...(value.allowedEggKeys === undefined
+        ? {}
+        : { allowedEggKeys: [...new Set(value.allowedEggKeys as string[])] }),
     };
     if (
       (data.provider === 'CLOUDFLARE' && !data.providerZoneId) ||
@@ -222,6 +273,18 @@ export class DomainAdminService {
       });
       await tx.$queryRaw`SELECT "id" FROM "DomainSettings" WHERE "id" = 1 FOR UPDATE`;
       await tx.node.findUniqueOrThrow({ where: { id: nodeId } });
+      await tx.$queryRaw`SELECT "id" FROM "Node" WHERE "id" = ${nodeId} FOR UPDATE`;
+      const targets = await tx.servicePortAllocation.findMany({
+        where: {
+          nodeId,
+          OR: [{ addressId: null }, { address: { isDefault: true } }],
+        },
+        select: { serviceId: true },
+      });
+      await lockAddressDomains(
+        tx,
+        targets.map((row) => row.serviceId),
+      );
       if (await tx.serviceDomain.count({ where: { hostname: data.hostname } }))
         throw new ConflictException('DOMAIN_HOSTNAME_TAKEN');
       const result = await tx.nodeDomainEndpoint.upsert({
@@ -229,8 +292,15 @@ export class DomainAdminService {
         create: { nodeId, ...data },
         update: data,
       });
+      await tx.nodeAddress.updateMany({
+        where: { nodeId, isDefault: true },
+        data: { ipv4: data.ipv4, ipv6: data.ipv6 },
+      });
       await tx.serviceDomain.updateMany({
-        where: { service: { nodeId }, status: { in: ['ACTIVE', 'ERROR'] } },
+        where: {
+          serviceId: { in: targets.map((row) => row.serviceId) },
+          status: { in: ['ACTIVE', 'ERROR'] },
+        },
         data: { status: 'PENDING', checkedAt: null },
       });
       await this.audit(tx, actorId, 'DOMAIN_NODE_ENDPOINT_UPDATED', nodeId);

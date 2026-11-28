@@ -87,7 +87,10 @@ export function adaptValheimEgg(raw: Record<string, unknown>): EggManifest {
     id: String(raw.metadata.id),
     name: String(raw.metadata.name),
     version: String(raw.metadata.version),
-    description: String(raw.metadata.description ?? ''),
+    description:
+      typeof raw.metadata.description === 'string'
+        ? raw.metadata.description
+        : '',
     category: 'server',
     runtime: { image: VALHEIM_RUNTIME_IMAGE, startup: 'valheim' },
     resources: { memoryMb: 4096, cpuPercent: 100, diskMb: 10240 },

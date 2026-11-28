@@ -6,7 +6,9 @@ import {
   FolderKanban,
   LayoutDashboard,
   ListTodo,
-  Network,
+  Building2,
+  Waypoints,
+  ServerCog,
   Settings,
   Shield,
   UserRound,
@@ -14,8 +16,9 @@ import {
   Store,
   Share2,
   ChartNoAxesCombined,
-  Globe2,
-  MapPin,
+  MapPinned,
+  Layers3,
+  Images,
   Upload,
   Library,
   GitBranch,
@@ -26,16 +29,20 @@ import {
   diagnosticsSettingsPath,
 } from "@/features/admin-settings/config/settingsNavigation";
 import type { PermissionMatch } from "@/shared/lib/permissions";
+import { networkSidebarItems } from "./networkNavigation";
+import { geographySidebarItems } from "./geographyNavigation";
 
 export type SidebarItem = {
   path?: string;
   label: string;
+  labelKey?: string;
   icon: LucideIcon;
   permission?: string | readonly string[];
   permissionMatch?: PermissionMatch;
   excludeActivePaths?: readonly string[];
   ownerOnly?: boolean;
   end?: boolean;
+  children?: SidebarItem[];
 };
 export type SidebarSection = {
   id: string;
@@ -68,42 +75,41 @@ export const adminSections: SidebarSection[] = [
   {
     id: "infrastructure",
     label: "Infrastructure",
-    icon: Network,
+    icon: Building2,
     items: [
       {
-        path: "/admin/regions",
-        label: "Regions",
-        icon: Globe2,
-        permission: "region:manage",
-      },
-      {
         path: "/admin/locations",
-        label: "Locations",
-        icon: MapPin,
-        permission: "location:manage",
+        label: "Regions & Locations",
+        labelKey: "navigation.regionsandlocations",
+        icon: MapPinned,
+        permission: ["region:manage", "location:manage"],
+        permissionMatch: "any",
+        children: geographySidebarItems,
       },
       {
         path: "/admin/nodes",
         label: "Nodes",
-        icon: Network,
+        icon: ServerCog,
         permission: "node:read",
       },
       {
-        path: "/admin/domains",
-        label: "Domains",
-        icon: Globe2,
-        permission: ["settings:read", "node:read"],
+        path: "/admin/network/addresses",
+        label: "Network",
+        icon: Waypoints,
+        permission: ["network:read", "domain:read"],
+        permissionMatch: "any",
+        children: networkSidebarItems,
       },
       {
         path: "/admin/services",
         label: "Services",
-        icon: Boxes,
+        icon: Layers3,
         permission: "service:read:any",
       },
       {
         path: "/admin/artwork",
         label: "Artwork",
-        icon: Library,
+        icon: Images,
         permission: "settings:read",
       },
     ],

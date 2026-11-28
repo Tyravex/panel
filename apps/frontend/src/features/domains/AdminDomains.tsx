@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/app/store/auth.store";
 import type { DomainZone } from "@shared/types";
@@ -7,147 +8,230 @@ import { domainsApi } from "./api/domainsApi";
 import { domainError } from "./lib/domainError";
 import { DomainSettingsForm } from "./components/DomainSettingsForm";
 import { DomainZoneForm } from "./components/DomainZoneForm";
-import { NodeDomainEndpointForm } from "./components/NodeDomainEndpointForm";
-import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
+import { DomainZonesPanel } from "./components/DomainZonesPanel";
+import { DomainEggRulesPanel } from "./components/DomainEggRulesPanel";
+import { DomainProvidersPanel } from "./components/DomainProvidersPanel";
+import { AdminDomainDiagnostics } from "./components/AdminDomainDiagnostics";
+import { AdminDomainAssignments } from "./components/AdminDomainAssignments";
+import { Modal } from "@/shared/ui/Modal";
 
-export function AdminDomains() {
+export function AdminDomains({ embedded = false }: { embedded?: boolean }) {
   const { t } = useTranslation();
   const user = useAuthStore((state) => state.user);
-  const canEdit = !!user?.permissions.includes("settings:manage");
-  const canEditNode = !!user?.permissions.includes("node:manage");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [editing, setEditing] = useState<DomainZone | "new" | null>(null);
+  const canEdit = !!user?.permissions.includes("domain:manage");
+  const [params, setParams] = useSearchParams();
+  const tabKey = embedded ? "section" : "tab";
+  const tab = [
+    "zones",
+    "providers",
+    "rules",
+    "assignments",
+    "diagnostics",
+  ].includes(params.get(tabKey) ?? "")
+    ? params.get(tabKey)!
+    : "zones";
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState<string | null>(null);
+  const [editing, setEditing] = useState<DomainZone | "new" | null>(null),
+    [settingsOpen, setSettingsOpen] = useState(false);
+  const [initialProvider, setInitialProvider] = useState<
+    "CLOUDFLARE" | "MANUAL"
+  >("MANUAL");
   const query = useQuery({
     queryKey: ["domain-administration", user?.id],
     queryFn: ({ signal }) => domainsApi.administration(signal),
     retry: false,
+    refetchOnWindowFocus: false,
   });
   async function action(work: () => Promise<unknown>) {
     setBusy(true);
     setError(null);
     try {
       await work();
-      setEditing(null);
       await query.refetch();
-    } catch (failure) {
-      setError(domainError(failure, t));
+      return true;
+    } catch (reason) {
+      setError(domainError(reason, t));
+      return false;
     } finally {
       setBusy(false);
     }
   }
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
-      <h1 className="text-3xl font-bold">{t("domains.adminTitle")}</h1>
-      <p className="text-sm text-text-secondary">{t("domains.adminHelp")}</p>
+    <div className={embedded ? "space-y-6" : "mx-auto max-w-7xl space-y-6"}>
+      {!embedded && (
+        <header>
+          <h1 className="text-3xl font-bold">{t("domains.adminTitle")}</h1>
+          <p className="mt-2 max-w-3xl text-sm text-text-secondary">
+            {t("domains.ui.adminHelp")}
+          </p>
+        </header>
+      )}
       {(error || query.isError) && (
         <p
           role="alert"
-          className="rounded-xl border border-rose-400/25 p-4 text-rose-300"
+          className="rounded-xl border border-status-danger/25 p-4 text-sm text-status-danger"
         >
-          {error || domainError(query.error, t)}
+          {error ?? domainError(query.error, t)}
         </p>
       )}
       {query.isPending && <p role="status">{t("domains.loading")}</p>}
       {query.data && (
         <>
-          <DomainSettingsForm
-            key={`settings-${query.dataUpdatedAt}`}
-            settings={query.data.settings}
-            busy={busy}
-            canEdit={canEdit}
-            onSave={(input) => void action(() => domainsApi.settings(input))}
-          />
-          <section className="space-y-4">
-            <div className="flex justify-between gap-3">
-              <h2 className="text-xl font-semibold">{t("domains.zones")}</h2>
-              {canEdit && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => setEditing("new")}
-                  className="rounded-xl bg-primary px-4 py-2 text-sm text-white"
-                >
-                  {t("domains.addZone")}
-                </button>
-              )}
+          <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border-subtle bg-surface p-5">
+            <div>
+              <h2 className="font-semibold">{t("domains.ui.policyTitle")}</h2>
+              <p className="mt-2 text-sm text-text-secondary">
+                {t(
+                  query.data.settings.enabled
+                    ? "domains.enabled"
+                    : "domains.disabledShort",
+                )}{" "}
+                ·{" "}
+                {t("domains.ui.limitsSummary", {
+                  managed: query.data.settings.managedLimit,
+                  custom: query.data.settings.customLimit,
+                })}
+              </p>
             </div>
-            <p className="text-sm text-text-secondary">
-              {t(
-                query.data.providerConfigured
-                  ? "domains.providerReady"
-                  : "domains.providerMissing",
+            {canEdit && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSettingsOpen(true);
+                  setError(null);
+                }}
+                className="rounded-xl border border-border-subtle px-4 py-2 text-sm"
+              >
+                {t("domains.ui.configureSettings")}
+              </button>
+            )}
+          </section>
+          <nav
+            aria-label={t("domains.ui.navigation")}
+            className="flex flex-wrap gap-2 rounded-2xl border border-border-subtle bg-surface p-2"
+          >
+            {[
+              "zones",
+              "providers",
+              "rules",
+              ...(user?.permissions.includes("service:read:any")
+                ? ["assignments"]
+                : []),
+              "diagnostics",
+            ].map((key) => (
+              <button
+                key={key}
+                type="button"
+                aria-current={tab === key ? "page" : undefined}
+                onClick={() =>
+                  setParams((previous) => {
+                    previous.set(tabKey, key);
+                    previous.delete("page");
+                    previous.delete("search");
+                    previous.delete("status");
+                    return previous;
+                  })
+                }
+                className={`rounded-xl px-4 py-3 text-sm ${tab === key ? "bg-primary/15 font-medium text-primary" : "text-text-secondary hover:bg-primary/5"}`}
+              >
+                {t(`domains.ui.tab.${key}`)}
+              </button>
+            ))}
+          </nav>
+          {tab === "zones" && (
+            <DomainZonesPanel
+              zones={query.data.zones}
+              canEdit={canEdit}
+              onEdit={(zone) => {
+                setInitialProvider("MANUAL");
+                setEditing(zone);
+                setError(null);
+              }}
+            />
+          )}
+          {tab === "providers" && (
+            <DomainProvidersPanel
+              data={query.data}
+              canEdit={canEdit}
+              onAdd={(provider) => {
+                setInitialProvider(provider);
+                setEditing("new");
+                setError(null);
+              }}
+            />
+          )}
+          {tab === "rules" && (
+            <DomainEggRulesPanel
+              data={query.data}
+              busy={busy}
+              canEdit={canEdit}
+              onSave={(input, id) => action(() => domainsApi.zone(input, id))}
+            />
+          )}
+          {tab === "assignments" && <AdminDomainAssignments />}
+          {tab === "diagnostics" && (
+            <AdminDomainDiagnostics
+              data={query.data}
+              canReadNodes={!!user?.permissions.includes("node:read")}
+            />
+          )}
+          {editing && (
+            <Modal
+              open
+              title={t(
+                editing === "new" ? "domains.addZone" : "domains.editZone",
               )}
-            </p>
-            {editing && (
+              busy={busy}
+              onClose={() => setEditing(null)}
+            >
+              {error && (
+                <p role="alert" className="mb-4 text-sm text-status-danger">
+                  {error}
+                </p>
+              )}
               <DomainZoneForm
-                key={editing === "new" ? "new" : editing.id}
+                initialProvider={initialProvider}
                 zone={editing === "new" ? undefined : editing}
                 busy={busy}
                 onCancel={() => setEditing(null)}
-                onSave={(input) =>
+                onSave={(input) => {
                   void action(() =>
                     domainsApi.zone(
                       input,
                       editing === "new" ? undefined : editing.id,
                     ),
-                  )
-                }
+                  ).then((ok) => {
+                    if (ok) setEditing(null);
+                  });
+                }}
               />
-            )}
-            <div className="grid gap-4 md:grid-cols-2">
-              {query.data.zones.map((zone) => (
-                <article
-                  className="rounded-2xl border border-border-subtle bg-surface p-5"
-                  key={zone.id}
-                >
-                  <h3 className="font-semibold">
-                    <PrivateValue value={zone.hostname} />
-                  </h3>
-                  <p className="mt-2 text-sm text-text-secondary">
-                    {zone.provider} ·{" "}
-                    {t(
-                      zone.enabled
-                        ? "domains.enabled"
-                        : "domains.disabledShort",
-                    )}
-                    {zone.automatic && ` · ${t("domains.automatic")}`}
-                  </p>
-                  {canEdit && (
-                    <button
-                      type="button"
-                      disabled={busy}
-                      className="mt-4 text-sm text-primary"
-                      onClick={() => setEditing(zone)}
-                    >
-                      {t("domains.editZone")}
-                    </button>
-                  )}
-                </article>
-              ))}
-            </div>
-            {!query.data.zones.length && (
-              <p className="rounded-2xl border border-dashed border-border-subtle p-6 text-sm text-text-secondary">
-                {t("domains.noZones")}
-              </p>
-            )}
-          </section>
-          <section className="space-y-4">
-            <h2 className="text-xl font-semibold">{t("domains.endpoints")}</h2>
-            <div className="grid gap-4 lg:grid-cols-2">
-              {query.data.nodes.map((node) => (
-                <NodeDomainEndpointForm
-                  key={`${node.id}-${query.dataUpdatedAt}`}
-                  node={node}
-                  canEdit={canEditNode}
-                  busy={busy}
-                  onSave={(input) =>
-                    void action(() => domainsApi.endpoint(node.id, input))
-                  }
-                />
-              ))}
-            </div>
-          </section>
+            </Modal>
+          )}
+          {settingsOpen && (
+            <Modal
+              open
+              title={t("domains.ui.policyTitle")}
+              busy={busy}
+              onClose={() => setSettingsOpen(false)}
+            >
+              {error && (
+                <p role="alert" className="mb-4 text-sm text-status-danger">
+                  {error}
+                </p>
+              )}
+              <DomainSettingsForm
+                settings={query.data.settings}
+                busy={busy}
+                canEdit={canEdit}
+                onSave={(input) => {
+                  void action(() => domainsApi.settings(input)).then((ok) => {
+                    if (ok) setSettingsOpen(false);
+                  });
+                }}
+              />
+            </Modal>
+          )}
         </>
       )}
     </div>

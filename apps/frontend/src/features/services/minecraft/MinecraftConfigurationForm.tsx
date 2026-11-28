@@ -9,14 +9,21 @@ import { networkError } from "@/features/node-network/networkError";
 import { isAxiosError } from "axios";
 import { PrivateField } from "@/shared/privacy/ui/PrivateValue";
 import { usePrivateValue } from "@/shared/privacy/model/privacyMode.store";
+import { ServiceAddressSelect } from "@/features/node-network/components/ServiceAddressSelect";
 
 export function MinecraftConfigurationForm({
   serviceId,
   admin = false,
   onSaved,
+  networkManaged = false,
+  networkPort,
+  disabled = false,
 }: {
   serviceId: string;
   admin?: boolean;
+  networkManaged?: boolean;
+  networkPort?: number;
+  disabled?: boolean;
   onSaved?: () => void | Promise<void>;
 }) {
   const { t } = useTranslation();
@@ -24,6 +31,8 @@ export function MinecraftConfigurationForm({
   const [data, setData] = useState<MinecraftServiceConfiguration | null>(null);
   const [version, setVersion] = useState("");
   const [port, setPort] = useState("25565");
+  const [addressId, setAddressId] = useState("");
+  const selectedPort = networkManaged ? networkPort : Number(port);
   const [eula, setEula] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -32,9 +41,12 @@ export function MinecraftConfigurationForm({
   const dirty =
     !!data &&
     (version !== (data.configuration?.version ?? "") ||
-      port !== String(data.configuration?.hostPort ?? 25565) ||
+      (!networkManaged &&
+        port !== String(data.configuration?.hostPort ?? 25565)) ||
       eula);
-  const unsaved = useUnsavedChanges(dirty);
+  const addressChanged =
+    !networkManaged && addressId !== (data?.addressId ?? "");
+  const unsaved = useUnsavedChanges(dirty || addressChanged);
   useEffect(() => {
     const controller = new AbortController();
     setData(null);
@@ -46,6 +58,7 @@ export function MinecraftConfigurationForm({
         setData(response.data);
         setVersion(response.data.configuration?.version ?? "");
         setPort(String(response.data.configuration?.hostPort ?? 25565));
+        setAddressId(response.data.addressId ?? "");
         setEula(false);
       })
       .catch((reason) => {
@@ -55,7 +68,15 @@ export function MinecraftConfigurationForm({
   }, [path]);
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!data?.editable || busy || !eula || !version) return;
+    if (
+      !data?.editable ||
+      busy ||
+      disabled ||
+      !eula ||
+      !version ||
+      !selectedPort
+    )
+      return;
     setBusy(true);
     setError("");
     setSaved(false);
@@ -63,8 +84,16 @@ export function MinecraftConfigurationForm({
       const response = await api.patch<MinecraftServiceConfiguration>(path, {
         expectedUpdatedAt: data.expectedUpdatedAt,
         version,
-        hostPort: Number(port),
+        hostPort: selectedPort,
         eulaAccepted: true,
+        ...(!networkManaged &&
+        (addressId || data.addresses?.find((address) => address.isDefault)?.id)
+          ? {
+              addressId:
+                addressId ||
+                data.addresses?.find((address) => address.isDefault)?.id,
+            }
+          : {}),
       });
       setData(response.data);
       setEula(false);
@@ -99,7 +128,7 @@ export function MinecraftConfigurationForm({
       {data && (
         <form className="space-y-5" onSubmit={(event) => void submit(event)}>
           <fieldset
-            disabled={busy || !data.editable}
+            disabled={busy || disabled || !data.editable}
             className="grid gap-5 md:grid-cols-2"
           >
             <label className="space-y-2">
@@ -125,44 +154,59 @@ export function MinecraftConfigurationForm({
                 ))}
               </select>
             </label>
-            <div className="space-y-2">
-              <div className="flex items-center gap-1">
-                <label htmlFor={`minecraft-port-${serviceId}`}>
-                  {t("services.minecraft.port")}
-                </label>
-                <InfoTip label={t("network.portsInfo")}>
-                  {t("network.minecraftPortHelp")}
-                </InfoTip>
+            {!networkManaged && (
+              <ServiceAddressSelect
+                value={addressId}
+                addresses={data.addresses ?? []}
+                onChange={setAddressId}
+              />
+            )}
+            {!networkManaged && (
+              <div className="space-y-2">
+                <div className="flex items-center gap-1">
+                  <label htmlFor={`minecraft-port-${serviceId}`}>
+                    {t("services.minecraft.port")}
+                  </label>
+                  <InfoTip label={t("network.portsInfo")}>
+                    {t("network.minecraftPortHelp")}
+                  </InfoTip>
+                </div>
+                <PrivateField>
+                  <input
+                    id={`minecraft-port-${serviceId}`}
+                    list={`minecraft-ports-${serviceId}`}
+                    required
+                    className={field}
+                    type="number"
+                    min={1024}
+                    max={65535}
+                    step={1}
+                    value={port}
+                    onChange={(event) => setPort(event.target.value)}
+                  />
+                  <datalist id={`minecraft-ports-${serviceId}`}>
+                    {!addressChanged &&
+                      data.portOptions?.available.map((value) => (
+                        <option key={value} value={value} />
+                      ))}
+                  </datalist>
+                </PrivateField>
+                {data.portOptions?.pooled && (
+                  <p className="text-xs text-text-secondary">
+                    {t(
+                      data.portOptions.available.length
+                        ? "network.availablePortHelp"
+                        : "network.noAvailablePorts",
+                    )}
+                  </p>
+                )}
               </div>
-              <PrivateField>
-                <input
-                  id={`minecraft-port-${serviceId}`}
-                  list={`minecraft-ports-${serviceId}`}
-                  required
-                  className={field}
-                  type="number"
-                  min={1024}
-                  max={65535}
-                  step={1}
-                  value={port}
-                  onChange={(event) => setPort(event.target.value)}
-                />
-                <datalist id={`minecraft-ports-${serviceId}`}>
-                  {data.portOptions?.available.map((value) => (
-                    <option key={value} value={value} />
-                  ))}
-                </datalist>
-              </PrivateField>
-              {data.portOptions?.pooled && (
-                <p className="text-xs text-text-secondary">
-                  {t(
-                    data.portOptions.available.length
-                      ? "network.availablePortHelp"
-                      : "network.noAvailablePorts",
-                  )}
-                </p>
-              )}
-            </div>
+            )}
+            {networkManaged && !selectedPort && (
+              <p className="text-sm text-amber-200">
+                {t("network.ui.missingRequired")}
+              </p>
+            )}
             <label className="flex items-start gap-3 md:col-span-2">
               <input
                 type="checkbox"
@@ -202,7 +246,14 @@ export function MinecraftConfigurationForm({
           )}
           <button
             type="submit"
-            disabled={busy || !data.editable || !eula || !version}
+            disabled={
+              busy ||
+              disabled ||
+              !data.editable ||
+              !eula ||
+              !version ||
+              !selectedPort
+            }
             className="rounded-xl bg-primary px-5 py-3 text-white disabled:opacity-40"
           >
             {t(busy ? "common.saving" : "common.save")}

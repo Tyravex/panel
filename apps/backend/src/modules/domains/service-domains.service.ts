@@ -19,6 +19,11 @@ import {
   prefix,
 } from './policy/domain-validation';
 import { desiredRecords } from './dns/domain-records';
+import { domainNetwork, zoneAllowsEgg } from './policy/domain-network';
+import {
+  serviceDnsEndpoint,
+  serviceAddressHost,
+} from '@/modules/node-network/addresses/service-address';
 
 @Injectable()
 export class ServiceDomainsService {
@@ -35,6 +40,10 @@ export class ServiceDomainsService {
       where: {
         enabled: true,
         userSelectable: true,
+        OR: [
+          { allowedEggKeys: { isEmpty: true } },
+          { allowedEggKeys: { has: service.egg?.key ?? '' } },
+        ],
         ...(service.domainPolicy?.allowedZoneIds.length
           ? { id: { in: service.domainPolicy.allowedZoneIds } }
           : {}),
@@ -50,7 +59,7 @@ export class ServiceDomainsService {
         ? service.portAllocation
         : null;
     const port = allocation?.hostPort ?? null;
-    const endpoint = service.node?.domainEndpoint ?? null;
+    const endpoint = serviceDnsEndpoint(service);
     return {
       serviceId: id,
       serviceName: service.name,
@@ -58,7 +67,10 @@ export class ServiceDomainsService {
       allowCustom: settings.allowCustom && policy.allowCustom,
       limits: { managed: policy.managedLimit, custom: policy.customLimit },
       zones,
-      endpoint: endpoint && port ? { hostname: endpoint.hostname, port } : null,
+      endpoint:
+        endpoint && port
+          ? { hostname: serviceAddressHost(service) ?? '', port }
+          : null,
       domains: domains.map((domain) => ({
         id: domain.id,
         hostname: domain.hostname,
@@ -71,7 +83,7 @@ export class ServiceDomainsService {
         verifiedAt: domain.verifiedAt?.toISOString() ?? null,
         checkedAt: domain.checkedAt?.toISOString() ?? null,
         connection:
-          port && !service.minecraftConfiguration
+          port && domainNetwork(service).dns.mode !== 'srv'
             ? `${domain.hostname}:${port}`
             : domain.hostname,
         records: [
@@ -88,7 +100,7 @@ export class ServiceDomainsService {
             domain.hostname,
             endpoint,
             port,
-            Boolean(service.minecraftConfiguration),
+            domainNetwork(service),
           ),
         ],
       })),
@@ -141,6 +153,13 @@ export class ServiceDomainsService {
         if (replacingId && !replacing)
           throw new ConflictException('DOMAIN_BUSY');
         if (!settings.enabled) throw new ForbiddenException('DOMAIN_DISABLED');
+        if (
+          domainNetwork(service).dns.mode === 'none' ||
+          !serviceDnsEndpoint(service) ||
+          service.portAllocation?.nodeId !== service.nodeId ||
+          !service.portAllocation?.hostPort
+        )
+          throw new ConflictException('DOMAIN_ENDPOINT_REQUIRED');
         const count = await tx.serviceDomain.count({
           where: {
             serviceId,
@@ -166,6 +185,7 @@ export class ServiceDomainsService {
           });
           if (
             !zone ||
+            !zoneAllowsEgg(zone, service.egg?.key) ||
             (service.domainPolicy?.allowedZoneIds.length &&
               !service.domainPolicy.allowedZoneIds.includes(zone.id))
           )
@@ -354,7 +374,7 @@ export class ServiceDomainsService {
     if (
       !zone ||
       !service.userId ||
-      !service.minecraftConfiguration ||
+      !zoneAllowsEgg(zone, service.egg?.key) ||
       !service.portAllocation ||
       !(service.domainPolicy?.managedLimit ?? settings.managedLimit) ||
       (await this.prisma.adminAuditLog.count({

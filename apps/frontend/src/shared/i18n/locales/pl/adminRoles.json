@@ -117,7 +117,11 @@
       "backup_read": "Podgląd kopii panelu",
       "backup_create": "Tworzenie kopii panelu",
       "backup_download": "Pobieranie kopii panelu",
-      "backup_restore": "Weryfikacja kopii panelu"
+      "backup_restore": "Weryfikacja kopii panelu",
+      "domain_read": "Podgląd domen",
+      "domain_manage": "Zarządzanie domenami",
+      "network_read": "Podgląd przydziałów sieci",
+      "network_manage": "Zarządzanie przydziałami sieci"
     },
     "permissionDescriptions": {
       "service_install_any": "Pozwala zlecać instalację usług różnych użytkowników po walidacji backendu.",
@@ -171,7 +175,11 @@
       "backup_read": "Podgląd kopii panelu. Dotyczy konfiguracji całego panelu; nie nadaje dostępu do plików usług.",
       "backup_create": "Tworzenie kopii panelu. Dotyczy konfiguracji całego panelu; nie nadaje dostępu do plików usług.",
       "backup_download": "Pobieranie kopii panelu. Dotyczy konfiguracji całego panelu; nie nadaje dostępu do plików usług.",
-      "backup_restore": "Weryfikacja kopii panelu. Dotyczy konfiguracji całego panelu; nie nadaje dostępu do plików usług."
+      "backup_restore": "Weryfikacja kopii panelu. Dotyczy konfiguracji całego panelu; nie nadaje dostępu do plików usług.",
+      "domain_read": "Umożliwia podgląd domen hostingu, konfiguracji DNS i dostępności dla Egg bez odczytu danych uwierzytelniających dostawcy.",
+      "domain_manage": "Umożliwia zmianę zasad domen, stref DNS i dostępności dla Egg. Zmiany domen usługi wymagają również uprawnienia do zarządzania usługami.",
+      "network_read": "Umożliwia podgląd przydzielonych adresów, portów i potwierdzeń agenta w dostępnym zakresie węzła lub usługi.",
+      "network_manage": "Umożliwia zarządzanie pulami i grupami portów. Wymaga też odpowiednich uprawnień do zarządzania danym węzłem lub usługą."
     },
     "editDescription": "Zmień nazwę i uprawnienia roli. Zmiany dotyczą użytkowników przypisanych do tej roli.",
     "loadingRole": "Ładowanie roli...",

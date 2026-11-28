@@ -48,7 +48,7 @@ export interface ServiceFilesProject {
   commit?: never;
 }
 
-/** Outbound-only Node.js/Python installation. Variable values are delivered separately. */
+/** Installation recipe. Incoming bindings require a separate capability; secrets travel separately. */
 export interface ServiceInstallPayloadV2 {
   formatVersion: 2;
   serviceId: string;
@@ -65,9 +65,11 @@ export interface ServiceInstallPayloadV2 {
     | ServiceSteamProject;
   diskPolicy: "MONITORED_STOP";
   variables: { key: string; required: boolean }[];
+  network?: import("../eggs/network/egg-network.types").ServicePortBinding[];
 }
 
 export interface ServiceMinecraftProject extends MinecraftServerArtifact {
+  hostIp?: string;
   kind: "minecraft";
   subdirectory: ".";
   hostPort: number;

@@ -3,6 +3,12 @@ import type { PrismaService } from '@/prisma/prisma.service';
 describe('node pool reservations and service scope', () => {
   function setup() {
     const tx = {
+      nodeAddress: {
+        findFirst: jest.fn().mockResolvedValue(null),
+        count: jest.fn().mockResolvedValue(0),
+        create: jest.fn().mockResolvedValue({ id: 'address' }),
+        update: jest.fn(),
+      },
       $queryRaw: jest.fn().mockResolvedValue([{ id: 'node' }]),
       node: {
         findUnique: jest.fn().mockResolvedValue({ id: 'node' }),
@@ -16,19 +22,29 @@ describe('node pool reservations and service scope', () => {
         delete: jest.fn(),
       },
       nodePortReservation: {
+        updateMany: jest.fn(),
         findFirst: jest.fn(),
         count: jest.fn().mockResolvedValue(0),
         create: jest.fn().mockResolvedValue({ id: 'reservation' }),
         deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
       },
-      servicePortAllocation: { count: jest.fn().mockResolvedValue(0) },
+      servicePortAllocation: {
+        count: jest.fn().mockResolvedValue(0),
+        updateMany: jest.fn(),
+      },
       service: {
         findUnique: jest.fn().mockResolvedValue({ nodeId: 'node' }),
         findFirst: jest.fn(),
       },
       adminAuditLog: { create: jest.fn() },
     };
-    const prisma = { ...tx, $transaction: jest.fn((callback) => callback(tx)) };
+    const prisma = {
+      ...tx,
+      $transaction: jest.fn(
+        (callback: (transaction: typeof tx) => Promise<unknown>) =>
+          callback(tx),
+      ),
+    };
     return {
       tx,
       service: new NodeNetworkService(prisma as unknown as PrismaService),
@@ -44,7 +60,11 @@ describe('node pool reservations and service scope', () => {
   });
   it('does not release the query port managed by a Valheim installation', async () => {
     const { service, tx } = setup();
-    tx.nodePortReservation.findFirst.mockResolvedValue({ id: 'query' });
+    tx.nodePortReservation.findFirst.mockResolvedValue({
+      id: 'query',
+      label: 'valheim-query',
+      service: { egg: null },
+    });
     await expect(service.release(7, 'node', 'query')).rejects.toThrow(
       'NETWORK_MANAGED_PORT',
     );
@@ -104,6 +124,8 @@ describe('node pool reservations and service scope', () => {
         hostPort: 25565,
         protocol: 'udp',
         label: 'query',
+        addressId: null,
+        bindIp: '0.0.0.0',
       },
     });
     expect(tx.$queryRaw).toHaveBeenCalledTimes(2);

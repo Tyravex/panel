@@ -13,8 +13,9 @@ export class DomainAccessService {
     const service = await tx.service.findFirst({
       where: { id, ...(ownerId === undefined ? {} : { userId: ownerId }) },
       include: {
+        egg: { select: { key: true, manifest: true } },
         node: { include: { domainEndpoint: true } },
-        portAllocation: true,
+        portAllocation: { include: { address: true } },
         minecraftConfiguration: true,
         domainPolicy: true,
       },

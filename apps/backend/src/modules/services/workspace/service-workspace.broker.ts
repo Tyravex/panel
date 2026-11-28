@@ -72,26 +72,53 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
     this.runtimeCache.clear();
   }
   async status(actorId: number, serviceId: string, administrative = false) {
-    return this.readRuntime(actorId, serviceId, administrative, false);
+    return this.readRuntime(
+      actorId,
+      serviceId,
+      'runtime.status',
+      administrative,
+    );
   }
   async metrics(
     actorId: number,
     serviceId: string,
     timing?: WorkspaceTimingObserver,
   ) {
-    return this.readRuntime(actorId, serviceId, false, true, timing);
+    return this.readRuntime(
+      actorId,
+      serviceId,
+      'runtime.metrics',
+      false,
+      timing,
+    );
   }
-  private async readRuntime(
+  async preflight(actorId: number, serviceId: string) {
+    return this.readRuntime(actorId, serviceId, 'runtime.preflight');
+  }
+  async network(actorId: number, serviceId: string) {
+    return this.readRuntime(actorId, serviceId, 'runtime.network');
+  }
+  async readRuntime(
     actorId: number,
     serviceId: string,
-    administrative: boolean,
-    metricsOnly: boolean,
+    requested:
+      | 'runtime.status'
+      | 'runtime.metrics'
+      | 'runtime.logs'
+      | 'runtime.preflight'
+      | 'runtime.network',
+    administrative = false,
     timing?: WorkspaceTimingObserver,
-  ) {
+  ): Promise<Record<string, unknown>> {
     const started = performance.now();
     const service = await this.prisma.service.findFirst({
       where: { id: serviceId, ...(!administrative ? { userId: actorId } : {}) },
-      select: { nodeId: true, installStatus: true },
+      select: {
+        nodeId: true,
+        installStatus: true,
+        updatedAt: true,
+        eggConfiguration: { select: { updatedAt: true } },
+      },
     });
     timing?.('database', performance.now() - started);
     if (!service) throw new NotFoundException('Service not found');
@@ -99,18 +126,30 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
       service.nodeId && this.agent.getNodeSessionId(service.nodeId);
     if (!session || service.installStatus !== 'INSTALLED')
       throw new ConflictException('AGENT_WORKSPACE_UNAVAILABLE');
+    const capabilities = this.agent.getNodeCapabilities(service.nodeId!);
     const operation =
-      metricsOnly &&
-      this.agent
-        .getNodeCapabilities(service.nodeId!)
-        .includes('service.metrics.v1')
-        ? 'runtime.metrics'
-        : 'runtime.status';
-    const key = `${serviceId}:${actorId}:${service.nodeId}:${session}:${administrative}:${operation}`;
+      requested === 'runtime.metrics'
+        ? capabilities.includes('service.metrics.v1')
+          ? requested
+          : 'runtime.status'
+        : requested !== 'runtime.status' &&
+            !capabilities.includes('service.runtime.reads.v2')
+          ? 'runtime.status'
+          : requested;
+    const revision = `${service.updatedAt?.getTime()}:${service.eggConfiguration?.updatedAt?.getTime()}`;
+    const key = `${serviceId}:${actorId}:${service.nodeId}:${session}:${administrative}:${operation}:${revision}`;
     const cached = this.runtimeCache.get(key);
-    if (cached && cached.expires > Date.now()) return cached.promise;
+    if (cached && cached.expires > Date.now())
+      return cached.promise.then((value) => ({
+        ...value,
+        diagnostics: { cached: true },
+      }));
     if (this.runtimeCache.size >= 128)
       this.runtimeCache.delete(this.runtimeCache.keys().next().value!);
+    const entry = {
+      expires: Number.POSITIVE_INFINITY,
+      promise: Promise.resolve({} as Record<string, unknown>),
+    };
     const promise = this.execute(
       actorId,
       serviceId,
@@ -120,11 +159,18 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
       undefined,
       undefined,
       timing,
-    ).catch((reason) => {
-      this.runtimeCache.delete(key);
-      throw reason;
-    });
-    this.runtimeCache.set(key, { expires: Date.now() + 5000, promise });
+    )
+      .then((value) => {
+        entry.expires =
+          Date.now() + (operation === 'runtime.logs' ? 2000 : 5000);
+        return value;
+      })
+      .catch((reason) => {
+        if (this.runtimeCache.get(key) === entry) this.runtimeCache.delete(key);
+        throw reason;
+      });
+    entry.promise = promise;
+    this.runtimeCache.set(key, entry);
     return promise;
   }
   async execute(
@@ -184,6 +230,15 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
           .includes('service.metrics.v1')
       )
         throw new ConflictException('AGENT_METRICS_UNAVAILABLE');
+      if (
+        ['runtime.logs', 'runtime.preflight', 'runtime.network'].includes(
+          operation,
+        ) &&
+        !this.agent
+          .getNodeCapabilities(service.nodeId)
+          .includes('service.runtime.reads.v2')
+      )
+        throw new ConflictException('AGENT_RUNTIME_READS_UNAVAILABLE');
       if (
         [
           'files.copy',
@@ -271,6 +326,9 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
     return new Promise((resolve, reject) => {
       const sentAt = performance.now();
       const done = (error?: unknown, value?: Record<string, unknown>) => {
+        if (!isWorkspaceRead(operation))
+          for (const key of this.runtimeCache.keys())
+            if (key.startsWith(`${serviceId}:`)) this.runtimeCache.delete(key);
         timing?.('agentRoundTrip', performance.now() - sentAt);
         if (error instanceof Error) reject(error);
         else if (error !== undefined)

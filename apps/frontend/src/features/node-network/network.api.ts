@@ -4,8 +4,12 @@ import type {
   NodePortPoolInput,
   ServiceNetworkView,
   NetworkProtocol,
+  ConfigureServiceNetwork,
+  NodePortState,
 } from "@shared/types";
 export const networkApi = {
+  configure: (id: string, admin: boolean, input: ConfigureServiceNetwork) =>
+    api.patch(`${admin ? "/admin" : ""}/services/${id}/network`, input),
   get: async (id: string, signal?: AbortSignal) =>
     (await api.get<NodeNetworkView>(`/admin/nodes/${id}/network`, { signal }))
       .data,
@@ -17,9 +21,14 @@ export const networkApi = {
     api.patch(`/admin/nodes/${id}/network/pools/${poolId}`, { isEnabled }),
   removePool: (id: string, poolId: string) =>
     api.delete(`/admin/nodes/${id}/network/pools/${poolId}`),
+  portState: (id: string, poolId: string, port: number, state: NodePortState) =>
+    api.patch(`/admin/nodes/${id}/network/pools/${poolId}/ports/${port}`, {
+      state,
+    }),
   reserve: (
     id: string,
     input: {
+      addressId?: string;
       serviceId: string;
       port: number;
       protocol: NetworkProtocol;

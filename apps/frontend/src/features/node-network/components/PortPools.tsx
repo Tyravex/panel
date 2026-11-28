@@ -1,7 +1,12 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import type { NodeNetworkView, NetworkProtocol } from "@shared/types";
+import type {
+  NodeNetworkView,
+  NetworkProtocol,
+  NodePortState,
+} from "@shared/types";
+import { PortPoolEntries } from "./PortPoolEntries";
+import { networkBindingsConflict } from "@shared/types";
 import { InfoTip } from "@/shared/ui/InfoTip";
 import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 import { usePrivateValue } from "@/shared/privacy/model/privacyMode.store";
@@ -12,6 +17,7 @@ export function PortPools({
   canReserve,
   onToggle,
   onRemove,
+  onPortState,
   onReserve,
   onRelease,
 }: {
@@ -21,7 +27,9 @@ export function PortPools({
   canReserve: boolean;
   onToggle: (id: string, enabled: boolean) => void;
   onRemove: (id: string) => void;
+  onPortState: (poolId: string, port: number, state: NodePortState) => void;
   onReserve: (input: {
+    addressId?: string;
     port: number;
     protocol: NetworkProtocol;
     serviceId: string;
@@ -37,9 +45,6 @@ export function PortPools({
   const [label, setLabel] = useState("");
   const [confirm, setConfirm] = useState<string | null>(null);
   const pool = data.pools.find((row) => row.id === selected) ?? data.pools[0];
-  const occupied = new Map(
-    data.allocations.map((row) => [`${row.protocol}:${row.port}`, row]),
-  );
   const ports = pool
     ? Array.from(
         {
@@ -56,6 +61,7 @@ export function PortPools({
       !data.pools.some(
         (pool) =>
           pool.protocol === row.protocol &&
+          networkBindingsConflict(row.bindIp, pool.bindIp) &&
           row.port >= pool.startPort &&
           row.port <= pool.endPort,
       ),
@@ -90,6 +96,9 @@ export function PortPools({
                     ? t("Navbar.Privacy.hiddenAddress")
                     : `${row.startPort}–${row.endPort}`}{" "}
                   / {row.protocol.toUpperCase()}
+                  {row.addressId
+                    ? ` · ${data.addresses?.find((address) => address.id === row.addressId)?.name ?? ""}`
+                    : ""}
                   {!row.isEnabled ? ` · ${t("network.disabled")}` : ""}
                 </option>
               ))}
@@ -174,88 +183,22 @@ export function PortPools({
           <p className="text-xs text-amber-200">
             {t("network.reservationHelp")}
           </p>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr>
-                  {["port", "status", "service", "actions"].map((key) => (
-                    <th key={key} className="p-3">
-                      {t(`network.${key}`)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {ports.map((port) => {
-                  const row = occupied.get(`${pool.protocol}:${port}`);
-                  return (
-                    <tr key={port} className="border-t border-border-subtle">
-                      <td className="p-3 font-mono">
-                        <PrivateValue value={`${port}/${pool.protocol}`} />
-                      </td>
-                      <td
-                        className={`p-3 text-xs ${row ? "text-amber-200" : "text-emerald-300"}`}
-                      >
-                        {t(
-                          row
-                            ? row.primary
-                              ? "network.primary"
-                              : "network.reserved"
-                            : "network.free",
-                        )}
-                      </td>
-                      <td className="p-3">
-                        {row?.serviceId ? (
-                          <Link
-                            to={`/admin/services/${row.serviceId}`}
-                            className="text-primary"
-                          >
-                            {row.serviceName}{" "}
-                            <span className="text-xs">{row.label}</span>
-                          </Link>
-                        ) : row ? (
-                          t("network.occupied")
-                        ) : (
-                          "—"
-                        )}
-                      </td>
-                      <td className="p-3">
-                        {canReserve &&
-                          (row ? (
-                            !row.primary && (
-                              <button
-                                disabled={busy}
-                                type="button"
-                                className="text-rose-300"
-                                onClick={() => onRelease(row.id)}
-                              >
-                                {t("network.release")}
-                              </button>
-                            )
-                          ) : (
-                            <button
-                              disabled={busy || !serviceId || !pool.isEnabled}
-                              type="button"
-                              className="text-primary disabled:opacity-40"
-                              onClick={() =>
-                                onReserve({
-                                  serviceId,
-                                  port,
-                                  protocol: pool.protocol,
-                                  label,
-                                })
-                              }
-                            >
-                              {t("network.reserve")}
-                            </button>
-                          ))}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          {pool && (
+            <PortPoolEntries
+              key={pool.id}
+              data={data}
+              pool={pool}
+              ports={ports}
+              busy={busy}
+              canEdit={canEdit}
+              canReserve={canReserve}
+              serviceId={serviceId}
+              label={label}
+              onState={onPortState}
+              onReserve={onReserve}
+              onRelease={onRelease}
+            />
+          )}
           {pool && (
             <div className="flex items-center gap-4 text-sm">
               <button

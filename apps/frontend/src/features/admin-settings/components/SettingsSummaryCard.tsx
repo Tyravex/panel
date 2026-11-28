@@ -1,5 +1,9 @@
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
+import {
+  SettingsStatusBadge,
+  type SettingsStatusTone,
+} from "./SettingsStatusBadge";
 
 export function SettingsSummaryCard({
   title,
@@ -14,16 +18,10 @@ export function SettingsSummaryCard({
   description: string;
   icon: LucideIcon;
   status?: string;
-  tone?: "positive" | "neutral" | "warning";
+  tone?: SettingsStatusTone;
   actions?: ReactNode;
   children: ReactNode;
 }) {
-  const color =
-    tone === "positive"
-      ? "border-status-success/30 bg-status-success/10 text-status-success"
-      : tone === "warning"
-        ? "border-status-warning/30 bg-status-warning/10 text-status-warning"
-        : "border-border-subtle bg-background text-text-secondary";
   return (
     <article className="flex min-w-0 flex-col gap-5 rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6">
       <header className="flex items-start gap-4">
@@ -38,11 +36,7 @@ export function SettingsSummaryCard({
         </div>
       </header>
       {status && (
-        <p
-          className={`self-start rounded-lg border px-3 py-1 text-xs font-semibold ${color}`}
-        >
-          {status}
-        </p>
+        <SettingsStatusBadge tone={tone}>{status}</SettingsStatusBadge>
       )}
       <div className="min-w-0 space-y-3 rounded-xl border border-border-subtle bg-background p-4 text-sm">
         {children}

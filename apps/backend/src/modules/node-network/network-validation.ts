@@ -8,9 +8,13 @@ export function connectionHost(input: unknown): string | null {
   if (input === null || input === '') return null;
   if (typeof input !== 'string' || input.length > 253)
     throw new BadRequestException('NETWORK_INVALID_HOST');
-  const value = input.trim().replace(/^\[([^\]]+)\]$/, '$1');
+  const trimmed = input.trim();
+  const value =
+    trimmed.startsWith('[') && trimmed.endsWith(']')
+      ? trimmed.slice(1, -1)
+      : trimmed;
   if (isIP(value)) return value.toLowerCase();
-  if (/[\s\/\\?#:@]/.test(value))
+  if (/[\s/\\?#:@]/.test(value))
     throw new BadRequestException('NETWORK_INVALID_HOST');
   const name = domainToASCII(value.toLowerCase().replace(/\.$/, ''));
   if (
@@ -62,6 +66,7 @@ export function poolInput(input: unknown) {
     'protocol',
     'label',
     'isEnabled',
+    'addressId',
   ]);
   const startPort = port(value.startPort),
     endPort = port(value.endPort);
@@ -72,6 +77,9 @@ export function poolInput(input: unknown) {
   )
     throw new BadRequestException('NETWORK_INVALID_RANGE');
   return {
+    ...(value.addressId !== undefined
+      ? { addressId: networkAddressId(value.addressId) }
+      : {}),
     startPort,
     endPort,
     protocol: protocol(value.protocol),
@@ -83,8 +91,14 @@ export function networkLabel(input: unknown) {
   if (
     typeof input !== 'string' ||
     input.length > 80 ||
-    /[\u0000-\u001f]/.test(input)
+    Array.from(input).some((character) => character.charCodeAt(0) < 32)
   )
     throw new BadRequestException('NETWORK_INVALID_LABEL');
   return input.trim();
+}
+
+export function networkAddressId(value: unknown): string {
+  if (typeof value !== 'string' || !value || value.length > 100)
+    throw new BadRequestException('NETWORK_INVALID_ADDRESS');
+  return value;
 }

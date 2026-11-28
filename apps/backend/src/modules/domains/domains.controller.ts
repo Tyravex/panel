@@ -7,17 +7,19 @@ import {
   Param,
   Patch,
   Post,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from '@/rbac/guards/permissions.guard';
 import { Permissions } from '@/rbac/decorators/permissions.decorator';
+import { DomainAssignmentsService } from './administration/domain-assignments.service';
 import { ServiceDomainsService } from './service-domains.service';
 import { DomainReconcilerService } from './domain-reconciler.service';
 import { DomainAdminService } from './domain-admin.service';
 
-type Actor = { user: { id: number } };
+type Actor = { user: { id: number; permissions?: string[] } };
 
 @Controller('services/:serviceId/domains')
 @UseGuards(JwtAuthGuard)
@@ -73,7 +75,7 @@ export class ServiceDomainsController {
 
 @Controller('admin/services/:serviceId/domains')
 @UseGuards(JwtAuthGuard, PermissionsGuard)
-@Permissions('service:read:any', 'service:manage:any')
+@Permissions('service:read:any', 'domain:read')
 export class AdminServiceDomainsController {
   constructor(
     private readonly domains: ServiceDomainsService,
@@ -83,14 +85,28 @@ export class AdminServiceDomainsController {
   @Get() list(@Param('serviceId') id: string) {
     return this.domains.list(id);
   }
-  @Post() add(
+  @Post()
+  @Permissions(
+    'service:read:any',
+    'service:manage:any',
+    'domain:read',
+    'domain:manage',
+  )
+  add(
     @Param('serviceId') id: string,
     @Req() req: Actor,
     @Body() body: unknown,
   ) {
     return this.domains.add(req.user.id, id, body);
   }
-  @Post(':id/replace') replace(
+  @Post(':id/replace')
+  @Permissions(
+    'service:read:any',
+    'service:manage:any',
+    'domain:read',
+    'domain:manage',
+  )
+  replace(
     @Param('serviceId') serviceId: string,
     @Param('id') id: string,
     @Req() req: Actor,
@@ -98,7 +114,14 @@ export class AdminServiceDomainsController {
   ) {
     return this.domains.add(req.user.id, serviceId, body, undefined, id);
   }
-  @Patch(':id') edit(
+  @Patch(':id')
+  @Permissions(
+    'service:read:any',
+    'service:manage:any',
+    'domain:read',
+    'domain:manage',
+  )
+  edit(
     @Param('serviceId') serviceId: string,
     @Param('id') id: string,
     @Req() req: Actor,
@@ -106,20 +129,38 @@ export class AdminServiceDomainsController {
   ) {
     return this.domains.edit(req.user.id, serviceId, id, body);
   }
-  @Delete(':id') remove(
+  @Delete(':id')
+  @Permissions(
+    'service:read:any',
+    'service:manage:any',
+    'domain:read',
+    'domain:manage',
+  )
+  remove(
     @Param('serviceId') serviceId: string,
     @Param('id') id: string,
     @Req() req: Actor,
   ) {
     return this.domains.remove(req.user.id, serviceId, id);
   }
-  @Post(':id/check') check(
-    @Param('serviceId') serviceId: string,
-    @Param('id') id: string,
-  ) {
+  @Post(':id/check')
+  @Permissions(
+    'service:read:any',
+    'service:manage:any',
+    'domain:read',
+    'domain:manage',
+  )
+  check(@Param('serviceId') serviceId: string, @Param('id') id: string) {
     return this.reconciler.check(serviceId, id, undefined, true);
   }
-  @Patch('policy/entitlements') entitlements(
+  @Patch('policy/entitlements')
+  @Permissions(
+    'service:read:any',
+    'service:manage:any',
+    'domain:read',
+    'domain:manage',
+  )
+  entitlements(
     @Param('serviceId') serviceId: string,
     @Req() req: Actor,
     @Body() body: unknown,
@@ -129,10 +170,14 @@ export class AdminServiceDomainsController {
   @Get('policy/entitlements') policy(@Param('serviceId') serviceId: string) {
     return this.admin.getEntitlements(serviceId);
   }
-  @Delete('policy/entitlements') resetPolicy(
-    @Param('serviceId') serviceId: string,
-    @Req() req: Actor,
-  ) {
+  @Delete('policy/entitlements')
+  @Permissions(
+    'service:read:any',
+    'service:manage:any',
+    'domain:read',
+    'domain:manage',
+  )
+  resetPolicy(@Param('serviceId') serviceId: string, @Req() req: Actor) {
     return this.admin.resetEntitlements(req.user.id, serviceId);
   }
 }
@@ -140,23 +185,40 @@ export class AdminServiceDomainsController {
 @Controller('admin/domains')
 @UseGuards(JwtAuthGuard, PermissionsGuard)
 export class DomainAdministrationController {
-  constructor(private readonly admin: DomainAdminService) {}
-  @Get() @Permissions('settings:read', 'node:read') get() {
-    return this.admin.get();
+  constructor(
+    private readonly admin: DomainAdminService,
+    private readonly assignments: DomainAssignmentsService,
+  ) {}
+  @Get('assignments')
+  @Permissions('domain:read', 'service:read:any')
+  @Header('Cache-Control', 'no-store')
+  assignmentsList(@Query() query: Record<string, unknown>, @Req() req: Actor) {
+    return this.assignments.list(
+      query,
+      !!req.user.permissions?.includes('node:read'),
+    );
   }
-  @Patch('settings') @Permissions('settings:manage') settings(
+  @Get() @Permissions('domain:read') get(@Req() req: Actor) {
+    return this.admin.get(!!req.user.permissions?.includes('node:read'));
+  }
+  @Post('zones/:id/check') @Permissions('domain:read', 'domain:manage') check(
+    @Param('id') id: string,
+  ) {
+    return this.admin.checkZone(id);
+  }
+  @Patch('settings') @Permissions('domain:read', 'domain:manage') settings(
     @Req() req: Actor,
     @Body() body: unknown,
   ) {
     return this.admin.saveSettings(req.user.id, body);
   }
-  @Post('zones') @Permissions('settings:manage') createZone(
+  @Post('zones') @Permissions('domain:read', 'domain:manage') createZone(
     @Req() req: Actor,
     @Body() body: unknown,
   ) {
     return this.admin.saveZone(req.user.id, body);
   }
-  @Patch('zones/:id') @Permissions('settings:manage') updateZone(
+  @Patch('zones/:id') @Permissions('domain:read', 'domain:manage') updateZone(
     @Param('id') id: string,
     @Req() req: Actor,
     @Body() body: unknown,

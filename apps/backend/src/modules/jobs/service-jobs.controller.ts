@@ -1,11 +1,11 @@
 import {
-    Body,
-    Controller,
-    Get,
-    Param,
-    Post,
-    Request,
-    UseGuards,
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Request,
+  UseGuards,
 } from '@nestjs/common';
 import { IsEnum, IsIn } from 'class-validator';
 import type { ServiceLifecycleAction } from './service-lifecycle-job';
@@ -17,53 +17,59 @@ import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { ServiceJobsService } from './service-jobs.service';
 
 class CreateServiceJobDto {
-    @IsEnum(JobType)
-    type!: JobType;
+  @IsEnum(JobType)
+  type!: JobType;
 }
 
 class ServicePowerDto {
-    @IsIn(['START', 'STOP', 'RESTART', 'KILL'])
-    action!: ServiceLifecycleAction;
+  @IsIn(['START', 'STOP', 'RESTART', 'KILL'])
+  action!: ServiceLifecycleAction;
 }
 
 type AuthenticatedRequest = ExpressRequest & {
-    user: UserDTO;
+  user: UserDTO;
 };
 
 @Controller('services/:serviceId/jobs')
 @UseGuards(JwtAuthGuard)
 export class ServiceJobsController {
-    constructor(
-        private readonly serviceJobsService: ServiceJobsService,
-    ) { }
+  constructor(private readonly serviceJobsService: ServiceJobsService) {}
 
-    @Post('power')
-    power(@Request() req: AuthenticatedRequest, @Param('serviceId') serviceId: string, @Body() dto: ServicePowerDto) {
-        return this.serviceJobsService.createOwnerLifecycle(req.user.id, serviceId, dto.action);
-    }
+  @Get('history')
+  history(
+    @Request() req: AuthenticatedRequest,
+    @Param('serviceId') serviceId: string,
+  ) {
+    return this.serviceJobsService.getOwnerHistory(req.user.id, serviceId);
+  }
 
+  @Post('power')
+  power(
+    @Request() req: AuthenticatedRequest,
+    @Param('serviceId') serviceId: string,
+    @Body() dto: ServicePowerDto,
+  ) {
+    return this.serviceJobsService.createOwnerLifecycle(
+      req.user.id,
+      serviceId,
+      dto.action,
+    );
+  }
 
-    @Get('active')
-    getActive(
-        @Request() req: AuthenticatedRequest,
-        @Param('serviceId') serviceId: string,
-    ) {
-        return this.serviceJobsService.getActive(
-            req.user.id,
-            serviceId,
-        );
-    }
+  @Get('active')
+  getActive(
+    @Request() req: AuthenticatedRequest,
+    @Param('serviceId') serviceId: string,
+  ) {
+    return this.serviceJobsService.getActive(req.user.id, serviceId);
+  }
 
-    @Post()
-    create(
-        @Request() req: AuthenticatedRequest,
-        @Param('serviceId') serviceId: string,
-        @Body() dto: CreateServiceJobDto,
-    ) {
-        return this.serviceJobsService.create(
-            req.user.id,
-            serviceId,
-            dto.type,
-        );
-    }
+  @Post()
+  create(
+    @Request() req: AuthenticatedRequest,
+    @Param('serviceId') serviceId: string,
+    @Body() dto: CreateServiceJobDto,
+  ) {
+    return this.serviceJobsService.create(req.user.id, serviceId, dto.type);
+  }
 }

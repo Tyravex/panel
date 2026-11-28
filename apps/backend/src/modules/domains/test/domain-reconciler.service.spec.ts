@@ -27,6 +27,12 @@ describe('domain DNS reconciliation', () => {
         findUniqueOrThrow: jest.fn().mockResolvedValue(domain),
       },
     };
+    Object.assign(prisma, {
+      $queryRaw: jest.fn(),
+      $transaction: jest.fn((run: (tx: typeof prisma) => Promise<unknown>) =>
+        run(prisma),
+      ),
+    });
     const resolver = {
       owns: jest.fn().mockResolvedValue(false),
       matches: jest.fn().mockResolvedValue(true),
@@ -60,13 +66,13 @@ describe('domain DNS reconciliation', () => {
     expect(resolver.matches).not.toHaveBeenCalled();
     expect(provider.apply).not.toHaveBeenCalled();
     expect(prisma.serviceDomain.updateMany).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
+      expect.objectContaining<unknown>({
+        data: expect.objectContaining<unknown>({
           status: 'PENDING',
           errorCode: 'DOMAIN_OWNERSHIP_PENDING',
           verifiedAt: null,
-        }),
-      }),
+        }) as unknown,
+      }) as unknown,
     );
   });
   it('requires TXT and correct routing before marking a custom domain active', async () => {
@@ -74,10 +80,13 @@ describe('domain DNS reconciliation', () => {
     resolver.owns.mockResolvedValue(true);
     await service.check('service-1', 'domain-1', 7);
     expect(prisma.serviceDomain.updateMany).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        where: { id: 'domain-1', leaseUntil: expect.any(Date) },
-        data: expect.objectContaining({ status: 'ACTIVE', leaseUntil: null }),
-      }),
+      expect.objectContaining<unknown>({
+        where: { id: 'domain-1', leaseUntil: expect.any(Date) as unknown },
+        data: expect.objectContaining<unknown>({
+          status: 'ACTIVE',
+          leaseUntil: null,
+        }) as unknown,
+      }) as unknown,
     );
   });
   it('does not mark a domain active during DNS propagation', async () => {
@@ -86,12 +95,12 @@ describe('domain DNS reconciliation', () => {
     resolver.matches.mockResolvedValue(false);
     await service.check('service-1', 'domain-1', 7);
     expect(prisma.serviceDomain.updateMany).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
+      expect.objectContaining<unknown>({
+        data: expect.objectContaining<unknown>({
           status: 'PENDING',
           errorCode: 'DOMAIN_DNS_PENDING',
-        }),
-      }),
+        }) as unknown,
+      }) as unknown,
     );
   });
   it('sanitizes provider errors without returning credentials', async () => {
@@ -99,12 +108,12 @@ describe('domain DNS reconciliation', () => {
     provider.apply.mockRejectedValue(new Error('Authorization: secret'));
     await service.check('service-1', 'domain-1');
     expect(prisma.serviceDomain.updateMany).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
+      expect.objectContaining<unknown>({
+        data: expect.objectContaining<unknown>({
           status: 'ERROR',
           errorCode: 'DOMAIN_CHECK_FAILED',
-        }),
-      }),
+        }) as unknown,
+      }) as unknown,
     );
   });
   it('does not reach DNS for an unauthorized owner', async () => {
@@ -128,12 +137,12 @@ describe('domain DNS reconciliation', () => {
     provider.remove.mockRejectedValue(new Error('DOMAIN_PROVIDER_UNAVAILABLE'));
     await service.check('service-1', 'domain-1');
     expect(prisma.serviceDomain.updateMany).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
+      expect.objectContaining<unknown>({
+        data: expect.objectContaining<unknown>({
           status: 'REMOVING',
           errorCode: 'DOMAIN_PROVIDER_UNAVAILABLE',
-        }),
-      }),
+        }) as unknown,
+      }) as unknown,
     );
   });
 });

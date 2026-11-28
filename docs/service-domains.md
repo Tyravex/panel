@@ -1,104 +1,109 @@
-# Service addresses and domains
+# Service network and domains
 
-The core `modules/domains` module owns reservations, service ownership checks,
-DNS verification, provider reconciliation and per-service entitlements.
-Frontend components live in `features/domains`; contracts live in
-`packages/types/src/domains`.
+`modules/domains` owns domain reservations, ownership checks, verification,
+provider reconciliation and per-service entitlements. The frontend lives in
+`features/domains`; contracts are in `packages/types/src/domains`.
 
-## Initial configuration
+## Configuration
 
-The system is disabled by default. No real domain, DNS credentials or public
-records are configured by the migration.
+The system starts disabled. No public domain, provider token or DNS record is
+created by migrations.
 
-1. Open **Administration → Infrastructure → Domains** (`/admin/domains`).
-2. Configure the node's public hostname and at least one public IPv4/IPv6 address.
-   This is separate from the agent API/WebSocket address and listen interface.
-   The node hostname's DNS is configured by the administrator at the DNS provider.
-   The same endpoint form is available under the node's **Network / Ports** tab.
-3. Add a hosting domain. Manual DNS works with any provider. Cloudflare automation
-   requires its Zone ID and `DOMAIN_CLOUDFLARE_API_TOKEN` in the backend environment.
-   Scope the token to zone read and DNS edit on the intended zones only. Restart
-   the backend after changing its environment; never expose the token to browsers.
-4. Enable the domain, allow user selection, then enable the system.
-5. Optionally enable automatic assignment on one Cloudflare domain. This also
-   includes existing configured Minecraft services with allocated ports.
+1. Configure a connection host and port pools under **Infrastructure → Network → Addresses / Ports**.
+   Local game testing does not require public DNS.
+2. For public domains, configure that node's separate public DNS endpoint in the
+   address editor. Provide a public hostname and IPv4/IPv6; configure the node hostname
+   with your DNS provider. This is separate from the agent API address.
+3. Open **Administration → Infrastructure → Network → Domains and subdomains**. Hosting domains, DNS
+   providers, Egg rules and diagnostics have separate tabs.
+4. Add a hosting domain. Manual mode works with any provider. Cloudflare
+   automation requires a Zone ID and backend `DOMAIN_CLOUDFLARE_API_TOKEN`,
+   scoped to zone read and DNS edit. The UI never receives the token.
+5. Enable the hosting zone and user selection, then enable the domain system.
+   Optionally choose a Cloudflare zone for automatic assignment.
 
-No domain is activated just by entering a hostname. Manual records must match DNS;
-custom domains additionally require the exact `_tyravex.<hostname>` TXT challenge.
+The DNS providers tab offers separate entry points for a Cloudflare hosting domain
+or manual DNS with another provider. Cloudflare setup is documented in the UI:
+grant Zone DNS Edit and Zone Read for the selected zones, configure the backend
+environment token, enter the Zone ID and check read access. Follow the
+[Cloudflare token documentation](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/).
+Game records remain DNS only; see [Cloudflare proxy limitations](https://developers.cloudflare.com/dns/proxy-status/limitations/).
+No credentials are collected or returned by this screen.
 
-## Service flow
+The Service assignments tab lists current domains with their service, port and
+node (when node read access is present). Search, status and node filters are
+paginated, with 20 results per page. Released names are hidden by default and can
+be selected explicitly. TXT challenges and provider record identifiers are not
+part of the global list. Old `/admin/domains` links redirect to the new location,
+preserving the selected domain section and node.
 
-The service header and workspace link to **Addresses and domains**. It is available
-before installation as `/services/:id/domains`. Owners can reserve a hosting prefix,
-connect a custom hostname, edit its display alias, choose a primary address, inspect
-DNS instructions and request removal. They cannot edit provider credentials,
-node endpoints, zones or plan limits. Service members are not implicitly owners.
+**Check DNS access** reads the provider zone; it does not create records or
+prove that DNS writes are authorized. No domain becomes Active just from entering
+a hostname. Manual DNS must match the expected records. Custom domains also
+require their exact `_tyravex.<hostname>` TXT challenge.
 
-**Change address** opens a replacement dialog. Reserving the replacement and
-scheduling cleanup of the previous hostname are one transaction. A conflicting
-name or worker lease leaves the previous reservation unchanged. The replacement
-must have the same address type, respects quotas and receives a fresh TXT challenge.
+## Service UI
 
-Custom domains keep their TXT challenge in place for periodic re-verification.
-The user configures DNS at their existing provider; registrar credentials and
-nameserver delegation are not required.
+The **Network and domains** page provides a connection header and three tabs:
+Domains, Ports and Diagnostics. An active primary domain takes display precedence;
+otherwise the node connection host and actual allocated port are shown.
+Privacy mode masks addresses.
 
-Minecraft Java records use the actual node-bound `ServicePortAllocation`, not a
-hard-coded external port. A/AAAA records point to the public endpoint; SRV targets
-the same hostname and allocated TCP port. These records are DNS only. Ordinary
-Cloudflare HTTP proxying is not a Minecraft TCP proxy.
+The domain table opens details/actions in a modal. Adding or replacing a domain
+uses a modal with an address preview. Owners can choose a hosting prefix, connect
+a custom hostname, change its display alias, select a primary address and request
+removal. They cannot edit DNS credentials, node endpoints, hosting zones or plan
+limits. Service members do not automatically have owner rights.
 
-This release does not create HTTP reverse proxies or issue TLS certificates.
-Outbound-only Discord/Telegram bots do not need incoming domains. Web dashboards,
-webhooks, arbitrary game protocols and multiple incoming ports require their own
-routing/port allocation adapters; a domain label alone does not enable them.
+Incoming ports, a public endpoint and compatible Egg DNS requirements are checked
+when adding a domain. Bots can remain outbound-only without a domain or port.
+HTTP reverse proxying, certificates and TLS termination are not implemented here.
 
-## Reliability and cleanup
+Replacing a domain reserves the replacement and schedules old DNS cleanup in one
+transaction. The type must match, quotas still apply, and a custom replacement
+gets a fresh TXT challenge. A collision or worker lease preserves the prior
+reservation. Removal releases a hosting name only after owned DNS is cleaned up;
+manual records require administrator cleanup. Periodic checks retain TXT proof.
 
-* Normalized hostnames are globally unique, including temporarily retained names.
-  Node endpoint hostnames cannot be reserved as service hostnames.
-* The settings/service locks serialize namespace and quota checks. PostgreSQL
-  constraints enforce hostname uniqueness and one primary address per service.
-* A periodic worker claims persisted three-minute leases. Checks are retried after
-  five minutes; manual checks are rate-limited to thirty seconds per address.
-* Cloudflare requests use its fixed HTTPS API, bounded timeouts and no redirects.
-  Every record carries `tyravex-domain:<id>`. Foreign records are never adopted,
-  overwritten or deleted. Partial writes are discovered on retry via this marker.
-* Deletion enters `REMOVING`. Provider failures retain the reservation. Manual
-  hosting DNS must be absent before release; external custom DNS remains the
-  user's responsibility. Released names remain reserved for the configured
-  cooldown (default seven days) before being purged.
-* Automatic assignment respects prior managed-address audit history, so removing
-  an address does not recreate it after cooldown. Removing an audit history record
-  is not a supported way to re-enable assignment; assign a new address explicitly.
-* Stopping/restarting the service does not release its address. No expiry or billing
-  suspension handler deletes DNS. Service deletion is restricted until domain
-  cleanup and retention finish, protecting against abandoned DNS records.
-* Changing a service's node, Egg or allocated Minecraft port requires removing its
-  managed hostnames and completing DNS cleanup first. This prevents stale managed
-  DNS from routing traffic to a port subsequently assigned to a different service.
-* Turning the system off blocks new reservations/checks; already published DNS
-  records remain in place. Pending removals continue to be processed.
+## Egg rules and DNS
 
-## RBAC and future billing integration
+Each hosting zone has `allowedEggKeys`. An empty list allows all compatible Eggs;
+an explicit list allows those keys across their versions. The backend enforces
+the list on direct API calls and automatic assignment, alongside per-service
+allowed zones and quotas. Editing rules does not remove existing service domains.
 
-`settings:read` plus `node:read` opens domain administration. Settings and zone
-mutations require `settings:manage`. Endpoint mutation requires `node:read` plus
-`node:manage`. Administrative service-domain access requires `service:read:any`
-plus `service:manage:any`. Owner APIs always constrain the service to the JWT user.
+A/AAAA records point to the configured public endpoint. SRV is determined by the
+Egg network contract and uses the real allocated host port and protocol.
+Minecraft defaults to `_minecraft._tcp`; Valheim uses address plus port.
+DNS is not a network proxy. Ordinary Cloudflare HTTP proxying does not forward
+arbitrary game TCP/UDP traffic.
 
-`GET/PATCH/DELETE /admin/services/:id/domains/policy/entitlements` exposes inheritance
-and overrides. The admin service-domain page provides the same controls.
-Entitlements contain managed/custom limits, custom-domain availability and allowed
-zone IDs. An empty zone list means all enabled, user-selectable zones. Lower limits
-prevent further reservations and do not delete existing domains. Global custom
-domain disabling remains an administrator-wide restriction.
+Reconciliation claims and port changes serialize on the Service row. Changing a
+stopped service's port marks domains for reconciliation; active DNS leases block
+the change. Cloudflare cleanup checks exact Tyravex ownership comments before
+deleting stored record IDs, including obsolete SRV records. Foreign records are
+never adopted or deleted.
 
-A billing plugin should call the exported core service or authenticated APIs after
-its payment/order state is committed. It must not write DNS or domain tables
-directly. Payment/order idempotency and checkout reservations belong to the future
-billing/provisioning module, not the DNS adapter. There is no payment plugin or
-checkout flow added by this change.
+## Permissions and billing
 
-Cloudflare API reference:
-https://developers.cloudflare.com/api/resources/dns/subresources/records/methods/create/
+Global domain configuration uses `domain:read` / `domain:manage`.
+Administrative service operations additionally require service read/manage
+permissions. Node endpoints remain governed by node permissions. Network ports
+use separate network permissions; view-only access cannot mutate configuration.
+
+The existing per-service policy remains the billing integration point: managed
+and custom domain limits, custom-domain allowance and permitted zones. A future
+billing plugin should update these entitlements through validated core APIs,
+rather than write DNS records or allocate ports itself.
+
+## Migration
+
+`20261127010000_egg_network_domains` adds `DomainZone.allowedEggKeys` with an empty
+default and maximum 200 entries, plus four domain/network permissions. Existing
+Owner permissions and matching legacy role grants are mapped in SQL. Custom
+roles should be reviewed for the desired separation of network and domain access.
+The migration does not enable domains, create DNS records or restart services.
+
+Run `pnpm --filter backend test:database:temporary` for migration and allocation
+tests on disposable PostgreSQL/Redis. Applying the migration to the panel database
+requires a separate operator decision.

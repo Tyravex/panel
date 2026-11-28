@@ -12,12 +12,23 @@ describe('service domain authorization and reservations', () => {
       $queryRaw: jest.fn(),
       domainSettings: { upsert: jest.fn() },
       serviceDomain: {
-        count: jest.fn().mockResolvedValue(0),
-        create: jest.fn().mockImplementation(async ({ data }) => ({
-          id: 'domain-1',
-          ...data,
-        })),
-        updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+        count: jest
+          .fn<Promise<number>, [{ where: Record<string, unknown> }]>()
+          .mockResolvedValue(0),
+        create: jest
+          .fn<Promise<{ id: string }>, [{ data: Record<string, unknown> }]>()
+          .mockResolvedValue({ id: 'domain-1' }),
+        updateMany: jest
+          .fn<
+            Promise<{ count: number }>,
+            [
+              {
+                where: { status: { notIn: string[] } };
+                data: Record<string, unknown>;
+              },
+            ]
+          >()
+          .mockResolvedValue({ count: 1 }),
         findFirst: jest.fn().mockResolvedValue({ id: 'domain-1' }),
         update: jest.fn(),
       },
@@ -30,11 +41,21 @@ describe('service domain authorization and reservations', () => {
       nodeDomainEndpoint: { count: jest.fn().mockResolvedValue(0) },
       adminAuditLog: { create: jest.fn() },
     };
-    const prisma = { $transaction: jest.fn(async (callback) => callback(tx)) };
+    const prisma = {
+      $transaction: jest.fn(
+        (callback: (transaction: typeof tx) => Promise<unknown>) =>
+          callback(tx),
+      ),
+    };
     const access = {
-      service: jest
-        .fn()
-        .mockResolvedValue({ id: 'service-1', userId: 7, domainPolicy: null }),
+      service: jest.fn().mockResolvedValue({
+        id: 'service-1',
+        userId: 7,
+        domainPolicy: null,
+        nodeId: 'node-1',
+        node: { domainEndpoint: { hostname: 'node.example.com' } },
+        portAllocation: { nodeId: 'node-1', hostPort: 25565 },
+      }),
     };
     const admin = {
       settings: jest
@@ -84,6 +105,9 @@ describe('service domain authorization and reservations', () => {
     access.service.mockResolvedValue({
       id: 'service-1',
       userId: 7,
+      nodeId: 'node-1',
+      node: { domainEndpoint: { hostname: 'node.example.com' } },
+      portAllocation: { nodeId: 'node-1', hostPort: 25565 },
       domainPolicy: {
         allowCustom: false,
         managedLimit: 1,
@@ -169,14 +193,18 @@ describe('service domain authorization and reservations', () => {
       kind: 'CUSTOM',
     });
     expect(tx.serviceDomain.updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ status: 'REMOVING' }),
-      }),
+      expect.objectContaining<unknown>({
+        data: expect.objectContaining<unknown>({
+          status: 'REMOVING',
+        }) as unknown,
+      }) as unknown,
     );
     expect(tx.serviceDomain.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ hostname: 'new.example.net' }),
-      }),
+      expect.objectContaining<unknown>({
+        data: expect.objectContaining<unknown>({
+          hostname: 'new.example.net',
+        }) as unknown,
+      }) as unknown,
     );
   });
   it('does not replace an address claimed by a DNS worker', async () => {
@@ -200,5 +228,42 @@ describe('service domain authorization and reservations', () => {
       status: 'REMOVING',
       isPrimary: false,
     });
+  });
+
+  it('rejects an Egg excluded from a hosting zone even through a direct API call', async () => {
+    const { service, tx } = setup();
+    tx.domainZone.findFirst.mockResolvedValue({
+      id: 'zone-1',
+      hostname: 'games.example.com',
+      allowedEggKeys: ['minecraft'],
+    });
+    await expect(
+      service.add(
+        7,
+        'service-1',
+        { kind: 'MANAGED', zoneId: 'zone-1', prefix: 'bot' },
+        7,
+      ),
+    ).rejects.toThrow('DOMAIN_ZONE_UNAVAILABLE');
+    expect(tx.serviceDomain.create).not.toHaveBeenCalled();
+  });
+  it('does not reserve unusable domains without a public endpoint and allocated service port', async () => {
+    const { service, access, tx } = setup();
+    access.service.mockResolvedValue({
+      id: 'service-1',
+      userId: 7,
+      nodeId: 'node-1',
+      node: null,
+      portAllocation: null,
+    });
+    await expect(
+      service.add(
+        7,
+        'service-1',
+        { kind: 'CUSTOM', hostname: 'bot.example.net' },
+        7,
+      ),
+    ).rejects.toThrow('DOMAIN_ENDPOINT_REQUIRED');
+    expect(tx.serviceDomain.create).not.toHaveBeenCalled();
   });
 });

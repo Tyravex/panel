@@ -1,69 +1,65 @@
-import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { InfoTip } from "@/shared/ui/InfoTip";
-import { networkApi } from "./network.api";
+import { useAuthStore } from "@/app/store/auth.store";
+import { useServiceNetwork } from "./hooks/useServiceNetwork";
 import { networkError } from "./networkError";
-import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
+import { ServicePortTable } from "./components/ServicePortTable";
+import { ServiceNetworkForm } from "./components/ServiceNetworkForm";
+
 export function ServiceNetworkInfo({
   serviceId,
   admin = false,
+  disabled = false,
+  onSaved,
+  onEditingChange,
 }: {
   serviceId: string;
   admin?: boolean;
+  disabled?: boolean;
+  onSaved?: () => void | Promise<unknown>;
+  onEditingChange?: (dirty: boolean) => void;
 }) {
   const { t } = useTranslation();
-  const query = useQuery({
-    queryKey: ["service-network", serviceId, admin],
-    queryFn: ({ signal }) => networkApi.service(serviceId, admin, signal),
-    retry: false,
-  });
+  const permissions = useAuthStore((state) => state.user?.permissions) ?? [];
+  const canEdit =
+    !admin ||
+    (permissions.includes("network:manage") &&
+      permissions.includes("service:manage:any"));
+  const query = useServiceNetwork(serviceId, admin);
   return (
-    <section className="space-y-3 rounded-2xl border border-border-subtle bg-surface p-5">
-      <h2 className="flex items-center gap-2 text-lg font-semibold">
-        {t("network.serviceAddresses")}
-        <InfoTip label={t("network.portsInfo")}>
-          {t("network.portsHelp")}
-        </InfoTip>
-      </h2>
+    <section className="space-y-4 rounded-2xl border border-border-subtle bg-surface p-5">
+      <h2 className="text-xl font-semibold">{t("network.ui.portsTitle")}</h2>
+      {query.isPending && <p role="status">{t("common.loading")}</p>}
       {query.isError && (
-        <p role="alert" className="text-sm text-rose-300">
+        <p role="alert" className="text-sm text-status-danger">
           {networkError(query.error, t)}
         </p>
       )}
       {query.data && (
         <>
-          {query.data.connectionHost ? (
-            <p className="text-sm text-text-secondary">
-              {t(`network.scope.${query.data.addressScope}`)}
-            </p>
-          ) : (
-            <p className="text-sm text-text-secondary">{t("network.noHost")}</p>
+          <p className="text-sm text-text-secondary">
+            {t(
+              query.data.requirements?.mode === "required"
+                ? "network.ui.requiredHelp"
+                : "network.ui.optionalHelp",
+            )}
+          </p>
+          {!!query.data.blockers?.length && (
+            <ul className="space-y-1 rounded-xl bg-status-warning/10 p-4 text-sm text-status-warning">
+              {query.data.blockers.map((code) => (
+                <li key={code}>{t(`network.errors.${code}`)}</li>
+              ))}
+            </ul>
           )}
-          {!query.data.allocations.length && (
-            <p className="text-sm text-text-secondary">
-              {t("network.noPorts")}
-            </p>
+          <ServicePortTable data={query.data} />
+          {canEdit && (
+            <ServiceNetworkForm
+              data={query.data}
+              admin={admin}
+              disabled={disabled}
+              onSaved={onSaved}
+              onEditingChange={onEditingChange}
+            />
           )}
-          {query.data.allocations.map((row) => (
-            <div
-              key={`${row.protocol}:${row.port}`}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-subtle p-3"
-            >
-              <code className="select-all break-all text-sm">
-                <PrivateValue
-                  value={row.address ?? `${row.port}/${row.protocol}`}
-                />
-              </code>
-              <span className="text-xs text-text-secondary">
-                {row.protocol.toUpperCase()} · {row.label} ·{" "}
-                {t(
-                  row.published
-                    ? "network.publishedMapping"
-                    : "network.reserved",
-                )}
-              </span>
-            </div>
-          ))}
         </>
       )}
     </section>

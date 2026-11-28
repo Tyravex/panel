@@ -121,6 +121,33 @@
       "other": "Offline / other",
       "nodes": "nodes",
       "countryUnknown": "Unknown country"
+    },
+    "services": {
+      "noPermission": "You do not have permission to view this node’s assigned services.",
+      "help": "Services assigned to this node. Installation status does not indicate whether an application is running.",
+      "search": "Search by name or ID",
+      "installStatus": "Installation status",
+      "name": "Service",
+      "egg": "Egg",
+      "connection": "Address and ports",
+      "empty": "No services match these filters.",
+      "loadError": "Unable to load node services. Try again.",
+      "status": {
+        "DRAFT": "Draft",
+        "PENDING_INSTALL": "Pending installation",
+        "INSTALLING": "Installing",
+        "INSTALLED": "Installed",
+        "FAILED": "Installation failed"
+      }
+    },
+    "agent": {
+      "connected": "Agent connected",
+      "disconnected": "Agent disconnected",
+      "loadError": "Unable to check the Agent connection. Try again.",
+      "connectionHelp": "This connection describes the node Agent, not whether its services are running.",
+      "capabilities": "Supported features — technical details",
+      "noCapabilities": "No reported features. Connect the Agent to retrieve current information.",
+      "services": "View assigned services"
     }
   }
 }

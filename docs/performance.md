@@ -5,9 +5,10 @@
 - `PrismaModule` owns the shared application `PrismaService`. Users and audit modules import it instead of registering additional clients.
 - PostgreSQL pool size, connection wait and idle connection lifetime have validated, explicit limits.
 - Query duration histograms retain counts, total/max duration and slow-query counts. SQL text and parameters are neither retained nor logged by this instrumentation.
-- HTTP middleware measures completed and aborted requests, including authentication failures. It assigns a server-generated `X-Request-Id` and logs slow requests using route templates, status and duration. Query strings, request bodies, headers and user/service IDs are excluded.
+- HTTP middleware measures completed and aborted requests, including authentication failures. It assigns a server-generated `X-Request-Id` and logs slow requests using route templates, status and duration. Workspace command diagnostics additionally include the validated operation, service ID and measured database/agent/Docker stages. Query strings, request bodies, headers, file paths, log contents and secrets are excluded.
 - Metrics use fixed histogram buckets and at most 128 distinct route templates plus an overflow bucket. Memory consumption does not grow with request history.
 - Service runtime polling uses approximately 10 seconds for a running service and 20 seconds for a stopped service, with a stable ±10% offset. Consecutive failures back off to approximately 15/30/60 seconds. HTTP 401/403/404 stops periodic polling; focus, explicit refresh and lifecycle query invalidations can still trigger a request. Successful requests reset the backoff. Background polling stays disabled and obsolete requests are aborted.
+- Resource reads use shared, timestamped Agent samples. Console logs poll separately every 5 seconds only in the console view. Readiness polls every 30 seconds (60 seconds after an error), never in the background. See [runtime observability](service-runtime-observability.md) for capability negotiation, cache scope and local measurements.
 
 ## Configuration
 
@@ -44,7 +45,7 @@ Run after explicit approval for a temporary database and local test server:
 pnpm --filter backend run test:performance:temporary
 ```
 
-The runner compiles before starting infrastructure, creates a uniquely labelled disposable PostgreSQL container on loopback port 55433, and applies existing migrations only to `tyravex_integration`. It never invokes the application seed. The label is checked before deleting its own container and temporary data. An occupied port causes failure; existing containers are not stopped.
+The runner compiles before starting infrastructure, creates a uniquely labelled disposable PostgreSQL container on an allocated loopback port, and applies existing migrations only to `tyravex_integration`. It never invokes the application seed. The allocated port is explicitly passed to the database guard. The label is checked before deleting its own container and temporary data; existing containers are not stopped.
 
 The harness uses production auth/services/notification controllers, JWT strategy, session and permission guards, shared Prisma service and real PostgreSQL queries. It excludes agent, scheduler, installation and plugin workers. Registration is unavailable because no Redis is configured, and no registration requests are sent.
 

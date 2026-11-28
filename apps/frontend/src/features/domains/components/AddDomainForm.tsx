@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { AddServiceDomain, ServiceDomainsView } from "@shared/types";
-import { PrivateField } from "@/shared/privacy/ui/PrivateValue";
+import { PrivateField, PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 import { usePrivateValue } from "@/shared/privacy/model/privacyMode.store";
 
 export function AddDomainForm({
@@ -121,6 +121,25 @@ export function AddDomainForm({
             onChange={(event) => setAlias(event.target.value)}
           />
         </label>
+        <div className="rounded-xl border border-primary/25 bg-primary/5 p-4">
+          <p className="mb-2 text-xs text-text-secondary">
+            {t("domains.ui.preview")}
+          </p>
+          <code className="break-all text-sm">
+            <PrivateValue
+              value={
+                kind === "MANAGED"
+                  ? `${name || "play"}.${data.zones.find((zone) => zone.id === (zoneId || data.zones[0]?.id))?.hostname ?? "example.net"}`
+                  : name || "play.example.net"
+              }
+            />
+          </code>
+          <p className="mt-2 text-xs text-text-secondary">
+            {t(
+              kind === "CUSTOM" ? "domains.customHelp" : "domains.managedHelp",
+            )}
+          </p>
+        </div>
         <button
           disabled={!available}
           className="rounded-xl bg-primary px-4 py-2 font-semibold text-white disabled:opacity-40"

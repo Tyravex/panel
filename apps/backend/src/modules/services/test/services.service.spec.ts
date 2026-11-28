@@ -58,6 +58,32 @@ describe('Service public projection and ownership', () => {
       expect.objectContaining({ where: { id: 'foreign', userId: 7 } }),
     );
   });
+  it('uses the assigned address on service cards without exposing Docker bind metadata', async () => {
+    findMany.mockResolvedValue([
+      {
+        ...record,
+        nodeId: 'node',
+        node: { connectionHost: 'default.example.com', domainEndpoint: null },
+        portAllocation: {
+          nodeId: 'node',
+          hostPort: 25565,
+          bindIp: '10.0.0.50',
+          addressId: 'selected',
+          address: {
+            host: '198.51.100.5',
+            alias: 'games.example.com',
+            ipv4: null,
+            ipv6: null,
+            bindIp: '10.0.0.50',
+          },
+        },
+      },
+    ]);
+    const rows = await service.getUserServices(7);
+    expect(rows[0].connectionAddress).toBe('games.example.com:25565');
+    expect(JSON.stringify(rows)).not.toContain('10.0.0.50');
+    expect(rows[0]).not.toHaveProperty('portAllocation');
+  });
   it('does not expose overfetched Egg manifests or repository metadata', async () => {
     findMany.mockResolvedValue([
       {

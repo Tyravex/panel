@@ -11,7 +11,9 @@ export const useOwnerInstallationReadiness = (serviceId: string) => {
     queryFn: async ({ signal }) => (await api.get<{ ready: boolean; blockers: string[]; missingVariables: string[]; canKill?: boolean; startReady?: boolean; startBlockers?: string[]; catalog?: ServiceInstallCatalog | null }>(
       `/services/${encodeURIComponent(serviceId)}/installation-readiness`, { signal },
     )).data,
-    refetchInterval: 15000,
+    refetchInterval: (query) => query.state.error ? 60000 : 30000,
+    staleTime: 5000,
+    refetchIntervalInBackground: false,
     retry: false,
   });
 };

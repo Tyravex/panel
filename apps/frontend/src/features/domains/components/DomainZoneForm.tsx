@@ -2,14 +2,17 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { DomainZone, DomainZoneInput } from "@shared/types";
 import { PrivateField } from "@/shared/privacy/ui/PrivateValue";
+import { InfoTip } from "@/shared/ui/InfoTip";
 
 export function DomainZoneForm({
   zone,
+  initialProvider = "MANUAL",
   busy,
   onSave,
   onCancel,
 }: {
   zone?: DomainZone;
+  initialProvider?: DomainZoneInput["provider"];
   busy: boolean;
   onSave: (value: DomainZoneInput) => void;
   onCancel: () => void;
@@ -18,7 +21,7 @@ export function DomainZoneForm({
   const [value, setValue] = useState<DomainZoneInput>(
     zone ?? {
       hostname: "",
-      provider: "MANUAL",
+      provider: initialProvider,
       providerZoneId: null,
       enabled: false,
       userSelectable: true,
@@ -36,6 +39,7 @@ export function DomainZoneForm({
           enabled,
           userSelectable,
           automatic,
+          allowedEggKeys,
         } = value;
         onSave({
           hostname,
@@ -44,6 +48,7 @@ export function DomainZoneForm({
           enabled,
           userSelectable,
           automatic,
+          allowedEggKeys,
         });
       }}
       className="space-y-4 rounded-2xl border border-primary/30 bg-surface p-5"
@@ -85,7 +90,10 @@ export function DomainZoneForm({
         </label>
         {value.provider === "CLOUDFLARE" && (
           <label className="block text-sm">
-            {t("domains.providerZoneId")}
+            {t("domains.providerZoneId")}{" "}
+            <InfoTip label={t("domains.providerZoneId")}>
+              {t("domains.cloudflare.zoneHelp")}
+            </InfoTip>
             <input
               required
               pattern="[a-fA-F0-9]{32}"

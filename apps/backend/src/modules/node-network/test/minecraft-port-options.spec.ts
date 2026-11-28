@@ -3,6 +3,10 @@ import { minecraftPortOptions } from '../minecraft-port-options';
 describe('owner Minecraft port suggestions', () => {
   function setup() {
     return {
+      nodeAddress: {
+        findFirst: jest.fn().mockResolvedValue(null),
+        count: jest.fn().mockResolvedValue(0),
+      },
       nodePortPool: {
         findMany: jest
           .fn()

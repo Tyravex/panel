@@ -146,6 +146,19 @@ export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
             continue;
           if (parameters.formatVersion !== 2)
             throw new Error('INSTALL_CONTRACT_V2_REQUIRED');
+          if (
+            (((parameters.project.kind === 'minecraft' ||
+              parameters.project.kind === 'steam') &&
+              parameters.project.hostIp) ||
+              parameters.network?.some((binding) => binding.hostIp)) &&
+            !capabilities.includes('service.network.addresses.v1')
+          )
+            continue;
+          if (
+            parameters.network?.length &&
+            !capabilities.includes('service.network.v1')
+          )
+            continue;
           await this.prisma.job.updateMany({
             where: { id: job.id, status: 'PENDING' },
             data: { status: 'QUEUED', dispatchClaimedAt: new Date() },
@@ -177,6 +190,29 @@ export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
                 : {}
               : mapServiceInstallPayload({ ...job, type: 'INSTALL' }, nodeId);
           const snapshot = job.installConfig as { nodeId?: string } | null;
+          if (
+            job.type !== 'STOP' &&
+            'formatVersion' in startParameters &&
+            startParameters.formatVersion === 2
+          ) {
+            const parameters = startParameters;
+            if (
+              (((parameters.project.kind === 'minecraft' ||
+                parameters.project.kind === 'steam') &&
+                parameters.project.hostIp) ||
+                parameters.network?.some((binding) => binding.hostIp)) &&
+              !capabilities.includes('service.network.addresses.v1')
+            )
+              continue;
+          }
+          if (
+            job.type !== 'STOP' &&
+            'network' in startParameters &&
+            Array.isArray(startParameters.network) &&
+            startParameters.network.length &&
+            !capabilities.includes('service.network.v1')
+          )
+            continue;
           if (snapshot?.nodeId !== nodeId)
             throw new Error('Service node changed');
           await this.prisma.job.updateMany({

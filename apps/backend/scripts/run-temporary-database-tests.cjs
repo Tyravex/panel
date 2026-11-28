@@ -19,6 +19,7 @@ withTemporaryPostgres(async (url) =>
       DATABASE_URL: url,
       TEST_DATABASE_URL: url,
       TYRAVEX_TEST_DATABASE_ACTIVE: '1',
+      TYRAVEX_TEST_POSTGRES_PORT: new URL(url).port,
       REDIS_URL: redisUrl,
       REDIS_TEST_URL: redisUrl,
       TYRAVEX_TEST_REDIS_ACTIVE: '1',

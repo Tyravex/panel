@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { DomainAssignmentsService } from './administration/domain-assignments.service';
 import { DomainAccessService } from './domain-access.service';
 import { DomainAdminService } from './domain-admin.service';
 import { DomainReconcilerService } from './domain-reconciler.service';
@@ -19,6 +20,7 @@ import {
     DomainAdministrationController,
   ],
   providers: [
+    DomainAssignmentsService,
     DomainAccessService,
     DomainAdminService,
     DomainReconcilerService,

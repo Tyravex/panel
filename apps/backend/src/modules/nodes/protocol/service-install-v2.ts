@@ -3,6 +3,10 @@ import {
   type ServiceInstallPayloadV2,
 } from '@shared/types';
 import { validateCatalogOptions } from '@/modules/eggs/catalog/egg-catalog-options';
+import {
+  isServicePortBindings,
+  isOptionalHostIp,
+} from './service-network-bindings';
 
 const object = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -31,6 +35,7 @@ export function isServiceInstallPayloadV2(
       'project',
       'diskPolicy',
       'variables',
+      'network',
     ]) ||
     value.formatVersion !== 2 ||
     value.diskPolicy !== 'MONITORED_STOP'
@@ -38,7 +43,7 @@ export function isServiceInstallPayloadV2(
     return false;
   if (
     ![value.serviceId, value.jobId, value.nodeId].every(
-      (entry) => text(entry) && /^[A-Za-z0-9_-]+$/.test(entry as string),
+      (entry) => text(entry) && /^[A-Za-z0-9_-]+$/.test(entry),
     )
   )
     return false;
@@ -77,10 +82,22 @@ export function isServiceInstallPayloadV2(
   )
     return false;
   if (!object(value.project)) return false;
+  if (
+    !isOptionalHostIp(value.project.hostIp) ||
+    (value.project.hostIp !== undefined &&
+      !['minecraft', 'steam'].includes(String(value.project.kind)))
+  )
+    return false;
+  if (
+    value.network !== undefined &&
+    (!isServicePortBindings(value.network) ||
+      ['minecraft', 'steam'].includes(String(value.project.kind)))
+  )
+    return false;
   if (value.project.kind === 'steam') {
     const project = value.project;
     if (
-      !keys(project, ['kind', 'appId', 'hostPort', 'subdirectory']) ||
+      !keys(project, ['kind', 'appId', 'hostPort', 'hostIp', 'subdirectory']) ||
       project.appId !== 896660 ||
       project.subdirectory !== '.' ||
       !Number.isSafeInteger(project.hostPort) ||
@@ -104,6 +121,7 @@ export function isServiceInstallPayloadV2(
         'bytes',
         'javaMajor',
         'hostPort',
+        'hostIp',
         'eulaAccepted',
       ]) ||
       project.subdirectory !== '.' ||

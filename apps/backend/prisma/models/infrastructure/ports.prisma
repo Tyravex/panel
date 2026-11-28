@@ -6,9 +6,13 @@ model ServicePortAllocation {
   node      Node     @relation(fields: [nodeId], references: [id], onDelete: Restrict)
   hostPort  Int
   protocol  String   @default("tcp")
+  addressId String?
+  bindIp    String   @default("0.0.0.0")
+  address   NodeAddress? @relation(fields: [addressId, nodeId, bindIp], references: [id, nodeId, bindIp], onDelete: Restrict, onUpdate: Restrict)
   createdAt DateTime @default(now())
 
-  @@unique([nodeId, hostPort, protocol])
+  @@unique([nodeId, bindIp, hostPort, protocol])
+  @@index([addressId])
 }
 
 // Explicit pools constrain new reservations; existing primary allocations remain compatible.
@@ -21,10 +25,29 @@ model NodePortPool {
   protocol  String
   label     String   @default("")
   isEnabled Boolean  @default(true)
+  addressId String?
+  bindIp    String   @default("0.0.0.0")
+  address   NodeAddress? @relation(fields: [addressId, nodeId, bindIp], references: [id, nodeId, bindIp], onDelete: Restrict, onUpdate: Restrict)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  exclusions NodePortExclusion[]
+
   @@index([nodeId, protocol])
+  @@index([addressId])
+}
+
+// Sparse exclusions keep a range intact while preventing new claims on individual ports.
+model NodePortExclusion {
+  id        String @id @default(cuid())
+  poolId    String
+  pool      NodePortPool @relation(fields: [poolId], references: [id], onDelete: Cascade)
+  hostPort  Int
+  state     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([poolId, hostPort])
 }
 
 // A reservation is not proof that the Agent has published a port.
@@ -37,8 +60,12 @@ model NodePortReservation {
   hostPort  Int
   protocol  String
   label     String   @default("")
+  addressId String?
+  bindIp    String   @default("0.0.0.0")
+  address   NodeAddress? @relation(fields: [addressId, nodeId, bindIp], references: [id, nodeId, bindIp], onDelete: Restrict, onUpdate: Restrict)
   createdAt DateTime @default(now())
 
-  @@unique([nodeId, hostPort, protocol])
+  @@unique([nodeId, bindIp, hostPort, protocol])
   @@index([serviceId])
+  @@index([addressId])
 }

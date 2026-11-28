@@ -1,4 +1,4 @@
-import { AdminDomains } from "@/features/domains/AdminDomains";
+import { LegacyDomainsRedirect } from "@/features/admin-network/components/LegacyDomainsRedirect";
 export function AdminDomainsPage() {
-  return <AdminDomains />;
+  return <LegacyDomainsRedirect />;
 }

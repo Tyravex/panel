@@ -94,6 +94,7 @@ export function ServiceDomainCard({
                 className="mt-1 block w-full rounded-lg border border-border-subtle bg-background p-2"
                 maxLength={80}
                 value={alias}
+                disabled={busy}
                 onChange={(event) => setAlias(event.target.value)}
               />
             </label>

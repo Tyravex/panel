@@ -100,7 +100,13 @@
       "PANEL_BACKUP_VERIFIED": "Backup integrity verified",
       "PANEL_BACKUP_DOWNLOADED": "Panel backup downloaded",
       "AUTH_LOGIN_FAILED": "Failed login attempt",
-      "AUTH_LOGIN_BLOCKED": "Login rate limit reached"
+      "AUTH_LOGIN_BLOCKED": "Login rate limit reached",
+      "NODE_ADDRESS_ADDED": "Node address added",
+      "NODE_ADDRESS_UPDATED": "Node address updated",
+      "NODE_ADDRESS_REMOVED": "Node address removed",
+      "NODE_PORT_ENABLED": "Port enabled",
+      "NODE_PORT_DISABLED": "Port disabled",
+      "NODE_PORT_REMOVED": "Port removed from pool"
     },
     "activityHistory": "Activity history",
     "actorId": "Actor ID",

@@ -1,6 +1,6 @@
 import { api } from '@/shared/api/client';
 
-export interface RuntimeStatus { running: boolean; measuredAt: string; memoryBytes?: number; cpuPercent?: number; diskBytes?: number; logs?: string; startBlockers?: string[] }
+export type { ServiceRuntimeSnapshot as RuntimeStatus } from '@shared/types';
 export interface RuntimeFile { name: string; path: string; kind: 'file' | 'folder'; bytes: number; modified: string; revision: string; symlink: boolean }
 export interface FileContent { contentBase64: string; sha256: string; revision: string }
 export interface ServiceBackup { id: string; createdAt: string; bytes: number; sha256: string; files: number; skipped: number; safety: boolean }

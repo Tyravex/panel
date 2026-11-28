@@ -28,6 +28,10 @@ export const RBAC_V2_PERMISSION_GROUPS = {
     "node:delete",
     "location:manage",
     "region:manage",
+    "domain:read",
+    "domain:manage",
+    "network:read",
+    "network:manage",
   ],
   users: [
     "user:read",

@@ -1,7 +1,4 @@
-import {
-  RBAC_V2_PERMISSIONS,
-  type RbacV2Permission,
-} from './rbac-v2.catalog';
+import { RBAC_V2_PERMISSIONS, type RbacV2Permission } from './rbac-v2.catalog';
 
 /**
  * Default role templates.
@@ -23,7 +20,11 @@ export const RBAC_V2_DEFAULT_ROLES = {
       'service:read:any',
       'service:create',
       'service:install:any',
-      'egg:read', 'egg:import', 'egg:manage', 'egg-repository:manage', 'egg-repository:sync',
+      'egg:read',
+      'egg:import',
+      'egg:manage',
+      'egg-repository:manage',
+      'egg-repository:sync',
       'service:manage:any',
       'service:suspend',
       'service:unsuspend',
@@ -33,6 +34,10 @@ export const RBAC_V2_DEFAULT_ROLES = {
       'node:manage',
       'location:manage',
       'region:manage',
+      'domain:read',
+      'domain:manage',
+      'network:read',
+      'network:manage',
 
       'user:read',
       'user:create',
@@ -99,5 +104,4 @@ export const RBAC_V2_DEFAULT_ROLES = {
   },
 } as const;
 
-export type RbacV2DefaultRoleName =
-  keyof typeof RBAC_V2_DEFAULT_ROLES;
+export type RbacV2DefaultRoleName = keyof typeof RBAC_V2_DEFAULT_ROLES;

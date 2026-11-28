@@ -117,7 +117,11 @@
       "backup_read": "View panel backups",
       "backup_create": "Create panel backups",
       "backup_download": "Download panel backups",
-      "backup_restore": "Verify panel backups"
+      "backup_restore": "Verify panel backups",
+      "domain_read": "View domains",
+      "domain_manage": "Manage domains",
+      "network_read": "View network allocations",
+      "network_manage": "Manage network allocations"
     },
     "permissionDescriptions": {
       "service_install_any": "Allows requesting installation for services across users after backend validation.",
@@ -171,7 +175,11 @@
       "backup_read": "View panel backups. Applies to panel configuration; does not grant service file access.",
       "backup_create": "Create panel backups. Applies to panel configuration; does not grant service file access.",
       "backup_download": "Download panel backups. Applies to panel configuration; does not grant service file access.",
-      "backup_restore": "Verify panel backups. Applies to panel configuration; does not grant service file access."
+      "backup_restore": "Verify panel backups. Applies to panel configuration; does not grant service file access.",
+      "domain_read": "Allows viewing hosting domains, DNS configuration and Egg availability without reading provider credentials.",
+      "domain_manage": "Allows changing domain policy, DNS zones and Egg availability. Service mutations also require service management permission.",
+      "network_read": "Allows viewing allocated addresses, ports and agent publication confirmation within the permitted node or service scope.",
+      "network_manage": "Allows managing pools and port groups. Node or service management permissions are also required for the target resource."
     },
     "editDescription": "Update the role name and permissions. Changes apply to users assigned to this role.",
     "loadingRole": "Loading role...",

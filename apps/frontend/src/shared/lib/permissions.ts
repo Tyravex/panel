@@ -29,6 +29,8 @@ const ADMIN_ACCESS_PERMISSIONS = [
   "region:manage",
   "location:manage",
   "node:read",
+  "network:read",
+  "domain:read",
   "plugin:read",
   "user:read",
   "user:manage",

@@ -17,7 +17,7 @@ import { NotificationsGateway } from '@/modules/notifications/notifications.gate
 import { validateEggManifest } from '../eggs/egg-manifest.validator';
 import { createServiceInstallSnapshotV2 } from './service-install-snapshot';
 import { minecraftInstallProject } from '@/modules/services/minecraft/minecraft-install-project';
-import type { EggManifest } from '@shared/types';
+import { serviceInstallFailureCode, type EggManifest } from '@shared/types';
 import { canCancelUnsentInstallation } from './service-install-cancellation.service';
 import {
   createServiceLifecycleJob,
@@ -26,6 +26,7 @@ import {
 import { MaintenancePolicy } from '@/modules/system-settings/maintenance/maintenance.policy';
 import { ConfigurationRepository } from '@/modules/system-settings/configuration/configuration.repository';
 import { installationEmailMissing } from '@/modules/services/configuration/installation-email-policy';
+import { serviceNetworkSnapshot } from '@/modules/node-network/service-network-snapshot';
 
 interface InstallManifest {
   category: string;
@@ -161,7 +162,7 @@ export class ServiceJobsService {
       }))
     )
       throw new NotFoundException('Service not found');
-    return this.prisma.job.findMany({
+    const rows = await this.prisma.job.findMany({
       where: { serviceId },
       take: 20,
       orderBy: { createdAt: 'desc' },
@@ -171,8 +172,24 @@ export class ServiceJobsService {
         status: true,
         progress: true,
         createdAt: true,
+        errorMessage: true,
       },
     });
+    return rows.map(({ errorMessage, ...row }) => ({
+      ...row,
+      errorCode: serviceInstallFailureCode(errorMessage),
+    }));
+  }
+
+  async getOwnerHistory(userId: number, serviceId: string) {
+    if (
+      !(await this.prisma.service.findFirst({
+        where: { id: serviceId, userId },
+        select: { id: true },
+      }))
+    )
+      throw new NotFoundException('Service not found');
+    return this.getHistory(serviceId);
   }
 
   async getActive(userId: number, serviceId: string, administrative = false) {
@@ -452,6 +469,11 @@ export class ServiceJobsService {
                     .mode === 'minecraft'
                 ? await minecraftInstallProject(tx, service.id, service.nodeId)
                 : undefined,
+            await serviceNetworkSnapshot(
+              tx,
+              service,
+              egg.manifest as unknown as EggManifest,
+            ),
           ) as unknown as Prisma.InputJsonObject)
         : legacyConfig;
 

@@ -1,0 +1,24 @@
+// Client-facing endpoints and Docker bind interfaces are separate behind NAT.
+model NodeAddress {
+  id        String   @id @default(cuid())
+  nodeId    String
+  node      Node     @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+  name      String
+  host      String
+  alias     String?
+  bindIp    String   @default("0.0.0.0")
+  ipv4      String?
+  ipv6      String?
+  isEnabled Boolean  @default(true)
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  pools        NodePortPool[]
+  allocations  ServicePortAllocation[]
+  reservations NodePortReservation[]
+
+  @@unique([id, nodeId, bindIp])
+  @@unique([nodeId, host])
+  @@index([nodeId, isEnabled])
+}

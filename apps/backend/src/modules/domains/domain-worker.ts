@@ -39,7 +39,6 @@ export class DomainWorker implements OnModuleInit, OnModuleDestroy {
         const services = await this.prisma.service.findMany({
           where: {
             userId: { not: null },
-            minecraftConfiguration: { isNot: null },
             portAllocation: { isNot: null },
             domains: { none: { kind: 'MANAGED' } },
             ...(this.automaticCursor

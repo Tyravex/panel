@@ -91,11 +91,7 @@ export const systemRoutes: RouteObject[] = [
     "backup:read",
     <AdminConfigurationPage section="backups" />,
   ),
-  adminRoute(
-    "/admin/domains",
-    ["settings:read", "node:read"],
-    <AdminDomainsPage />,
-  ),
+  adminRoute("/admin/domains", "domain:read", <AdminDomainsPage />),
   adminRoute(
     "/admin/themes",
     "settings:read",

@@ -251,6 +251,21 @@
         "locked": "Editing is temporarily locked during installation or another service operation.",
         "unsaved": "Save or discard your variable changes.",
         "empty": "No declared variables. Add your own or import .env."
+      },
+      "failureDetails": "Failed installation details",
+      "failureLoadError": "Unable to load installation details. Try refreshing.",
+      "failures": {
+        "SERVICE_INSTALL_FAILED": "The Agent did not complete installation. Existing data was preserved.",
+        "SERVICE_INSTALL_CONFIGURATION_CHANGED": "The configuration differs from the Agent’s saved installation. Existing data must be checked before reinstalling.",
+        "SERVICE_INSTALL_RECONCILIATION_REQUIRED": "The Agent found existing resources that it cannot safely reuse. An administrator must review their state.",
+        "SERVICE_INSTALL_VOLUME_NOT_EMPTY": "The volume contains files or directories. Automatic retry was blocked to preserve the data.",
+        "SERVICE_INSTALL_OWNERSHIP_MISMATCH": "The volume could not be verified as belonging to this service and node. Installation was blocked.",
+        "SERVICE_INSTALL_IMAGE_UNAVAILABLE": "Unable to pull the runtime image. Check the Agent connection to the image registry.",
+        "SERVICE_INSTALL_PREPARATION_FAILED": "Unable to prepare service directories or files. Check Docker and the Agent workspace helper.",
+        "SERVICE_INSTALL_DOWNLOAD_FAILED": "Unable to download or verify the official Minecraft server file.",
+        "SERVICE_INSTALL_RUNTIME_FAILED": "Unable to create the service container. Check the assigned port and available node resources.",
+        "SERVICE_INSTALL_HELPER_UNAVAILABLE": "The Agent Linux workspace helper is missing. Update the Agent together with tyravex-workspace-linux-amd64.",
+        "SERVICE_INSTALL_DOCKER_UNAVAILABLE": "The Agent cannot inspect Docker. Check that Docker Engine is running and accessible."
       }
     },
     "details": {

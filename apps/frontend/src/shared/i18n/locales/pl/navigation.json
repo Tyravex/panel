@@ -9,6 +9,7 @@
     "jobs": "Zadania",
     "maintenance": "Konserwacja",
     "locations": "Lokalizacje",
+    "regionsandlocations": "Regiony i lokalizacje",
     "nodes": "Węzły",
     "regions": "Regiony",
     "overview": "Przegląd",
@@ -27,6 +28,7 @@
     "system": "System",
     "mail": "Poczta",
     "panelbackups": "Kopie panelu",
-    "diagnostics": "Diagnostyka"
+    "diagnostics": "Diagnostyka",
+    "network": "Sieć"
   }
 }

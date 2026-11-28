@@ -4,6 +4,7 @@ import type { OfficialEggSettings } from "@shared/types";
 import { useAuthStore } from "@/app/store/auth.store";
 import { getApiErrorMessage } from "@/shared/lib/getApiErrorMessage";
 import { eggUpdateSettingsApi } from "../api/eggUpdateSettings.api";
+import { SettingsStatusBadge } from "../../components/SettingsStatusBadge";
 
 export const EggUpdateSettingsEditor = ({
   onDirtyChange,
@@ -93,6 +94,15 @@ export const EggUpdateSettingsEditor = ({
           onChange={(event) => setEnabled(event.target.checked)}
         />
         {t("eggs.enableAutomaticUpdates")}
+        {settings && (
+          <SettingsStatusBadge tone={enabled ? "positive" : "negative"}>
+            {t(
+              enabled
+                ? "adminSettings.overview.enabled"
+                : "adminSettings.overview.disabled",
+            )}
+          </SettingsStatusBadge>
+        )}
       </label>
       {!canManage && (
         <p className="text-sm text-text-secondary">

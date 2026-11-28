@@ -15,12 +15,15 @@ import { ServiceConfigurationSummary } from "@/features/services/configuration/c
 import { ServiceSourceConfigurationForm } from "@/features/services/configuration/components/ServiceSourceConfigurationForm";
 import { OwnerServiceEnvironmentEditor } from "@/features/services/configuration/components/OwnerServiceEnvironmentEditor";
 import { ServiceDescriptionEditor } from "@/features/services/description/ServiceDescriptionEditor";
+import { useServiceNetwork } from "@/features/node-network/hooks/useServiceNetwork";
+import { ServiceNetworkInfo } from "@/features/node-network/ServiceNetworkInfo";
 
 export const ServiceConfigurationPage = () => {
   const { id } = useParams();
   const { t } = useTranslation();
   const client = useQueryClient();
   const query = useServiceConfiguration(id);
+  const network = useServiceNetwork(id ?? "");
   const readiness = useOwnerInstallationReadiness(id ?? "");
   const active = useActiveServiceInstallJob(id);
   const guard = useUnsavedChanges(false);
@@ -28,6 +31,7 @@ export const ServiceConfigurationPage = () => {
   const [filesEditing, setFilesEditing] = useState(false);
   const [sourceEditing, setSourceEditing] = useState(false);
   const [environmentEditing, setEnvironmentEditing] = useState(false);
+  const [networkEditing, setNetworkEditing] = useState(false);
   const [descriptionEditing, setDescriptionEditing] = useState(false);
   const disabled = !!active.data || active.isPending || active.isError;
   const refresh = async () => {
@@ -66,7 +70,12 @@ export const ServiceConfigurationPage = () => {
           <ServiceConfigurationSummary configuration={query.data} />
           <ServiceDescriptionEditor
             service={query.data}
-            disabled={sourceEditing || filesEditing || environmentEditing}
+            disabled={
+              networkEditing ||
+              sourceEditing ||
+              filesEditing ||
+              environmentEditing
+            }
             onEditingChange={setDescriptionEditing}
             onSaved={async (result) => {
               client.setQueryData(query.queryKey, {
@@ -81,8 +90,26 @@ export const ServiceConfigurationPage = () => {
             }}
           />
           <ServiceArtworkPicker serviceId={query.data.id} />
+          <ServiceNetworkInfo
+            serviceId={query.data.id}
+            disabled={
+              disabled ||
+              sourceEditing ||
+              filesEditing ||
+              environmentEditing ||
+              descriptionEditing
+            }
+            onSaved={refresh}
+            onEditingChange={setNetworkEditing}
+          />
           {query.data.egg?.catalog?.install.mode === "minecraft" ? (
             <MinecraftConfigurationForm
+              key={query.data.updatedAt}
+              networkManaged
+              networkPort={
+                network.data?.allocations.find((row) => row.primary)?.port
+              }
+              disabled={disabled || networkEditing || descriptionEditing}
               serviceId={query.data.id}
               onSaved={refresh}
             />
@@ -93,7 +120,7 @@ export const ServiceConfigurationPage = () => {
               </p>
               <OwnerServiceEnvironmentEditor
                 serviceId={query.data.id}
-                disabled={disabled || descriptionEditing}
+                disabled={disabled || networkEditing || descriptionEditing}
                 onSaved={refresh}
               />
             </>
@@ -103,6 +130,7 @@ export const ServiceConfigurationPage = () => {
                 configuration={query.data}
                 disabled={
                   disabled ||
+                  networkEditing ||
                   environmentEditing ||
                   filesEditing ||
                   descriptionEditing
@@ -121,6 +149,7 @@ export const ServiceConfigurationPage = () => {
                   serviceId={query.data.id}
                   disabled={
                     disabled ||
+                    networkEditing ||
                     sourceEditing ||
                     environmentEditing ||
                     descriptionEditing
@@ -134,6 +163,7 @@ export const ServiceConfigurationPage = () => {
                 serviceId={query.data.id}
                 disabled={
                   disabled ||
+                  networkEditing ||
                   sourceEditing ||
                   filesEditing ||
                   descriptionEditing

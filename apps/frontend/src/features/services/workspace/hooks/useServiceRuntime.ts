@@ -6,17 +6,18 @@ import { runtimePollInterval } from "../lib/runtimePolling";
 
 export function useServiceRuntime(id: string, enabled: boolean) {
   const userId = useAuthStore((state) => state.user?.id);
+  const sessionVersion = useAuthStore((state) => state.sessionVersion);
   const key = `${userId}:${id}`;
   const polling = useRef({ key, failures: 0 });
   return useQuery({
-    queryKey: ["service-runtime", id, userId],
+    queryKey: ["service-runtime", id, userId, sessionVersion],
     queryFn: async ({ signal }) => {
       if (polling.current.key !== key) polling.current = { key, failures: 0 };
       const attempt = polling.current;
       try {
         const result = await workspaceCommand<RuntimeStatus>(
           id,
-          "runtime.status",
+          "runtime.metrics",
           {},
           signal,
         );

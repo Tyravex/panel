@@ -12,34 +12,12 @@ import { PLUGIN_STORAGE_ENV_KEY } from '@/modules/plugins/storage/plugin-storage
 import { PrismaService } from '@/prisma/prisma.service';
 import { PermissionsGuard } from '@/rbac/guards/permissions.guard';
 import { createGermanLanguageZip } from '@/test/fixtures/plugins/german-language.fixture';
+import { requireIntegrationDatabase } from '@/test/test-database.guard';
 
 const PLUGIN_ID = 'tyravex.language.german';
 const LANGUAGE_CODE = 'de';
 
-function requireTestDatabaseUrl(value: string | undefined): string {
-    if (!value) {
-        throw new Error('TEST_DATABASE_URL is required.');
-    }
-
-    const url = new URL(value);
-
-    if (
-        url.protocol !== 'postgresql:' ||
-        url.hostname !== '127.0.0.1' ||
-        url.port !== '55433' ||
-        url.pathname !== '/tyravex_integration' ||
-        url.username !== 'tyravex_test' ||
-        url.searchParams.get('schema') !== 'public'
-    ) {
-        throw new Error(
-            'Refusing to run outside the isolated PostgreSQL test database.',
-        );
-    }
-
-    return value;
-}
-
-const databaseUrl = requireTestDatabaseUrl(process.env.TEST_DATABASE_URL);
+const databaseUrl = requireIntegrationDatabase();
 
 function isTranslationTree(value: unknown): value is Record<string, unknown> {
     return value !== null && typeof value === 'object' && !Array.isArray(value);

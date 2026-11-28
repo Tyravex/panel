@@ -7,16 +7,13 @@ import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/app/store/auth.store";
 import { UserNavigation } from "@/features/navigation";
 import { adminSections, accountSection } from "./config/navigation";
-import type {
-  SidebarItem,
-  SidebarSection as Section,
-} from "./config/navigation";
+import type { SidebarSection as Section } from "./config/navigation";
 import { SidebarNavItem } from "./components/SidebarNavItem";
 import { SidebarSection } from "./components/SidebarSection";
 import { PanelSwitcher } from "./components/PanelSwitcher";
 import { FavoriteServices } from "./components/FavoriteServices";
 import { useSidebarSections } from "./hooks/useSidebarSections";
-import { matchesPermissions } from "@/shared/lib/permissions";
+import { filterSidebarItems } from "./lib/filterSidebarItems";
 
 interface SidebarProps {
   mobile?: boolean;
@@ -35,19 +32,10 @@ export function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
   );
   const { expanded, toggle } = useSidebarSections(sections);
 
-  const visible = (item: SidebarItem) =>
-    (!item.ownerOnly || !!user?.roles?.includes("Owner")) &&
-    (!item.permission ||
-      matchesPermissions(
-        user?.permissions ?? [],
-        item.permission,
-        item.permissionMatch,
-      ));
-
   const filtered: Section[] = sections
     .map((section) => ({
       ...section,
-      items: section.items.filter(visible),
+      items: filterSidebarItems(section.items, user),
     }))
     .filter((section) => section.items.length > 0);
 

@@ -4,3 +4,7 @@ export type {
   NodeCredentials,
   UpdateNodeRequest,
 } from "./node.types";
+export type {
+  NodeAssignedService,
+  NodeServicesPage,
+} from "./node-services.types";

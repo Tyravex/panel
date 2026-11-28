@@ -1,6 +1,8 @@
 import { api } from "@/shared/api/client";
 import type {
   AddServiceDomain,
+  AdminDomainAssignment,
+  NetworkPage,
   DomainAdministrationView,
   DomainSettingsInput,
   DomainZoneInput,
@@ -9,6 +11,14 @@ import type {
 } from "@shared/types";
 
 export const domainsApi = {
+  assignments: async (params: Record<string, string>, signal?: AbortSignal) =>
+    (
+      await api.get<NetworkPage<AdminDomainAssignment>>(
+        "/admin/domains/assignments",
+        { params, signal },
+      )
+    ).data,
+  checkZone: (id: string) => api.post(`/admin/domains/zones/${id}/check`),
   replace: (
     id: string,
     admin: boolean,

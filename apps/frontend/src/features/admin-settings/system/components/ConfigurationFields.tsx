@@ -3,6 +3,7 @@ import { useId } from "react";
 import { InfoTip } from "@/shared/ui/InfoTip";
 import type { ResourcePreset } from "@shared/types";
 import { ResourcePresetsEditor } from "./ResourcePresetsEditor";
+import { SettingsStatusBadge } from "../../components/SettingsStatusBadge";
 export function ConfigurationFields({
   value,
   disabled,
@@ -72,6 +73,15 @@ export function ConfigurationFields({
                 {t(`adminSettings.configuration.help.${field}`)}
               </InfoTip>
             </span>
+            {typeof current === "boolean" && (
+              <SettingsStatusBadge tone={current ? "positive" : "negative"}>
+                {t(
+                  current
+                    ? "adminSettings.overview.enabled"
+                    : "adminSettings.overview.disabled",
+                )}
+              </SettingsStatusBadge>
+            )}
             {field === "mode" ? (
               <select
                 id={`${id}-${field}`}

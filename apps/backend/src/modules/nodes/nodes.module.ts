@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { NodeServicesController } from './administration/node-services.controller';
+import { NodeServicesService } from './administration/node-services.service';
 
 import { PrismaService } from '../../prisma/prisma.service';
 import { NodesController, NodesHeartbeatController } from './nodes.controller';
@@ -11,17 +13,18 @@ import { AgentWebSocketLifecycle } from './transport/websocket/agent-websocket.l
 
 @Module({
   controllers: [
+    NodeServicesController,
     NodesController,
     NodesHeartbeatController,
   ],
   providers: [
+    NodeServicesService,
     NodesService,
     NodeTokenService,
     NodeHeartbeatMonitorService,
     {
       provide: AgentCommandsService,
-      useFactory: (prisma: PrismaService) =>
-        new AgentCommandsService(prisma),
+      useFactory: (prisma: PrismaService) => new AgentCommandsService(prisma),
       inject: [PrismaService],
     },
     {
@@ -29,15 +32,8 @@ import { AgentWebSocketLifecycle } from './transport/websocket/agent-websocket.l
       useFactory: (
         prisma: PrismaService,
         commandsService: AgentCommandsService,
-      ) =>
-        new AgentCommandRecoveryService(
-          prisma,
-          commandsService,
-        ),
-      inject: [
-        PrismaService,
-        AgentCommandsService,
-      ],
+      ) => new AgentCommandRecoveryService(prisma, commandsService),
+      inject: [PrismaService, AgentCommandsService],
     },
     AgentWebSocketLifecycle,
   ],
@@ -48,4 +44,4 @@ import { AgentWebSocketLifecycle } from './transport/websocket/agent-websocket.l
     NodeTokenService,
   ],
 })
-export class NodesModule { }
+export class NodesModule {}

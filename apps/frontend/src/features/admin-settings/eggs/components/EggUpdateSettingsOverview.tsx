@@ -61,7 +61,9 @@ export function EggUpdateSettingsOverview() {
               )
             : undefined
         }
-        tone={settings?.enabled ? "positive" : "neutral"}
+        tone={
+          !settings ? "neutral" : settings.enabled ? "positive" : "negative"
+        }
         actions={
           settings && (
             <>

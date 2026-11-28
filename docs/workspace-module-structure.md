@@ -56,7 +56,7 @@ Tests live in module `test` folders, with shared samples in `test/fixtures`. Wor
 - `pnpm verify`: build all workspace packages, then run shared public-export tests, backend tests and frontend tests.
 - `pnpm --filter backend run lint:check`: read-only backend lint; unlike the existing `lint` command, it does not apply fixes.
 - `pnpm --filter frontend run lint`: read-only frontend lint.
-- `pnpm --filter backend run test:database:temporary`: apply migrations and run PostgreSQL/Redis integration/E2E tests in owned disposable containers, then remove them. This requires explicit permission for database tests. Port 55433 must be available; the runner does not stop another container to acquire it.
+- `pnpm --filter backend run test:database:temporary`: apply migrations and run PostgreSQL/Redis integration/E2E tests in owned disposable containers, then remove them. This requires explicit permission for database tests. Docker allocates loopback ports; the runner does not stop other containers or reuse application databases.
 
 `scripts/database/temporary-postgres.cjs` and `temporary-redis.cjs` own the disposable datastore lifecycles. The runner passes its own connection URLs to child processes and does not load the application environment. Container removal requires an exact run-specific name and ownership label. The real registration-security contract is described in [registration-security-contract-tests.md](registration-security-contract-tests.md).
 

@@ -13,7 +13,14 @@ export const serviceSummarySelect = {
       domainEndpoint: { select: { hostname: true } },
     },
   },
-  portAllocation: { select: { nodeId: true, hostPort: true } },
+  portAllocation: {
+    select: {
+      nodeId: true,
+      hostPort: true,
+      addressId: true,
+      address: { select: { host: true, alias: true, ipv4: true, ipv6: true } },
+    },
+  },
   minecraftConfiguration: { select: { serviceId: true } },
   domains: {
     where: { isPrimary: true, status: 'ACTIVE' },

@@ -1,15 +1,20 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { NodePortPoolInput } from "@shared/types";
+import type { NodePortPoolInput, NodeAddressView } from "@shared/types";
+import { ServiceAddressSelect } from "./ServiceAddressSelect";
 import { InfoTip } from "@/shared/ui/InfoTip";
 export function PortPoolForm({
   busy,
   onSave,
+  addresses = [],
 }: {
   busy: boolean;
   onSave: (input: NodePortPoolInput) => Promise<boolean>;
+  addresses?: NodeAddressView[];
 }) {
   const { t } = useTranslation();
+  const [addressId, setAddressId] = useState("");
+  const [mode, setMode] = useState<"single" | "range">("single");
   const [value, setValue] = useState<NodePortPoolInput>({
     startPort: 25565,
     endPort: 25575,
@@ -22,7 +27,13 @@ export function PortPoolForm({
       className="space-y-4 rounded-2xl border border-border-subtle bg-surface p-5"
       onSubmit={(event) => {
         event.preventDefault();
-        void onSave(value);
+        const selectedAddress =
+          addressId || addresses.find((address) => address.isDefault)?.id;
+        void onSave({
+          ...value,
+          ...(mode === "single" ? { endPort: value.startPort } : {}),
+          ...(selectedAddress ? { addressId: selectedAddress } : {}),
+        });
       }}
     >
       <h3 className="flex items-center gap-2 font-semibold">
@@ -30,9 +41,30 @@ export function PortPoolForm({
         <InfoTip label={t("network.poolInfo")}>{t("network.poolHelp")}</InfoTip>
       </h3>
       <fieldset disabled={busy} className="grid gap-4 md:grid-cols-2">
-        {(["startPort", "endPort"] as const).map((key) => (
+        <label className="text-sm">
+          {t("network.portMode")}
+          <select
+            value={mode}
+            onChange={(event) =>
+              setMode(event.target.value as "single" | "range")
+            }
+            className="mt-2 block w-full rounded-xl border border-border-subtle bg-background p-3"
+          >
+            <option value="single">{t("network.singlePort")}</option>
+            <option value="range">{t("network.portRange")}</option>
+          </select>
+        </label>
+        <ServiceAddressSelect
+          value={addressId}
+          addresses={addresses}
+          onChange={setAddressId}
+        />
+        {(mode === "single"
+          ? (["startPort"] as const)
+          : (["startPort", "endPort"] as const)
+        ).map((key) => (
           <label className="text-sm" key={key}>
-            {t(`network.${key}`)}
+            {t(mode === "single" ? "network.port" : `network.${key}`)}
             <input
               type="number"
               min={1024}

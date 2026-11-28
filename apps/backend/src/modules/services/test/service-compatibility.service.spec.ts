@@ -4,6 +4,7 @@ import { adaptRepositoryEgg } from '@/modules/eggs/catalog/egg-repository.adapte
 import discord from '@/modules/eggs/test/fixtures/catalog-v1/discord-nodejs.json';
 import type { ServiceEnvironmentService } from '../configuration/service-environment.service';
 import { ServiceCompatibilityService } from '../configuration/service-compatibility.service';
+import type { ServiceWorkspaceBroker } from '../workspace/service-workspace.broker';
 
 describe('Service readiness connection and capability blockers', () => {
   const previousFlag = process.env.SERVICE_AGENT_COMMANDS_ENABLED;
@@ -48,5 +49,15 @@ describe('Service readiness connection and capability blockers', () => {
   });
   it('allows a connected compatible Agent when the remaining configuration is complete', async () => {
     expect((await service.get('service-1')).ready).toBe(true);
+  });
+  it('checks installed startup readiness without fetching console logs or resource usage', async () => {
+    prisma.service.findUnique.mockResolvedValue({ ...fixture(), installStatus: 'INSTALLED' });
+    agent.getNodeCapabilities.mockReturnValue([...capabilities, 'service.workspace.v1']);
+    const workspace = { preflight: jest.fn().mockResolvedValue({ startBlockers: ['PROJECT_FILES_REQUIRED'] }), status: jest.fn(), metrics: jest.fn() };
+    const installed = new ServiceCompatibilityService(prisma as unknown as PrismaService, environment as unknown as ServiceEnvironmentService, agent as unknown as AgentWebSocketLifecycle, undefined, workspace as unknown as ServiceWorkspaceBroker);
+    expect((await installed.get('service-1')).startBlockers).toEqual(['PROJECT_FILES_REQUIRED']);
+    expect(workspace.preflight).toHaveBeenCalledWith(1, 'service-1');
+    expect(workspace.status).not.toHaveBeenCalled();
+    expect(workspace.metrics).not.toHaveBeenCalled();
   });
 });

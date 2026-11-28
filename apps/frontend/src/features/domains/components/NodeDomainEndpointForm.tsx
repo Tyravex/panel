@@ -9,11 +9,13 @@ export function NodeDomainEndpointForm({
   busy,
   canEdit,
   onSave,
+  activeField,
 }: {
   node: { id: string; name: string; endpoint: NodeDomainEndpointInput | null };
   busy: boolean;
   canEdit: boolean;
   onSave: (value: NodeDomainEndpointInput) => void;
+  activeField?: keyof NodeDomainEndpointInput;
 }) {
   const { t } = useTranslation();
   const fieldId = useId();
@@ -35,7 +37,10 @@ export function NodeDomainEndpointForm({
       <h3 className="font-semibold">{node.name}</h3>
       <fieldset disabled={busy || !canEdit} className="space-y-4">
         {(["hostname", "ipv4", "ipv6"] as const).map((key) => (
-          <div className="block text-sm" key={key}>
+          <div
+            className={`block text-sm ${activeField === key ? "rounded-xl bg-primary/5 p-3 ring-1 ring-primary/30" : ""}`}
+            key={key}
+          >
             <div className="flex items-center gap-1">
               <label htmlFor={`${fieldId}-${key}`}>{t(`domains.${key}`)}</label>
               <InfoTip label={t(`network.${key}Info`)}>

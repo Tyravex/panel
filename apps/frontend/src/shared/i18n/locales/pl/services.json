@@ -251,6 +251,21 @@
         "locked": "Edycja jest chwilowo zablokowana podczas instalacji lub innej operacji usługi.",
         "unsaved": "Zapisz lub wycofaj wprowadzone zmiany zmiennych.",
         "empty": "Brak zadeklarowanych zmiennych. Możesz dodać własne lub zaimportować .env."
+      },
+      "failureDetails": "Szczegóły nieudanej instalacji",
+      "failureLoadError": "Nie udało się pobrać szczegółów instalacji. Spróbuj odświeżyć.",
+      "failures": {
+        "SERVICE_INSTALL_FAILED": "Agent nie ukończył instalacji. Istniejące dane zostały zachowane.",
+        "SERVICE_INSTALL_CONFIGURATION_CHANGED": "Konfiguracja różni się od zapisanej w agencie. Potrzebne jest sprawdzenie istniejących danych przed ponowną instalacją.",
+        "SERVICE_INSTALL_RECONCILIATION_REQUIRED": "Agent wykrył istniejące zasoby, których nie może bezpiecznie użyć ponownie. Administrator musi sprawdzić ich stan.",
+        "SERVICE_INSTALL_VOLUME_NOT_EMPTY": "Wolumen zawiera pliki lub katalogi. Automatyczne ponowienie zostało zablokowane, aby zachować dane.",
+        "SERVICE_INSTALL_OWNERSHIP_MISMATCH": "Nie potwierdzono, że wolumen należy do tej usługi i tego węzła. Instalacja została zablokowana.",
+        "SERVICE_INSTALL_IMAGE_UNAVAILABLE": "Nie udało się pobrać obrazu środowiska. Sprawdź połączenie agenta z rejestrem obrazów.",
+        "SERVICE_INSTALL_PREPARATION_FAILED": "Nie udało się przygotować katalogów lub plików usługi. Sprawdź Docker i pomocniczy instalator agenta.",
+        "SERVICE_INSTALL_DOWNLOAD_FAILED": "Nie udało się pobrać lub zweryfikować oficjalnego pliku serwera Minecraft.",
+        "SERVICE_INSTALL_RUNTIME_FAILED": "Nie udało się utworzyć kontenera usługi. Sprawdź przydział portu i dostępność zasobów węzła.",
+        "SERVICE_INSTALL_HELPER_UNAVAILABLE": "Brakuje pomocniczego programu agenta dla Linuxa. Zaktualizuj agenta razem z plikiem tyravex-workspace-linux-amd64.",
+        "SERVICE_INSTALL_DOCKER_UNAVAILABLE": "Agent nie może odczytać stanu Dockera. Sprawdź, czy Docker Engine działa i jest dostępny."
       }
     },
     "details": {

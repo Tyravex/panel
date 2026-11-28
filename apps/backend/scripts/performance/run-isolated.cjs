@@ -15,6 +15,7 @@ async function main() {
   await withTemporaryPostgres(async databaseUrl => {
     const env = { ...process.env, NODE_ENV: 'test',
       DATABASE_URL: databaseUrl, TEST_DATABASE_URL: databaseUrl, TYRAVEX_TEST_DATABASE_ACTIVE: '1',
+      TYRAVEX_TEST_POSTGRES_PORT: new URL(databaseUrl).port,
       TYRAVEX_PERFORMANCE_TEST_ACTIVE: '1', JWT_SECRET: randomUUID(), JWT_REFRESH_SECRET: randomUUID(),
       REDIS_URL: '', JOB_WORKER_ENABLED: 'false', SERVICE_AGENT_COMMANDS_ENABLED: 'false' };
     const migrate = spawnSync(process.execPath, [cli('prisma', 'build', 'index.js'), 'migrate', 'deploy'], { cwd: backend, env, stdio: 'inherit', shell: false });

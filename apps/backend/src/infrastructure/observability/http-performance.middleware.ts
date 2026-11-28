@@ -56,6 +56,12 @@ export class HttpPerformanceMiddleware implements NestMiddleware {
             route,
             status,
             durationMs: Math.round(durationMs),
+            ...((request as Request & HttpRequestContext).workspaceTiming
+              ? {
+                  workspace: (request as Request & HttpRequestContext)
+                    .workspaceTiming,
+                }
+              : {}),
           }),
         );
     };

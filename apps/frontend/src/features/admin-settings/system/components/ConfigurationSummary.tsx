@@ -81,7 +81,7 @@ export function ConfigurationSummary({
       value: String(display),
     });
   let status: string | undefined,
-    tone: "positive" | "neutral" | "warning" = "neutral";
+    tone: "positive" | "negative" | "neutral" | "warning" = "neutral";
   if (value) {
     const enabled =
       section === "security"
@@ -90,13 +90,13 @@ export function ConfigurationSummary({
           : true
         : value.enabled === true;
     status = flag(enabled);
-    tone = enabled ? "positive" : "neutral";
+    tone = enabled ? "positive" : "negative";
     if (section === "maintenance") {
       const active = activeMaintenance(data!.value as MaintenanceSettings, now);
       status = t(
         `adminSettings.overview.maintenance.${value.mode === "off" ? "off" : active ? "active" : value.startsAt && Date.parse(String(value.startsAt)) > now ? "scheduled" : "finished"}`,
       );
-      tone = active ? "warning" : "neutral";
+      tone = value.mode === "off" ? "negative" : active ? "warning" : "neutral";
       row("mode", t(`adminSettings.configuration.modes.${String(value.mode)}`));
       for (const field of ["startsAt", "endsAt"])
         row(
@@ -116,6 +116,7 @@ export function ConfigurationSummary({
         row("requireAdminMfa", flag(value.requireAdminMfa));
         row("mfaGraceHours", value.mfaGraceHours);
       } else if (view === "sessions") {
+        tone = "neutral";
         status = t(
           value.maxIdleMinutes === null
             ? "adminSettings.overview.userPreference"
@@ -136,7 +137,7 @@ export function ConfigurationSummary({
         row("absoluteLifetimeHours", value.absoluteLifetimeHours);
       } else if (view === "accounts") {
         status = flag(value.requireVerifiedEmailForInstall);
-        tone = value.requireVerifiedEmailForInstall ? "positive" : "neutral";
+        tone = value.requireVerifiedEmailForInstall ? "positive" : "negative";
         row(
           "requireVerifiedEmailForInstall",
           flag(value.requireVerifiedEmailForInstall),
@@ -173,6 +174,7 @@ export function ConfigurationSummary({
       );
       row("includeAssets", flag(value.includeAssets));
     } else if (section === "operations") {
+      tone = Number(value.historyRetentionDays) > 0 ? "positive" : "negative";
       status =
         Number(value.historyRetentionDays) > 0
           ? t("adminSettings.overview.enabled")

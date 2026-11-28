@@ -47,6 +47,7 @@ describe("Runtime request lifecycle", () => {
       await vi.advanceTimersByTimeAsync(0);
     });
     expect(workspaceCommand).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(workspaceCommand).mock.calls[0][1]).toBe('runtime.metrics');
     const first = runtimePollInterval(
       "7:service",
       undefined,

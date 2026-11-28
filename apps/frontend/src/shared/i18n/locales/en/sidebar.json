@@ -15,6 +15,7 @@
       "system": "System"
     },
     "soon": "Soon",
+    "toggleGroup": "Expand or collapse: {{name}}",
     "userPanel": "User panel",
     "userNavigation": {
       "overview": "Overview",

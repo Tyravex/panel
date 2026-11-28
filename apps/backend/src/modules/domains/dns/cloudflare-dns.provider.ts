@@ -20,10 +20,15 @@ export class CloudflareDnsProvider {
   configured() {
     return Boolean(process.env.DOMAIN_CLOUDFLARE_API_TOKEN);
   }
+  async checkZone(zone: Zone) {
+    await this.zone(zone);
+    return { ready: true };
+  }
   private async api<T>(
     path: string,
     method = 'GET',
     body?: unknown,
+    allowMissing = false,
   ): Promise<T> {
     if (!this.configured()) throw new Error('DOMAIN_PROVIDER_NOT_CONFIGURED');
     let response: Response;
@@ -41,6 +46,7 @@ export class CloudflareDnsProvider {
     } catch {
       throw new Error('DOMAIN_PROVIDER_UNAVAILABLE');
     }
+    if (allowMissing && response.status === 404) return null as T;
     const result = (await response.json()) as { success?: boolean; result?: T };
     if (!response.ok || !result.success)
       throw new Error('DOMAIN_PROVIDER_FAILED');
@@ -71,6 +77,7 @@ export class CloudflareDnsProvider {
     zone: Zone,
     domainId: string,
     records: DomainRecord[],
+    previousIds?: unknown,
   ): Promise<string[]> {
     const path = await this.zone(zone);
     const marker = `tyravex-domain:${domainId}`;
@@ -114,11 +121,41 @@ export class CloudflareDnsProvider {
       for (const value of values)
         if (!ids.includes(value.id))
           await this.api(`${path}/${value.id}`, 'DELETE');
+    await this.removeOwnedIds(path, marker, previousIds, new Set(ids));
     return ids;
   }
-  async remove(zone: Zone, domainId: string, hostname: string) {
+  private async removeOwnedIds(
+    path: string,
+    marker: string,
+    ids: unknown,
+    retained = new Set<string>(),
+  ) {
+    if (!Array.isArray(ids) || ids.length > 32) return;
+    for (const id of ids as unknown[]) {
+      if (
+        typeof id !== 'string' ||
+        !/^[a-zA-Z0-9_-]{1,100}$/.test(id) ||
+        retained.has(id)
+      )
+        continue;
+      const record = await this.api<CloudflareRecord | null>(
+        `${path}/${id}`,
+        'GET',
+        undefined,
+        true,
+      );
+      if (record?.comment === marker) await this.api(`${path}/${id}`, 'DELETE');
+    }
+  }
+  async remove(
+    zone: Zone,
+    domainId: string,
+    hostname: string,
+    previousIds?: unknown,
+  ) {
     const path = await this.zone(zone);
     const marker = `tyravex-domain:${domainId}`;
+    await this.removeOwnedIds(path, marker, previousIds);
     for (const name of [hostname, `_minecraft._tcp.${hostname}`])
       for (const record of await this.records(path, name)) {
         if (record.comment === marker)

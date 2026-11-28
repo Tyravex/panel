@@ -8,9 +8,9 @@ import {
 import { RBAC_V2_DEFAULT_ROLES } from '../rbac-v2.default-roles';
 
 describe('RBAC v2 catalog', () => {
-  it('contains 51 unique active permissions including system operations', () => {
-    expect(RBAC_V2_PERMISSIONS).toHaveLength(51);
-    expect(new Set(RBAC_V2_PERMISSIONS).size).toBe(51);
+  it('contains 55 unique active permissions including system operations', () => {
+    expect(RBAC_V2_PERMISSIONS).toHaveLength(55);
+    expect(new Set(RBAC_V2_PERMISSIONS).size).toBe(55);
   });
 
   it('contains exactly eight permission groups', () => {
@@ -63,7 +63,7 @@ describe('RBAC v2 default roles', () => {
   });
 
   it.each([
-    ['Administrator', 33],
+    ['Administrator', 37],
     ['Moderator', 9],
     ['Support', 5],
     ['Billing Manager', 3],
