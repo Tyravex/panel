@@ -104,7 +104,8 @@
       "NETWORK_ADDRESS_IN_USE": "Adres ma pule lub przydzielone porty. Zwolnij je przed usunięciem adresu lub zmianą IP nasłuchiwania.",
       "NETWORK_ADDRESS_NOT_FOUND": "Nie znaleziono adresu tego węzła.",
       "NETWORK_ADDRESS_LIMIT": "Osiągnięto limit 100 adresów węzła.",
-      "NETWORK_ADDRESS_DUPLICATE": "Ten adres połączenia jest już dodany do węzła."
+      "NETWORK_ADDRESS_DUPLICATE": "Ten adres połączenia jest już dodany do węzła.",
+      "NETWORK_ADMIN_MANAGED": "Zmianę adresu lub portów może wykonać tylko administrator."
     },
     "publishedMapping": "Udostępniony przez agenta",
     "ui": {
@@ -140,7 +141,8 @@
         "query": "Zapytania o serwer",
         "http": "Aplikacja WWW",
         "admin": "Administracja"
-      }
+      },
+      "adminManaged": "Adres i porty przydziela administrator. Możesz zarządzać dozwolonymi subdomenami usługi."
     },
     "admin": {
       "title": "Sieć",

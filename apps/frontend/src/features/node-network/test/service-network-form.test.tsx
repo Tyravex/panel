@@ -38,7 +38,7 @@ const data: ServiceNetworkView = {
 function form(value = data) {
   return render(
     <QueryClientProvider client={new QueryClient()}>
-      <ServiceNetworkForm data={value} />
+      <ServiceNetworkForm data={value} admin />
     </QueryClientProvider>,
   );
 }
@@ -51,13 +51,13 @@ it("allocates a required game group automatically without exposing the optional 
       .closest("form")!,
   );
   await waitFor(() =>
-    expect(networkApi.configure).toHaveBeenCalledWith("service", false, {
+    expect(networkApi.configure).toHaveBeenCalledWith("service", true, {
       expectedUpdatedAt: data.expectedUpdatedAt,
       enabled: true,
     }),
   );
 });
-it("keeps bots outbound-only until the user explicitly enables incoming traffic", async () => {
+it("keeps bots outbound-only until an administrator explicitly enables incoming traffic", async () => {
   form({ ...data, requirements: { ...MINECRAFT_NETWORK, mode: "optional" } });
   expect(
     (screen.getByLabelText("network.ui.enableIncoming") as HTMLInputElement)
@@ -72,7 +72,7 @@ it("keeps bots outbound-only until the user explicitly enables incoming traffic"
   await waitFor(() =>
     expect(networkApi.configure).toHaveBeenCalledWith(
       "service",
-      false,
+      true,
       expect.objectContaining({ enabled: true }),
     ),
   );
@@ -103,7 +103,7 @@ it("submits the selected node address with its port group", async () => {
   );
   fireEvent.click(screen.getByRole("button", { name: "network.ui.allocate" }));
   await waitFor(() =>
-    expect(networkApi.configure).toHaveBeenCalledWith("service", false, {
+    expect(networkApi.configure).toHaveBeenCalledWith("service", true, {
       expectedUpdatedAt: data.expectedUpdatedAt,
       enabled: true,
       addressId: "second",
@@ -120,6 +120,19 @@ it("requires a stopped and editable service before allowing port changes", () =>
       }) as HTMLButtonElement
     ).disabled,
   ).toBe(true);
+});
+it("never offers a network mutation form on an owner page", () => {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <ServiceNetworkForm data={data} />
+    </QueryClientProvider>,
+  );
+  expect(screen.getByText("network.ui.adminManaged")).toBeTruthy();
+  expect(screen.queryByRole("spinbutton")).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "network.ui.allocate" }),
+  ).toBeNull();
+  expect(networkApi.configure).not.toHaveBeenCalled();
 });
 it("distinguishes reservations from confirmed or mismatched Docker bindings", () => {
   render(

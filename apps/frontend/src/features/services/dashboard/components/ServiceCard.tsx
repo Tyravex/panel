@@ -1,89 +1,229 @@
-import { Bot, Boxes, Gamepad2, Headphones } from "lucide-react";
+import { ServiceAccessContext } from "../../access/ServiceAccessContext";
+import { hasServicePermission } from "../../workspace/navigation/sectionPermission";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import type { ServiceCardMetrics, ServiceSummary } from "@shared/types";
+import type { ServiceSummary } from "@shared/types";
 import { ServiceCardArtwork } from "@/features/artwork/ServiceCardArtwork";
 import { ServiceStatus } from "../../components/ServiceStatus";
-import { getServiceKind } from "../../lib/serviceKind";
+import { resolveWorkspaceProfile } from "../../workspace/profiles/workspaceProfiles";
+import { useServiceCardState } from "../hooks/useServiceCardState";
+import type { ServiceCardReading } from "../lib/cardReadings";
+import { ServiceCardState } from "./ServiceCardState";
+import { ServiceDescriptionDialog } from "../../description/ServiceDescriptionDialog";
+import { ServiceCardMenu } from "./ServiceCardMenu";
+import { ServiceCardIcon } from "./ServiceCardIcon";
+import { ServiceCardPlayers } from "./ServiceCardPlayers";
 import { serviceDate } from "../../lib/serviceFormatting";
 import { ServiceCardResources } from "./ServiceCardResources";
 import { ServiceCardAddress } from "./ServiceCardAddress";
+import { ServiceCardFavorite } from "./ServiceCardFavorite";
+import { ServiceCardUptime } from "./ServiceCardUptime";
+import { ServiceCardLinks } from "./ServiceCardLinks";
+import { ServiceLinksDialog } from "../../presentation/ServiceLinksDialog";
 
 export function ServiceCard({
   service,
   metrics,
   stale = false,
+  loading = false,
+  refreshing = false,
 }: {
   service: ServiceSummary;
-  metrics?: ServiceCardMetrics;
+  metrics?: ServiceCardReading;
   stale?: boolean;
+  loading?: boolean;
+  refreshing?: boolean;
 }) {
-  const { t, i18n } = useTranslation(),
-    kind = getServiceKind(service.category.key);
-  const Icon =
-    kind === "bot"
-      ? Bot
-      : kind === "game"
-        ? Gamepad2
-        : kind === "voice"
-          ? Headphones
-          : Boxes;
-  const fresh = !stale && metrics?.availability === "available";
-  const status =
-    fresh && metrics.running !== null
-      ? metrics.running
-        ? "online"
-        : "offline"
-      : undefined;
+  const { t, i18n } = useTranslation();
+  const [editing, setEditing] = useState(false);
+  const [editingLinks, setEditingLinks] = useState(false);
+  const profile = resolveWorkspaceProfile(
+    service.category.key,
+    service.egg?.key,
+    metrics?.minecraft
+      ? {
+          family: "minecraft",
+          engine: "custom",
+          management: "CUSTOM",
+          detection: "UNKNOWN",
+        }
+      : undefined,
+    service.isMinecraft,
+  );
+  const canResources = hasServicePermission(service, "service:resources:view");
+  const canNetwork = hasServicePermission(service, "service:network:view");
+  const canPlayers = hasServicePermission(
+    service,
+    "service:minecraft:players:view",
+  );
+  const canAppearance = hasServicePermission(
+    service,
+    "service:appearance:view",
+  );
+  const canSettings = hasServicePermission(service, "service:settings:view");
+  const canEdit = hasServicePermission(service, "service:settings:update");
+  const Icon = profile.icon;
+  const minecraft = profile.id === "minecraft" || !!metrics?.minecraft;
+  const {
+    state,
+    running,
+    resourcesFresh: fresh,
+    operation,
+  } = useServiceCardState(metrics, stale);
   return (
-    <article className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border-subtle bg-surface transition-colors hover:border-primary/50">
-      <Link
-        to={`/services/${service.id}`}
-        className="flex flex-1 flex-col focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
-      >
-        <div className="relative flex aspect-[2.67/1] items-center justify-center bg-gradient-to-br from-primary/20 via-slate-900 to-slate-950">
-          <Icon size={40} aria-hidden="true" className="text-primary/60" />
-          <ServiceCardArtwork serviceId={service.id} />
-          <div className="absolute left-3 top-3">
-            <ServiceStatus kind="installation" status={service.installStatus} />
+    <ServiceAccessContext.Provider value={service}>
+      <article className="group relative isolate flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border-subtle bg-gradient-to-b from-surface to-[#101420] shadow-sm transition-colors hover:border-primary/60 focus-within:border-primary/60">
+        <Link
+          to={`/services/${service.id}`}
+          aria-label={t("dashboard.cards.open", { name: service.name })}
+          className="absolute inset-0 z-0 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+        ></Link>
+        <header className="pointer-events-none relative h-[228px] shrink-0 overflow-hidden border-b border-white/5 bg-gradient-to-br from-primary/20 via-slate-900 to-slate-950 px-5 pb-5 pt-4">
+          <Icon
+            size={76}
+            aria-hidden="true"
+            className="absolute right-8 top-8 text-primary/15"
+          />
+          {canAppearance && <ServiceCardArtwork serviceId={service.id} />}
+          <div className="absolute inset-0 bg-gradient-to-b from-slate-950/15 via-slate-950/35 to-[#101420]" />
+          <div className="relative flex min-h-9 items-start justify-between gap-2">
+            <div className="min-w-0">
+              {service.installStatus !== "INSTALLED" && (
+                <ServiceStatus
+                  kind="installation"
+                  status={service.installStatus}
+                />
+              )}
+              {service.installStatus === "INSTALLED" && (
+                <ServiceCardState
+                  state={state}
+                  checking={loading && state === "unknown" && !operation}
+                  refreshing={refreshing}
+                />
+              )}
+            </div>
+            <div className="pointer-events-auto relative z-10 flex shrink-0 gap-2">
+              <ServiceCardFavorite id={service.id} name={service.name} />
+              {(!service.access ||
+                service.access.isOwner ||
+                service.access.permissions.includes(
+                  "service:settings:update",
+                )) && (
+                <ServiceCardMenu
+                  id={service.id}
+                  name={service.name}
+                  onEdit={() => setEditing(true)}
+                  onEditLinks={() => setEditingLinks(true)}
+                />
+              )}
+            </div>
           </div>
-        </div>
-        <div className="flex flex-1 flex-col gap-4 p-5">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <h4 className="min-w-0 flex-1 break-words font-semibold text-text-primary">
-              {service.name}
-            </h4>
-            {service.installStatus === "INSTALLED" && (
-              <ServiceStatus kind="runtime" status={status} />
+          <div className="relative mt-8 flex items-start gap-3">
+            <ServiceCardIcon
+              id={service.id}
+              profile={profile}
+              installed={canAppearance && service.installStatus === "INSTALLED"}
+              running={running}
+              minecraftIcon={metrics?.minecraft?.icon}
+            />
+            <div className="min-w-0 flex-1">
+              <h4
+                title={service.name}
+                className="line-clamp-2 break-words text-lg font-semibold leading-6 text-white"
+              >
+                {service.name}
+              </h4>
+              <p className="mt-1 truncate text-xs font-medium text-slate-300">
+                {minecraft
+                  ? t("dashboard.cards.minecraftJava")
+                  : t(`services.workspace.profiles.${profile.id}.title`)}
+              </p>
+            </div>
+          </div>
+          <div className="relative mt-3 min-h-10 text-sm leading-5">
+            {canSettings && service.description ? (
+              <p className="line-clamp-2 whitespace-pre-wrap break-words text-slate-300">
+                {service.description}
+              </p>
+            ) : canEdit ? (
+              <button
+                type="button"
+                onClick={() => setEditing(true)}
+                className="pointer-events-auto relative z-10 text-left text-xs font-medium text-primary hover:underline focus-visible:outline focus-visible:outline-primary"
+              >
+                {t("dashboard.cards.addDescription")}
+              </button>
+            ) : null}
+          </div>
+        </header>
+        <div className="pointer-events-none relative flex flex-1 flex-col px-5 pb-5">
+          <div
+            className={`grid gap-3 border-b border-border-subtle py-4 ${minecraft && canPlayers && canResources ? "grid-cols-2" : "grid-cols-1"}`}
+          >
+            {canResources && (
+              <ServiceCardUptime
+                metrics={running === true ? metrics : undefined}
+                state={state}
+              />
+            )}
+            {minecraft && canPlayers && (
+              <ServiceCardPlayers
+                players={metrics?.minecraft?.players}
+                stale={stale}
+              />
             )}
           </div>
-          <p className="text-xs text-text-secondary">{service.category.name}</p>
-          <p className="line-clamp-2 min-h-10 whitespace-pre-wrap break-words text-sm leading-5 text-text-secondary">
-            {service.description || t("dashboard.cards.noDescription")}
-          </p>
-          <div className="mt-auto space-y-3">
-            <ServiceCardResources
-              service={service}
-              metrics={fresh ? metrics : undefined}
-            />
-            <p className="text-[11px] leading-4 text-text-secondary">
-              {fresh && metrics.measuredAt
-                ? t("dashboard.cards.measuredAt", {
-                    time: serviceDate(metrics.measuredAt, i18n.language, true),
-                  })
-                : t(
-                    metrics?.availability === "not-installed" ||
-                      service.installStatus !== "INSTALLED"
-                      ? "dashboard.cards.notInstalled"
-                      : metrics?.availability === "agent-offline"
-                        ? "dashboard.cards.agentOffline"
-                        : "dashboard.cards.noMetrics",
-                  )}
-            </p>
-          </div>
+          {canNetwork && (
+            <div className="space-y-3 py-4">
+              <ServiceCardLinks links={service.webLinks} />
+              {(service.connectionAddress ||
+                profile.id === "minecraft" ||
+                profile.id === "game") && (
+                <ServiceCardAddress address={service.connectionAddress} />
+              )}
+            </div>
+          )}
+          {canResources && (
+            <div className="mt-auto space-y-3">
+              <ServiceCardResources
+                service={service}
+                metrics={fresh ? metrics : undefined}
+              />
+              <p className="text-[11px] leading-4 text-text-secondary">
+                {fresh && metrics?.measuredAt
+                  ? t("dashboard.cards.measuredAt", {
+                      time: serviceDate(
+                        metrics.measuredAt,
+                        i18n.language,
+                        true,
+                      ),
+                    })
+                  : t(
+                      metrics?.availability === "not-installed" ||
+                        service.installStatus !== "INSTALLED"
+                        ? "dashboard.cards.notInstalled"
+                        : metrics?.availability === "agent-offline"
+                          ? "dashboard.cards.agentOffline"
+                          : "dashboard.cards.noMetrics",
+                    )}
+              </p>
+            </div>
+          )}
         </div>
-      </Link>
-      <ServiceCardAddress address={service.connectionAddress} />
-    </article>
+        {editing && canEdit && (
+          <ServiceDescriptionDialog
+            service={service}
+            onClose={() => setEditing(false)}
+          />
+        )}
+        {editingLinks && canEdit && (
+          <ServiceLinksDialog
+            id={service.id}
+            onClose={() => setEditingLinks(false)}
+          />
+        )}
+      </article>
+    </ServiceAccessContext.Provider>
   );
 }

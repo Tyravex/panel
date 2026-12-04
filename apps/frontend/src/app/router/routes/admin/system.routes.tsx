@@ -1,4 +1,5 @@
 import type { RouteObject } from "react-router-dom";
+import { AdminPanelUpdatesPage } from "@/pages/admin/settings/system/AdminPanelUpdatesPage";
 import { Navigate } from "react-router-dom";
 import { AdminDomainsPage } from "@/pages/admin/domains/AdminDomainsPage";
 import { adminRoute } from "../../routeFactory";
@@ -29,6 +30,11 @@ import {
 } from "@/features/admin-settings/config/settingsNavigation";
 
 export const systemRoutes: RouteObject[] = [
+  adminRoute(
+    "/admin/settings/system/updates",
+    "settings:read",
+    <AdminPanelUpdatesPage />,
+  ),
   ...(
     [
       "maintenance",

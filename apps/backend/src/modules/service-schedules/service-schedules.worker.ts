@@ -15,6 +15,11 @@ import { NotificationsService } from '@/modules/notifications/notifications.serv
 import { NotificationsGateway } from '@/modules/notifications/notifications.gateway';
 import { scheduleNotification } from './schedule-notification';
 import {
+  scheduleActor,
+  scheduleRunActor,
+  saveRunAuthor,
+} from './schedule-access';
+import {
   localOccurrence,
   nextOccurrence,
   type ScheduleInput,
@@ -126,47 +131,55 @@ export class ServiceSchedulesWorker implements OnModuleInit, OnModuleDestroy {
       )
         next = nextOccurrence(schedule as ScheduleInput, next);
       let error: string | null = null;
+      const actorId = await scheduleActor(tx, schedule, false);
+      try {
+        await scheduleActor(tx, schedule);
+      } catch {
+        error = 'SCHEDULE_ACCESS_REVOKED';
+      }
       if (
         schedule.service.userId !== schedule.ownerId ||
         !schedule.owner.isActive
       )
         error = 'SCHEDULE_OWNER_CHANGED';
-      else if (now.getTime() - planned.getTime() > 120000)
+      else if (!error && now.getTime() - planned.getTime() > 120000)
         error = 'SCHEDULE_MISSED';
       else if (
-        schedule.service.installStatus !== 'INSTALLED' ||
-        !schedule.service.nodeId
+        !error &&
+        (schedule.service.installStatus !== 'INSTALLED' ||
+          !schedule.service.nodeId)
       )
         error = 'SERVICE_NOT_INSTALLED';
       else if (
-        (await tx.serviceScheduleRun.count({
+        !error &&
+        ((await tx.serviceScheduleRun.count({
           where: { serviceId, status: 'RUNNING' },
         })) ||
-        (await tx.job.count({
-          where: { serviceId, status: { in: [...active] } },
-        })) ||
-        (await tx.serviceWorkspaceOperation.count({
-          where: {
-            serviceId,
-            operation: {
-              notIn: [
-                'runtime.status',
-                'files.list',
-                'files.read',
-                'backup.list',
-                'backup.read',
-              ],
+          (await tx.job.count({
+            where: { serviceId, status: { in: [...active] } },
+          })) ||
+          (await tx.serviceWorkspaceOperation.count({
+            where: {
+              serviceId,
+              operation: {
+                notIn: [
+                  'runtime.status',
+                  'files.list',
+                  'files.read',
+                  'backup.list',
+                  'backup.read',
+                ],
+              },
+              status: { in: ['PREPARED', 'SENT', 'EXECUTING'] },
             },
-            status: { in: ['PREPARED', 'SENT', 'EXECUTING'] },
-          },
-        }))
+          })))
       )
         error = 'SCHEDULE_OPERATION_ACTIVE';
       const duplicate = await tx.serviceScheduleRun.findUnique({
         where: { scheduleId_occurrence: { scheduleId: id, occurrence } },
       });
-      if (!duplicate)
-        await tx.serviceScheduleRun.create({
+      if (!duplicate) {
+        const created = await tx.serviceScheduleRun.create({
           data: {
             scheduleId: id,
             serviceId,
@@ -184,6 +197,8 @@ export class ServiceSchedulesWorker implements OnModuleInit, OnModuleDestroy {
             finishedAt: error ? now : null,
           },
         });
+        await saveRunAuthor(tx, created.id, actorId);
+      }
       await tx.serviceSchedule.update({
         where: { id },
         data: {
@@ -291,7 +306,7 @@ export class ServiceSchedulesWorker implements OnModuleInit, OnModuleDestroy {
   ) {
     if (this.stopped) return;
     await this.jobs.createScheduledLifecycle(
-      run.ownerId,
+      await scheduleRunActor(this.prisma, run),
       run.serviceId,
       action,
       { id: run.id, workerId: this.id, expectedPhase: run.phase, nextPhase },
@@ -317,12 +332,13 @@ export class ServiceSchedulesWorker implements OnModuleInit, OnModuleDestroy {
         await this.expire(run, true);
         return;
       }
+      const actorId = await scheduleRunActor(this.prisma, run);
       await this.prisma.serviceScheduleRun.updateMany({
         where: { id: run.id, status: 'RUNNING', workerId: this.id },
         data: { expiresAt: new Date(Date.now() + 600000) },
       });
       if (run.phase === 'CLAIMED') {
-        const status = await this.workspace.status(run.ownerId, run.serviceId);
+        const status = await this.workspace.status(actorId, run.serviceId);
         if (run.action !== 'BACKUP') {
           await this.lifecycle(
             run,
@@ -334,7 +350,7 @@ export class ServiceSchedulesWorker implements OnModuleInit, OnModuleDestroy {
         if (status.running !== true && status.running !== false)
           throw new Error('WORKSPACE_OPERATION_FAILED');
         const archives = await this.workspace.execute(
-          run.ownerId,
+          actorId,
           run.serviceId,
           'backup.list',
         );
@@ -393,7 +409,7 @@ export class ServiceSchedulesWorker implements OnModuleInit, OnModuleDestroy {
       }
       if (run.phase === 'BACKUP_DONE') {
         if (run.wasRunning && run.resumeAfterBackup) {
-          await this.workspace.status(run.ownerId, run.serviceId);
+          await this.workspace.status(actorId, run.serviceId);
           await this.lifecycle(run, 'START', 'WAIT_START');
         } else await this.finish(run, run.errorCode ? 'FAILED' : 'COMPLETED');
       }
@@ -424,7 +440,7 @@ export class ServiceSchedulesWorker implements OnModuleInit, OnModuleDestroy {
     if (!claimed.count) return;
     try {
       const result = await this.workspace.execute(
-        run.ownerId,
+        await scheduleRunActor(this.prisma, run),
         run.serviceId,
         'backup.create',
         {},

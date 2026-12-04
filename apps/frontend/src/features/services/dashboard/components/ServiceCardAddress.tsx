@@ -6,7 +6,7 @@ import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 export function ServiceCardAddress({ address }: { address?: string | null }) {
   const { t } = useTranslation();
   return (
-    <footer className="flex min-w-0 items-center gap-2 border-t border-border-subtle px-5 py-3 text-xs text-text-secondary">
+    <div className="flex min-w-0 items-center gap-2 rounded-xl border border-border-subtle bg-background/50 px-3 py-2 text-xs text-text-secondary">
       <Globe size={14} aria-hidden="true" className="shrink-0" />
       {address ? (
         <>
@@ -27,7 +27,7 @@ export function ServiceCardAddress({ address }: { address?: string | null }) {
             }}
             aria-label={t("dashboard.cards.copyAddress")}
             title={t("dashboard.cards.copyAddress")}
-            className="shrink-0 rounded-lg p-2 text-text-secondary hover:bg-primary/10 hover:text-primary"
+            className="pointer-events-auto relative z-10 shrink-0 rounded-lg p-2 text-text-secondary hover:bg-primary/10 hover:text-primary focus-visible:outline focus-visible:outline-primary"
           >
             <Copy size={14} aria-hidden="true" />
           </button>
@@ -35,6 +35,6 @@ export function ServiceCardAddress({ address }: { address?: string | null }) {
       ) : (
         <span>{t("dashboard.cards.noAddress")}</span>
       )}
-    </footer>
+    </div>
   );
 }

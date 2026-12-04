@@ -1,0 +1,50 @@
+import type { EggManifest, ServiceSoftwareFamily } from '@shared/types';
+
+export const MINECRAFT_ENGINES = [
+  { id: 'vanilla', name: 'Vanilla', extensions: [] },
+  { id: 'paper', name: 'Paper', extensions: ['plugins'] },
+  { id: 'fabric', name: 'Fabric', extensions: ['mods'] },
+  { id: 'spigot', name: 'Spigot', extensions: ['plugins'] },
+  { id: 'purpur', name: 'Purpur', extensions: ['plugins'] },
+  { id: 'forge', name: 'Forge', extensions: ['mods'] },
+  { id: 'neoforge', name: 'NeoForge', extensions: ['mods'] },
+  { id: 'custom', name: 'Custom JAR', extensions: [] },
+] as const;
+export const executableEngines = new Set(['vanilla', 'paper', 'fabric']);
+export function softwareFamily(
+  manifest: EggManifest | null,
+): ServiceSoftwareFamily {
+  const mode = manifest?.catalog?.install.mode;
+  return mode === 'minecraft'
+    ? 'minecraft'
+    : mode === 'steamcmd'
+      ? 'steam'
+      : mode === 'nodejs'
+        ? 'nodejs'
+        : mode === 'python'
+          ? 'python'
+          : 'other';
+}
+export function eggEngine(key: string, manifest: EggManifest | null): string {
+  const family = softwareFamily(manifest);
+  if (family === 'minecraft') return key.split('.').pop() ?? 'vanilla';
+  return family === 'steam' ? 'valheim' : family;
+}
+export function validateSoftwareTransition(
+  before: string,
+  after: string,
+  action: string,
+  keepData: boolean,
+) {
+  if (!keepData || action === 'RESTORE' || before === after) return;
+  // Automatic world migration is intentionally limited to adapters with a tested path.
+  if (
+    !['vanilla', 'paper', 'fabric'].includes(before) ||
+    !['vanilla', 'paper', 'fabric'].includes(after)
+  )
+    throw new Error('SOFTWARE_MIGRATION_UNSUPPORTED');
+  if (before === 'paper' && after !== 'paper')
+    throw new Error('SOFTWARE_WORLD_MIGRATION_REQUIRED');
+  if (before === 'fabric' && after !== 'fabric')
+    throw new Error('SOFTWARE_MODDED_WORLD_REQUIRES_RESET');
+}

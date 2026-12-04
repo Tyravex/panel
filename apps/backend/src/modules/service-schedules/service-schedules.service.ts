@@ -1,4 +1,6 @@
 import { loadScheduleHistory, runSummary } from './schedule-history';
+import { resolveServiceAccess } from '../services/access/service-access.service';
+import { saveScheduleAuthor, schedulePermissions } from './schedule-access';
 import {
   BadRequestException,
   ConflictException,
@@ -25,11 +27,17 @@ const fields = [
 export class ServiceSchedulesService {
   constructor(private readonly prisma: PrismaService) {}
   async list(actorId: number, serviceId: string, administrative = false) {
+    await resolveServiceAccess(
+      this.prisma,
+      actorId,
+      serviceId,
+      'service:schedules:view',
+      administrative,
+    );
     if (
       !(await this.prisma.service.findFirst({
         where: {
           id: serviceId,
-          ...(!administrative ? { userId: actorId } : {}),
         },
         select: { id: true },
       }))
@@ -90,8 +98,7 @@ export class ServiceSchedulesService {
         where: { id: serviceId },
         select: { userId: true, installStatus: true },
       });
-      if (!service?.userId || (!administrative && service.userId !== actorId))
-        throw new NotFoundException('Service not found');
+      if (!service?.userId) throw new NotFoundException('Service not found');
       if (service.installStatus !== 'INSTALLED')
         throw new ConflictException('SERVICE_NOT_INSTALLED');
       if (
@@ -133,6 +140,13 @@ export class ServiceSchedulesService {
           ? new Date(previous.at.getTime() - 1)
           : now;
       const input = validateSchedule(merged, validateAt);
+      await resolveServiceAccess(
+        tx,
+        actorId,
+        serviceId,
+        schedulePermissions(input),
+        administrative,
+      );
       const data = {
         ...input,
         ownerId: service.userId,
@@ -144,6 +158,12 @@ export class ServiceSchedulesService {
             data: { ...data, version: { increment: 1 } },
           })
         : await tx.serviceSchedule.create({ data: { ...data, serviceId } });
+      await saveScheduleAuthor(
+        tx,
+        schedule.id,
+        administrative ? service.userId : actorId,
+        service.userId,
+      );
       await tx.adminAuditLog.create({
         data: {
           actorId,
@@ -171,8 +191,14 @@ export class ServiceSchedulesService {
         where: { id: serviceId },
         select: { userId: true },
       });
-      if (!service || (!administrative && service.userId !== actorId))
-        throw new NotFoundException('Service not found');
+      if (!service) throw new NotFoundException('Service not found');
+      await resolveServiceAccess(
+        tx,
+        actorId,
+        serviceId,
+        'service:schedules:manage',
+        administrative,
+      );
       const schedule = await tx.serviceSchedule.findFirst({
         where: { id, serviceId, deletedAt: null },
       });

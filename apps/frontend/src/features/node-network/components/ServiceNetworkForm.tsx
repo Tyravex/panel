@@ -44,7 +44,8 @@ export function ServiceNetworkForm({
     port: String(primary?.port ?? ""),
   };
   const value = draft ?? initial;
-  const locked = disabled || !data.editable || !data.expectedUpdatedAt;
+  const locked =
+    !admin || disabled || !data.editable || !data.expectedUpdatedAt;
   useEffect(() => {
     onEditingChange?.(draft !== null || busy);
   }, [draft, busy, onEditingChange]);
@@ -97,6 +98,12 @@ export function ServiceNetworkForm({
     }
   }
   if (!data.requirements || data.requirements.mode === "none") return null;
+  if (!admin)
+    return (
+      <p className="text-sm text-text-secondary">
+        {t("network.ui.adminManaged")}
+      </p>
+    );
   return (
     <form
       onSubmit={(event) => void submit(event)}

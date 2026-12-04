@@ -6,180 +6,307 @@ import {
   fireEvent,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import { usePrivacyMode } from "@/shared/privacy/model/privacyMode.store";
 import { renderWithUnsavedChanges } from "@/shared/lib/test/renderWithUnsavedChanges";
 import { ServiceEnvironmentForm } from "../ServiceEnvironmentForm";
-const mocks = vi.hoisted(() => ({ t: (key: string) => key }));
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: mocks.t }) }));
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    t: (key: string, options?: { name?: string }) =>
+      options?.name ? key + ":" + options.name : key,
+  }),
+}));
 const api = { load: vi.fn(), save: vi.fn() };
+const base = {
+  variables: [{ name: "TOKEN", secret: true, required: true, origin: "egg" }],
+  stored: ["TOKEN"],
+  configured: ["TOKEN"],
+  required: ["TOKEN"],
+  missing: [],
+  editable: true,
+};
+const renderForm = () =>
+  renderWithUnsavedChanges(
+    <ServiceEnvironmentForm serviceId="service-1" api={api} />,
+  );
 afterEach(cleanup);
 beforeEach(() => {
-  vi.clearAllMocks();
+  vi.resetAllMocks();
   usePrivacyMode.setState({ enabled: false, hideEmails: false });
-  api.load.mockResolvedValue({
-    variables: [{ name: "TOKEN", secret: true, required: true }],
-    configured: ["TOKEN"],
-    required: ["TOKEN"],
-    missing: [],
-    editable: true,
-  });
+  api.load.mockResolvedValue(base);
   api.save.mockResolvedValue({ configured: ["TOKEN"] });
 });
-describe("Shared owner environment form", () => {
-  it("masks revealed secrets and ordinary env values without discarding or saving edits", async () => {
-    api.load.mockResolvedValue({
-      variables: [
-        { name: "TOKEN", secret: true, required: true },
-        { name: "MODE", secret: false, required: false },
-      ],
-      configured: ["TOKEN"],
-      required: ["TOKEN"],
-      missing: [],
-      editable: true,
-      fileStatus: "loaded",
-      fileValues: { TOKEN: "fixture-file-token", MODE: "development" },
-    });
+describe("Environment source separation and editing", () => {
+  it("guards tab changes with unsaved panel edits and reads the file only after confirmation", async () => {
+    const file = {
+      read: vi.fn().mockResolvedValue({ text: "", hash: "", exists: false }),
+      write: vi.fn(),
+    };
+    api.load.mockResolvedValue({ ...base, sourceFileReadable: true });
     renderWithUnsavedChanges(
-      <ServiceEnvironmentForm serviceId="service-1" api={api} />,
+      <ServiceEnvironmentForm serviceId="service-1" api={{ ...api, file }} />,
     );
-    const token = await screen.findByLabelText<HTMLInputElement>(/TOKEN/);
-    const mode = screen.getByLabelText<HTMLInputElement>(/MODE/);
+    const token = await screen.findByLabelText("TOKEN", { exact: true });
+    fireEvent.change(token, { target: { value: "keep-this-draft" } });
     fireEvent.click(
-      screen.getByRole("button", { name: "services.envFile.show" }),
+      screen.getByRole("button", { name: "services.environment.tabs.file" }),
     );
-    expect(token.type).toBe("text");
-    fireEvent.change(token, { target: { value: "fixture-draft-token" } });
-    act(() => usePrivacyMode.getState().setEnabled(true));
+    expect(file.read).not.toHaveBeenCalled();
+    expect(screen.getByRole("alertdialog")).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("button", { name: "common.unsaved.discard" }),
+    );
+    await waitFor(() => expect(file.read).toHaveBeenCalledOnce());
+    expect(api.save).not.toHaveBeenCalled();
+  });
+  it("never presents a file value as the saved panel secret and sends only explicit replacements", async () => {
+    api.load.mockResolvedValue({
+      ...base,
+      fileStatus: "loaded",
+      fileValues: { TOKEN: "private-file-token" },
+    });
+    renderForm();
+    const token = await screen.findByLabelText<HTMLInputElement>("TOKEN", {
+      exact: true,
+    });
+    expect(token.value).toBe("");
     expect(token.type).toBe("password");
+    expect(screen.getByText("services.environment.sources.both")).toBeTruthy();
+    expect(screen.queryByDisplayValue("private-file-token")).toBeNull();
+    fireEvent.change(token, { target: { value: "replacement" } });
+    fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+    await waitFor(() =>
+      expect(api.save).toHaveBeenCalledWith("service-1", {
+        TOKEN: "replacement",
+      }),
+    );
+    await waitFor(() => expect(token.value).toBe(""));
+  });
+  it("masks revealed file values when Privacy mode is enabled without changing the draft", async () => {
+    api.load.mockResolvedValue({
+      ...base,
+      variables: [
+        ...base.variables,
+        { name: "MODE", required: false, secret: false, origin: "egg" },
+      ],
+      fileValues: { FILE_TOKEN: "file-token", MODE: "development" },
+      fileStatus: "loaded",
+    });
+    renderForm();
+    const input = await screen.findByLabelText<HTMLInputElement>("FILE_TOKEN", {
+      exact: true,
+    });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "services.environment.showValue:FILE_TOKEN",
+      }),
+    );
+    expect(input.type).toBe("text");
+    const mode = screen.getByLabelText<HTMLInputElement>("MODE", {
+      exact: true,
+    });
+    expect(mode.type).toBe("text");
+    expect(
+      screen.queryByRole("button", {
+        name: "services.environment.showValue:MODE",
+      }),
+    ).toBeNull();
+    act(() => usePrivacyMode.getState().setEnabled(true));
+    expect(input.type).toBe("password");
     expect(mode.type).toBe("password");
-    expect(token.value).toBe("fixture-draft-token");
+    expect(input.value).toBe("file-token");
     expect(
       screen.getByRole<HTMLButtonElement>("button", {
-        name: "services.envFile.show",
+        name: "services.environment.showValue:FILE_TOKEN",
       }).disabled,
     ).toBe(true);
     expect(api.save).not.toHaveBeenCalled();
-    expect(api.load).toHaveBeenCalledTimes(1);
-    act(() => usePrivacyMode.getState().setEnabled(false));
-    expect(mode.type).toBe("text");
-    expect(token.value).toBe("fixture-draft-token");
+  });
+  it("does not offer removal of a panel value that exists only in the file", async () => {
+    api.load.mockResolvedValue({
+      ...base,
+      variables: [],
+      stored: [],
+      configured: [],
+      fileValues: { FILE_ONLY: "file-value" },
+    });
+    renderForm();
+    const field = await screen.findByLabelText("FILE_ONLY", { exact: true });
+    const row = field.closest("[data-environment-row]") as HTMLElement;
+    expect(
+      within(row).queryByRole("button", { name: /removeVariable/ }),
+    ).toBeNull();
+    fireEvent.click(
+      within(row).getByRole("button", {
+        name: "services.environment.useFileValue",
+      }),
+    );
+    expect(api.save).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "common.save" }));
     await waitFor(() =>
       expect(api.save).toHaveBeenCalledWith("service-1", {
-        TOKEN: "fixture-draft-token",
+        FILE_ONLY: "file-value",
       }),
     );
   });
-  it("hides existing secrets and blocks installation while edits are unsaved or saving", async () => {
-    const blocked = vi.fn();
-    const saved = vi.fn();
-    renderWithUnsavedChanges(
-      <ServiceEnvironmentForm
-        serviceId="service-1"
-        api={api}
-        onEditingChange={blocked}
-        onSaved={saved}
-      />,
+  it("deletes only a panel override through null and supports undo without touching the file", async () => {
+    renderForm();
+    await screen.findByLabelText("TOKEN", { exact: true });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "services.environment.removeVariable:TOKEN",
+      }),
     );
-    const input = await screen.findByLabelText(/TOKEN/);
-    await waitFor(() => expect(blocked).toHaveBeenLastCalledWith(false));
-    expect((input as HTMLInputElement).value).toBe("");
-    fireEvent.change(input, { target: { value: "private-replacement" } });
-    await waitFor(() => expect(blocked).toHaveBeenLastCalledWith(true));
+    expect(
+      screen.getByText("services.environment.status.removing"),
+    ).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "services.environment.undoVariable:TOKEN",
+      }),
+    );
+    expect(
+      screen.queryByText("services.environment.status.removing"),
+    ).toBeNull();
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "services.environment.removeVariable:TOKEN",
+      }),
+    );
     fireEvent.click(screen.getByRole("button", { name: "common.save" }));
-    await waitFor(() => expect(saved).toHaveBeenCalledOnce());
-    expect(api.save).toHaveBeenCalledWith("service-1", {
-      TOKEN: "private-replacement",
-    });
-    await waitFor(() => expect(blocked).toHaveBeenLastCalledWith(false));
-    expect((input as HTMLInputElement).value).toBe("");
-  });
-  it("discards local replacements without overwriting stored values", async () => {
-    renderWithUnsavedChanges(
-      <ServiceEnvironmentForm serviceId="service-1" api={api} />,
-    );
-    const input = await screen.findByLabelText(/TOKEN/);
     await waitFor(() =>
-      expect((input as HTMLInputElement).disabled).toBe(false),
+      expect(api.save).toHaveBeenCalledWith("service-1", { TOKEN: null }),
     );
+  });
+  it("discards replacements without overwriting stored values", async () => {
+    renderForm();
+    const input = await screen.findByLabelText<HTMLInputElement>("TOKEN", {
+      exact: true,
+    });
     fireEvent.change(input, { target: { value: "replacement" } });
     fireEvent.click(screen.getByRole("button", { name: "common.cancel" }));
-    expect((input as HTMLInputElement).value).toBe("");
+    expect(input.value).toBe("");
     expect(api.save).not.toHaveBeenCalled();
   });
-  it("disables edits when the server reports an active installation", async () => {
-    api.load.mockResolvedValue({
-      variables: [{ name: "TOKEN", secret: true, required: true }],
-      configured: [],
-      required: ["TOKEN"],
-      missing: ["TOKEN"],
-      editable: false,
-    });
-    renderWithUnsavedChanges(
-      <ServiceEnvironmentForm serviceId="service-1" api={api} />,
-    );
-    const input = await screen.findByLabelText(/TOKEN/);
-    await screen.findByText("services.installation.environment.locked");
+  it("blocks all writes when installation metadata locks the environment", async () => {
+    api.load.mockResolvedValue({ ...base, editable: false });
+    renderForm();
+    const input = await screen.findByLabelText("TOKEN", { exact: true });
     expect(input.closest("fieldset")?.disabled).toBe(true);
+    expect(
+      screen.getByText("services.installation.environment.locked"),
+    ).toBeTruthy();
     expect(api.save).not.toHaveBeenCalled();
   });
-  it("prefills masked file values but saves only the edited field", async () => {
+  it("previews selected imports, excludes system names and preserves panel values by default", async () => {
     api.load.mockResolvedValue({
-      variables: [
-        { name: "TOKEN", secret: true, required: true },
-        { name: "MODE", secret: false, required: false },
-      ],
-      configured: ["TOKEN"],
-      required: ["TOKEN"],
-      missing: [],
-      editable: true,
+      ...base,
       fileStatus: "loaded",
-      fileValues: { TOKEN: "private-file-token", MODE: "development" },
+      fileValues: {
+        TOKEN: "different-file-value",
+        BOT_MODE: "test",
+        PATH: "/system",
+      },
     });
-    renderWithUnsavedChanges(
-      <ServiceEnvironmentForm serviceId="service-1" api={api} />,
-    );
-    const token = await screen.findByLabelText(/TOKEN/);
-    await waitFor(() =>
-      expect((token as HTMLInputElement).value).toBe("private-file-token"),
-    );
-    expect((token as HTMLInputElement).type).toBe("password");
-    expect(
-      (screen.getByRole("button", { name: "common.save" }) as HTMLButtonElement)
-        .disabled,
-    ).toBe(true);
-    fireEvent.change(screen.getByLabelText(/MODE/), {
-      target: { value: "production" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "common.save" }));
-    await waitFor(() =>
-      expect(api.save).toHaveBeenCalledWith("service-1", {
-        MODE: "production",
+    renderForm();
+    await screen.findByLabelText("TOKEN", { exact: true });
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "services.environment.importFromFile",
       }),
     );
-  });
-  it("requires explicit application before importing file values and excludes system keys", async () => {
-    api.load.mockResolvedValue({
-      variables: [],
-      configured: [],
-      required: [],
-      missing: [],
-      editable: true,
-      fileStatus: "loaded",
-      fileValues: { BOT_MODE: "test", PATH: "/system" },
+    const dialog = screen.getByRole("dialog");
+    const token = within(dialog).getByRole<HTMLInputElement>("checkbox", {
+      name: /TOKEN/,
     });
-    renderWithUnsavedChanges(
-      <ServiceEnvironmentForm serviceId="service-1" api={api} />,
-    );
-    await screen.findByText("services.envFile.loaded");
+    const path = within(dialog).getByRole<HTMLInputElement>("checkbox", {
+      name: /PATH/,
+    });
+    expect(token.checked).toBe(false);
+    expect(path.disabled).toBe(true);
     expect(api.save).not.toHaveBeenCalled();
     fireEvent.click(
-      screen.getByRole("button", { name: "services.envFile.apply" }),
+      within(dialog).getByRole("button", {
+        name: "services.environment.stageSelected",
+      }),
     );
     fireEvent.click(screen.getByRole("button", { name: "common.save" }));
     await waitFor(() =>
       expect(api.save).toHaveBeenCalledWith("service-1", { BOT_MODE: "test" }),
     );
+  });
+  it("adds uppercase custom names through a modal and rejects Egg collisions", async () => {
+    renderForm();
+    await screen.findByLabelText("TOKEN", { exact: true });
+    fireEvent.click(
+      screen.getByRole("button", { name: "services.live.addVariable" }),
+    );
+    const dialog = screen.getByRole("dialog");
+    const name = within(dialog).getByLabelText("services.live.variableName");
+    fireEvent.change(name, { target: { value: "token" } });
+    fireEvent.click(
+      within(dialog).getByRole("button", {
+        name: "services.environment.addToDraft",
+      }),
+    );
+    expect(
+      within(dialog).getByText("services.environment.errors.duplicate"),
+    ).toBeTruthy();
+    fireEvent.change(name, { target: { value: "bot_mode" } });
+    fireEvent.change(
+      within(dialog).getByLabelText("services.environment.value"),
+      { target: { value: "development" } },
+    );
+    fireEvent.click(
+      within(dialog).getByRole("button", {
+        name: "services.environment.addToDraft",
+      }),
+    );
+    expect(
+      await screen.findByLabelText("BOT_MODE", { exact: true }),
+    ).toBeTruthy();
+    expect(api.save).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+    await waitFor(() =>
+      expect(api.save).toHaveBeenCalledWith("service-1", {
+        BOT_MODE: "development",
+      }),
+    );
+  });
+  it("filters by name and custom origin without searching secret contents", async () => {
+    api.load.mockResolvedValue({
+      ...base,
+      fileValues: { CUSTOM: "search-sensitive-value" },
+    });
+    renderForm();
+    await screen.findByLabelText("TOKEN", { exact: true });
+    fireEvent.change(screen.getByLabelText("services.environment.filter"), {
+      target: { value: "custom" },
+    });
+    expect(screen.queryByLabelText("TOKEN", { exact: true })).toBeNull();
+    expect(screen.getByLabelText("CUSTOM", { exact: true })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("services.environment.search"), {
+      target: { value: "search-sensitive-value" },
+    });
+    expect(screen.getByText("services.environment.noResults")).toBeTruthy();
+  });
+  it("keeps empty saved values removable while required fields remain missing", async () => {
+    api.load.mockResolvedValue({
+      ...base,
+      stored: ["TOKEN"],
+      configured: [],
+      missing: ["TOKEN"],
+    });
+    renderForm();
+    await screen.findByLabelText("TOKEN", { exact: true });
+    expect(
+      screen.getByText("services.environment.status.missing"),
+    ).toBeTruthy();
+    expect(
+      screen.getByRole("button", {
+        name: "services.environment.removeVariable:TOKEN",
+      }),
+    ).toBeTruthy();
   });
 });

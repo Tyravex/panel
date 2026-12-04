@@ -28,7 +28,9 @@ function permission(req: ArtworkRequest, key: string) {
 @UseGuards(JwtAuthGuard)
 export class ArtworkController {
   constructor(private readonly artwork: ArtworkService) {}
-  @Get('artwork/services') services(@Req() req: ArtworkRequest) {
+  @Get('artwork/services') @Header('Cache-Control', 'no-store') services(
+    @Req() req: ArtworkRequest,
+  ) {
     return this.artwork.forUser(req.user.id);
   }
   @Get('admin/artwork') library(@Req() req: ArtworkRequest) {
@@ -76,7 +78,7 @@ export class ArtworkController {
   }
   @Get('artwork/assets/:id')
   @Header('X-Content-Type-Options', 'nosniff')
-  @Header('Cache-Control', 'private, max-age=300')
+  @Header('Cache-Control', 'private, no-store')
   async image(
     @Req() req: ArtworkRequest,
     @Param('id') id: string,
@@ -93,11 +95,32 @@ export class ArtworkController {
         ),
       );
   }
-  @Get('services/:id/artwork') get(
+  @Get('services/:id/artwork') @Header('Cache-Control', 'no-store') get(
     @Req() req: ArtworkRequest,
     @Param('id') id: string,
   ) {
     return this.artwork.forService(id, req.user.id);
+  }
+  @Get('admin/services/:id/artwork') adminServiceArtwork(
+    @Req() req: ArtworkRequest,
+    @Param('id') id: string,
+  ) {
+    permission(req, 'service:manage:any');
+    return this.artwork.forService(id, req.user.id, true);
+  }
+  @Get('admin/services/:id/artwork/assets/:assetId')
+  @Header('X-Content-Type-Options', 'nosniff')
+  @Header('Cache-Control', 'private, no-store')
+  async adminServiceImage(
+    @Req() req: ArtworkRequest,
+    @Param('id') id: string,
+    @Param('assetId') assetId: string,
+    @Res() res: Response,
+  ) {
+    permission(req, 'service:manage:any');
+    res
+      .type('image/webp')
+      .send(await this.artwork.adminImageForService(id, assetId, req.user.id));
   }
   @Patch('services/:id/artwork') select(
     @Req() req: ArtworkRequest,

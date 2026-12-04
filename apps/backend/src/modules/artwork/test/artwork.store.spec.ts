@@ -27,4 +27,22 @@ describe('Artwork upload validation', () => {
       .toBuffer();
     await expect(store.normalize(input.subarray(0, 40))).rejects.toThrow();
   });
+  it('preserves every RGB pixel in a 64x64 Minecraft PNG icon', async () => {
+    const pixels = Buffer.from(
+      Array.from({ length: 64 * 64 * 3 }, (_, index) => (index * 17) % 256),
+    );
+    const input = await sharp(pixels, {
+      raw: { width: 64, height: 64, channels: 3 },
+    })
+      .png()
+      .toBuffer();
+    const normalized = await store.normalize(input);
+    const decoded = await sharp(normalized.data).removeAlpha().raw().toBuffer();
+    expect(decoded).toEqual(pixels);
+    expect(normalized).toMatchObject({
+      width: 64,
+      height: 64,
+      mime: 'image/webp',
+    });
+  });
 });

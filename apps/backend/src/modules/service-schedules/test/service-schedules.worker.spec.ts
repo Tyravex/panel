@@ -2,6 +2,7 @@ import { ServiceSchedulesWorker } from '../service-schedules.worker';
 
 describe('Scheduled backup state machine', () => {
   const db = {
+    $queryRaw: jest.fn().mockResolvedValue([{ ready: false }]),
     service: { findFirst: jest.fn() },
     serviceScheduleRun: { update: jest.fn(), updateMany: jest.fn() },
     job: { findUnique: jest.fn() },
@@ -30,7 +31,12 @@ describe('Scheduled backup state machine', () => {
   });
   beforeEach(() => {
     jest.resetAllMocks();
-    db.service.findFirst.mockResolvedValue({ id: 'service-1', name: 'Discord Test', schedules: [{ name: 'Nightly backup' }] });
+    db.$queryRaw.mockResolvedValue([{ ready: false }]);
+    db.service.findFirst.mockResolvedValue({
+      id: 'service-1',
+      name: 'Discord Test',
+      schedules: [{ name: 'Nightly backup' }],
+    });
     db.serviceScheduleRun.updateMany.mockResolvedValue({ count: 1 });
     db.serviceScheduleRun.update.mockResolvedValue({});
     workspace.status.mockResolvedValue({ running: false });
@@ -60,7 +66,15 @@ describe('Scheduled backup state machine', () => {
     );
     expect(jobs.createScheduledLifecycle).not.toHaveBeenCalled();
     const content = notifications.create.mock.calls[0][1];
-    expect(JSON.parse(content.slice('tyravex:schedule:v1:'.length))).toEqual(expect.objectContaining({ serviceName: 'Discord Test', scheduleName: 'Nightly backup', action: 'BACKUP', status: 'SKIPPED', errorCode: 'STOP_SERVICE_FOR_BACKUP' }));
+    expect(JSON.parse(content.slice('tyravex:schedule:v1:'.length))).toEqual(
+      expect.objectContaining({
+        serviceName: 'Discord Test',
+        scheduleName: 'Nightly backup',
+        action: 'BACKUP',
+        status: 'SKIPPED',
+        errorCode: 'STOP_SERVICE_FOR_BACKUP',
+      }),
+    );
     expect(db.serviceScheduleRun.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({

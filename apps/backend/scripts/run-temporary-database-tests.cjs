@@ -11,12 +11,26 @@ function cli(packageName, ...parts) {
   );
 }
 
-withTemporaryPostgres(async (url) =>
+// Test compilation must use the current workspace contracts, not an earlier dist build.
+for (const args of [
+  [cli('typescript', 'bin', 'tsc'), '-p', '../../packages/types/tsconfig.json'],
+  [cli('prisma', 'build', 'index.js'), 'generate'],
+]) {
+  const result = spawnSync(process.execPath, args, {
+    cwd: backend,
+    stdio: 'inherit',
+    shell: false,
+  });
+  if (result.status !== 0) process.exit(result.status || 1);
+}
+
+withTemporaryPostgres(async (url, postgres) =>
   withTemporaryRedis(async (redisUrl) => {
     // Child processes get only this disposable target; no application .env is loaded here.
     const env = {
       ...process.env,
       DATABASE_URL: url,
+      PANEL_POSTGRES_CONTAINER: postgres.containerName,
       TEST_DATABASE_URL: url,
       TYRAVEX_TEST_DATABASE_ACTIVE: '1',
       TYRAVEX_TEST_POSTGRES_PORT: new URL(url).port,

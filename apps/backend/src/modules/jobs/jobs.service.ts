@@ -1,17 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import type { Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
-
-const jobSummarySelect = {
-  id: true,
-  type: true,
-  status: true,
-  progress: true,
-  serviceId: true,
-  createdAt: true,
-  startedAt: true,
-  finishedAt: true,
-} satisfies Prisma.JobSelect;
+import { resolveServiceAccess } from '../services/access/service-access.service';
+import { jobSummarySelect, userJobServiceScope } from './job-public-projection';
 
 @Injectable()
 export class JobsService {
@@ -19,7 +9,7 @@ export class JobsService {
 
   findAllForUser(userId: number) {
     return this.prisma.job.findMany({
-      where: { userId },
+      where: { userId, service: { is: userJobServiceScope(userId) } },
       select: jobSummarySelect,
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: 100,
@@ -31,7 +21,13 @@ export class JobsService {
       where: { id: jobId, userId },
       select: jobSummarySelect,
     });
-    if (!job) throw new NotFoundException('Job not found');
+    if (!job?.serviceId) throw new NotFoundException('Job not found');
+    await resolveServiceAccess(
+      this.prisma,
+      userId,
+      job.serviceId,
+      'service:view',
+    );
     return job;
   }
 }

@@ -1,4 +1,5 @@
 import { useAuthStore } from "@/app/store/auth.store";
+import { useServicePermission } from "@/features/services/access/ServiceAccessContext";
 import {
   downloadRuntimeFile,
   nativeDownloadRuntimeFile,
@@ -40,6 +41,7 @@ const initialFilters = {
 } as const;
 type MoveRecord = { from: string; to: string; revision: string };
 export function useRuntimeFileExplorer(serviceId: string) {
+  const canWrite = useServicePermission("service:files:write");
   const userId = useAuthStore((state) => state.user?.id);
   const version = useAuthStore((state) => state.sessionVersion);
   const { t } = useTranslation();
@@ -98,6 +100,7 @@ export function useRuntimeFileExplorer(serviceId: string) {
     options,
   ).map((entry) => byPath.get(entry.path)!);
   const selection = useFileSelection(entries);
+  const resetSelection = selection.setSelectedPaths;
   const selected = selectedRuntimeRoots(
     selection.selectedPaths
       .map((path) => byPath.get(path))
@@ -114,8 +117,8 @@ export function useRuntimeFileExplorer(serviceId: string) {
     setRedo([]);
     setPreview(null);
     setContext(null);
-    selection.setSelectedPaths([]);
-  }, [serviceId, userId, version]);
+    resetSelection([]);
+  }, [serviceId, userId, version, resetSelection]);
   useEffect(() => {
     if (!context) return;
     const pointer = (event: PointerEvent) => {
@@ -156,6 +159,7 @@ export function useRuntimeFileExplorer(serviceId: string) {
     sources: RuntimeFile[],
     targetDirectory: string,
   ) {
+    if (!canWrite) return;
     try {
       const plan = planRuntimeTransfer(
         selectedRuntimeRoots(sources),
@@ -181,16 +185,19 @@ export function useRuntimeFileExplorer(serviceId: string) {
     }
   }
   function copySelection(action: "move" | "copy") {
+    if (!canWrite) return;
     if (queue.busy || !selected.length) return;
     setClipboard({ action, entries: selected });
     setNotice(t("services.filesV2.clipboard", { count: selected.length }));
   }
   async function paste() {
+    if (!canWrite) return;
     if (!clipboard || queue.busy) return;
     await transfer(clipboard.action, clipboard.entries, directory);
     if (clipboard.action === "move") setClipboard(null);
   }
   async function undoMove(reverse = false) {
+    if (!canWrite) return;
     const stack = reverse ? redo : undo;
     const item = stack[stack.length - 1];
     if (!item || queue.busy) return;
@@ -218,6 +225,8 @@ export function useRuntimeFileExplorer(serviceId: string) {
     ]);
   }
   function open(action: RuntimeAction, sources = selected) {
+    if (!canWrite && !["download", "preview", "details"].includes(action))
+      return;
     if (queue.busy || !sources.length) return;
     setContext(null);
     queue.setError("");
@@ -304,6 +313,7 @@ export function useRuntimeFileExplorer(serviceId: string) {
     setDialog({ kind: action, entries: roots });
   }
   async function submit() {
+    if (!canWrite && dialog?.kind !== "details") return;
     if (!dialog) return;
     if (dialog.kind === "details") {
       setDialog(null);
@@ -319,6 +329,7 @@ export function useRuntimeFileExplorer(serviceId: string) {
     if (
       dialog.kind !== "remove" &&
       (!name.trim() ||
+        // eslint-disable-next-line no-control-regex -- Control characters are invalid in file names.
         /[\\/\x00-\x1f]/.test(name) ||
         name === "." ||
         name === "..")
@@ -418,6 +429,7 @@ export function useRuntimeFileExplorer(serviceId: string) {
     directories?: string[],
     target = directory,
   ) {
+    if (!canWrite) return;
     if (queue.busy) return;
     try {
       await queue.execute(
@@ -432,6 +444,7 @@ export function useRuntimeFileExplorer(serviceId: string) {
       (type) => type === "Files" || type === RUNTIME_DRAG_TYPE,
     );
   function dragOver(path: string, event: DragEvent) {
+    if (!canWrite) return;
     if (!hasDrop(event)) return;
     event.preventDefault();
     event.stopPropagation();
@@ -445,6 +458,10 @@ export function useRuntimeFileExplorer(serviceId: string) {
     if (!queue.busy) setDropTarget(path);
   }
   async function drop(path: string, event: DragEvent) {
+    if (!canWrite) {
+      event.preventDefault();
+      return;
+    }
     if (!hasDrop(event)) return;
     event.preventDefault();
     event.stopPropagation();

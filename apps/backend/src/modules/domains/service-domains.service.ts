@@ -11,6 +11,7 @@ import type { AddServiceDomain, ServiceDomainsView } from '@shared/types';
 import { PrismaService } from '@/prisma/prisma.service';
 import { DomainAccessService } from './domain-access.service';
 import { DomainAdminService } from './domain-admin.service';
+import { resolveServiceAccess } from '../services/access/service-access.service';
 import {
   alias,
   bool,
@@ -60,6 +61,17 @@ export class ServiceDomainsService {
         : null;
     const port = allocation?.hostPort ?? null;
     const endpoint = serviceDnsEndpoint(service);
+    const permissions =
+      ownerId === undefined
+        ? null
+        : await resolveServiceAccess(
+            this.prisma,
+            ownerId,
+            id,
+            'service:domains:view',
+          );
+    const network =
+      !permissions || permissions.permissions.includes('service:network:view');
     return {
       serviceId: id,
       serviceName: service.name,
@@ -68,7 +80,7 @@ export class ServiceDomainsService {
       limits: { managed: policy.managedLimit, custom: policy.customLimit },
       zones,
       endpoint:
-        endpoint && port
+        network && endpoint && port
           ? { hostname: serviceAddressHost(service) ?? '', port }
           : null,
       domains: domains.map((domain) => ({
@@ -83,7 +95,7 @@ export class ServiceDomainsService {
         verifiedAt: domain.verifiedAt?.toISOString() ?? null,
         checkedAt: domain.checkedAt?.toISOString() ?? null,
         connection:
-          port && domainNetwork(service).dns.mode !== 'srv'
+          network && port && domainNetwork(service).dns.mode !== 'srv'
             ? `${domain.hostname}:${port}`
             : domain.hostname,
         records: [
@@ -96,12 +108,14 @@ export class ServiceDomainsService {
                 },
               ]
             : []),
-          ...desiredRecords(
-            domain.hostname,
-            endpoint,
-            port,
-            domainNetwork(service),
-          ),
+          ...(network
+            ? desiredRecords(
+                domain.hostname,
+                endpoint,
+                port,
+                domainNetwork(service),
+              )
+            : []),
         ],
       })),
     };
@@ -137,7 +151,12 @@ export class ServiceDomainsService {
         });
         await tx.$queryRaw`SELECT "id" FROM "DomainSettings" WHERE "id" = 1 FOR UPDATE`;
         await tx.$queryRaw`SELECT "id" FROM "Service" WHERE "id" = ${serviceId} FOR UPDATE`;
-        const service = await this.access.service(serviceId, ownerId, tx);
+        const service = await this.access.service(
+          serviceId,
+          ownerId,
+          tx,
+          'service:domains:manage',
+        );
         const settings = await this.admin.settings(tx);
         const policy = service.domainPolicy ?? settings;
         const replacing = replacingId
@@ -290,7 +309,12 @@ export class ServiceDomainsService {
       throw new BadRequestException('DOMAIN_INVALID_INPUT');
     return this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "Service" WHERE "id" = ${serviceId} FOR UPDATE`;
-      await this.access.service(serviceId, ownerId, tx);
+      await this.access.service(
+        serviceId,
+        ownerId,
+        tx,
+        'service:domains:manage',
+      );
       const domain = await tx.serviceDomain.findFirst({
         where: {
           id: domainId,
@@ -331,7 +355,12 @@ export class ServiceDomainsService {
   ) {
     return this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "Service" WHERE "id" = ${serviceId} FOR UPDATE`;
-      await this.access.service(serviceId, ownerId, tx);
+      await this.access.service(
+        serviceId,
+        ownerId,
+        tx,
+        'service:domains:manage',
+      );
       const result = await tx.serviceDomain.updateMany({
         where: {
           id: domainId,

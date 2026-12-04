@@ -104,7 +104,8 @@
       "NETWORK_ADDRESS_IN_USE": "The address has port pools or allocations. Release them before deleting it or changing the bind IP.",
       "NETWORK_ADDRESS_NOT_FOUND": "Node address not found.",
       "NETWORK_ADDRESS_LIMIT": "The node limit of 100 addresses has been reached.",
-      "NETWORK_ADDRESS_DUPLICATE": "This connection address already exists on the node."
+      "NETWORK_ADDRESS_DUPLICATE": "This connection address already exists on the node.",
+      "NETWORK_ADMIN_MANAGED": "Only an administrator can change the address or ports."
     },
     "publishedMapping": "Published by the agent",
     "ui": {
@@ -140,7 +141,8 @@
         "query": "Server query",
         "http": "Web application",
         "admin": "Administration"
-      }
+      },
+      "adminManaged": "An administrator assigns the address and ports. You can manage permitted service subdomains."
     },
     "admin": {
       "title": "Network",

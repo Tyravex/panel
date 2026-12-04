@@ -1,4 +1,31 @@
 import { ServiceBotIdentityService } from './identity/service-bot-identity.service';
+import { ServiceAccessModule } from './access/service-access.module';
+import { ServiceDatabasesModule } from './databases/service-databases.module';
+import { ServiceOperationsModule } from './operations/service-operations.module';
+import { ServiceSftpModule } from './sftp/service-sftp.module';
+import { ServiceInvitationsController } from './members/service-invitations.controller';
+import { ServiceMembersService } from './members/service-members.service';
+import { MinecraftExtensionsController } from './minecraft/extensions/minecraft-extensions.controller';
+import { MinecraftExtensionsService } from './minecraft/extensions/minecraft-extensions.service';
+import { ModrinthProvider } from './minecraft/extensions/modrinth.provider';
+import { SoftwareVersionsService } from './software/software-versions.service';
+import {
+  ServiceSoftwareVersionsController,
+  AdminSoftwareVersionsController,
+} from './software/software-versions.controller';
+import { SoftwareViewService } from './software/software-view.service';
+import { MinecraftToolsService } from './minecraft/tools/minecraft-tools.service';
+import {
+  MinecraftToolsController,
+  AdminMinecraftToolsController,
+} from './minecraft/tools/minecraft-tools.controller';
+import { SoftwarePlanService } from './software/software-plan.service';
+import { SoftwareOperationsService } from './software/software-operations.service';
+import { MinecraftSoftwareProvider } from './software/providers/minecraft-software.provider';
+import {
+  ServiceSoftwareController,
+  AdminServiceSoftwareController,
+} from './software/software.controller';
 import { ServiceBotIdentityController } from './identity/service-bot-identity.controller';
 import { ServiceWorkspaceModule } from './workspace/service-workspace.module';
 import {
@@ -44,18 +71,40 @@ import {
 } from './description/service-description.controller';
 import { ServiceDashboardController } from './dashboard/service-dashboard.controller';
 import { ServiceCardMetricsService } from './dashboard/service-card-metrics.service';
+import { ServicePresentationService } from './presentation/service-presentation.service';
+import {
+  ServicePresentationController,
+  AdminServicePresentationController,
+} from './presentation/service-presentation.controller';
 
 @Module({
   // Minecraft configuration remains separate from bot source configuration.
   exports: [ServiceProjectFilesService, ServiceWorkspaceModule],
-  imports: [NodesModule, ServiceWorkspaceModule],
+  imports: [
+    NodesModule,
+    ServiceWorkspaceModule,
+    ServiceAccessModule,
+    ServiceDatabasesModule,
+    ServiceOperationsModule,
+    ServiceSftpModule,
+  ],
   controllers: [
+    ServiceInvitationsController,
+    MinecraftExtensionsController,
+    ServicePresentationController,
+    AdminServicePresentationController,
+    MinecraftToolsController,
+    AdminMinecraftToolsController,
+    ServiceSoftwareController,
+    AdminServiceSoftwareController,
     ServiceDescriptionController,
     AdminServiceDescriptionController,
     ServiceDashboardController,
     ServiceMinecraftController,
     AdminServiceMinecraftController,
     ServiceBotIdentityController,
+    ServiceSoftwareVersionsController,
+    AdminSoftwareVersionsController,
     ServiceWorkspaceController,
     AdminServiceWorkspaceController,
     AgentWorkspaceController,
@@ -70,11 +119,21 @@ import { ServiceCardMetricsService } from './dashboard/service-card-metrics.serv
     ServiceOwnerConfigurationController,
   ],
   providers: [
+    ServiceMembersService,
+    MinecraftExtensionsService,
+    ModrinthProvider,
+    ServicePresentationService,
+    MinecraftToolsService,
+    SoftwareViewService,
+    SoftwarePlanService,
+    SoftwareOperationsService,
+    MinecraftSoftwareProvider,
     ServiceDescriptionService,
     ServiceCardMetricsService,
     MinecraftVersionsService,
     ServiceMinecraftService,
     ServiceBotIdentityService,
+    SoftwareVersionsService,
     ProjectFilesStore,
     ServiceProjectFilesService,
     AgentProjectFilesService,

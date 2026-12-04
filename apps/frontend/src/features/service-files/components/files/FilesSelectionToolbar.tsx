@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 
 type Props = {
   count: number;
+  readOnly?: boolean;
   onMove: () => void;
   onCopy: () => void;
   onDelete: () => void;
@@ -10,6 +11,7 @@ type Props = {
 
 export const FilesSelectionToolbar = ({
   count,
+  readOnly = false,
   onMove,
   onCopy,
   onDelete,
@@ -27,6 +29,8 @@ export const FilesSelectionToolbar = ({
       <button
         type="button"
         onClick={onMove}
+        disabled={readOnly}
+        title={readOnly ? t("services.access.menuDenied") : undefined}
         className="rounded-lg border border-border-subtle px-3 py-1.5 text-text-secondary hover:bg-white/10"
       >
         {t("servers.files.actions.move", { defaultValue: "Move" })}
@@ -34,6 +38,8 @@ export const FilesSelectionToolbar = ({
       <button
         type="button"
         onClick={onCopy}
+        disabled={readOnly}
+        title={readOnly ? t("services.access.menuDenied") : undefined}
         className="rounded-lg border border-border-subtle px-3 py-1.5 text-text-secondary hover:bg-white/10"
       >
         {t("servers.files.actions.copy", { defaultValue: "Copy" })}
@@ -41,6 +47,8 @@ export const FilesSelectionToolbar = ({
       <button
         type="button"
         onClick={onDelete}
+        disabled={readOnly}
+        title={readOnly ? t("services.access.menuDenied") : undefined}
         className="rounded-lg border border-rose-500/30 px-3 py-1.5 text-rose-400 hover:bg-rose-500/10"
       >
         {t("servers.files.actions.delete", { defaultValue: "Delete" })}

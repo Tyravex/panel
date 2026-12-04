@@ -1,3 +1,5 @@
+import type { ServiceWebLink } from "./presentation";
+
 export type ServiceInstallationState =
   | "DRAFT"
   | "PENDING_INSTALL"
@@ -7,6 +9,8 @@ export type ServiceInstallationState =
 
 /** Public hosting contract. Database relations and encrypted configuration stay internal. */
 export interface ServiceSummary {
+  access?: import("./service-membership.types").ServiceAccessSummary;
+  webLinks?: ServiceWebLink[];
   id: string;
   name: string;
   description?: string | null;
@@ -15,6 +19,8 @@ export interface ServiceSummary {
   categoryId: string;
   category: { key: string; name: string };
   installStatus: ServiceInstallationState;
+  /** Basic service type, independent of software configuration permissions. */
+  isMinecraft?: boolean;
   memoryMb: number | null;
   cpuPercent: number | null;
   diskMb: number | null;
@@ -26,6 +32,6 @@ export interface ServiceSummary {
     isEnabled: boolean;
     repository: { id: string; name: string; status: string };
   } | null;
-  createdAt: string;
-  updatedAt: string;
+  createdAt: string | null;
+  updatedAt: string | null;
 }

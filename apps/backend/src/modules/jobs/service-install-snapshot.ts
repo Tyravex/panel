@@ -96,7 +96,8 @@ export function createServiceInstallSnapshotV2(
     serviceId: service.id,
     jobId: 'validation',
     nodeId: service.nodeId,
-    egg,
+    // Database rows may contain extra fields; the agent accepts only this descriptor.
+    egg: { id: egg.id, key: egg.key, version: egg.version },
     runtime: { image: runtime.image },
     catalog,
     resources: {

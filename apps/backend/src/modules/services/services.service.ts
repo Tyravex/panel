@@ -1,16 +1,22 @@
-import { serviceSummarySelect, toServiceSummary } from './projections/service-summary';
+import {
+  serviceSummarySelect,
+  toServiceSummary,
+} from './projections/service-summary';
+import { ServiceMembersService } from './members/service-members.service';
+import { resolveServiceAccess } from './access/service-access.service';
 import {
   BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 
 import { PrismaService } from '@/prisma/prisma.service';
 import { validateEggManifest } from '../eggs/egg-manifest.validator';
 import { resolveEggSelection } from '../eggs/catalog/egg-catalog-options';
 import type { Prisma } from '@prisma/client';
-import type { EggManifest } from '@shared/types';
+import { SERVICE_PERMISSIONS, type EggManifest } from '@shared/types';
 
 import { CreateServiceDto } from './dto/create-service.dto';
 import { SetServiceOwnerDto } from './dto/set-service-owner.dto';
@@ -21,29 +27,69 @@ import {
 
 @Injectable()
 export class ServicesService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly members?: ServiceMembersService,
+  ) {}
 
   async getUserServices(userId: number) {
     const rows = await this.prisma.service.findMany({
-      where: { userId }, select: serviceSummarySelect, orderBy: { createdAt: 'desc' },
+      where: {
+        OR: [
+          { userId },
+          {
+            userId: { not: null },
+            members: { some: { userId, permissions: { has: 'service:view' } } },
+          },
+        ],
+      },
+      select: {
+        ...serviceSummarySelect,
+        members: { where: { userId }, select: { permissions: true } },
+      },
+      orderBy: { createdAt: 'desc' },
     });
-    return rows.map(toServiceSummary);
+    return rows.map((row) => {
+      const access = {
+        serviceId: row.id,
+        ownerId: row.userId,
+        isOwner: row.userId === userId,
+        permissions:
+          row.userId === userId
+            ? [...SERVICE_PERMISSIONS]
+            : SERVICE_PERMISSIONS.filter((key) =>
+                row.members[0]?.permissions.includes(key),
+              ),
+      };
+      return { ...toServiceSummary(row, access), access };
+    });
   }
 
   async getUserService(serviceId: string, userId: number) {
+    await resolveServiceAccess(this.prisma, userId, serviceId, 'service:view');
     const row = await this.prisma.service.findFirst({
-      where: { id: serviceId, userId }, select: serviceSummarySelect,
+      where: { id: serviceId },
+      select: serviceSummarySelect,
     });
     if (!row) throw new NotFoundException('Service not found');
-    return toServiceSummary(row);
+    const access = await resolveServiceAccess(
+      this.prisma,
+      userId,
+      serviceId,
+      'service:view',
+    );
+    return { ...toServiceSummary(row, access), access };
   }
 
   async getAllServices() {
     const rows = await this.prisma.service.findMany({
-      select: { ...serviceSummarySelect, user: { select: { id: true, username: true } } },
+      select: {
+        ...serviceSummarySelect,
+        user: { select: { id: true, username: true } },
+      },
       orderBy: { createdAt: 'desc' },
     });
-    return rows.map(row => ({ ...toServiceSummary(row), user: row.user }));
+    return rows.map((row) => ({ ...toServiceSummary(row), user: row.user }));
   }
 
   async getAvailableEggs() {
@@ -68,18 +114,27 @@ export class ServicesService {
           },
         },
       },
-      orderBy: [
-        { name: 'asc' },
-        { version: 'desc' },
-      ],
+      orderBy: [{ name: 'asc' }, { version: 'desc' }],
     });
   }
+  async getAvailableEggsForService(actorId: number, serviceId: string) {
+    await resolveServiceAccess(
+      this.prisma,
+      actorId,
+      serviceId,
+      'service:software:view',
+    );
+    const eggs = await this.getAvailableEggs();
+    await resolveServiceAccess(
+      this.prisma,
+      actorId,
+      serviceId,
+      'service:software:view',
+    );
+    return eggs;
+  }
 
-  async assignEgg(
-    serviceId: string,
-    userId: number,
-    eggId: string,
-  ) {
+  async assignEgg(serviceId: string, userId: number, eggId: string) {
     return this.prisma.$transaction(async (tx) => {
       const locked = await tx.$queryRaw<Array<{ id: string }>>`
         SELECT "id"
@@ -116,8 +171,19 @@ export class ServicesService {
         );
       }
 
-      if (await tx.job.findFirst({ where: { serviceId, type: 'INSTALL', status: { in: ['PENDING', 'DISPATCHING', 'QUEUED', 'RUNNING'] } }, select: { id: true } })) {
-        throw new ConflictException('Service configuration is locked by an active installation');
+      if (
+        await tx.job.findFirst({
+          where: {
+            serviceId,
+            type: 'INSTALL',
+            status: { in: ['PENDING', 'DISPATCHING', 'QUEUED', 'RUNNING'] },
+          },
+          select: { id: true },
+        })
+      ) {
+        throw new ConflictException(
+          'Service configuration is locked by an active installation',
+        );
       }
 
       const eggReference = await tx.egg.findUnique({
@@ -130,9 +196,7 @@ export class ServicesService {
       }
 
       // Coordinate with repository status changes.
-      const repositoryLock = await tx.$queryRaw<
-        Array<{ id: string }>
-      >`
+      const repositoryLock = await tx.$queryRaw<Array<{ id: string }>>`
         SELECT "id"
         FROM "EggRepository"
         WHERE "id" = ${eggReference.repositoryId}
@@ -167,13 +231,8 @@ export class ServicesService {
 
       // Validate availability before assignment or installation.
 
-      if (
-        !egg.isEnabled ||
-        egg.repository.status !== 'ENABLED'
-      ) {
-        throw new ConflictException(
-          'Egg or its repository is disabled',
-        );
+      if (!egg.isEnabled || egg.repository.status !== 'ENABLED') {
+        throw new ConflictException('Egg or its repository is disabled');
       }
 
       const manifest = egg.manifest;
@@ -216,7 +275,20 @@ export class ServicesService {
 
       // An Egg replacement must not reuse the previous application's source or secrets.
       await tx.serviceEggConfiguration.deleteMany({ where: { serviceId } });
-      if ((manifest as unknown as EggManifest).catalog) await tx.serviceEggConfiguration.create({ data: { serviceId, profileId: selection.profileId, runtimeVersion: selection.runtimeVersion, ...(service.eggConfiguration?.filesManifest ? { filesManifest: service.eggConfiguration.filesManifest as Prisma.InputJsonValue } : {}) } });
+      if ((manifest as unknown as EggManifest).catalog)
+        await tx.serviceEggConfiguration.create({
+          data: {
+            serviceId,
+            profileId: selection.profileId,
+            runtimeVersion: selection.runtimeVersion,
+            ...(service.eggConfiguration?.filesManifest
+              ? {
+                  filesManifest: service.eggConfiguration
+                    .filesManifest as Prisma.InputJsonValue,
+                }
+              : {}),
+          },
+        });
 
       await tx.adminAuditLog.create({
         data: {
@@ -244,7 +316,11 @@ export class ServicesService {
     });
   }
 
-  async prepareInstall(serviceId: string, userId: number, administrative = false) {
+  async prepareInstall(
+    serviceId: string,
+    userId: number,
+    administrative = false,
+  ) {
     return this.prisma.$transaction(async (tx) => {
       // Prevent concurrent changes to the same service.
       const locked = await tx.$queryRaw<Array<{ id: string }>>`
@@ -265,7 +341,9 @@ export class ServicesService {
           id: true,
           eggId: true,
           dockerImage: true,
-          eggConfiguration: { select: { profileId: true, runtimeVersion: true } },
+          eggConfiguration: {
+            select: { profileId: true, runtimeVersion: true },
+          },
           installStatus: true,
           category: {
             select: { key: true },
@@ -287,9 +365,7 @@ export class ServicesService {
       }
 
       if (!service.eggId) {
-        throw new BadRequestException(
-          'Service has no assigned egg',
-        );
+        throw new BadRequestException('Service has no assigned egg');
       }
 
       const eggReference = await tx.egg.findUnique({
@@ -303,9 +379,7 @@ export class ServicesService {
 
       // Use the same lock order as egg assignment and job creation:
       // Service -> EggRepository.
-      const repositoryLock = await tx.$queryRaw<
-        Array<{ id: string }>
-      >`
+      const repositoryLock = await tx.$queryRaw<Array<{ id: string }>>`
         SELECT "id"
         FROM "EggRepository"
         WHERE "id" = ${eggReference.repositoryId}
@@ -313,9 +387,7 @@ export class ServicesService {
       `;
 
       if (repositoryLock.length === 0) {
-        throw new NotFoundException(
-          'Egg repository not found',
-        );
+        throw new NotFoundException('Egg repository not found');
       }
 
       const egg = await tx.egg.findUnique({
@@ -339,13 +411,8 @@ export class ServicesService {
 
       // Reject unapproved definitions before they can be assigned or installed.
 
-      if (
-        !egg.isEnabled ||
-        egg.repository.status !== 'ENABLED'
-      ) {
-        throw new ConflictException(
-          'Egg or its repository is disabled',
-        );
+      if (!egg.isEnabled || egg.repository.status !== 'ENABLED') {
+        throw new ConflictException('Egg or its repository is disabled');
       }
 
       // Revalidate stored data before using it as runtime configuration.
@@ -365,40 +432,33 @@ export class ServicesService {
         );
       }
 
-      if (
-        validated.key !== egg.key ||
-        validated.version !== egg.version
-      ) {
+      if (validated.key !== egg.key || validated.version !== egg.version) {
         throw new BadRequestException(
           'Egg metadata does not match its manifest',
         );
       }
 
-      const image = resolveEggSelection(egg.manifest as unknown as EggManifest, {
-        profileId: service.eggConfiguration?.profileId ?? undefined,
-        runtimeVersion: service.eggConfiguration?.runtimeVersion ?? undefined,
-      }).image.trim();
+      const image = resolveEggSelection(
+        egg.manifest as unknown as EggManifest,
+        {
+          profileId: service.eggConfiguration?.profileId ?? undefined,
+          runtimeVersion: service.eggConfiguration?.runtimeVersion ?? undefined,
+        },
+      ).image.trim();
 
       const existingJob = await tx.job.findFirst({
         where: {
           serviceId,
           type: 'INSTALL',
           status: {
-            in: [
-              'PENDING',
-              'DISPATCHING',
-              'QUEUED',
-              'RUNNING',
-            ],
+            in: ['PENDING', 'DISPATCHING', 'QUEUED', 'RUNNING'],
           },
         },
         select: { id: true },
       });
 
       if (existingJob) {
-        throw new ConflictException(
-          'An installation job already exists',
-        );
+        throw new ConflictException('An installation job already exists');
       }
 
       // Idempotent preparation: avoid unnecessary writes and audit logs.
@@ -448,9 +508,7 @@ export class ServicesService {
     const categoryKey = dto.categoryKey.trim();
 
     if (!name || !categoryKey) {
-      throw new BadRequestException(
-        'Name and category are required',
-      );
+      throw new BadRequestException('Name and category are required');
     }
 
     const category = await this.prisma.serviceCategory.findUnique({
@@ -521,27 +579,18 @@ export class ServicesService {
     });
   }
 
-  async setOwner(
-    serviceId: string,
-    actorId: number,
-    dto: SetServiceOwnerDto,
-  ) {
+  async setOwner(serviceId: string, actorId: number, dto: SetServiceOwnerDto) {
     if (
       !Object.prototype.hasOwnProperty.call(dto, 'userId') ||
       dto.userId === undefined
     ) {
-      throw new BadRequestException(
-        'userId is required (number or null)',
-      );
+      throw new BadRequestException('userId is required (number or null)');
     }
 
     const ownerId = dto.userId;
 
     if (ownerId !== null) {
-      if (
-        !Number.isSafeInteger(ownerId) ||
-        ownerId <= 0
-      ) {
+      if (!Number.isSafeInteger(ownerId) || ownerId <= 0) {
         throw new BadRequestException('Invalid owner ID');
       }
 
@@ -614,196 +663,42 @@ export class ServicesService {
     }
   }
 
-  private async assertOwner(
-    serviceId: string,
-    ownerId: number,
-  ): Promise<void> {
-    const service = await this.prisma.service.findFirst({
-      where: { id: serviceId, userId: ownerId },
-      select: { id: true },
-    });
-
-    if (!service) {
-      throw new NotFoundException('Service not found');
-    }
+  async getMembers(serviceId: string, actorId: number) {
+    return (this.members ?? new ServiceMembersService(this.prisma)).list(
+      actorId,
+      serviceId,
+    );
   }
-
-  private async lockOwnedService(
-    tx: {
-      $queryRaw: <T = unknown>(
-        strings: TemplateStringsArray,
-        ...values: unknown[]
-      ) => Promise<T>;
-    },
-    serviceId: string,
-    ownerId: number,
-  ): Promise<void> {
-    const locked = await tx.$queryRaw<Array<{ id: string }>>`
-      SELECT "id"
-      FROM "Service"
-      WHERE "id" = ${serviceId}
-        AND "userId" = ${ownerId}
-      FOR UPDATE
-    `;
-
-    if (locked.length === 0) {
-      throw new NotFoundException('Service not found');
-    }
-  }
-
-  async getMembers(serviceId: string, ownerId: number) {
-    const service = await this.prisma.service.findFirst({
-      where: { id: serviceId, userId: ownerId },
-      select: {
-        members: {
-          select: {
-            userId: true,
-            permissions: true,
-            createdAt: true,
-            updatedAt: true,
-            user: {
-              select: { id: true, username: true },
-            },
-          },
-          orderBy: { createdAt: 'asc' },
-        },
-      },
-    });
-
-    if (!service) {
-      throw new NotFoundException('Service not found');
-    }
-
-    return service.members;
-  }
-
   async addMember(
     serviceId: string,
-    ownerId: number,
+    actorId: number,
     dto: SetServiceMemberDto,
   ) {
-    try {
-      return await this.prisma.$transaction(async (tx) => {
-        await this.lockOwnedService(tx, serviceId, ownerId);
-
-        if (dto.userId === ownerId) {
-          throw new BadRequestException(
-            'The service owner cannot be added as a member',
-          );
-        }
-
-        const user = await tx.user.findFirst({
-          where: { id: dto.userId, isActive: true },
-          select: { id: true },
-        });
-
-        if (!user) {
-          throw new NotFoundException('User not found');
-        }
-
-        const existing = await tx.serviceMember.findUnique({
-          where: {
-            serviceId_userId: {
-              serviceId,
-              userId: dto.userId,
-            },
-          },
-          select: { id: true },
-        });
-
-        if (existing) {
-          throw new ConflictException(
-            'User is already a service member',
-          );
-        }
-
-        return tx.serviceMember.create({
-          data: {
-            serviceId,
-            userId: dto.userId,
-            permissions: dto.permissions,
-          },
-          select: {
-            userId: true,
-            permissions: true,
-            createdAt: true,
-            updatedAt: true,
-          },
-        });
-      });
-    } catch (error: unknown) {
-      if (
-        typeof error === 'object' &&
-        error !== null &&
-        'code' in error &&
-        error.code === 'P2002'
-      ) {
-        throw new ConflictException(
-          'User is already a service member',
-        );
-      }
-
-      throw error;
-    }
+    return (this.members ?? new ServiceMembersService(this.prisma)).add(
+      actorId,
+      serviceId,
+      dto.userId,
+      dto.permissions,
+    );
   }
-
   async updateMember(
     serviceId: string,
-    ownerId: number,
-    memberUserId: number,
+    actorId: number,
+    userId: number,
     dto: UpdateServiceMemberDto,
   ) {
-    return this.prisma.$transaction(async (tx) => {
-      await this.lockOwnedService(tx, serviceId, ownerId);
-
-      const member = await tx.serviceMember.findUnique({
-        where: {
-          serviceId_userId: {
-            serviceId,
-            userId: memberUserId,
-          },
-        },
-        select: { id: true },
-      });
-
-      if (!member) {
-        throw new NotFoundException(
-          'Service member not found',
-        );
-      }
-
-      return tx.serviceMember.update({
-        where: { id: member.id },
-        data: { permissions: dto.permissions },
-        select: {
-          userId: true,
-          permissions: true,
-          createdAt: true,
-          updatedAt: true,
-        },
-      });
-    });
+    return (this.members ?? new ServiceMembersService(this.prisma)).update(
+      actorId,
+      serviceId,
+      userId,
+      dto.permissions,
+    );
   }
-
-  async removeMember(
-    serviceId: string,
-    ownerId: number,
-    memberUserId: number,
-  ) {
-    return this.prisma.$transaction(async (tx) => {
-      await this.lockOwnedService(tx, serviceId, ownerId);
-
-      const result = await tx.serviceMember.deleteMany({
-        where: { serviceId, userId: memberUserId },
-      });
-
-      if (result.count === 0) {
-        throw new NotFoundException(
-          'Service member not found',
-        );
-      }
-
-      return { removed: true };
-    });
+  async removeMember(serviceId: string, actorId: number, userId: number) {
+    return (this.members ?? new ServiceMembersService(this.prisma)).remove(
+      actorId,
+      serviceId,
+      userId,
+    );
   }
 }

@@ -1,0 +1,29 @@
+{
+  "panelUpdates": {
+    "title": "Aktualizacje panelu",
+    "available": "Dostępna nowa wersja panelu",
+    "description": "Wersja panelu, informacje o wydaniach i bezpieczna aktualizacja.",
+    "details": "Zobacz szczegóły",
+    "check": "Sprawdź aktualizacje",
+    "current": "Obecna wersja",
+    "latest": "Najnowsza wersja",
+    "checking": "Sprawdzanie wydania…",
+    "changelog": "Zmiany w wydaniu",
+    "noNotes": "Brak opisu wydania.",
+    "github": "Otwórz wydanie na GitHubie",
+    "developmentHelp": "To środowisko deweloperskie. Panel sprawdza wydania, ale nie nadpisuje lokalnego kodu ani niezacommitowanych zmian.",
+    "releaseHelp": "Aktualizacja środowiska wymaga zweryfikowanego pakietu, kopii bezpieczeństwa i zatwierdzenia migracji. Sprawdzanie wersji nie instaluje aktualizacji.",
+    "errors": {
+      "RELEASE_UNAVAILABLE": "Nie udało się sprawdzić wydania. Ostatnie znane dane zostały zachowane.",
+      "RATE_LIMITED": "GitHub ograniczył liczbę zapytań. Sprawdzimy ponownie później."
+    },
+    "steps": {
+      "verify": "Sprawdź zgodność wydania z agentem, pluginami i wymaganiami środowiska.",
+      "backup": "Utwórz i zweryfikuj kopię bazy, konfiguracji i kluczy szyfrowania.",
+      "maintenance": "Włącz konserwację i poczekaj na zakończenie trwających operacji.",
+      "stage": "Przygotuj podpisane wydanie w nowym katalogu lub obrazie, zachowując obecną wersję.",
+      "migrate": "Zatwierdź i zastosuj wymagane migracje.",
+      "health": "Przełącz wydanie i sprawdź stan API, bazy oraz połączeń agentów. Cofnięcie kodu wymaga zgodności schematu bazy."
+    }
+  }
+}

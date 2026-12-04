@@ -104,6 +104,6 @@ describe('support workspace agent dispatch', () => {
     });
     await expect(
       broker.deliver('node', 'token', 'session', 'request'),
-    ).rejects.toThrow('expired or reassigned');
+    ).rejects.toThrow('ownership changed');
   });
 });

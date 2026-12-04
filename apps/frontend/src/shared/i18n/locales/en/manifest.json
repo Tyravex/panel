@@ -33,7 +33,10 @@
       "appearance.json",
       "userSettings.json",
       "domains.json",
-      "network.json"
+      "network.json",
+      "panelUpdates.json",
+      "serviceMembers.json",
+      "serviceDatabases.json"
     ]
   }
 }

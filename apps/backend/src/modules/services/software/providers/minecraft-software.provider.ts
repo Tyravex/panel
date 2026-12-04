@@ -1,0 +1,129 @@
+import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { RemoteJsonService } from '@/infrastructure/http/remote-json.service';
+import { object, softwareError, version } from '../software-errors';
+
+export interface SoftwareArtifact {
+  engine: string;
+  version: string;
+  url: string;
+  sha256?: string;
+  bytes?: number;
+  loader?: string;
+  installer?: string;
+}
+@Injectable()
+export class MinecraftSoftwareProvider {
+  constructor(private readonly remote: RemoteJsonService) {}
+  async versions(engine: 'paper' | 'fabric'): Promise<string[]> {
+    const data = await this.remote.getJson(
+      engine === 'paper'
+        ? 'https://fill.papermc.io/v3/projects/paper'
+        : 'https://meta.fabricmc.net/v2/versions/game',
+    );
+    const entries: unknown[] =
+      engine === 'paper' && object(data) && object(data.versions)
+        ? Object.values(data.versions).flatMap((value) =>
+            Array.isArray(value) ? (value as unknown[]) : [],
+          )
+        : Array.isArray(data)
+          ? (data as unknown[]).flatMap((row) =>
+              object(row) && typeof row.version === 'string'
+                ? [row.version]
+                : [],
+            )
+          : [];
+    if (!entries.length || entries.length > 5000)
+      throw new ServiceUnavailableException('SOFTWARE_PROVIDER_INVALID');
+    return [
+      ...new Set(
+        entries.filter(
+          (value): value is string =>
+            typeof value === 'string' && version(value),
+        ),
+      ),
+    ];
+  }
+  async resolve(
+    engine: string,
+    game: string,
+    requested?: string,
+  ): Promise<SoftwareArtifact | null> {
+    if (!version(game) || (requested && !version(requested)))
+      softwareError('SOFTWARE_VERSION_INVALID');
+    if (engine === 'vanilla') return null;
+    if (engine === 'paper') {
+      const builds = await this.remote.getJson(
+        `https://fill.papermc.io/v3/projects/paper/versions/${encodeURIComponent(game)}/builds`,
+      );
+      if (!Array.isArray(builds) || builds.length > 5000)
+        throw new ServiceUnavailableException('SOFTWARE_PROVIDER_INVALID');
+      const build: unknown = (builds as unknown[]).find(
+        (row) =>
+          object(row) &&
+          typeof row.id === 'number' &&
+          Number.isSafeInteger(row.id) &&
+          row.id > 0 &&
+          row.channel === 'STABLE' &&
+          (!requested || String(row.id) === requested),
+      );
+      const download =
+        object(build) && object(build.downloads)
+          ? build.downloads['server:default']
+          : null;
+      if (
+        !object(build) ||
+        !object(download) ||
+        !object(download.checksums) ||
+        typeof download.checksums.sha256 !== 'string' ||
+        !/^[a-f0-9]{64}$/.test(download.checksums.sha256) ||
+        !Number.isSafeInteger(download.size) ||
+        Number(download.size) < 1 ||
+        Number(download.size) > 512 * 1048576 ||
+        typeof download.url !== 'string' ||
+        !download.url.startsWith(
+          `https://fill-data.papermc.io/v1/objects/${download.checksums.sha256}/`,
+        )
+      )
+        softwareError('SOFTWARE_VERSION_UNAVAILABLE');
+      return {
+        engine,
+        version: String(build.id),
+        url: download.url,
+        sha256: download.checksums.sha256,
+        bytes: Number(download.size),
+      };
+    }
+    if (engine === 'fabric') {
+      const [loaders, installers] = await Promise.all([
+        this.remote.getJson(
+          `https://meta.fabricmc.net/v2/versions/loader/${encodeURIComponent(game)}`,
+        ),
+        this.remote.getJson('https://meta.fabricmc.net/v2/versions/installer'),
+      ]);
+      const row: unknown = Array.isArray(loaders)
+        ? (loaders as unknown[]).find(
+            (r) =>
+              object(r) &&
+              object(r.loader) &&
+              r.loader.stable === true &&
+              (!requested || r.loader.version === requested),
+          )
+        : null;
+      const installer: unknown = Array.isArray(installers)
+        ? (installers as unknown[]).find((r) => object(r) && r.stable === true)
+        : null;
+      const loader =
+        object(row) && object(row.loader) ? row.loader.version : null;
+      if (!version(loader) || !object(installer) || !version(installer.version))
+        softwareError('SOFTWARE_VERSION_UNAVAILABLE');
+      return {
+        engine,
+        version: loader,
+        loader,
+        installer: installer.version,
+        url: `https://meta.fabricmc.net/v2/versions/loader/${encodeURIComponent(game)}/${encodeURIComponent(loader)}/${encodeURIComponent(installer.version)}/server/jar`,
+      };
+    }
+    softwareError('SOFTWARE_ENGINE_UNSUPPORTED');
+  }
+}

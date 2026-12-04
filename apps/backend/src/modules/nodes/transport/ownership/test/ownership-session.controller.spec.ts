@@ -1,174 +1,182 @@
 import { NodesService } from '../../../nodes.service';
 import { OwnershipSnapshotBuilder } from '../ownership-snapshot.builder';
 import {
-    OwnershipSession,
-    OwnershipSessionController,
+  OwnershipSession,
+  OwnershipSessionController,
 } from '../ownership-session.controller';
 
+function decodeSnapshot(message: string) {
+  return JSON.parse(message) as {
+    payload: { revision: number; session_id: string; assignments: unknown[] };
+  };
+}
+
 describe('OwnershipSessionController', () => {
-    const findAssignedServiceIds = jest.fn();
+  const findAssignedServiceIds = jest.fn();
 
-    let controller: OwnershipSessionController;
+  let controller: OwnershipSessionController;
 
-    const firstSession: OwnershipSession = {
-        nodeId: 'node-1',
-        sessionId: 'a'.repeat(32),
+  const firstSession: OwnershipSession = {
+    nodeId: 'node-1',
+    sessionId: 'a'.repeat(32),
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+
+    const builder = new OwnershipSnapshotBuilder({
+      findAssignedServiceIds,
+    } as unknown as NodesService);
+
+    controller = new OwnershipSessionController(builder);
+  });
+
+  it('starts revisions at 1 for a new session', async () => {
+    findAssignedServiceIds.mockResolvedValue(['service-1']);
+
+    controller.activate(firstSession);
+
+    const message = await controller.build(firstSession);
+
+    expect(message).not.toBeNull();
+
+    const envelope = decodeSnapshot(message!) as {
+      payload: { revision: number; session_id: string };
     };
 
-    beforeEach(() => {
-        jest.clearAllMocks();
+    expect(envelope.payload.revision).toBe(1);
+    expect(envelope.payload.session_id).toBe(firstSession.sessionId);
+  });
 
-        const builder = new OwnershipSnapshotBuilder({
-            findAssignedServiceIds,
-        } as unknown as NodesService);
+  it('increments revisions within the same session', async () => {
+    findAssignedServiceIds.mockResolvedValue([]);
 
-        controller = new OwnershipSessionController(builder);
-    });
+    controller.activate(firstSession);
 
-    it('starts revisions at 1 for a new session', async () => {
-        findAssignedServiceIds.mockResolvedValue(['service-1']);
+    const first = await controller.build(firstSession);
+    const second = await controller.build(firstSession);
 
-        controller.activate(firstSession);
+    expect(decodeSnapshot(first!).payload.revision).toBe(1);
+    expect(decodeSnapshot(second!).payload.revision).toBe(2);
+  });
 
-        const message = await controller.build(firstSession);
+  it('rejects a snapshot after session revocation', async () => {
+    let resolveQuery!: (value: string[]) => void;
 
-        expect(message).not.toBeNull();
+    findAssignedServiceIds.mockImplementation(
+      () =>
+        new Promise<string[]>((resolve) => {
+          resolveQuery = resolve;
+        }),
+    );
 
-        const envelope = JSON.parse(message!) as {
-            payload: { revision: number; session_id: string };
-        };
+    controller.activate(firstSession);
 
-        expect(envelope.payload.revision).toBe(1);
-        expect(envelope.payload.session_id).toBe(firstSession.sessionId);
-    });
+    const pending = controller.build(firstSession);
 
-    it('increments revisions within the same session', async () => {
-        findAssignedServiceIds.mockResolvedValue([]);
+    controller.revoke(firstSession);
 
-        controller.activate(firstSession);
+    resolveQuery(['service-1']);
 
-        const first = await controller.build(firstSession);
-        const second = await controller.build(firstSession);
+    await expect(pending).resolves.toBeNull();
+  });
 
-        expect(JSON.parse(first!).payload.revision).toBe(1);
-        expect(JSON.parse(second!).payload.revision).toBe(2);
-    });
+  it('rejects the old session after reconnect', async () => {
+    let resolveQuery!: (value: string[]) => void;
 
-    it('rejects a snapshot after session revocation', async () => {
-        let resolveQuery!: (value: string[]) => void;
+    findAssignedServiceIds
+      .mockImplementationOnce(
+        () =>
+          new Promise<string[]>((resolve) => {
+            resolveQuery = resolve;
+          }),
+      )
+      .mockResolvedValueOnce(['service-2']);
 
-        findAssignedServiceIds.mockImplementation(
-            () => new Promise<string[]>((resolve) => {
-                resolveQuery = resolve;
-            }),
-        );
+    controller.activate(firstSession);
 
-        controller.activate(firstSession);
+    const oldBuild = controller.build(firstSession);
 
-        const pending = controller.build(firstSession);
+    const newSession: OwnershipSession = {
+      nodeId: 'node-1',
+      sessionId: 'b'.repeat(32),
+    };
 
-        controller.revoke(firstSession);
+    controller.activate(newSession);
 
-        resolveQuery(['service-1']);
+    const newBuildPending = controller.build(newSession);
+    expect(findAssignedServiceIds).toHaveBeenCalledTimes(1);
+    resolveQuery(['service-1']);
+    const newBuild = await newBuildPending;
 
-        await expect(pending).resolves.toBeNull();
-    });
+    expect(await oldBuild).toBeNull();
+    expect(decodeSnapshot(newBuild!).payload.session_id).toBe(
+      newSession.sessionId,
+    );
+    expect(decodeSnapshot(newBuild!).payload.revision).toBe(1);
+  });
 
-    it('rejects the old session after reconnect', async () => {
-        let resolveQuery!: (value: string[]) => void;
+  it('prevents an older build from overtaking a newer one', async () => {
+    let resolveOld!: (value: string[]) => void;
 
-        findAssignedServiceIds
-            .mockImplementationOnce(
-                () => new Promise<string[]>((resolve) => {
-                    resolveQuery = resolve;
-                }),
-            )
-            .mockResolvedValueOnce(['service-2']);
+    findAssignedServiceIds
+      .mockImplementationOnce(
+        () =>
+          new Promise<string[]>((resolve) => {
+            resolveOld = resolve;
+          }),
+      )
+      .mockResolvedValueOnce(['service-new']);
 
-        controller.activate(firstSession);
+    controller.activate(firstSession);
 
-        const oldBuild = controller.build(firstSession);
+    const oldBuild = controller.build(firstSession);
+    const newBuildPending = controller.build(firstSession);
+    expect(findAssignedServiceIds).toHaveBeenCalledTimes(1);
+    resolveOld(['service-old']);
+    const newBuild = await newBuildPending;
 
-        const newSession: OwnershipSession = {
-            nodeId: 'node-1',
-            sessionId: 'b'.repeat(32),
-        };
+    expect(await oldBuild).toBeNull();
+    expect(decodeSnapshot(newBuild!).payload.revision).toBe(2);
+    expect(decodeSnapshot(newBuild!).payload.assignments).toEqual([
+      {
+        service_id: 'service-new',
+        node_id: 'node-1',
+        enabled: true,
+      },
+    ]);
+  });
 
-        controller.activate(newSession);
+  it('does not allow an old session to revoke the new one', async () => {
+    findAssignedServiceIds.mockResolvedValue([]);
 
-        const newBuild = await controller.build(newSession);
+    controller.activate(firstSession);
 
-        resolveQuery(['service-1']);
+    const newSession: OwnershipSession = {
+      nodeId: 'node-1',
+      sessionId: 'b'.repeat(32),
+    };
 
-        expect(await oldBuild).toBeNull();
-        expect(JSON.parse(newBuild!).payload.session_id)
-            .toBe(newSession.sessionId);
-        expect(JSON.parse(newBuild!).payload.revision).toBe(1);
-    });
+    controller.activate(newSession);
+    controller.revoke(firstSession);
 
-    it('prevents an older build from overtaking a newer one', async () => {
-        let resolveOld!: (value: string[]) => void;
+    expect(controller.isActive(newSession)).toBe(true);
+    expect(await controller.build(newSession)).not.toBeNull();
+  });
 
-        findAssignedServiceIds
-            .mockImplementationOnce(
-                () => new Promise<string[]>((resolve) => {
-                    resolveOld = resolve;
-                }),
-            )
-            .mockResolvedValueOnce(['service-new']);
+  it('does not build a snapshot for an inactive session', async () => {
+    await expect(controller.build(firstSession)).resolves.toBeNull();
 
-        controller.activate(firstSession);
+    expect(findAssignedServiceIds).not.toHaveBeenCalled();
+  });
 
-        const oldBuild = controller.build(firstSession);
-        const newBuild = await controller.build(firstSession);
+  it('propagates database failures', async () => {
+    findAssignedServiceIds.mockRejectedValue(new Error('Database unavailable'));
 
-        resolveOld(['service-old']);
+    controller.activate(firstSession);
 
-        expect(await oldBuild).toBeNull();
-        expect(JSON.parse(newBuild!).payload.revision).toBe(2);
-        expect(JSON.parse(newBuild!).payload.assignments).toEqual([
-            {
-                service_id: 'service-new',
-                node_id: 'node-1',
-                enabled: true,
-            },
-        ]);
-    });
-
-    it('does not allow an old session to revoke the new one', async () => {
-        findAssignedServiceIds.mockResolvedValue([]);
-
-        controller.activate(firstSession);
-
-        const newSession: OwnershipSession = {
-            nodeId: 'node-1',
-            sessionId: 'b'.repeat(32),
-        };
-
-        controller.activate(newSession);
-        controller.revoke(firstSession);
-
-        expect(controller.isActive(newSession)).toBe(true);
-        expect(await controller.build(newSession)).not.toBeNull();
-    });
-
-    it('does not build a snapshot for an inactive session', async () => {
-        await expect(
-            controller.build(firstSession),
-        ).resolves.toBeNull();
-
-        expect(findAssignedServiceIds).not.toHaveBeenCalled();
-    });
-
-    it('propagates database failures', async () => {
-        findAssignedServiceIds.mockRejectedValue(
-            new Error('Database unavailable'),
-        );
-
-        controller.activate(firstSession);
-
-        await expect(
-            controller.build(firstSession),
-        ).rejects.toThrow('Database unavailable');
-    });
+    await expect(controller.build(firstSession)).rejects.toThrow(
+      'Database unavailable',
+    );
+  });
 });

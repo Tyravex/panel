@@ -2,6 +2,7 @@ import { ServiceSchedulesService } from '../service-schedules.service';
 
 describe('Schedule ownership and revisions', () => {
   const tx = {
+    serviceMember: { findUnique: jest.fn() },
     $queryRaw: jest.fn(),
     service: { findUnique: jest.fn(), findFirst: jest.fn() },
     serviceSchedule: {
@@ -29,6 +30,7 @@ describe('Schedule ownership and revisions', () => {
   };
   beforeEach(() => {
     jest.resetAllMocks();
+    tx.serviceMember.findUnique.mockResolvedValue(null);
     tx.service.findUnique.mockResolvedValue({
       userId: 7,
       installStatus: 'INSTALLED',
@@ -87,10 +89,32 @@ describe('Schedule ownership and revisions', () => {
       }),
     );
   });
-  it('lets the owner disable future occurrences while an execution is running',async()=>{
-    tx.serviceSchedule.findFirst.mockResolvedValue({...input,id:'schedule-1',ownerId:7,version:2});tx.serviceScheduleRun.count.mockResolvedValue(1);tx.serviceSchedule.update.mockResolvedValue({...input,id:'schedule-1',enabled:false,version:3});
-    await expect(service.save(7,'service-1',{enabled:false,version:2},'schedule-1')).resolves.toEqual(expect.objectContaining({enabled:false}));
-    expect(tx.serviceSchedule.update).toHaveBeenCalledWith(expect.objectContaining({data:expect.objectContaining({enabled:false,nextRunAt:null})}));
+  it('lets the owner disable future occurrences while an execution is running', async () => {
+    tx.serviceSchedule.findFirst.mockResolvedValue({
+      ...input,
+      id: 'schedule-1',
+      ownerId: 7,
+      version: 2,
+    });
+    tx.serviceScheduleRun.count.mockResolvedValue(1);
+    tx.serviceSchedule.update.mockResolvedValue({
+      ...input,
+      id: 'schedule-1',
+      enabled: false,
+      version: 3,
+    });
+    await expect(
+      service.save(
+        7,
+        'service-1',
+        { enabled: false, version: 2 },
+        'schedule-1',
+      ),
+    ).resolves.toEqual(expect.objectContaining({ enabled: false }));
+    expect(tx.serviceSchedule.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ enabled: false, nextRunAt: null }),
+      }),
+    );
   });
-
 });

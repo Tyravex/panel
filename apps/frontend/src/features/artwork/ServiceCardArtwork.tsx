@@ -1,21 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
-import { api } from "@/shared/api/client";
-import { useAuthStore } from "@/app/store/auth.store";
-import { artworkUrl, type ServiceArtwork } from "./artwork.api";
+import { artworkUrl } from "./artwork.api";
+import { useServiceCardsArtwork } from "./hooks/useServiceCardsArtwork";
 export function ServiceCardArtwork({ serviceId }: { serviceId: string }) {
-  const userId = useAuthStore((s) => s.user?.id);
-  const session = useAuthStore((s) => s.sessionVersion);
-  const query = useQuery({
-    queryKey: ["service-artwork", "cards", userId, session],
-    queryFn: async ({ signal }) =>
-      (
-        await api.get<Record<string, ServiceArtwork>>("/artwork/services", {
-          signal,
-        })
-      ).data,
-    enabled: !!userId,
-    staleTime: 30000,
-  });
+  const query = useServiceCardsArtwork();
   const choice = query.data?.[serviceId]?.effective;
   return choice?.bannerAssetId ? (
     <img

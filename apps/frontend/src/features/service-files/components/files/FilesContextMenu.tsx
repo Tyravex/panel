@@ -1,3 +1,4 @@
+import { useServicePermission } from "@/features/services/access/ServiceAccessContext";
 import type { RefObject } from "react";
 import {
   Copy,
@@ -30,7 +31,7 @@ type Props = {
 };
 
 const itemClass =
-  "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-text-primary hover:bg-white/10";
+  "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-text-primary hover:bg-white/10 disabled:opacity-40";
 
 export const FilesContextMenu = ({
   menuRef,
@@ -49,6 +50,8 @@ export const FilesContextMenu = ({
   runtime = false,
 }: Props) => {
   const { t } = useTranslation();
+  const canWrite = useServicePermission("service:files:write");
+  const locked = runtime && !canWrite;
   return (
     <div
       ref={menuRef}
@@ -101,6 +104,8 @@ export const FilesContextMenu = ({
         type="button"
         role="menuitem"
         onClick={onRename}
+        disabled={locked}
+        title={locked ? t("services.access.menuDenied") : undefined}
         className={itemClass}
       >
         <Pencil size={16} aria-hidden="true" />
@@ -110,6 +115,8 @@ export const FilesContextMenu = ({
         type="button"
         role="menuitem"
         onClick={onMove}
+        disabled={locked}
+        title={locked ? t("services.access.menuDenied") : undefined}
         className={itemClass}
       >
         <MoveRight size={16} aria-hidden="true" />
@@ -119,6 +126,8 @@ export const FilesContextMenu = ({
         type="button"
         role="menuitem"
         onClick={onCopy}
+        disabled={locked}
+        title={locked ? t("services.access.menuDenied") : undefined}
         className={itemClass}
       >
         <Copy size={16} aria-hidden="true" />
@@ -155,7 +164,9 @@ export const FilesContextMenu = ({
         type="button"
         role="menuitem"
         onClick={onDelete}
-        className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-rose-400 hover:bg-rose-500/10"
+        disabled={locked}
+        title={locked ? t("services.access.menuDenied") : undefined}
+        className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-rose-400 hover:bg-rose-500/10 disabled:opacity-40"
       >
         <Trash2 size={16} aria-hidden="true" />
         {t("servers.files.actions.delete", { defaultValue: "Delete" })}

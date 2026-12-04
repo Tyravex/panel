@@ -1,0 +1,42 @@
+// Installed software identity and the selected management policy.
+model ServiceSoftwareConfiguration {
+  serviceId String @id
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  family String
+  engine String
+  gameVersion String?
+  engineVersion String?
+  javaMajor Int?
+  management String @default("MANAGED")
+  runtime Json
+  detectedEngine String?
+  detectedVersion String?
+  detectedAt DateTime?
+  updatedAt DateTime @updatedAt
+}
+
+// A preview is an immutable, expiring plan. Unknown outcomes never replay automatically.
+model ServiceSoftwareOperation {
+  id String @id @default(uuid())
+  serviceId String
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  actorId Int
+  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  action String
+  status String @default("PREPARED")
+  phase String @default("PREVIEW")
+  progress Int @default(0)
+  expectedRevision DateTime
+  target Json
+  plan Json
+  before Json
+  workspaceRequestId String? @unique
+  backupId String?
+  errorCode String?
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  finishedAt DateTime?
+
+  @@index([serviceId, createdAt])
+  @@index([status, expiresAt])
+}

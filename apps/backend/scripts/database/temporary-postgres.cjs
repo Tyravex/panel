@@ -70,7 +70,7 @@ async function withTemporaryPostgres(run) {
     )
       throw new Error('Temporary PostgreSQL binding could not be verified.');
     const url = `postgresql://tyravex_test:${password}@127.0.0.1:${port}/tyravex_integration?schema=public`;
-    await run(url);
+    await run(url, { containerName: name });
   } finally {
     const raw = docker(['inspect', name], true);
     if (raw) {

@@ -47,7 +47,9 @@ describe("Runtime request lifecycle", () => {
       await vi.advanceTimersByTimeAsync(0);
     });
     expect(workspaceCommand).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(workspaceCommand).mock.calls[0][1]).toBe('runtime.metrics');
+    expect(vi.mocked(workspaceCommand).mock.calls[0][1]).toBe(
+      "runtime.metrics",
+    );
     const first = runtimePollInterval(
       "7:service",
       undefined,
@@ -118,5 +120,36 @@ describe("Runtime request lifecycle", () => {
     rerender({ id: "second" });
     await waitFor(() => expect(workspaceCommand).toHaveBeenCalledTimes(2));
     expect(signal?.aborted).toBe(true);
+  });
+
+  it("keeps owner and admin runtime data in separate caches and selects the matching endpoint", async () => {
+    useAuthStore.setState({ user: { id: 7 } as User });
+    vi.mocked(workspaceCommand).mockImplementation(
+      async (_id, _operation, _args, _signal, admin) =>
+        ({
+          running: admin === true,
+          measuredAt: new Date().toISOString(),
+        }) as never,
+    );
+    const { result } = renderHook(
+      () => ({
+        owner: useServiceRuntime("service", true),
+        admin: useServiceRuntime("service", true, true),
+      }),
+      { wrapper: wrapper() },
+    );
+    await waitFor(() =>
+      expect(
+        result.current.owner.isSuccess && result.current.admin.isSuccess,
+      ).toBe(true),
+    );
+    expect(result.current.owner.data?.running).toBe(false);
+    expect(result.current.admin.data?.running).toBe(true);
+    expect(
+      vi
+        .mocked(workspaceCommand)
+        .mock.calls.map((call) => call[4])
+        .sort(),
+    ).toEqual([false, true]);
   });
 });

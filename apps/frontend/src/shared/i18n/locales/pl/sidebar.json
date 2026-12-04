@@ -29,9 +29,10 @@
     "favorites": {
       "title": "Ulubione usługi",
       "loading": "Ładowanie…",
-      "empty": "Brak ulubionych usług. Przypinanie będzie dostępne po podłączeniu funkcji ulubionych.",
+      "empty": "Użyj gwiazdki na karcie usługi, aby dodać ją do ulubionych.",
       "showLess": "Pokaż mniej",
-      "showAll": "Pokaż wszystkie ({{count}})"
+      "showAll": "Pokaż wszystkie ({{count}})",
+      "error": "Nie udało się wczytać ulubionych usług."
     },
     "userNavigationLabel": "Nawigacja użytkownika"
   }

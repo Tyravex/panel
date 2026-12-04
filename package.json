@@ -4,7 +4,7 @@
   "scripts": {
     "test": "pnpm --filter @shared/types run test && pnpm --filter backend exec jest --runInBand && pnpm --filter frontend run test",
     "verify": "pnpm run build && pnpm run test",
-    "build": "pnpm -r build",
+    "build": "node scripts/release/build-metadata.cjs && pnpm -r build",
     "dev:backend": "pnpm --filter backend start:dev",
     "dev:frontend": "pnpm --filter frontend dev"
   },

@@ -39,6 +39,7 @@ const groups: Record<AuditModule, readonly string[]> = {
     "PLUGIN_ROLE_TICKETS_ENABLED",
   ],
   services: [
+    "SERVICE_INVITATION_DECLINED",
     "SERVICE_CREATED",
     "SERVICE_UPDATED",
     "SERVICE_CONFIGURATION_UPDATED",

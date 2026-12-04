@@ -1,38 +1,51 @@
-import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ServiceSummary } from "@shared/types";
 import { useAuthStore } from "@/app/store/auth.store";
 import { serviceDashboardApi } from "../api/serviceDashboard.api";
-import { metricsExpiry } from "../lib/metricsExpiry";
+import {
+  mergeCardReadings,
+  type ServiceCardReading,
+} from "../lib/cardReadings";
 
 export function useServiceCardMetrics(
   services: readonly ServiceSummary[],
   ownerId?: number,
 ) {
   const session = useAuthStore((state) => state.sessionVersion);
+  const client = useQueryClient();
   const ids = services
     .filter((service) => service.installStatus === "INSTALLED")
     .map((service) => service.id)
     .sort();
+  const queryKey = [
+    "service-card-metrics",
+    ownerId,
+    session,
+    ids.join(","),
+  ] as const;
   const query = useQuery({
-    queryKey: ["service-card-metrics", ownerId, session, ids.join(",")],
-    queryFn: ({ signal }) => serviceDashboardApi.metrics(ids, signal),
+    queryKey,
+    queryFn: async ({ signal }) => {
+      const next = await serviceDashboardApi.metrics(ids, signal);
+      return mergeCardReadings(
+        client.getQueryData<ServiceCardReading[]>(queryKey) ?? [],
+        next,
+        Date.now(),
+      );
+    },
     enabled: !!ownerId && ids.length > 0,
     staleTime: 15000,
     gcTime: 0,
     retry: false,
-    refetchInterval: 15000,
+    refetchInterval: (state) =>
+      !state.state.error &&
+      state.state.data?.some((reading) => reading.minecraft?.refreshing)
+        ? 2000
+        : 15000,
     refetchIntervalInBackground: false,
   });
-  const [expiredReading, setExpiredReading] = useState<number | null>(null);
-  useEffect(() => {
-    if (!query.dataUpdatedAt) return;
-    const reading = query.dataUpdatedAt;
-    const timer = window.setTimeout(
-      () => setExpiredReading(reading),
-      Math.max(0, metricsExpiry(reading, query.data) - Date.now()),
-    );
-    return () => window.clearTimeout(timer);
-  }, [query.data, query.dataUpdatedAt]);
-  return { ...query, expired: expiredReading === query.dataUpdatedAt };
+  return {
+    ...query,
+    initialLoading: !!ownerId && ids.length > 0 && query.isPending,
+  };
 }

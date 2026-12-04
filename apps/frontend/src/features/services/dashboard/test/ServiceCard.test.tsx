@@ -9,6 +9,9 @@ import { toast } from "sonner";
 vi.mock("@/features/artwork/ServiceCardArtwork", () => ({
   ServiceCardArtwork: () => null,
 }));
+vi.mock("../components/ServiceCardIcon", () => ({
+  ServiceCardIcon: () => null,
+}));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }),
 }));
@@ -36,8 +39,25 @@ const metrics: ServiceCardMetrics = {
   memoryBytes: 512 * 1048576,
   cpuPercent: 0,
   diskBytes: 1024 * 1048576,
-  measuredAt: "2026-11-26T12:00:00Z",
+  measuredAt: new Date().toISOString(),
 };
+it("shows checking on the first load and keeps the known status during refresh", () => {
+  const view = render(
+    <MemoryRouter>
+      <ServiceCard service={service} loading />
+    </MemoryRouter>,
+  );
+  expect(screen.getByText("dashboard.cards.checking")).toBeTruthy();
+  expect(screen.queryByText("services.power.states.unknown")).toBeNull();
+  view.rerender(
+    <MemoryRouter>
+      <ServiceCard service={service} metrics={metrics} refreshing />
+    </MemoryRouter>,
+  );
+  expect(screen.getByText("services.power.states.running")).toBeTruthy();
+  expect(screen.queryByText("dashboard.cards.checking")).toBeNull();
+  expect(screen.queryByText("services.power.states.unknown")).toBeNull();
+});
 afterEach(() => {
   cleanup();
   usePrivacyMode.setState({ enabled: false, hideEmails: false });
@@ -54,9 +74,7 @@ it("renders description, a real address, measured zero and usage against limits"
   expect(screen.getByText("512 MiB")).toBeTruthy();
   expect(screen.getByText("0.0 %")).toBeTruthy();
   expect(screen.getAllByRole("progressbar")).toHaveLength(3);
-  expect(
-    screen.getByText("dashboard.serviceDetails.statusOnline"),
-  ).toBeTruthy();
+  expect(screen.getByText("services.power.states.running")).toBeTruthy();
 });
 it("never presents disconnected or stale readings as zero or a confirmed offline process", () => {
   render(
@@ -70,9 +88,7 @@ it("never presents disconnected or stale readings as zero or a confirmed offline
   expect(screen.queryByText("512 MiB")).toBeNull();
   expect(screen.queryByText("0.0 %")).toBeNull();
   expect(screen.getByText("dashboard.cards.agentOffline")).toBeTruthy();
-  expect(
-    screen.queryByText("dashboard.serviceDetails.statusOffline"),
-  ).toBeNull();
+  expect(screen.queryByText("services.power.states.stopped")).toBeNull();
 });
 it("copies the real address in privacy mode without exposing it in the confirmation or rendered markup", async () => {
   usePrivacyMode.setState({ enabled: true, hideEmails: false });
@@ -94,4 +110,52 @@ it("copies the real address in privacy mode without exposing it in the confirmat
     expect(toast.success).toHaveBeenCalledWith("dashboard.cards.addressCopied"),
   );
   expect(writeText).toHaveBeenCalledWith(service.connectionAddress);
+});
+
+it("uses one whole-card link and keeps configured external links and controls independent", () => {
+  const { container } = render(
+    <MemoryRouter>
+      <ServiceCard
+        service={{
+          ...service,
+          webLinks: [
+            { kind: "panel", url: "https://bot.example.com/" },
+            { kind: "map", url: "https://map.example.com/" },
+          ],
+        }}
+        metrics={metrics}
+      />
+    </MemoryRouter>,
+  );
+  expect(
+    screen
+      .getByRole("link", { name: "dashboard.cards.open" })
+      .getAttribute("href"),
+  ).toBe(`/services/${service.id}`);
+  expect(
+    screen
+      .getByRole("link", { name: /dashboard.cards.linkKinds.map/ })
+      .getAttribute("href"),
+  ).toBe("https://map.example.com/");
+  expect(container.querySelector("a button")).toBeNull();
+  expect(container.querySelector("a a")).toBeNull();
+  expect(container.textContent).not.toContain("RCON");
+});
+
+it("removes external destinations from rendered markup in privacy mode", () => {
+  usePrivacyMode.setState({ enabled: true });
+  const { container } = render(
+    <MemoryRouter>
+      <ServiceCard
+        service={{
+          ...service,
+          webLinks: [
+            { kind: "panel", url: "https://bot.private.example.com/" },
+          ],
+        }}
+        metrics={metrics}
+      />
+    </MemoryRouter>,
+  );
+  expect(container.innerHTML).not.toContain("bot.private.example.com");
 });

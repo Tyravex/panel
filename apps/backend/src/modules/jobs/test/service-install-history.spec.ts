@@ -6,6 +6,7 @@ import { ServiceJobsService } from '../service-jobs.service';
 
 describe('sanitized service installation history', () => {
   const prisma = {
+    serviceMember: { findUnique: jest.fn() },
     service: { findUnique: jest.fn(), findFirst: jest.fn() },
     job: { findMany: jest.fn() },
   };
@@ -16,7 +17,8 @@ describe('sanitized service installation history', () => {
   );
   beforeEach(() => {
     jest.resetAllMocks();
-    prisma.service.findUnique.mockResolvedValue({ id: 'service-1' });
+    prisma.service.findUnique.mockResolvedValue({ id: 'service-1', userId: 7 });
+    prisma.serviceMember.findUnique.mockResolvedValue(null);
     prisma.service.findFirst.mockResolvedValue({ id: 'service-1' });
   });
   it('returns only recognized public codes and never raw error messages', async () => {
@@ -29,7 +31,7 @@ describe('sanitized service installation history', () => {
       { id: 'job-2', errorCode: null },
     ]);
     expect(prisma.service.findFirst).toHaveBeenCalledWith({
-      where: { id: 'service-1', userId: 7 },
+      where: { id: 'service-1' },
       select: { id: true },
     });
     expect(prisma.job.findMany).toHaveBeenCalledWith(

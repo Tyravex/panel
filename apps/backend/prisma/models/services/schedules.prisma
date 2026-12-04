@@ -1,4 +1,5 @@
 model ServiceSchedule {
+  author ServiceScheduleAuthor?
   id                String               @id @default(cuid())
   serviceId         String
   service           Service              @relation(fields: [serviceId], references: [id], onDelete: Cascade)
@@ -26,6 +27,7 @@ model ServiceSchedule {
 }
 
 model ServiceScheduleRun {
+  author ServiceScheduleRunAuthor?
   id                String          @id @default(cuid())
   scheduleId        String
   schedule          ServiceSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)

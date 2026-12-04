@@ -31,9 +31,16 @@ model User {
   schedules           ServiceSchedule[]
   scheduleRuns        ServiceScheduleRun[]
   workspaceOperations ServiceWorkspaceOperation[]
+  softwareOperations  ServiceSoftwareOperation[]
   notifications       Notification[]
   services            Service[]
   serviceMemberships  ServiceMember[]
+  receivedServiceInvitations ServiceInvitation[] @relation("ServiceInvitationRecipient")
+  sentServiceInvitations ServiceInvitation[] @relation("ServiceInvitationSender")
+  ownedServiceInvitations ServiceInvitation[] @relation("ServiceInvitationOwner")
+  ownedServiceDatabases ServiceDatabase[] @relation("ServiceDatabaseOwner")
+  authoredSchedules ServiceScheduleAuthor[]
+  authoredScheduleRuns ServiceScheduleRunAuthor[]
   jobs                Job[]
 
   // Import provenance does not grant permission to create or manage Eggs.

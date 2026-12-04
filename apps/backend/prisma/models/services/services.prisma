@@ -29,6 +29,7 @@ model Service {
   id   String @id @default(cuid())
   name String
   description String? @db.Text
+  presentation ServicePresentation?
 
   // Ownership may be unset until the service is assigned.
   userId Int?
@@ -69,6 +70,14 @@ model Service {
   schedules              ServiceSchedule[]
   scheduleRuns           ServiceScheduleRun[]
   workspaceOperations    ServiceWorkspaceOperation[]
+  softwareConfiguration ServiceSoftwareConfiguration?
+  softwareOperations ServiceSoftwareOperation[]
+  runtimePolicy ServiceRuntimePolicy?
+  runtimeEvents ServiceRuntimeEvent[]
+  sftpCredentials ServiceSftpCredential[]
+  invitations ServiceInvitation[]
+  databasePolicy ServiceDatabasePolicy?
+  databases ServiceDatabase[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

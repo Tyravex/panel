@@ -86,9 +86,12 @@ describe('Service job HTTP security and retired submissions', () => {
       .get('/jobs?userId=999')
       .set('Authorization', 'Bearer ' + token)
       .expect(200);
-    expect(findMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { userId: 7 }, take: 100 }),
-    );
+    const [query] = findMany.mock.calls[0] as [
+      { where: { userId: number; service: unknown }; take: number },
+    ];
+    expect(query.where.userId).toBe(7);
+    expect(query.where.service).toBeDefined();
+    expect(query.take).toBe(100);
   });
   it('rejects foreign job IDs', async () => {
     const token = tokenFor();

@@ -154,12 +154,31 @@
         "backups": "Backups",
         "schedules": "Schedules",
         "settings": "Settings",
-        "domains": "Network and domains"
+        "domains": "Domains and subdomains",
+        "software": "Software",
+        "worlds": "Worlds",
+        "minecraft-config": "Minecraft configuration",
+        "minecraft-identity": "MOTD & icon",
+        "minecraft-diagnostics": "Diagnostics",
+        "members": "Members",
+        "databases": "Databases",
+        "operations": "Diagnostics and restarts",
+        "sftp": "SFTP",
+        "minecraft-extensions": "Mods and plugins",
+        "network": "Network",
+        "appearance": "Appearance"
       }
     },
     "username": "Username",
     "welcome": "Welcome, {{username}}!",
     "cards": {
+      "checking": "Checking…",
+      "refreshing": "Refreshing status",
+      "players": "Players",
+      "minecraftJava": "Minecraft Java",
+      "actions": "Options for {{name}}",
+      "open": "Open {{name}}",
+      "addDescription": "Add description",
       "resources": "Service resource usage",
       "resourceLimit": "of {{value}}",
       "noLimit": "No limit",
@@ -173,7 +192,28 @@
       "agentOffline": "Agent disconnected — no current reading.",
       "noMetrics": "No current resource usage data.",
       "pagination": "Service pages",
-      "page": "Page {{page}} of {{pages}}"
+      "page": "Page {{page}} of {{pages}}",
+      "pin": "Pin {{name}} to favorites",
+      "unpin": "Unpin {{name}} from favorites",
+      "uptime": "Uptime",
+      "uptimeLessMinute": "< 1 min",
+      "uptimeDays": "{{count}} d",
+      "uptimeHours": "{{count}} h",
+      "uptimeMinutes": "{{count}} min",
+      "serviceLinks": "Service links",
+      "editLinks": "Manage links",
+      "linksHelp": "Add actual web panel, website or map addresses. Empty fields stay hidden on the card. Use HTTP or HTTPS URLs without passwords or token query parameters. These links do not change port allocations.",
+      "linksLoadFailed": "Unable to load service links. Close this dialog and try again.",
+      "linkKinds": {
+        "panel": "Web panel",
+        "website": "Website",
+        "map": "Map / minimap"
+      },
+      "linkErrors": {
+        "SERVICE_LINKS_INVALID": "Enter distinct HTTP or HTTPS link types without credentials or query parameters.",
+        "SERVICE_LINKS_CONFLICT": "Service configuration changed. Keep your URLs, close this dialog and load the latest settings.",
+        "SERVICE_LINKS_FAILED": "Unable to save service links. Please try again."
+      }
     }
   }
 }

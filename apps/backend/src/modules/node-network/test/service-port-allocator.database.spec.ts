@@ -276,15 +276,10 @@ describe('atomic Egg port groups on isolated PostgreSQL', () => {
         data: { userId: owner.id, eggId: egg.id, installStatus: 'INSTALLED' },
       });
       await expect(
-        configuration.save(
-          owner.id,
-          serviceId,
-          {
-            enabled: false,
-            expectedUpdatedAt: service.updatedAt.toISOString(),
-          },
-          owner.id,
-        ),
+        configuration.save(owner.id, serviceId, {
+          enabled: false,
+          expectedUpdatedAt: service.updatedAt.toISOString(),
+        }),
       ).resolves.toEqual({ saved: true });
       expect(workspace.execute).toHaveBeenCalledTimes(1);
       service = await db.service.findUniqueOrThrow({
@@ -292,15 +287,10 @@ describe('atomic Egg port groups on isolated PostgreSQL', () => {
       });
       createCompletedJob = true;
       await expect(
-        configuration.save(
-          owner.id,
-          serviceId,
-          {
-            enabled: false,
-            expectedUpdatedAt: service.updatedAt.toISOString(),
-          },
-          owner.id,
-        ),
+        configuration.save(owner.id, serviceId, {
+          enabled: false,
+          expectedUpdatedAt: service.updatedAt.toISOString(),
+        }),
       ).rejects.toThrow('NETWORK_CONFIGURATION_CHANGED');
       expect(
         (await db.service.findUniqueOrThrow({ where: { id: serviceId } }))

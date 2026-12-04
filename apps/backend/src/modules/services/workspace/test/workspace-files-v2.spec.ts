@@ -3,6 +3,19 @@ import {
   validateWorkspaceRequest,
 } from '../workspace-contract';
 describe('Runtime file operations contract', () => {
+  it('rejects user-supplied network policy flags and internal preparation operations', () => {
+    expect(() =>
+      validateWorkspaceRequest('files.write', {
+        path: '/server.properties',
+        expectedHash: '',
+        contentBase64: '',
+        managedMinecraft: false,
+      }),
+    ).toThrow();
+    expect(() =>
+      validateWorkspaceRequest('minecraft.network.prepare', {}),
+    ).toThrow();
+  });
   it('distinguishes file reads from copies and archive mutations', () => {
     expect(isWorkspaceRead('files.readChunk')).toBe(true);
     expect(isWorkspaceRead('files.tree')).toBe(true);

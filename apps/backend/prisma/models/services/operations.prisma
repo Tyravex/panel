@@ -1,0 +1,27 @@
+model ServiceRuntimePolicy {
+  serviceId String @id
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  enabled Boolean @default(false)
+  desiredState String @default("STOPPED")
+  maxAttempts Int @default(3)
+  initialDelaySeconds Int @default(10)
+  maxDelaySeconds Int @default(300)
+  resetAfterSeconds Int @default(600)
+  version Int @default(1)
+  updatedAt DateTime @updatedAt
+}
+
+model ServiceRuntimeEvent {
+  id String @id
+  serviceId String
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  kind String
+  occurredAt DateTime
+  exitCode Int?
+  oomKilled Boolean @default(false)
+  manual Boolean @default(false)
+  attempt Int @default(0)
+  code String?
+  createdAt DateTime @default(now())
+  @@index([serviceId, occurredAt(sort: Desc), id])
+}

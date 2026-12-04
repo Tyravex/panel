@@ -37,9 +37,16 @@ export class ArtworkStore {
           fit: 'inside',
           withoutEnlargement: true,
         })
-        .webp({ quality: 90 })
+        .webp({
+          quality: 90,
+          lossless:
+            metadata.format === 'png' &&
+            metadata.width === 64 &&
+            metadata.height === 64,
+        })
         .toBuffer({ resolveWithObject: true });
-      if(data.length>5*1024*1024)throw new Error('Normalized artwork exceeds limit');
+      if (data.length > 5 * 1024 * 1024)
+        throw new Error('Normalized artwork exceeds limit');
       return {
         data,
         sha256: createHash('sha256').update(data).digest('hex'),

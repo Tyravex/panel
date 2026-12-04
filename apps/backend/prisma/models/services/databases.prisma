@@ -1,0 +1,53 @@
+model ServiceDatabaseHost {
+ databases ServiceDatabase[]
+ id String @id @default(uuid())
+ name String
+ engine String
+ hostname String
+ port Int
+ tls Boolean @default(true)
+ enabled Boolean @default(false)
+ maxDatabases Int @default(100)
+ credentialsEncrypted String
+ createdAt DateTime @default(now())
+ updatedAt DateTime @default(now()) @updatedAt
+}
+model ServiceDatabasePolicy {
+ serviceId String @id
+ service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+ databaseLimit Int @default(0)
+ userLimit Int @default(0)
+ allowedEngines String[]
+ updatedAt DateTime @default(now()) @updatedAt
+}
+model ServiceDatabase {
+ users ServiceDatabaseUser[]
+ id String @id @default(uuid())
+ serviceId String
+ service Service @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+ hostId String
+ host ServiceDatabaseHost @relation(fields: [hostId], references: [id], onDelete: Restrict)
+ ownerId Int
+ owner User @relation("ServiceDatabaseOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+ name String
+ databaseName String @unique
+ engine String
+ status String @default("PROVISIONING")
+ errorCode String?
+ createdAt DateTime @default(now())
+ updatedAt DateTime @default(now()) @updatedAt
+ @@index([serviceId, status])
+ @@index([hostId, status])
+}
+model ServiceDatabaseUser {
+ id String @id @default(uuid())
+ databaseId String
+ database ServiceDatabase @relation(fields: [databaseId], references: [id], onDelete: Cascade)
+ username String @unique
+ grant String
+ status String @default("PROVISIONING")
+ credentialsEncrypted String
+ createdAt DateTime @default(now())
+ updatedAt DateTime @default(now()) @updatedAt
+ @@index([databaseId])
+}

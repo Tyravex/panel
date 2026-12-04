@@ -121,7 +121,16 @@
       "domain_read": "View domains",
       "domain_manage": "Manage domains",
       "network_read": "View network allocations",
-      "network_manage": "Manage network allocations"
+      "network_manage": "Manage network allocations",
+      "service_software_manage_any": "Manage service software",
+      "service_software_reset_any": "Clean-install services",
+      "service_minecraft_moderate_any": "Moderate Minecraft players",
+      "service_minecraft_op_any": "Grant and revoke Minecraft OP",
+      "service_minecraft_worlds_delete_any": "Delete Minecraft worlds",
+      "service_minecraft_teleport_any": "Teleport Minecraft players",
+      "service_minecraft_gameplay_any": "Change game mode, health and hunger",
+      "service_minecraft_give_any": "Give Minecraft items",
+      "service_minecraft_extensions_any": "Install Minecraft mods and plugins"
     },
     "permissionDescriptions": {
       "service_install_any": "Allows requesting installation for services across users after backend validation.",
@@ -179,7 +188,16 @@
       "domain_read": "Allows viewing hosting domains, DNS configuration and Egg availability without reading provider credentials.",
       "domain_manage": "Allows changing domain policy, DNS zones and Egg availability. Service mutations also require service management permission.",
       "network_read": "Allows viewing allocated addresses, ports and agent publication confirmation within the permitted node or service scope.",
-      "network_manage": "Allows managing pools and port groups. Node or service management permissions are also required for the target resource."
+      "network_manage": "Allows managing pools and port groups. Node or service management permissions are also required for the target resource.",
+      "service_software_manage_any": "Allows preparing and executing controlled software changes and reinstallations for other users’ services.",
+      "service_software_reset_any": "Allows a clean installation that removes service files after backup verification and service-name confirmation. Also requires software-management permission.",
+      "service_minecraft_moderate_any": "Allows the corresponding operation on other users’ Minecraft services. Ownership grants are separate.",
+      "service_minecraft_op_any": "Allows the corresponding operation on other users’ Minecraft services. Ownership grants are separate.",
+      "service_minecraft_worlds_delete_any": "Allows the corresponding operation on other users’ Minecraft services. Ownership grants are separate.",
+      "service_minecraft_teleport_any": "Allows this administrative operation in Minecraft services across users. Service access is checked separately.",
+      "service_minecraft_gameplay_any": "Allows this administrative operation in Minecraft services across users. Service access is checked separately.",
+      "service_minecraft_give_any": "Allows this administrative operation in Minecraft services across users. Service access is checked separately.",
+      "service_minecraft_extensions_any": "Allows this administrative operation in Minecraft services across users. Service access is checked separately."
     },
     "editDescription": "Update the role name and permissions. Changes apply to users assigned to this role.",
     "loadingRole": "Loading role...",

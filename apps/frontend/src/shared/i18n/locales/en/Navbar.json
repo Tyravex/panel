@@ -84,7 +84,17 @@
       "system_diskLow": "Panel disk space is running low.",
       "system_certificateExpiring": "The agent connection certificate expires soon or is invalid.",
       "system_backupStorageLow": "Panel backup storage is approaching its quota.",
-      "system_smtpFailed": "Mail delivery failed."
+      "system_smtpFailed": "Mail delivery failed.",
+      "runtimeTitle": "Service status",
+      "runtime_STARTED": "The service process started.",
+      "runtime_STOPPED": "The service process stopped.",
+      "runtime_CRASHED": "The service process crashed. Check diagnostics.",
+      "runtime_OOM_KILLED": "The process was terminated after exhausting available memory.",
+      "runtime_START_FAILED": "The service could not start.",
+      "runtime_RESTART_SCHEDULED": "A controlled restart attempt was scheduled.",
+      "runtime_RESTARTED": "The service restarted.",
+      "runtime_RESTART_EXHAUSTED": "The automatic restart attempt limit was reached.",
+      "runtime_RESTART_BLOCKED": "Automatic restart was paused. Check diagnostics."
     },
     "ProfileDropdown": {
       "language": "Language",

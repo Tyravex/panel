@@ -1,6 +1,7 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import type { PrismaService } from '@/prisma/prisma.service';
 import type { Prisma } from '@prisma/client';
+import { resolveServiceAccess } from '../services/access/service-access.service';
 
 export const runSummary = {
   id: true,
@@ -27,6 +28,13 @@ export async function loadScheduleHistory(
   query: Record<string, unknown>,
   administrative = false,
 ) {
+  await resolveServiceAccess(
+    prisma,
+    actorId,
+    serviceId,
+    'service:schedules:view',
+    administrative,
+  );
   if (
     Object.keys(query).some(
       (key) => !['status', 'action', 'cursor', 'scheduleId'].includes(key),
@@ -38,7 +46,7 @@ export async function loadScheduleHistory(
     throw new BadRequestException('INVALID_HISTORY_FILTER');
   if (
     !(await prisma.service.findFirst({
-      where: { id: serviceId, ...(!administrative ? { userId: actorId } : {}) },
+      where: { id: serviceId },
       select: { id: true },
     }))
   )
@@ -46,22 +54,22 @@ export async function loadScheduleHistory(
   if (
     (query.status &&
       !['RUNNING', 'COMPLETED', 'FAILED', 'SKIPPED', 'UNKNOWN'].includes(
-        String(query.status),
+        query.status as string,
       )) ||
     (query.action &&
-      !['RESTART', 'STOP', 'BACKUP'].includes(String(query.action)))
+      !['RESTART', 'STOP', 'BACKUP'].includes(query.action as string))
   )
     throw new BadRequestException('INVALID_HISTORY_FILTER');
   const where: Prisma.ServiceScheduleRunWhereInput = {
     serviceId,
-    ...(query.status ? { status: String(query.status) } : {}),
-    ...(query.action ? { action: String(query.action) } : {}),
-    ...(query.scheduleId ? { scheduleId: String(query.scheduleId) } : {}),
+    ...(query.status ? { status: query.status as string } : {}),
+    ...(query.action ? { action: query.action as string } : {}),
+    ...(query.scheduleId ? { scheduleId: query.scheduleId as string } : {}),
   };
   if (
     query.cursor &&
     !(await prisma.serviceScheduleRun.findFirst({
-      where: { ...where, id: String(query.cursor) },
+      where: { ...where, id: query.cursor as string },
       select: { id: true },
     }))
   )
@@ -71,7 +79,9 @@ export async function loadScheduleHistory(
     select: runDetails,
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     take: 26,
-    ...(query.cursor ? { cursor: { id: String(query.cursor) }, skip: 1 } : {}),
+    ...(query.cursor
+      ? { cursor: { id: query.cursor as string }, skip: 1 }
+      : {}),
   });
   return {
     runs: rows.slice(0, 25),

@@ -1,18 +1,28 @@
-import type { ServiceEnvironmentMetadata } from "@shared/types";
+import type {
+  ServiceEnvironmentDetails,
+  ServiceEnvironmentVariable,
+} from "@shared/types";
 
-export interface EnvironmentVariable {
-  name: string;
-  required: boolean;
-  secret: boolean;
-}
-export interface EnvironmentFormMetadata extends ServiceEnvironmentMetadata {
-  sourceFileReadable?: boolean;
+export type EnvironmentVariable = ServiceEnvironmentVariable;
+export interface EnvironmentFormMetadata extends ServiceEnvironmentDetails {
   fileValues?: Record<string, string>;
   fileStatus?: "loaded" | "missing" | "unavailable" | "invalid";
-  variables?: EnvironmentVariable[];
-  editable?: boolean;
+}
+export interface EnvironmentFileSnapshot {
+  text: string;
+  hash: string;
+  exists: boolean;
+}
+export interface EnvironmentFileApi {
+  read(id: string): Promise<EnvironmentFileSnapshot>;
+  write(
+    id: string,
+    text: string,
+    hash: string,
+  ): Promise<{ hash: string; text: string }>;
 }
 export interface ServiceEnvironmentFormApi {
   load(id: string): Promise<EnvironmentFormMetadata>;
   save(id: string, values: Record<string, string | null>): Promise<unknown>;
+  file?: EnvironmentFileApi;
 }

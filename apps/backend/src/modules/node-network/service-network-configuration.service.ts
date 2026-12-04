@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -28,6 +29,8 @@ export class ServiceNetworkConfigurationService {
     input: unknown,
     ownerId?: number,
   ) {
+    if (ownerId !== undefined)
+      throw new ForbiddenException('NETWORK_ADMIN_MANAGED');
     const value = object(input, [
       'expectedUpdatedAt',
       'enabled',

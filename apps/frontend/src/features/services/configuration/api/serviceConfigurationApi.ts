@@ -5,25 +5,26 @@ import type { EggCatalogOptions } from "@shared/types";
 
 export interface OwnerServiceConfiguration {
   description?: string | null;
+  access?: import("@shared/types").ServiceAccessSummary;
   id: string;
   name: string;
   installStatus: string;
   updatedAt: string;
   editable: boolean;
-  dockerImage: string | null;
+  dockerImage?: string | null;
   category: { key: string; name: string };
-  node: { id: string; name: string } | null;
-  memoryMb: number | null;
-  cpuPercent: number | null;
-  diskMb: number | null;
-  egg: {
+  node?: { id: string; name: string } | null;
+  memoryMb?: number | null;
+  cpuPercent?: number | null;
+  diskMb?: number | null;
+  egg?: {
     id: string;
     key: string;
     name: string;
     version: string;
     catalog: EggCatalogOptions | null;
   } | null;
-  eggConfiguration: {
+  eggConfiguration?: {
     sourceType?: ProjectSourceType;
     profileId: string | null;
     runtimeVersion: string | null;
@@ -44,17 +45,29 @@ export interface OwnerConfigurationInput {
   projectSubdirectory?: string;
 }
 export const serviceConfigurationApi = {
-  async eggs(signal?: AbortSignal): Promise<ServiceEggOption[]> {
-    return (await api.get("/services/available-eggs", { signal })).data;
+  async eggs(
+    signal?: AbortSignal,
+    serviceId?: string,
+  ): Promise<ServiceEggOption[]> {
+    return (
+      await api.get("/services/available-eggs", {
+        signal,
+        params: { serviceId },
+      })
+    ).data;
   },
   async get(
     id: string,
     signal?: AbortSignal,
+    scope?: "software",
   ): Promise<OwnerServiceConfiguration> {
     return (
-      await api.get(`/services/${encodeURIComponent(id)}/configuration`, {
-        signal,
-      })
+      await api.get(
+        `/services/${encodeURIComponent(id)}/configuration${scope === "software" ? "/software" : ""}`,
+        {
+          signal,
+        },
+      )
     ).data;
   },
   async update(

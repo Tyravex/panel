@@ -1,4 +1,5 @@
 import { EggArtworkImportService } from '@/modules/artwork/eggs/egg-artwork-import.service';
+import { EggServiceUpdateService } from './catalog/egg-service-update.service';
 import {
   BadRequestException,
   ConflictException,
@@ -20,6 +21,7 @@ export class EggsService {
   constructor(
     private readonly prisma: PrismaService,
     @Optional() private readonly artwork?: EggArtworkImportService,
+    @Optional() private readonly serviceUpdates?: EggServiceUpdateService,
   ) {}
 
   validateManifest(manifest: unknown) {
@@ -420,7 +422,7 @@ export class EggsService {
   }
 
   async setEggStatus(actorId: number, eggId: string, isEnabled: boolean) {
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       const eggReference = await tx.egg.findUnique({
         where: { id: eggId },
         select: { repositoryId: true },
@@ -482,6 +484,10 @@ export class EggsService {
       });
       return updated;
     });
+    // Explicit activation is the boundary for compatible assignment updates.
+    if (isEnabled && this.serviceUpdates)
+      await this.serviceUpdates.applyEnabled(actorId, eggId);
+    return result;
   }
   async remove(actorId: number, id: string) {
     return this.prisma.$transaction(async (tx) => {

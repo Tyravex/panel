@@ -1,5 +1,8 @@
 ﻿import { BadRequestException } from '@nestjs/common';
+import { MINECRAFT_TOOL_READS, MINECRAFT_TOOL_WRITES } from '@shared/types';
+import { minecraftToolInput } from '../minecraft/tools/minecraft-tool-input';
 export const WORKSPACE_READS = [
+  ...MINECRAFT_TOOL_READS,
   'files.list',
   'files.read',
   'files.tree',
@@ -9,11 +12,16 @@ export const WORKSPACE_READS = [
   'runtime.logs',
   'runtime.preflight',
   'runtime.network',
+  'runtime.console',
+  'software.detect',
   'runtime.command-status',
   'backup.list',
   'backup.read',
 ] as const;
 export const WORKSPACE_WRITES = [
+  ...MINECRAFT_TOOL_WRITES,
+  'software.apply',
+  'runtime.input',
   'files.write',
   'files.mkdir',
   'files.rename',
@@ -35,6 +43,54 @@ export function validateWorkspaceRequest(
   operation: string,
   args: Record<string, unknown>,
 ) {
+  if (operation === 'runtime.console') {
+    if (!args || Object.keys(args).length)
+      throw new BadRequestException('CONSOLE_INVALID_REQUEST');
+    return;
+  }
+  if (operation === 'runtime.input') {
+    if (
+      !args ||
+      Object.keys(args).length !== 1 ||
+      typeof args.command !== 'string' ||
+      !args.command.trim() ||
+      Buffer.byteLength(args.command, 'utf8') > 1024 ||
+      /\p{Cc}/u.test(args.command)
+    ) {
+      throw new BadRequestException('CONSOLE_INVALID_COMMAND');
+    }
+    return;
+  }
+  if ((MINECRAFT_TOOL_READS as readonly string[]).includes(operation)) {
+    if (!args || Object.keys(args).length)
+      throw new BadRequestException('MC_INVALID_REQUEST');
+    return;
+  }
+  if ((MINECRAFT_TOOL_WRITES as readonly string[]).includes(operation)) {
+    if (!args || Object.keys(args).length !== 1 || !('tool' in args))
+      throw new BadRequestException('MC_INVALID_REQUEST');
+    minecraftToolInput(operation, args.tool);
+    return;
+  }
+  if (operation === 'software.detect') {
+    if (
+      !args ||
+      Object.keys(args).some((key) => key !== 'force') ||
+      (args.force !== undefined && typeof args.force !== 'boolean')
+    )
+      throw new BadRequestException('SOFTWARE_INVALID_REQUEST');
+    return;
+  }
+  if (operation === 'software.apply') {
+    if (
+      !args ||
+      Object.keys(args).length !== 1 ||
+      typeof args.planId !== 'string' ||
+      !/^[a-f0-9-]{36}$/.test(args.planId)
+    )
+      throw new BadRequestException('SOFTWARE_PLAN_INVALID');
+    return;
+  }
   if (
     ![...WORKSPACE_READS, ...WORKSPACE_WRITES].includes(
       operation as WorkspaceOperation,

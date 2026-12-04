@@ -106,7 +106,8 @@
       "NODE_ADDRESS_REMOVED": "Node address removed",
       "NODE_PORT_ENABLED": "Port enabled",
       "NODE_PORT_DISABLED": "Port disabled",
-      "NODE_PORT_REMOVED": "Port removed from pool"
+      "NODE_PORT_REMOVED": "Port removed from pool",
+      "SERVICE_INVITATION_DECLINED": "Service invitation declined"
     },
     "activityHistory": "Activity history",
     "actorId": "Actor ID",

@@ -106,7 +106,8 @@
       "NODE_ADDRESS_REMOVED": "Usunięto adres węzła",
       "NODE_PORT_ENABLED": "Włączono port",
       "NODE_PORT_DISABLED": "Wyłączono port",
-      "NODE_PORT_REMOVED": "Usunięto port z puli"
+      "NODE_PORT_REMOVED": "Usunięto port z puli",
+      "SERVICE_INVITATION_DECLINED": "Odrzucono zaproszenie do usługi"
     },
     "activityHistory": "Historia aktywności",
     "actorId": "ID administratora",

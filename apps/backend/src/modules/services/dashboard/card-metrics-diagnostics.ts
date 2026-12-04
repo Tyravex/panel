@@ -11,6 +11,23 @@ export class CardMetricsDiagnostics {
   staleHits = 0;
   workspaceReads = 0;
   deadlines = 0;
+  private readonly reads = {
+    resources: 0,
+    minecraftStatus: 0,
+    minecraftIcon: 0,
+  };
+  measure<T>(
+    read: keyof CardMetricsDiagnostics['reads'],
+    work: Promise<T>,
+  ): Promise<T> {
+    const started = performance.now();
+    return work.finally(() => {
+      this.reads[read] = Math.max(
+        this.reads[read],
+        performance.now() - started,
+      );
+    });
+  }
   readonly observe: WorkspaceTimingObserver = (stage, durationMs) => {
     if (stage === 'database') this.databaseMs += durationMs;
     else
@@ -29,6 +46,9 @@ export class CardMetricsDiagnostics {
       staleHits: this.staleHits,
       workspaceReads: this.workspaceReads,
       deadlines: this.deadlines,
+      resourcesMaxMs: Math.round(this.reads.resources),
+      minecraftStatusMaxMs: Math.round(this.reads.minecraftStatus),
+      minecraftIconMaxMs: Math.round(this.reads.minecraftIcon),
     };
   }
 }

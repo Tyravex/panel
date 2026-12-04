@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useServicePermission } from "@/features/services/access/ServiceAccessContext";
 import {
   Download,
   Eye,
@@ -44,6 +45,7 @@ interface Props {
   onDrop: (path: string, event: DragEvent) => void;
 }
 export function RuntimeFilesTable(props: Props) {
+  const canWrite = useServicePermission("service:files:write");
   const { t, i18n } = useTranslation();
   const language = i18n?.resolvedLanguage ?? i18n?.language ?? "en";
   const tr = (key: string) => t(`services.live.${key}`);
@@ -83,7 +85,7 @@ export function RuntimeFilesTable(props: Props) {
                 key={entry.path}
                 tabIndex={0}
                 aria-selected={selected}
-                draggable={!entry.symlink && !props.busy}
+                draggable={canWrite && !entry.symlink && !props.busy}
                 onDragStart={(event) => props.onDragStart(entry, event)}
                 onDragEnd={props.onDragEnd}
                 onDragOver={
@@ -210,7 +212,10 @@ export function RuntimeFilesTable(props: Props) {
                     )}
                     <button
                       className={button}
-                      disabled={props.busy || entry.symlink}
+                      disabled={props.busy || !canWrite || entry.symlink}
+                      title={
+                        !canWrite ? t("services.access.menuDenied") : undefined
+                      }
                       aria-label={`${tr("rename")} ${entry.name}`}
                       onClick={() => props.onAction("rename", [entry])}
                     >
@@ -218,7 +223,10 @@ export function RuntimeFilesTable(props: Props) {
                     </button>
                     <button
                       className={button}
-                      disabled={props.busy}
+                      disabled={props.busy || !canWrite}
+                      title={
+                        !canWrite ? t("services.access.menuDenied") : undefined
+                      }
                       aria-label={`${tr("remove")} ${entry.name}`}
                       onClick={() => props.onAction("remove", [entry])}
                     >

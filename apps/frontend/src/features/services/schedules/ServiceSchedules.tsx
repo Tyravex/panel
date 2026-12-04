@@ -9,9 +9,11 @@ import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
 import { workspaceError } from "../workspace/lib/workspaceError";
 import { schedulesApi, type ServiceSchedule } from "./schedulesApi";
 import { ScheduleForm } from "./ScheduleForm";
+import { useServicePermission } from "../access/ServiceAccessContext";
 
 export function ServiceSchedules({ serviceId }: { serviceId: string }) {
   const userId = useAuthStore((state) => state.user?.id);
+  const canManage = useServicePermission("service:schedules:manage");
   const { t, i18n } = useTranslation();
   const language = i18n?.resolvedLanguage ?? i18n?.language ?? "en";
   const tr = (key: string) => t(`services.schedules.${key}`);
@@ -27,7 +29,7 @@ export function ServiceSchedules({ serviceId }: { serviceId: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function run(action: () => Promise<unknown>) {
-    if (busy) return;
+    if (busy || !canManage) return;
     setBusy(true);
     setError("");
     try {
@@ -63,11 +65,14 @@ export function ServiceSchedules({ serviceId }: { serviceId: string }) {
         <button
           className={button}
           disabled={
+            !canManage ||
             busy ||
             !query.data ||
             query.data.schedules.length >= query.data.limit
           }
-          onClick={() => guard.requestAction(() => setEditing("new"))}
+          onClick={() =>
+            canManage && guard.requestAction(() => setEditing("new"))
+          }
         >
           <Plus size={17} />
           {tr("create")}
@@ -80,7 +85,7 @@ export function ServiceSchedules({ serviceId }: { serviceId: string }) {
         </p>
       )}
       {query.isPending && <p role="status">{t("common.loading")}</p>}
-      {editing && (
+      {editing && canManage && (
         <ScheduleForm
           key={editing === "new" ? "new" : `${editing.id}:${editing.version}`}
           serviceId={serviceId}
@@ -171,7 +176,7 @@ export function ServiceSchedules({ serviceId }: { serviceId: string }) {
               </div>
               <div className="flex flex-wrap gap-2">
                 <button
-                  disabled={busy}
+                  disabled={busy || !canManage}
                   className={button}
                   onClick={() =>
                     void run(() => schedulesApi.toggle(serviceId, schedule))
@@ -181,7 +186,7 @@ export function ServiceSchedules({ serviceId }: { serviceId: string }) {
                   {tr(schedule.enabled ? "pause" : "enable")}
                 </button>
                 <button
-                  disabled={busy}
+                  disabled={busy || !canManage}
                   className={button}
                   onClick={() =>
                     guard.requestAction(() => setEditing(schedule))
@@ -191,7 +196,7 @@ export function ServiceSchedules({ serviceId }: { serviceId: string }) {
                   {tr("edit")}
                 </button>
                 <button
-                  disabled={busy}
+                  disabled={busy || !canManage}
                   className={button}
                   aria-label={`${tr("remove")} ${schedule.name}`}
                   onClick={() => setRemoving(schedule)}

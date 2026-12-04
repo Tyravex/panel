@@ -1,0 +1,18 @@
+model ServiceSftpCredential {
+  id String @id
+  serviceId String
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  userId Int
+  label String
+  secretHash String
+  writable Boolean @default(false)
+  secrets Boolean @default(false)
+  expiresAt DateTime
+  revokedAt DateTime?
+  lastUsedAt DateTime?
+  leaseId String?
+  leaseUntil DateTime?
+  createdAt DateTime @default(now())
+  @@index([serviceId, expiresAt])
+  @@index([userId, expiresAt])
+}

@@ -71,7 +71,7 @@ export function RuntimeFileDialog({
                   [t("services.filesV2.kind")]: dialog.entries[0].symlink
                     ? t("services.filesV2.symlink")
                     : t(
-                        `servers.files.explorer.type_${dialog.entries[0].kind}`,
+                        `services.filesV2.${dialog.entries[0].kind}`,
                       ),
                 }).map(([label, value]) => (
                   <div key={label} className="contents">

@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/app/store/auth.store";
 import { workspaceError } from "@/features/services/workspace/lib/workspaceError";
 import { getApiErrorMessage } from "@/shared/lib/getApiErrorMessage";
+import { invalidateBotIdentityQueries } from "@/features/services/identity/hooks/botIdentityQueryPolicy";
 import type { UploadTransfer } from "../types/file-transfer.types";
 export interface RuntimeFileTask {
   name: string;
@@ -132,7 +133,14 @@ export function useRuntimeFileQueue(serviceId: string) {
         lock.current = false;
         setBusy(false);
         await Promise.allSettled([
+          invalidateBotIdentityQueries(client, serviceId),
           client.invalidateQueries({ queryKey: ["runtime-files", serviceId] }),
+          client.invalidateQueries({
+            queryKey: ["minecraft-tools", serviceId],
+          }),
+          client.invalidateQueries({
+            queryKey: ["service-software", serviceId],
+          }),
           client.invalidateQueries({
             queryKey: ["service-installation-readiness"],
           }),

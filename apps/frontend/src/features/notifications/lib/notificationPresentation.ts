@@ -27,6 +27,55 @@ export function notificationPresentation(
   notification: Notification,
 ): Presentation {
   if (
+    notification.content.startsWith("tyravex:runtime:v1:") &&
+    notification.content.length <= 2000
+  ) {
+    try {
+      const event = JSON.parse(
+        notification.content.slice("tyravex:runtime:v1:".length),
+      );
+      if (
+        event &&
+        typeof event.serviceId === "string" &&
+        /^[A-Za-z0-9_-]{1,100}$/.test(event.serviceId) &&
+        typeof event.serviceName === "string" &&
+        event.serviceName.length <= 200 &&
+        [
+          "STARTED",
+          "STOPPED",
+          "CRASHED",
+          "OOM_KILLED",
+          "START_FAILED",
+          "RESTART_SCHEDULED",
+          "RESTARTED",
+          "RESTART_EXHAUSTED",
+          "RESTART_BLOCKED",
+        ].includes(event.kind)
+      ) {
+        return {
+          kind: "info",
+          titleKey: "runtimeTitle",
+          descriptionKey: `runtime_${event.kind}`,
+          href: `/services/${encodeURIComponent(event.serviceId)}/operations`,
+          severity: [
+            "CRASHED",
+            "OOM_KILLED",
+            "START_FAILED",
+            "RESTART_EXHAUSTED",
+          ].includes(event.kind)
+            ? "error"
+            : event.kind === "RESTART_BLOCKED"
+              ? "warning"
+              : "info",
+          serviceId: event.serviceId,
+          serviceName: event.serviceName,
+        };
+      }
+    } catch {
+      /* Unknown runtime messages retain the plain-text fallback. */
+    }
+  }
+  if (
     notification.content.startsWith("tyravex:system:v1:") &&
     notification.content.length < 2000
   ) {

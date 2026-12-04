@@ -20,10 +20,7 @@ import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from '@/rbac/guards/permissions.guard';
 import { Permissions } from '@/rbac/decorators/permissions.decorator';
 import { ServiceWorkspaceBroker } from './service-workspace.broker';
-import {
-  isWorkspaceRead,
-  validateWorkspaceRequest,
-} from './workspace-contract';
+import { validateWorkspaceRequest } from './workspace-contract';
 import type { HttpRequestContext } from '@/infrastructure/observability/http-request-context';
 import { workspaceHttpTiming } from './workspace-http-timing';
 
@@ -89,6 +86,11 @@ export class ServiceWorkspaceController {
     @Body() body: unknown,
   ) {
     const value = command(body);
+    if (
+      value.operation.startsWith('software.') ||
+      value.operation.startsWith('minecraft.')
+    )
+      throw new ForbiddenException('Use the software workflow');
     validateWorkspaceRequest(value.operation, value.args);
     const timing = workspaceHttpTiming(req, value.operation, id);
     return (
@@ -110,7 +112,7 @@ export class ServiceWorkspaceController {
             undefined,
             timing.observe,
           )
-    ).then(timing.finish);
+    ).then((result) => timing.finish(result));
   }
   @Post('upload') @UseInterceptors(upload()) upload(
     @Req() req: Actor,
@@ -164,12 +166,22 @@ export class ServiceWorkspaceController {
             response
               .type('application/octet-stream')
               .attachment(path.split('/').pop() || 'file')
-              .send(Buffer.from(String(legacy.contentBase64 ?? ''), 'base64'));
+              .send(
+                Buffer.from(
+                  typeof legacy.contentBase64 === 'string'
+                    ? legacy.contentBase64
+                    : '',
+                  'base64',
+                ),
+              );
             return;
           }
           throw error;
         }
-        const bytes = Buffer.from(String(result.contentBase64 ?? ''), 'base64');
+        const bytes = Buffer.from(
+          typeof result.contentBase64 === 'string' ? result.contentBase64 : '',
+          'base64',
+        );
         if (
           !Number.isSafeInteger(result.bytes) ||
           (result.bytes as number) < 0 ||
@@ -233,7 +245,10 @@ export class ServiceWorkspaceController {
           response.setHeader('Content-Type', 'application/gzip');
           response.attachment(`${backupId}.tar.gz`);
         }
-        const data = Buffer.from(String(result.contentBase64 ?? ''), 'base64');
+        const data = Buffer.from(
+          typeof result.contentBase64 === 'string' ? result.contentBase64 : '',
+          'base64',
+        );
         if (!data.length) break;
         if (!response.write(data))
           await new Promise<void>((resolve) => {
@@ -268,6 +283,11 @@ export class AdminServiceWorkspaceController {
   @Header('Cache-Control', 'no-store')
   execute(@Req() req: Actor, @Param('id') id: string, @Body() body: unknown) {
     const value = command(body);
+    if (
+      value.operation.startsWith('software.') ||
+      value.operation.startsWith('minecraft.')
+    )
+      throw new ForbiddenException('Use the software workflow');
     validateWorkspaceRequest(value.operation, value.args);
     const timing = workspaceHttpTiming(req, value.operation, id);
     return (
@@ -289,7 +309,7 @@ export class AdminServiceWorkspaceController {
             undefined,
             timing.observe,
           )
-    ).then(timing.finish);
+    ).then((result) => timing.finish(result));
   }
   @Post('upload')
   @Permissions('service:manage:any')
@@ -341,6 +361,37 @@ export class AgentWorkspaceController {
   ) {
     const auth = this.auth(req, body);
     return this.broker.deliver(nodeId, auth.token, auth.sessionId, id);
+  }
+  @Post('progress')
+  @UseInterceptors(
+    FileInterceptor('result', {
+      limits: { fileSize: 1024, files: 1, fields: 1, parts: 3, fieldSize: 256 },
+    }),
+  )
+  @Header('Cache-Control', 'no-store')
+  progress(
+    @Req() req: Request,
+    @Param('nodeId') nodeId: string,
+    @Param('requestId') id: string,
+    @Body() body: unknown,
+    @UploadedFile() file?: { buffer: Buffer },
+  ) {
+    const auth = this.auth(req, body);
+    let result: unknown;
+    try {
+      result = JSON.parse(file?.buffer.toString('utf8') ?? '');
+    } catch {
+      throw new BadRequestException('Invalid software progress');
+    }
+    if (!result || typeof result !== 'object' || Array.isArray(result))
+      throw new BadRequestException('Invalid software progress');
+    return this.broker.progress(
+      nodeId,
+      auth.token,
+      auth.sessionId,
+      id,
+      result as Record<string, unknown>,
+    );
   }
   @Post('result')
   @UseInterceptors(

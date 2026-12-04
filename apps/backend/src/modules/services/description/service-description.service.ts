@@ -9,6 +9,7 @@ import type {
   ServiceDescriptionResult,
 } from '@shared/types';
 import { PrismaService } from '@/prisma/prisma.service';
+import { resolveServiceAccess } from '../access/service-access.service';
 
 @Injectable()
 export class ServiceDescriptionService {
@@ -38,8 +39,15 @@ export class ServiceDescriptionService {
     return this.prisma.$transaction(async (tx) => {
       const locked = await tx.$queryRaw<
         { id: string }[]
-      >`SELECT "id" FROM "Service" WHERE "id"=${serviceId} AND (${administrative} = true OR "userId"=${actorId}) FOR UPDATE`;
+      >`SELECT "id" FROM "Service" WHERE "id"=${serviceId} FOR UPDATE`;
       if (!locked.length) throw new NotFoundException('Service not found');
+      await resolveServiceAccess(
+        tx,
+        actorId,
+        serviceId,
+        'service:settings:update',
+        administrative,
+      );
       const current = await tx.service.findUniqueOrThrow({
         where: { id: serviceId },
         select: { id: true, description: true, updatedAt: true },

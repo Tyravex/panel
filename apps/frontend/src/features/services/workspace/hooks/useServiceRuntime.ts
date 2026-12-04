@@ -4,13 +4,13 @@ import { useRef } from "react";
 import { workspaceCommand, type RuntimeStatus } from "../api/workspaceApi";
 import { runtimePollInterval } from "../lib/runtimePolling";
 
-export function useServiceRuntime(id: string, enabled: boolean) {
+export function useServiceRuntime(id: string, enabled: boolean, admin = false) {
   const userId = useAuthStore((state) => state.user?.id);
   const sessionVersion = useAuthStore((state) => state.sessionVersion);
-  const key = `${userId}:${id}`;
+  const key = `${userId}:${id}${admin ? ":admin" : ""}`;
   const polling = useRef({ key, failures: 0 });
   return useQuery({
-    queryKey: ["service-runtime", id, userId, sessionVersion],
+    queryKey: ["service-runtime", id, userId, sessionVersion, admin],
     queryFn: async ({ signal }) => {
       if (polling.current.key !== key) polling.current = { key, failures: 0 };
       const attempt = polling.current;
@@ -20,6 +20,7 @@ export function useServiceRuntime(id: string, enabled: boolean) {
           "runtime.metrics",
           {},
           signal,
+          admin,
         );
         if (!signal.aborted) attempt.failures = 0;
         return result;

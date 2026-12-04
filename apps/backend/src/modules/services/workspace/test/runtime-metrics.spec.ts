@@ -5,6 +5,9 @@ import type { AgentWebSocketLifecycle } from '@/modules/nodes/transport/websocke
 
 describe('Workspace resource telemetry negotiation', () => {
   const findFirst = jest.fn();
+  const findUnique = jest.fn();
+  const memberFindUnique = jest.fn();
+  const activeUser = jest.fn();
   const getNodeSessionId = jest.fn();
   const getNodeCapabilities = jest.fn();
   let broker: ServiceWorkspaceBroker;
@@ -14,6 +17,9 @@ describe('Workspace resource telemetry negotiation', () => {
   >;
   beforeEach(() => {
     jest.resetAllMocks();
+    activeUser.mockResolvedValue({ id: 7 });
+    findUnique.mockResolvedValue({ userId: 7 });
+    memberFindUnique.mockResolvedValue(null);
     findFirst.mockResolvedValue({
       nodeId: 'node-1',
       installStatus: 'INSTALLED',
@@ -24,7 +30,11 @@ describe('Workspace resource telemetry negotiation', () => {
       'service.metrics.v1',
     ]);
     broker = new ServiceWorkspaceBroker(
-      { service: { findFirst } } as unknown as PrismaService,
+      {
+        service: { findFirst, findUnique },
+        serviceMember: { findUnique: memberFindUnique },
+        user: { findFirst: activeUser },
+      } as unknown as PrismaService,
       {} as NodesService,
       {
         getNodeSessionId,
@@ -50,8 +60,137 @@ describe('Workspace resource telemetry negotiation', () => {
     expect(execute).toHaveBeenCalledTimes(2);
     expect(findFirst).toHaveBeenCalledTimes(3);
     expect(findFirst).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: 'service-1', userId: 7 } }),
+      expect.objectContaining({ where: { id: 'service-1' } }),
     );
+  });
+  it('redacts both cold and previously cached combined results using current granular grants', async () => {
+    findUnique.mockResolvedValue({ userId: 1 });
+    const grants = {
+      permissions: [
+        'service:view',
+        'service:resources:view',
+        'service:network:view',
+      ],
+      user: { isActive: true },
+    };
+    memberFindUnique.mockResolvedValue(grants);
+    execute.mockResolvedValue({
+      running: true,
+      memoryBytes: 123,
+      publishedPorts: [{ hostPort: 25565 }],
+      logs: 'private log',
+      token: 'private token',
+    });
+    expect(await broker.status(7, 'service-1')).toMatchObject({
+      memoryBytes: 123,
+      publishedPorts: [{ hostPort: 25565 }],
+    });
+    memberFindUnique.mockResolvedValue({
+      permissions: ['service:view'],
+      user: { isActive: true },
+    });
+    const restricted = await broker.status(7, 'service-1');
+    expect(restricted).toEqual({
+      running: true,
+      diagnostics: { cached: true },
+    });
+    expect(execute).toHaveBeenCalledTimes(1);
+    const cold = await broker.metrics(7, 'service-1');
+    expect(cold).toEqual({ running: true });
+    expect(JSON.stringify([restricted, cold])).not.toContain('private');
+  });
+  it('rechecks grants while an uncached read is pending before returning private fields', async () => {
+    findUnique.mockResolvedValue({ userId: 1 });
+    memberFindUnique.mockResolvedValue({
+      permissions: ['service:view', 'service:resources:view'],
+      user: { isActive: true },
+    });
+    let finish!: (value: Record<string, unknown>) => void;
+    execute.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const result = broker.metrics(7, 'service-1');
+    await new Promise((resolve) => setImmediate(resolve));
+    memberFindUnique.mockResolvedValue({
+      permissions: ['service:view'],
+      user: { isActive: true },
+    });
+    finish({ running: true, memoryBytes: 123, publishedPorts: ['private'] });
+    expect(await result).toEqual({ running: true });
+  });
+  it('redacts a direct execute result after dispatch instead of trusting the preparation grants', async () => {
+    const previousKey = process.env.SERVICE_ENVIRONMENT_KEY;
+    process.env.SERVICE_ENVIRONMENT_KEY = 'ab'.repeat(32);
+    const tx = {
+      $queryRaw: jest.fn(),
+      user: { findFirst: activeUser },
+      service: {
+        findUnique: jest.fn().mockResolvedValue({
+          userId: 1,
+          nodeId: 'node-1',
+          installStatus: 'INSTALLED',
+        }),
+      },
+      serviceMember: { findUnique: memberFindUnique },
+      serviceWorkspaceOperation: {
+        create: jest
+          .fn()
+          .mockImplementation(({ data }) => Promise.resolve(data)),
+        deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+      },
+    };
+    const direct = new ServiceWorkspaceBroker(
+      {
+        ...tx,
+        $transaction: (run: (tx: unknown) => unknown) => run(tx),
+      } as unknown as PrismaService,
+      {} as NodesService,
+      {
+        getNodeSessionId,
+        getNodeCapabilities,
+        sendWorkspaceRequest: () => true,
+      } as unknown as AgentWebSocketLifecycle,
+    );
+    try {
+      memberFindUnique.mockResolvedValue({
+        permissions: ['service:view', 'service:resources:view'],
+        user: { isActive: true },
+      });
+      const pending = direct.execute(7, 'service-1', 'runtime.metrics');
+      await new Promise((resolve) => setImmediate(resolve));
+      memberFindUnique.mockResolvedValue({
+        permissions: ['service:view'],
+        user: { isActive: true },
+      });
+      const waiting = (
+        direct as unknown as {
+          waiting: Map<
+            string,
+            {
+              resolve(value: Record<string, unknown>): void;
+              timer: NodeJS.Timeout;
+            }
+          >;
+        }
+      ).waiting;
+      const [id, response] = [...waiting][0];
+      clearTimeout(response.timer);
+      waiting.delete(id);
+      response.resolve({
+        running: true,
+        memoryBytes: 123,
+        logs: 'secret',
+        publishedPorts: ['private'],
+      });
+      expect(await pending).toEqual({ running: true });
+    } finally {
+      direct.onModuleDestroy();
+      if (previousKey === undefined) delete process.env.SERVICE_ENVIRONMENT_KEY;
+      else process.env.SERVICE_ENVIRONMENT_KEY = previousKey;
+    }
   });
   it('keeps older agents working and never shares telemetry across ownership or session changes', async () => {
     getNodeCapabilities.mockReturnValue(['service.workspace.v1']);
@@ -112,7 +251,7 @@ describe('Workspace resource telemetry negotiation', () => {
     );
     const first = broker.readRuntime(7, 'service-1', 'runtime.logs');
     const duplicate = broker.readRuntime(7, 'service-1', 'runtime.logs');
-    await Promise.resolve();
+    await new Promise((resolve) => setImmediate(resolve));
     expect(execute).toHaveBeenCalledTimes(1);
     finish({ logs: 'same-result' });
     expect((await first).logs).toBe('same-result');
@@ -160,13 +299,11 @@ describe('Workspace resource telemetry negotiation', () => {
       const tx = {
         $queryRaw: jest.fn(),
         service: {
-          findUnique: jest
-            .fn()
-            .mockResolvedValue({
-              userId: 7,
-              nodeId: 'node-1',
-              installStatus: 'INSTALLED',
-            }),
+          findUnique: jest.fn().mockResolvedValue({
+            userId: 7,
+            nodeId: 'node-1',
+            installStatus: 'INSTALLED',
+          }),
         },
         serviceWorkspaceOperation: { create },
       };

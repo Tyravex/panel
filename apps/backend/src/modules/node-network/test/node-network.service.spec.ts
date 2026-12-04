@@ -36,6 +36,7 @@ describe('node pool reservations and service scope', () => {
         findUnique: jest.fn().mockResolvedValue({ nodeId: 'node' }),
         findFirst: jest.fn(),
       },
+      serviceMember: { findUnique: jest.fn().mockResolvedValue(null) },
       adminAuditLog: { create: jest.fn() },
     };
     const prisma = {
@@ -147,10 +148,8 @@ describe('node pool reservations and service scope', () => {
     const { service, tx } = setup();
     tx.service.findFirst.mockResolvedValue(null);
     await expect(service.service('foreign', 7)).rejects.toThrow(
-      'NETWORK_SERVICE_NOT_FOUND',
+      'Service not found',
     );
-    expect(tx.service.findFirst).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: 'foreign', userId: 7 } }),
-    );
+    expect(tx.service.findFirst).not.toHaveBeenCalled();
   });
 });

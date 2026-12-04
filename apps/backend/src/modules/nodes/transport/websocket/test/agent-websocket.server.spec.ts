@@ -868,12 +868,13 @@ describe('Agent WebSocket transport', () => {
         sendHello(second);
 
         const secondWelcome = await secondCapture.waitForType('node.welcome');
+        // The replacement must wait for the real query to settle, then read fresh rights.
+        expect(findAssignedServiceIds).toHaveBeenCalledTimes(1);
+        expect(secondCapture.messages.some(message => message.type === 'ownership.snapshot')).toBe(false);
+        resolveFirstRead(['service-stale']);
         const secondSnapshot = await secondCapture.waitForType(
             'ownership.snapshot',
         );
-
-        // Complete the old read only after the replacement session is active.
-        resolveFirstRead(['service-stale']);
 
         await new Promise<void>((resolve) => {
             setImmediate(resolve);
@@ -1156,9 +1157,10 @@ describe('Agent WebSocket transport', () => {
         sendHello(second);
 
         const secondWelcome = await secondCapture.waitForType('node.welcome');
-        const [secondSnapshot] = await waitForSnapshotCount(secondCapture, 1);
-
+        expect(findAssignedServiceIds).toHaveBeenCalledTimes(2);
+        expect(secondCapture.messages.some(message => message.type === 'ownership.snapshot')).toBe(false);
         resolveOldRefresh(['service-stale']);
+        const [secondSnapshot] = await waitForSnapshotCount(secondCapture, 1);
 
         await new Promise<void>((resolve) => {
             setImmediate(resolve);

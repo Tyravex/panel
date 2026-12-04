@@ -1,3 +1,4 @@
+import { useServicePermission } from "@/features/services/access/ServiceAccessContext";
 import { workspaceError } from "@/features/services/workspace/lib/workspaceError";
 import {
   Archive,
@@ -26,6 +27,7 @@ import { FilesPreview } from "./files/FilesPreview";
 import { FilesSelectionToolbar } from "./files/FilesSelectionToolbar";
 import { ServerUploadWidget } from "./ServerUploadWidget";
 export function RuntimeFileExplorer({ serviceId }: { serviceId: string }) {
+  const canWrite = useServicePermission("service:files:write");
   const {
     initialFilters,
     container,
@@ -93,7 +95,7 @@ export function RuntimeFileExplorer({ serviceId }: { serviceId: string }) {
           <div className="flex flex-wrap gap-2">
             <button
               className={button}
-              disabled={queue.busy}
+              disabled={queue.busy || !canWrite}
               onClick={() => {
                 setName("");
                 setDialog({ kind: "file", entries: [] });
@@ -104,7 +106,7 @@ export function RuntimeFileExplorer({ serviceId }: { serviceId: string }) {
             </button>
             <button
               className={button}
-              disabled={queue.busy}
+              disabled={queue.busy || !canWrite}
               onClick={() => {
                 setName("");
                 setDialog({ kind: "folder", entries: [] });
@@ -115,7 +117,7 @@ export function RuntimeFileExplorer({ serviceId }: { serviceId: string }) {
             </button>
             <button
               className={button}
-              disabled={queue.busy}
+              disabled={queue.busy || !canWrite}
               onClick={() => input.current?.click()}
             >
               <Upload size={16} />
@@ -123,7 +125,7 @@ export function RuntimeFileExplorer({ serviceId }: { serviceId: string }) {
             </button>
             <button
               className={button}
-              disabled={queue.busy}
+              disabled={queue.busy || !canWrite}
               onClick={() => folderInput.current?.click()}
             >
               <FolderPlus size={16} />
@@ -172,7 +174,7 @@ export function RuntimeFileExplorer({ serviceId }: { serviceId: string }) {
           </label>
           <button
             className={button}
-            disabled={queue.busy || !clipboard}
+            disabled={queue.busy || !canWrite || !clipboard}
             onClick={() => {
               void paste();
             }}
@@ -183,7 +185,7 @@ export function RuntimeFileExplorer({ serviceId }: { serviceId: string }) {
           <button
             className={button}
             title={v("undoHint")}
-            disabled={queue.busy || !undo.length}
+            disabled={queue.busy || !canWrite || !undo.length}
             onClick={() => {
               void undoMove();
             }}
@@ -194,7 +196,7 @@ export function RuntimeFileExplorer({ serviceId }: { serviceId: string }) {
           <button
             className={button}
             title={v("undoHint")}
-            disabled={queue.busy || !redo.length}
+            disabled={queue.busy || !canWrite || !redo.length}
             onClick={() => {
               void undoMove(true);
             }}
@@ -222,19 +224,24 @@ export function RuntimeFileExplorer({ serviceId }: { serviceId: string }) {
           <fieldset disabled={queue.busy}>
             <FilesSelectionToolbar
               count={selected.length}
+              readOnly={!canWrite}
               onMove={() => open("move")}
               onCopy={() => open("copy")}
               onDelete={() => open("remove")}
               onClear={() => selection.setSelectedPaths([])}
             />
             <div className="flex flex-wrap gap-2 border-b border-border-subtle p-3">
-              <button className={button} onClick={() => open("archive")}>
+              <button
+                disabled={!canWrite}
+                className={button}
+                onClick={() => open("archive")}
+              >
                 <Archive size={16} />
                 {v("archive")}
               </button>
               <button
                 className={button}
-                disabled={selected.some((entry) => entry.symlink)}
+                disabled={!canWrite || selected.some((entry) => entry.symlink)}
                 onClick={() => {
                   open("archive");
                   setDialog((previous) =>
@@ -248,6 +255,7 @@ export function RuntimeFileExplorer({ serviceId }: { serviceId: string }) {
               <button
                 className={button}
                 disabled={
+                  !canWrite ||
                   selected.length !== 1 ||
                   !selected[0].name.toLowerCase().endsWith(".zip")
                 }
@@ -335,7 +343,7 @@ export function RuntimeFileExplorer({ serviceId }: { serviceId: string }) {
             });
           }}
           onDragStart={(entry, event) => {
-            if (queue.busy || entry.symlink) {
+            if (!canWrite || queue.busy || entry.symlink) {
               event.preventDefault();
               return;
             }
@@ -413,7 +421,11 @@ export function RuntimeFileExplorer({ serviceId }: { serviceId: string }) {
             menuRef={menu}
             position={{ path: context.entry.path, x: context.x, y: context.y }}
             entry={context.entry}
-            canEdit={context.entry.kind === "file" && !context.entry.symlink}
+            canEdit={
+              canWrite &&
+              context.entry.kind === "file" &&
+              !context.entry.symlink
+            }
             canDownload={
               context.entry.kind === "file" && !context.entry.symlink
             }

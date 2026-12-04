@@ -1,8 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { MinecraftServiceConfiguration } from "@shared/types";
 import { api } from "@/shared/api/client";
-import { getApiErrorMessage } from "@/shared/lib/getApiErrorMessage";
 import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
 import { InfoTip } from "@/shared/ui/InfoTip";
 import { networkError } from "@/features/node-network/networkError";
@@ -10,6 +10,7 @@ import { isAxiosError } from "axios";
 import { PrivateField } from "@/shared/privacy/ui/PrivateValue";
 import { usePrivateValue } from "@/shared/privacy/model/privacyMode.store";
 import { ServiceAddressSelect } from "@/features/node-network/components/ServiceAddressSelect";
+import { softwareError } from "../software/lib/softwareError";
 
 export function MinecraftConfigurationForm({
   serviceId,
@@ -32,20 +33,28 @@ export function MinecraftConfigurationForm({
   const [version, setVersion] = useState("");
   const [port, setPort] = useState("25565");
   const [addressId, setAddressId] = useState("");
-  const selectedPort = networkManaged ? networkPort : Number(port);
+  const networkReadOnly = networkManaged || !admin;
+  const selectedPort = networkManaged
+    ? (networkPort ?? data?.allocatedPort ?? data?.configuration?.hostPort)
+    : admin
+      ? Number(port)
+      : (data?.allocatedPort ?? data?.configuration?.hostPort);
+  const hasAssignedPort = admin
+    ? !!selectedPort
+    : (data?.networkAllocated ?? !!selectedPort);
   const [eula, setEula] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const path = `${admin ? "/admin" : ""}/services/${encodeURIComponent(serviceId)}/minecraft`;
   const dirty =
     !!data &&
     (version !== (data.configuration?.version ?? "") ||
-      (!networkManaged &&
+      (!networkReadOnly &&
         port !== String(data.configuration?.hostPort ?? 25565)) ||
       eula);
   const addressChanged =
-    !networkManaged && addressId !== (data?.addressId ?? "");
+    !networkReadOnly && addressId !== (data?.addressId ?? "");
   const unsaved = useUnsavedChanges(dirty || addressChanged);
   useEffect(() => {
     const controller = new AbortController();
@@ -62,7 +71,7 @@ export function MinecraftConfigurationForm({
         setEula(false);
       })
       .catch((reason) => {
-        if (!controller.signal.aborted) setError(getApiErrorMessage(reason));
+        if (!controller.signal.aborted) setError(() => reason);
       });
     return () => controller.abort();
   }, [path]);
@@ -74,7 +83,7 @@ export function MinecraftConfigurationForm({
       disabled ||
       !eula ||
       !version ||
-      !selectedPort
+      !hasAssignedPort
     )
       return;
     setBusy(true);
@@ -84,9 +93,9 @@ export function MinecraftConfigurationForm({
       const response = await api.patch<MinecraftServiceConfiguration>(path, {
         expectedUpdatedAt: data.expectedUpdatedAt,
         version,
-        hostPort: selectedPort,
+        ...(admin ? { hostPort: selectedPort } : {}),
         eulaAccepted: true,
-        ...(!networkManaged &&
+        ...(!networkReadOnly &&
         (addressId || data.addresses?.find((address) => address.isDefault)?.id)
           ? {
               addressId:
@@ -101,16 +110,17 @@ export function MinecraftConfigurationForm({
       unsaved.markSaved();
       await onSaved?.();
     } catch (reason) {
-      setError(
-        isAxiosError(reason) &&
-          String(reason.response?.data?.message).startsWith("NETWORK_")
-          ? networkError(reason, t)
-          : getApiErrorMessage(reason),
-      );
+      setError(() => reason);
     } finally {
       setBusy(false);
     }
   };
+  const errorMessage = !error
+    ? ""
+    : isAxiosError(error) &&
+        String(error.response?.data?.message).startsWith("NETWORK_")
+      ? networkError(error, t)
+      : softwareError(error, t);
   const field =
     "w-full rounded-xl border border-border-subtle bg-background p-3 disabled:opacity-50";
   return (
@@ -119,9 +129,9 @@ export function MinecraftConfigurationForm({
       <p className="text-sm text-text-secondary">
         {t("services.minecraft.help")}
       </p>
-      {error && (
+      {errorMessage && (
         <p role="alert" className="text-rose-300">
-          {error}
+          {errorMessage}
         </p>
       )}
       {!data && !error && <p role="status">{t("common.loading")}</p>}
@@ -154,14 +164,14 @@ export function MinecraftConfigurationForm({
                 ))}
               </select>
             </label>
-            {!networkManaged && (
+            {!networkReadOnly && (
               <ServiceAddressSelect
                 value={addressId}
                 addresses={data.addresses ?? []}
                 onChange={setAddressId}
               />
             )}
-            {!networkManaged && (
+            {!networkReadOnly && (
               <div className="space-y-2">
                 <div className="flex items-center gap-1">
                   <label htmlFor={`minecraft-port-${serviceId}`}>
@@ -202,7 +212,12 @@ export function MinecraftConfigurationForm({
                 )}
               </div>
             )}
-            {networkManaged && !selectedPort && (
+            {networkReadOnly && (
+              <p className="text-sm text-text-secondary">
+                {t("network.ui.adminManaged")}
+              </p>
+            )}
+            {networkReadOnly && !hasAssignedPort && (
               <p className="text-sm text-amber-200">
                 {t("network.ui.missingRequired")}
               </p>
@@ -229,16 +244,34 @@ export function MinecraftConfigurationForm({
           </fieldset>
           {data.configuration && (
             <p className="text-sm text-text-secondary">
-              {t("services.minecraft.savedConfiguration", {
-                version: data.configuration.version,
-                java: data.configuration.javaMajor,
-                port: privateAddresses
-                  ? t("Navbar.Privacy.hiddenAddress")
-                  : data.configuration.hostPort,
-              })}
+              {data.configuration.hostPort === undefined
+                ? t("services.minecraft.savedSoftwareConfiguration", {
+                    version: data.configuration.version,
+                    java: data.configuration.javaMajor,
+                  })
+                : t("services.minecraft.savedConfiguration", {
+                    version: data.configuration.version,
+                    java: data.configuration.javaMajor,
+                    port: privateAddresses
+                      ? t("Navbar.Privacy.hiddenAddress")
+                      : data.configuration.hostPort,
+                  })}
             </p>
           )}
-          {!data.editable && <p>{t("services.minecraft.locked")}</p>}
+          {!data.editable && (
+            <div className="space-y-2">
+              <p>{t("services.minecraft.locked")}</p>
+              <p className="text-sm text-text-secondary">
+                {t("services.minecraft.softwareHelp")}
+              </p>
+              <Link
+                className="inline-block rounded-xl border border-primary/30 px-4 py-2 text-sm text-primary"
+                to={`${admin ? "/admin" : ""}/services/${serviceId}/software`}
+              >
+                {t("services.software.title")}
+              </Link>
+            </div>
+          )}
           {saved && (
             <p role="status" className="text-emerald-300">
               {t("services.minecraft.saved")}
@@ -252,7 +285,7 @@ export function MinecraftConfigurationForm({
               !data.editable ||
               !eula ||
               !version ||
-              !selectedPort
+              !hasAssignedPort
             }
             className="rounded-xl bg-primary px-5 py-3 text-white disabled:opacity-40"
           >

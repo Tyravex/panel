@@ -88,7 +88,17 @@
       "system_diskLow": "Mało wolnego miejsca na dysku panelu.",
       "system_certificateExpiring": "Certyfikat połączeń agenta wkrótce wygasa lub jest nieprawidłowy.",
       "system_backupStorageLow": "Magazyn kopii panelu zbliża się do ustawionego limitu.",
-      "system_smtpFailed": "Wysyłka poczty zakończyła się błędem."
+      "system_smtpFailed": "Wysyłka poczty zakończyła się błędem.",
+      "runtimeTitle": "Stan usługi",
+      "runtime_STARTED": "Proces usługi został uruchomiony.",
+      "runtime_STOPPED": "Proces usługi został zatrzymany.",
+      "runtime_CRASHED": "Proces usługi uległ awarii. Sprawdź diagnostykę.",
+      "runtime_OOM_KILLED": "Proces zatrzymano po wyczerpaniu dostępnej pamięci.",
+      "runtime_START_FAILED": "Nie udało się uruchomić usługi.",
+      "runtime_RESTART_SCHEDULED": "Zaplanowano kontrolowaną próbę ponownego uruchomienia.",
+      "runtime_RESTARTED": "Usługa została ponownie uruchomiona.",
+      "runtime_RESTART_EXHAUSTED": "Wyczerpano limit automatycznych prób restartu.",
+      "runtime_RESTART_BLOCKED": "Automatyczny restart został wstrzymany. Sprawdź diagnostykę."
     },
     "ProfileDropdown": {
       "language": "Język",

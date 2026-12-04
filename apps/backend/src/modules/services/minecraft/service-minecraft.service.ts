@@ -17,6 +17,8 @@ import { eggDigest } from '@/modules/eggs/catalog/egg-source';
 import { assertDomainAllocationChange } from '@/modules/domains/policy/domain-allocation-lock';
 import { allocatePortGroup } from '@/modules/node-network/service-port-allocator';
 import { minecraftPortOptions } from '@/modules/node-network/minecraft-port-options';
+import { assertOwnerMinecraftNetwork } from './minecraft-network-policy';
+import { resolveServiceAccess } from '../access/service-access.service';
 
 @Injectable()
 export class ServiceMinecraftService {
@@ -24,9 +26,20 @@ export class ServiceMinecraftService {
     private readonly prisma: PrismaService,
     private readonly versions: MinecraftVersionsService,
   ) {}
-  private async service(id: string, ownerId?: number) {
+  private async service(
+    id: string,
+    ownerId?: number,
+    permission: string | readonly string[] = [
+      'service:view',
+      'service:software:view',
+    ],
+  ) {
+    const access =
+      ownerId !== undefined
+        ? await resolveServiceAccess(this.prisma, ownerId, id, permission)
+        : undefined;
     const service = await this.prisma.service.findFirst({
-      where: { id, ...(ownerId !== undefined ? { userId: ownerId } : {}) },
+      where: { id },
       include: {
         egg: true,
         minecraftConfiguration: true,
@@ -38,62 +51,99 @@ export class ServiceMinecraftService {
     )?.catalog;
     if (!service || catalog?.install.mode !== 'minecraft' || !catalog.minecraft)
       throw new NotFoundException('Minecraft service not found');
-    return { service, catalog };
+    return { service, catalog, access };
   }
   async get(
     id: string,
     ownerId?: number,
   ): Promise<MinecraftServiceConfiguration> {
-    const { service, catalog } = await this.service(id, ownerId);
+    const { service, catalog, access } = await this.service(id, ownerId);
+    const canReadNetwork =
+      !access || access.permissions.includes('service:network:view');
     const active = await this.prisma.job.count({
       where: {
         serviceId: id,
         status: { in: ['PENDING', 'DISPATCHING', 'QUEUED', 'RUNNING'] },
       },
     });
-    return {
+    const result: MinecraftServiceConfiguration = {
       serviceId: id,
-      addressId: service.portAllocation?.addressId ?? null,
-      addresses: service.nodeId
-        ? await this.prisma.nodeAddress.findMany({
-            where: {
-              nodeId: service.nodeId,
-              OR: [
-                { isEnabled: true },
-                { id: service.portAllocation?.addressId ?? '' },
-              ],
-            },
-            select: {
-              id: true,
-              name: true,
-              host: true,
-              isDefault: true,
-              isEnabled: true,
-            },
-            orderBy: [{ isDefault: 'desc' }, { name: 'asc' }],
-          })
-        : [],
+      networkAllocated:
+        !!service.portAllocation &&
+        service.portAllocation.nodeId === service.nodeId,
+      ...(canReadNetwork
+        ? {
+            addressId: service.portAllocation?.addressId ?? null,
+            allocatedPort:
+              service.portAllocation?.nodeId === service.nodeId
+                ? service.portAllocation.hostPort
+                : null,
+          }
+        : {}),
+      ...(ownerId === undefined
+        ? {
+            addresses: service.nodeId
+              ? await this.prisma.nodeAddress.findMany({
+                  where: {
+                    nodeId: service.nodeId,
+                    OR: [
+                      { isEnabled: true },
+                      { id: service.portAllocation?.addressId ?? '' },
+                    ],
+                  },
+                  select: {
+                    id: true,
+                    name: true,
+                    host: true,
+                    isDefault: true,
+                    isEnabled: true,
+                  },
+                  orderBy: [{ isDefault: 'desc' }, { name: 'asc' }],
+                })
+              : [],
+          }
+        : {}),
       editable: service.installStatus === 'DRAFT' && !active,
       expectedUpdatedAt: service.updatedAt.toISOString(),
       versions: await this.versions.list(catalog.minecraft!.versions),
-      portOptions: await minecraftPortOptions(
-        this.prisma,
-        service.nodeId,
-        id,
-        service.portAllocation?.hostPort,
-        service.portAllocation?.addressId ?? undefined,
-      ),
+      ...(ownerId === undefined
+        ? {
+            portOptions: await minecraftPortOptions(
+              this.prisma,
+              service.nodeId,
+              id,
+              service.portAllocation?.hostPort,
+              service.portAllocation?.addressId ?? undefined,
+            ),
+          }
+        : {}),
       configuration:
         service.minecraftConfiguration && service.portAllocation
           ? {
               version: service.minecraftConfiguration.version,
               javaMajor: service.minecraftConfiguration.javaMajor,
-              hostPort: service.portAllocation.hostPort,
+              ...(canReadNetwork
+                ? { hostPort: service.portAllocation.hostPort }
+                : {}),
               eulaAcceptedAt:
                 service.minecraftConfiguration.eulaAcceptedAt.toISOString(),
             }
           : null,
     };
+    if (ownerId !== undefined) {
+      const current = await resolveServiceAccess(this.prisma, ownerId, id, [
+        'service:view',
+        'service:software:view',
+      ]);
+      if (!current.permissions.includes('service:network:view')) {
+        delete result.addressId;
+        delete result.allocatedPort;
+        delete result.addresses;
+        delete result.portOptions;
+        if (result.configuration) delete result.configuration.hostPort;
+      }
+    }
+    return result;
   }
   async save(
     actorId: number,
@@ -101,6 +151,16 @@ export class ServiceMinecraftService {
     input: SaveMinecraftConfiguration,
     ownerId?: number,
   ) {
+    const original = await this.service(id, ownerId, [
+      'service:view',
+      'service:software:view',
+      'service:software:manage',
+    ]);
+    const hostPort =
+      input?.hostPort ??
+      (ownerId !== undefined
+        ? original.service.portAllocation?.hostPort
+        : undefined);
     if (
       !input ||
       Object.keys(input).some(
@@ -120,16 +180,22 @@ export class ServiceMinecraftService {
           input.addressId.length > 100)) ||
       input.version.length > 100 ||
       input.eulaAccepted !== true ||
-      !Number.isSafeInteger(input.hostPort) ||
-      input.hostPort < 1024 ||
-      input.hostPort > 65535 ||
+      typeof hostPort !== 'number' ||
+      !Number.isSafeInteger(hostPort) ||
+      hostPort < 1024 ||
+      hostPort > 65535 ||
       typeof input.expectedUpdatedAt !== 'string' ||
       Number.isNaN(Date.parse(input.expectedUpdatedAt))
     )
       throw new BadRequestException(
         'Select a Minecraft version, a TCP port and accept the EULA',
       );
-    const original = await this.service(id, ownerId);
+    if (ownerId !== undefined)
+      assertOwnerMinecraftNetwork(
+        original.service.portAllocation,
+        original.service.nodeId,
+        { ...input, hostPort },
+      );
     const artifact = await this.versions.resolve(
       input.version,
       original.catalog.minecraft!.versions,
@@ -145,12 +211,17 @@ export class ServiceMinecraftService {
     try {
       await this.prisma.$transaction(async (tx) => {
         await tx.$queryRaw`SELECT "id" FROM "Service" WHERE "id" = ${id} FOR UPDATE`;
+        if (ownerId !== undefined)
+          await resolveServiceAccess(tx, ownerId, id, [
+            'service:view',
+            'service:software:view',
+            'service:software:manage',
+          ]);
         const service = await tx.service.findUnique({
           where: { id },
           include: { egg: { include: { repository: true } } },
         });
-        if (!service || (ownerId !== undefined && service.userId !== ownerId))
-          throw new NotFoundException('Service not found');
+        if (!service) throw new NotFoundException('Service not found');
         if (service.installStatus !== 'DRAFT')
           throw new ConflictException(
             'Minecraft configuration is locked after installation starts',
@@ -205,22 +276,28 @@ export class ServiceMinecraftService {
         const allocation = await tx.servicePortAllocation.findUnique({
           where: { serviceId: id },
         });
+        if (ownerId !== undefined)
+          assertOwnerMinecraftNetwork(allocation, service.nodeId, {
+            ...input,
+            hostPort,
+          });
         if (
           allocation &&
-          (allocation.hostPort !== input.hostPort ||
+          (allocation.hostPort !== hostPort ||
             (input.addressId !== undefined &&
               input.addressId !== allocation.addressId) ||
             allocation.nodeId !== service.nodeId)
         )
           await assertDomainAllocationChange(tx, id);
-        await allocatePortGroup(
-          tx,
-          id,
-          service.nodeId,
-          MINECRAFT_NETWORK,
-          input.hostPort,
-          input.addressId,
-        );
+        if (ownerId === undefined)
+          await allocatePortGroup(
+            tx,
+            id,
+            service.nodeId,
+            MINECRAFT_NETWORK,
+            hostPort,
+            input.addressId,
+          );
         const configuration = {
           version: artifact.version,
           artifactUrl: artifact.url,
@@ -269,7 +346,7 @@ export class ServiceMinecraftService {
             metadata: {
               version: artifact.version,
               javaMajor: artifact.javaMajor,
-              hostPort: input.hostPort,
+              hostPort,
               eulaAccepted: true,
             },
           },

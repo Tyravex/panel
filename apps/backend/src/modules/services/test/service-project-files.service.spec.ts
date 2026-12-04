@@ -4,7 +4,7 @@ import { ServiceProjectFilesService } from '../files/service-project-files.servi
 
 describe('Project file mutations', () => {
   const revision = new Date('2026-11-16T10:00:00Z');
-  const tx = { $queryRaw: jest.fn(), service: { findUnique: jest.fn(), update: jest.fn() }, job: { count: jest.fn() }, serviceEggConfiguration: { upsert: jest.fn() }, adminAuditLog: { create: jest.fn() } };
+  const tx = { $queryRaw: jest.fn(), service: { findUnique: jest.fn(), update: jest.fn() }, serviceMember: { findUnique: jest.fn() }, job: { count: jest.fn() }, serviceEggConfiguration: { upsert: jest.fn() }, adminAuditLog: { create: jest.fn() } };
   const prisma = { $transaction: (run: (db: typeof tx) => unknown) => run(tx) } as unknown as PrismaService;
   const store = { prune: jest.fn(), put: jest.fn() };
   const files = new ServiceProjectFilesService(prisma, store as unknown as ProjectFilesStore);

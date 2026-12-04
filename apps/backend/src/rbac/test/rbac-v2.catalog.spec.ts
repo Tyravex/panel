@@ -8,9 +8,22 @@ import {
 import { RBAC_V2_DEFAULT_ROLES } from '../rbac-v2.default-roles';
 
 describe('RBAC v2 catalog', () => {
-  it('contains 55 unique active permissions including system operations', () => {
-    expect(RBAC_V2_PERMISSIONS).toHaveLength(55);
-    expect(new Set(RBAC_V2_PERMISSIONS).size).toBe(55);
+  it('contains 64 unique active permissions including software and Minecraft controls', () => {
+    expect(RBAC_V2_PERMISSIONS).toHaveLength(64);
+    expect(new Set(RBAC_V2_PERMISSIONS).size).toBe(64);
+    expect(RBAC_V2_PERMISSIONS).toEqual(
+      expect.arrayContaining([
+        'service:software:manage:any',
+        'service:software:reset:any',
+        'service:minecraft:moderate:any',
+        'service:minecraft:op:any',
+        'service:minecraft:worlds:delete:any',
+        'service:minecraft:teleport:any',
+        'service:minecraft:gameplay:any',
+        'service:minecraft:give:any',
+        'service:minecraft:extensions:any',
+      ]),
+    );
   });
 
   it('contains exactly eight permission groups', () => {

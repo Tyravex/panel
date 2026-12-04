@@ -22,6 +22,7 @@ import {
   Upload,
   Library,
   GitBranch,
+  Database,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -111,6 +112,13 @@ export const adminSections: SidebarSection[] = [
         label: "Artwork",
         icon: Images,
         permission: "settings:read",
+      },
+      {
+        path: "/admin/database-hosts",
+        label: "Database hosts",
+        labelKey: "serviceDatabases.hostsTitle",
+        icon: Database,
+        permission: "service:manage:any",
       },
     ],
   },

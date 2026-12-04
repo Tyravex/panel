@@ -1,11 +1,12 @@
 import { loadScheduleHistory } from '../schedule-history';
 describe('Schedule history ownership and pagination', () => {
   const db = {
-    service: { findFirst: jest.fn() },
+    service: { findFirst: jest.fn(), findUnique: jest.fn() },
     serviceScheduleRun: { findFirst: jest.fn(), findMany: jest.fn() },
   };
   beforeEach(() => {
     jest.resetAllMocks();
+    db.service.findUnique.mockResolvedValue({ userId: 7 });
     db.service.findFirst.mockResolvedValue({ id: 'service-1' });
     db.serviceScheduleRun.findFirst.mockResolvedValue({ id: 'cursor' });
     db.serviceScheduleRun.findMany.mockResolvedValue([]);

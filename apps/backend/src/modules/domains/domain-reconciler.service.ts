@@ -25,12 +25,23 @@ export class DomainReconcilerService {
     ownerId?: number,
     force = false,
   ) {
-    await this.access.service(serviceId, ownerId);
+    await this.access.service(
+      serviceId,
+      ownerId,
+      undefined,
+      'service:domains:manage',
+    );
     const settings = await this.admin.settings();
     const now = new Date();
     const leaseUntil = new Date(now.getTime() + 180000);
     const domain = await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "Service" WHERE "id" = ${serviceId} FOR UPDATE`;
+      await this.access.service(
+        serviceId,
+        ownerId,
+        tx,
+        'service:domains:manage',
+      );
       const claimed = await tx.serviceDomain.updateMany({
         where: {
           id: domainId,

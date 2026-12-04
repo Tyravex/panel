@@ -1,5 +1,6 @@
 /** Timestamped samples are optional: unavailable telemetry must not become zero. */
 export interface ServiceRuntimeSnapshot {
+  startedAt?: string;
   running: boolean;
   measuredAt: string;
   sampledAt?: string;

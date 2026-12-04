@@ -1,4 +1,7 @@
 import { steamInstallProject } from '@/modules/services/steam/steam-install-project';
+import { resolveServiceAccess } from '@/modules/services/access/service-access.service';
+import { setServiceDesiredState } from '@/modules/services/operations/restart-policy.store';
+import { assertSoftwareIdle } from '@/modules/services/software/operations/software-reservation';
 import { WORKSPACE_READS } from '@/modules/services/workspace/workspace-contract';
 import { assertScheduleReservation } from '@/modules/service-schedules/schedule-reservation';
 import {
@@ -38,13 +41,19 @@ export function createServiceLifecycleJob(
       where: { id: serviceId },
       include: { egg: true, eggConfiguration: true },
     });
-    if (
-      !service ||
-      (scope && (scope.ownerId !== userId || service.userId !== scope.ownerId))
-    )
+    if (!service || (scope && scope.ownerId !== userId))
       throw new NotFoundException('Service not found');
+    const required = `service:power:${type === 'KILL' ? 'stop' : type.toLowerCase()}`;
+    const access = await resolveServiceAccess(
+      tx,
+      userId,
+      serviceId,
+      required,
+      !scope,
+    );
     if (!service.nodeId || service.installStatus !== 'INSTALLED')
       throw new ConflictException('Service must be installed on a node');
+    await assertSoftwareIdle(tx, serviceId);
     if (
       await tx.job.findFirst({
         where: {
@@ -59,7 +68,7 @@ export function createServiceLifecycleJob(
       tx,
       serviceId,
       scheduled?.id,
-      userId,
+      service.userId ?? undefined,
       service.nodeId,
     );
     if (
@@ -130,11 +139,23 @@ export function createServiceLifecycleJob(
         serviceId,
         type: type === 'KILL' ? 'STOP' : type,
         status: 'PENDING',
-        installConfig:
-          installConfig as import('@prisma/client').Prisma.InputJsonObject,
+        installConfig: {
+          ...installConfig,
+          _serviceAccess: {
+            actorId: userId,
+            ownerId: access.ownerId,
+            required,
+            administrative: !scope,
+          },
+        } as import('@prisma/client').Prisma.InputJsonObject,
         progress: 0,
       },
     });
+    await setServiceDesiredState(
+      tx,
+      serviceId,
+      type === 'STOP' || type === 'KILL' ? 'STOPPED' : 'RUNNING',
+    );
     if (scheduled)
       await tx.serviceScheduleRun.update({
         where: { id: scheduled.id },

@@ -21,6 +21,14 @@ describe('Minecraft configuration access and installation locks', () => {
     memoryMb: 2048,
     diskMb: 4096,
     egg: { id: 'egg-1', repositoryId: 'repo', manifest },
+    portAllocation: {
+      serviceId: 'service-1',
+      nodeId: 'node-1',
+      hostPort: 25565,
+      protocol: 'tcp',
+      addressId: null,
+      bindIp: '0.0.0.0',
+    },
   });
   const input = () => ({
     version: '1.21.4',
@@ -30,6 +38,7 @@ describe('Minecraft configuration access and installation locks', () => {
   });
   function databaseFixture() {
     const tx = {
+      serviceMember: { findUnique: jest.fn().mockResolvedValue(null) },
       nodeAddress: {
         findFirst: jest.fn().mockResolvedValue(null),
         findMany: jest.fn().mockResolvedValue([]),
@@ -51,7 +60,7 @@ describe('Minecraft configuration access and installation locks', () => {
       serviceScheduleRun: { count: jest.fn().mockResolvedValue(0) },
       servicePortAllocation: {
         upsert: jest.fn(),
-        findUnique: jest.fn().mockResolvedValue(null),
+        findUnique: jest.fn().mockResolvedValue(row().portAllocation),
         findMany: jest.fn().mockResolvedValue([]),
       },
       serviceMinecraftConfiguration: {
@@ -111,18 +120,95 @@ describe('Minecraft configuration access and installation locks', () => {
       versions as unknown as MinecraftVersionsService,
     );
   });
-  it('scopes owner reads to the authenticated owner', async () => {
+  it('authorizes owner reads before fetching configuration metadata', async () => {
     await service.get('service-1', 42);
     expect(db.service.findFirst).toHaveBeenCalledWith(
       expect.objectContaining<unknown>({
-        where: { id: 'service-1', userId: 42 },
+        where: { id: 'service-1' },
       }),
     );
+    expect(db.service.findUnique).toHaveBeenCalledWith({
+      where: { id: 'service-1' },
+      select: { userId: true },
+    });
   });
   it('does not fetch version metadata for an inaccessible service', async () => {
     db.service.findFirst.mockResolvedValue(null);
     await expect(service.get('service-1', 99)).rejects.toThrow('not found');
     expect(versions.list).not.toHaveBeenCalled();
+  });
+  it.each(['service:view', 'service:minecraft:configuration:view'])(
+    'does not expose provisioning configuration with only %s',
+    async (grant) => {
+      db.serviceMember.findUnique.mockResolvedValue({
+        permissions: ['service:view', grant],
+        user: { isActive: true },
+      } as never);
+      await expect(service.get('service-1', 99)).rejects.toThrow(
+        'SERVICE_PERMISSION_REQUIRED',
+      );
+      expect(versions.list).not.toHaveBeenCalled();
+      expect(db.nodeAddress.findMany).not.toHaveBeenCalled();
+    },
+  );
+  it('omits all network data for software readers without network access', async () => {
+    db.serviceMember.findUnique.mockResolvedValue({
+      permissions: ['service:view', 'service:software:view'],
+      user: { isActive: true },
+    } as never);
+    db.service.findFirst.mockResolvedValue({
+      ...row(),
+      minecraftConfiguration: {
+        version: '1.21.4',
+        javaMajor: 21,
+        eulaAcceptedAt: revision,
+      },
+    } as never);
+    const result = await service.get('service-1', 99);
+    expect(result.networkAllocated).toBe(true);
+    expect(result.configuration).toEqual({
+      version: '1.21.4',
+      javaMajor: 21,
+      eulaAcceptedAt: revision.toISOString(),
+    });
+    for (const key of [
+      'allocatedPort',
+      'addressId',
+      'addresses',
+      'portOptions',
+    ])
+      expect(result).not.toHaveProperty(key);
+    expect(db.nodeAddress.findMany).not.toHaveBeenCalled();
+    expect(db.nodePortPool.findMany).not.toHaveBeenCalled();
+  });
+  it('retains the assigned endpoint for software readers with explicit network access', async () => {
+    db.serviceMember.findUnique.mockResolvedValue({
+      permissions: [
+        'service:view',
+        'service:software:view',
+        'service:network:view',
+      ],
+      user: { isActive: true },
+    } as never);
+    const result = await service.get('service-1', 99);
+    expect(result.allocatedPort).toBe(25565);
+    expect(result.addresses).toBeUndefined();
+    expect(db.nodeAddress.findMany).not.toHaveBeenCalled();
+  });
+  it('rechecks software access after version metadata has loaded', async () => {
+    db.serviceMember.findUnique
+      .mockResolvedValueOnce({
+        permissions: ['service:view', 'service:software:view'],
+        user: { isActive: true },
+      } as never)
+      .mockResolvedValue({
+        permissions: ['service:view'],
+        user: { isActive: true },
+      } as never);
+    await expect(service.get('service-1', 99)).rejects.toThrow(
+      'SERVICE_PERMISSION_REQUIRED',
+    );
+    expect(versions.list).toHaveBeenCalled();
   });
   it('requires explicit EULA consent before fetching an artifact or taking database locks', async () => {
     await expect(
@@ -168,7 +254,8 @@ describe('Minecraft configuration access and installation locks', () => {
     },
   );
   it('binds port, pinned artifact, selected Java and EULA evidence to the same service', async () => {
-    await service.save(42, 'service-1', input(), 42);
+    db.servicePortAllocation.findUnique.mockResolvedValue(null);
+    await service.save(42, 'service-1', input());
     expect(db.servicePortAllocation.upsert).toHaveBeenCalledWith(
       expect.objectContaining<unknown>({
         create: {
@@ -188,5 +275,84 @@ describe('Minecraft configuration access and installation locks', () => {
       where: { id: 'service-1' },
       data: { dockerImage: 'eclipse-temurin:21-jre' },
     });
+  });
+  it('saves owner software settings without reallocating the assigned port', async () => {
+    await service.save(42, 'service-1', input(), 42);
+    expect(db.serviceMinecraftConfiguration.upsert).toHaveBeenCalled();
+    expect(db.servicePortAllocation.upsert).not.toHaveBeenCalled();
+    expect(db.nodePortReservation.deleteMany).not.toHaveBeenCalled();
+  });
+  it.each([{ hostPort: 25566 }, { addressId: 'other-address' }])(
+    'rejects owner allocation changes %# before fetching version metadata',
+    async (change) => {
+      await expect(
+        service.save(42, 'service-1', { ...input(), ...change }, 42),
+      ).rejects.toThrow('NETWORK_ADMIN_MANAGED');
+      expect(versions.resolve).not.toHaveBeenCalled();
+      expect(db.$transaction).not.toHaveBeenCalled();
+    },
+  );
+  it('rechecks the allocation under the service lock', async () => {
+    db.servicePortAllocation.findUnique.mockResolvedValue({
+      ...row().portAllocation,
+      hostPort: 25570,
+    });
+    await expect(service.save(42, 'service-1', input(), 42)).rejects.toThrow(
+      'NETWORK_ADMIN_MANAGED',
+    );
+    expect(db.servicePortAllocation.upsert).not.toHaveBeenCalled();
+    expect(db.serviceMinecraftConfiguration.upsert).not.toHaveBeenCalled();
+  });
+  it('allows a member to change software without changing its managed allocation', async () => {
+    db.serviceMember.findUnique.mockResolvedValue({
+      permissions: [
+        'service:view',
+        'service:software:view',
+        'service:software:manage',
+      ],
+      user: { isActive: true },
+    });
+    await service.save(99, 'service-1', input(), 99);
+    expect(db.serviceMinecraftConfiguration.upsert).toHaveBeenCalled();
+    expect(db.servicePortAllocation.upsert).not.toHaveBeenCalled();
+  });
+  it('rechecks member software permission under the service lock', async () => {
+    db.serviceMember.findUnique
+      .mockResolvedValueOnce({
+        permissions: [
+          'service:view',
+          'service:software:view',
+          'service:software:manage',
+        ],
+        user: { isActive: true },
+      })
+      .mockResolvedValue(null);
+    await expect(service.save(99, 'service-1', input(), 99)).rejects.toThrow(
+      'Service not found',
+    );
+    expect(db.serviceMinecraftConfiguration.upsert).not.toHaveBeenCalled();
+  });
+  it('uses the panel allocation when a software operator cannot read or submit the port', async () => {
+    db.serviceMember.findUnique.mockResolvedValue({
+      permissions: [
+        'service:view',
+        'service:software:view',
+        'service:software:manage',
+      ],
+      user: { isActive: true },
+    });
+    const softwareInput = { ...input(), hostPort: undefined };
+    await service.save(99, 'service-1', softwareInput, 99);
+    expect(db.serviceMinecraftConfiguration.upsert).toHaveBeenCalled();
+    expect(db.servicePortAllocation.upsert).not.toHaveBeenCalled();
+    expect(db.nodeAddress.findMany).not.toHaveBeenCalled();
+    expect(db.nodePortPool.findMany).not.toHaveBeenCalled();
+  });
+  it('still requires administrators to select an explicit allocation port', async () => {
+    const softwareInput = { ...input(), hostPort: undefined };
+    await expect(service.save(42, 'service-1', softwareInput)).rejects.toThrow(
+      'Select a Minecraft version',
+    );
+    expect(db.$transaction).not.toHaveBeenCalled();
   });
 });

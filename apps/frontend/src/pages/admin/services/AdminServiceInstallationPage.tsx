@@ -117,6 +117,7 @@ export const AdminServiceInstallationPage = () => {
             serviceId={service.id}
             installed={service.installStatus === "INSTALLED"}
             active={!!job || checking}
+            operation={job}
             onQueued={(value) => {
               setJob(value);
               hadActive.current = true;

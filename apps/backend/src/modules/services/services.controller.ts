@@ -8,6 +8,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
   Request,
   UseGuards,
 } from '@nestjs/common';
@@ -31,7 +32,7 @@ interface AuthenticatedRequest {
 @Controller('services')
 @UseGuards(JwtAuthGuard)
 export class ServicesController {
-  constructor(private readonly servicesService: ServicesService) { }
+  constructor(private readonly servicesService: ServicesService) {}
 
   @Get()
   getUserServices(@Request() req: AuthenticatedRequest) {
@@ -46,8 +47,18 @@ export class ServicesController {
 
   // Must be registered before the generic :id route.
   @Get('available-eggs')
-  getAvailableEggs() {
-    return this.servicesService.getAvailableEggs();
+  getAvailableEggs(
+    @Request() req: AuthenticatedRequest,
+    @Query('serviceId') serviceId?: string,
+  ) {
+    if (req.user.permissions?.includes('service:create'))
+      return this.servicesService.getAvailableEggs();
+    if (!serviceId || serviceId.length > 100)
+      throw new ForbiddenException('SERVICE_PERMISSION_REQUIRED');
+    return this.servicesService.getAvailableEggsForService(
+      req.user.id,
+      serviceId,
+    );
   }
 
   @Get(':id')
@@ -55,10 +66,7 @@ export class ServicesController {
     @Request() req: AuthenticatedRequest,
     @Param('id') serviceId: string,
   ) {
-    return this.servicesService.getUserService(
-      serviceId,
-      req.user.id,
-    );
+    return this.servicesService.getUserService(serviceId, req.user.id);
   }
 
   @Post()
@@ -76,21 +84,14 @@ export class ServicesController {
     @Param('id') serviceId: string,
     @Body() dto: AssignServiceEggDto,
   ) {
-    return this.servicesService.assignEgg(
-      serviceId,
-      req.user.id,
-      dto.eggId,
-    );
+    return this.servicesService.assignEgg(serviceId, req.user.id, dto.eggId);
   }
   @Post(':id/prepare-install')
   prepareInstall(
     @Request() req: AuthenticatedRequest,
     @Param('id') serviceId: string,
   ) {
-    return this.servicesService.prepareInstall(
-      serviceId,
-      req.user.id,
-    );
+    return this.servicesService.prepareInstall(serviceId, req.user.id);
   }
   @Patch(':id/owner')
   setOwner(
@@ -99,11 +100,7 @@ export class ServicesController {
     @Body() dto: SetServiceOwnerDto,
   ) {
     this.assertPermission(req.user, 'service:transfer:any');
-    return this.servicesService.setOwner(
-      serviceId,
-      req.user.id,
-      dto,
-    );
+    return this.servicesService.setOwner(serviceId, req.user.id, dto);
   }
 
   @Get(':id/members')
@@ -111,10 +108,7 @@ export class ServicesController {
     @Request() req: AuthenticatedRequest,
     @Param('id') serviceId: string,
   ) {
-    return this.servicesService.getMembers(
-      serviceId,
-      req.user.id,
-    );
+    return this.servicesService.getMembers(serviceId, req.user.id);
   }
 
   @Post(':id/members')
@@ -123,11 +117,7 @@ export class ServicesController {
     @Param('id') serviceId: string,
     @Body() dto: SetServiceMemberDto,
   ) {
-    return this.servicesService.addMember(
-      serviceId,
-      req.user.id,
-      dto,
-    );
+    return this.servicesService.addMember(serviceId, req.user.id, dto);
   }
 
   @Patch(':id/members/:userId')
@@ -158,10 +148,7 @@ export class ServicesController {
     );
   }
 
-  private assertPermission(
-    user: UserDTO,
-    permission: string,
-  ): void {
+  private assertPermission(user: UserDTO, permission: string): void {
     // Global RBAC permissions are authoritative, regardless of role name.
     if (!user.permissions?.includes(permission)) {
       throw new ForbiddenException(

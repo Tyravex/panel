@@ -84,6 +84,25 @@ export function SystemOverview({
             />
           ),
         )}
+      {permissions.includes("settings:read") && (
+        <SettingsSummaryCard
+          title={t("panelUpdates.title")}
+          description={t("panelUpdates.description")}
+          icon={Activity}
+          actions={
+            <Link
+              className="text-sm text-primary"
+              to="/admin/settings/system/updates"
+            >
+              {t("adminSettings.overview.open")}
+            </Link>
+          }
+        >
+          <p className="text-sm text-text-secondary">
+            {t("panelUpdates.description")}
+          </p>
+        </SettingsSummaryCard>
+      )}
     </section>
   );
 }

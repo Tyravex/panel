@@ -19,4 +19,19 @@ describe("Environment file import", () => {
     expect(() => parseEnvironmentFile("KEY=x\0")).toThrow();
     expect(() => parseEnvironmentFile("KEY=" + "x".repeat(65536))).toThrow();
   });
+  it("rejects duplicate names instead of silently replacing values", () => {
+    expect(() => parseEnvironmentFile("TOKEN=one\nTOKEN=two")).toThrow(
+      "DUPLICATE_ENV_KEY",
+    );
+  });
+  it("preserves quoted hashes and literal escapes and supports comments after quotes", () => {
+    expect(
+      parseEnvironmentFile(
+        'TEXT="hello # world" # comment\nESCAPE=\\n\nEMPTY=""',
+      ),
+    ).toEqual({ TEXT: "hello # world", ESCAPE: "\\n", EMPTY: "" });
+    expect(() => parseEnvironmentFile('TEXT="unclosed')).toThrow(
+      "INVALID_ENV_FILE",
+    );
+  });
 });

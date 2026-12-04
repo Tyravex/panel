@@ -29,9 +29,10 @@
     "favorites": {
       "title": "Favorite services",
       "loading": "Loading…",
-      "empty": "No favorite services yet. Pinning will be available after the favorites feature is connected.",
+      "empty": "Use the star on a service card to add it to favorites.",
       "showLess": "Show less",
-      "showAll": "Show all ({{count}})"
+      "showAll": "Show all ({{count}})",
+      "error": "Unable to load favorite services."
     },
     "userNavigationLabel": "User navigation"
   }

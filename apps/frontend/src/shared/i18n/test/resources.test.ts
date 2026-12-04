@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { createInstance } from 'i18next';
 import * as ts from 'typescript';
 import { describe, expect, it } from 'vitest';
+import { accountSection, adminSections, userItems, type SidebarItem } from '@/widgets/sidebar/config/navigation';
 
 const sourceRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const localesRoot = join(sourceRoot, 'shared/i18n/locales');
@@ -97,9 +98,48 @@ describe('built-in translation resources', () => {
   const flat = Object.fromEntries(languages.map(language => [language, flatten(resources[language])]));
   const normalizePlural = (key: string) => key.replace(/_(zero|one|two|few|many|other)$/, '');
 
+  it('declares every runtime locale module in its language manifest', () => {
+    for (const language of languages) {
+      const directory = join(localesRoot, language);
+      const manifest = JSON.parse(readFileSync(join(directory, 'manifest.json'), 'utf8'));
+      const files = readdirSync(directory).filter(file => file.endsWith('.json') && !['manifest.json', 'common.legacy.json'].includes(file));
+      expect([...manifest.translations.files].sort(), language).toEqual(files.sort());
+    }
+  });
+
+  it('translates configured sidebar groups and nested items without label fallbacks', () => {
+    const sections = [...adminSections, accountSection];
+    const itemKeys = (items: SidebarItem[]): string[] => items.flatMap(item => [
+      item.labelKey ?? `navigation.${item.label.toLowerCase().replace(/\W+/g, '')}`,
+      ...itemKeys(item.children ?? []),
+    ]);
+    const keys = [
+      ...sections.map(section => `sidebar.sections.${section.id}`),
+      ...itemKeys([...sections.flatMap(section => section.items), ...userItems]),
+    ];
+    for (const language of languages) {
+      expect(keys.filter(key => !flat[language][key]), language).toEqual([]);
+    }
+  });
+
   it('keeps the same sections and keys while allowing language-specific plural forms', () => {
     const keys = (language: string) => [...new Set(Object.keys(flat[language]).map(normalizePlural))].sort();
     expect(keys('pl')).toEqual(keys('en'));
+  });
+
+  it('preserves Polish console messages without lossy ASCII substitutions', () => {
+    const expected = {
+      'services.workspace.console.input.checking': 'Sprawdzanie stanu us\u0142ugi i dost\u0119pno\u015bci wej\u015bcia konsoli\u2026',
+      'services.workspace.console.input.stdinDisabled': 'Kontener tej us\u0142ugi nie udost\u0119pnia wej\u015bcia konsoli. Administrator musi zaktualizowa\u0107 \u015brodowisko us\u0142ugi.',
+      'services.workspace.console.input.unavailable': 'Wej\u015bcie konsoli jest niedost\u0119pne dla tej us\u0142ugi. Od\u015bwie\u017c jego stan lub skontaktuj si\u0119 z administratorem.',
+      'services.live.errors.SERVICE_CONSOLE_INPUT_UNAVAILABLE': 'Agent nie obs\u0142uguje jeszcze wysy\u0142ania polece\u0144 konsoli. Od\u015bwie\u017c stan po aktualizacji agenta.',
+    };
+    for (const [key, value] of Object.entries(expected)) {
+      expect(flat.pl[key], key).toBe(value);
+      expect(flat.pl[key], key).not.toContain('?');
+      expect(flat.pl[key], key).toMatch(/[\u0105\u0107\u0119\u0142\u0144\u00f3\u015b\u017a\u017c]/u);
+    }
+    expect(flat.en['services.workspace.console.input.checking']).toBe('Checking the service state and console input availability\u2026');
   });
 
   it('preserves interpolation parameters and contains no empty or damaged text', () => {
@@ -118,7 +158,7 @@ describe('built-in translation resources', () => {
 
   it('resolves static keys and finite typed UI variants without relying on English fallback', async () => {
     const frontendRoot = resolve(sourceRoot, '..');
-    const config = ts.readConfigFile(join(frontendRoot, 'tsconfig.app.json'), ts.sys.readFile);
+    const config = ts.readConfigFile(join(frontendRoot, 'tsconfig.json'), ts.sys.readFile);
     const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, frontendRoot);
     const program = ts.createProgram(parsed.fileNames, parsed.options);
     const calls = sourceFiles(sourceRoot).flatMap(file => staticTranslationCalls(file, program));

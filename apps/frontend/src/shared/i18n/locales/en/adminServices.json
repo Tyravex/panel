@@ -58,7 +58,8 @@
       "NETWORK_STOP_CONFIRMATION_REQUIRED": "Stop the service and wait for fresh confirmation from the agent before changing ports.",
       "NETWORK_REQUIRED_BY_EGG": "This Egg requires incoming ports; the port group cannot be disabled.",
       "NETWORK_DOMAINS_IN_USE": "Remove assigned domains and finish DNS cleanup before disabling incoming ports.",
-      "AGENT_NETWORK_UNAVAILABLE": "Update the agent to support incoming ports for this application."
+      "AGENT_NETWORK_UNAVAILABLE": "Update the agent to support incoming ports for this application.",
+      "SERVICE_READINESS_DETAILS_RESTRICTED": "Configuration details are available to the owner or a member with the required permissions."
     },
     "jobHistory": "Recent installation jobs",
     "backToList": "Back to services",

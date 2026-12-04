@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { PanelUpdates } from "../admin-settings/updates/PanelUpdates";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
@@ -6,7 +7,7 @@ import { useAuthStore } from "@/app/store/auth.store";
 import { loadOverview } from "./overview.api";
 import { OverviewMetrics } from "./OverviewMetrics";
 import { OverviewNodes } from "./OverviewNodes";
-import { usePanelBranding } from '@/shared/branding/branding';
+import { usePanelBranding } from "@/shared/branding/branding";
 export function AdminOverview() {
   const { t, i18n } = useTranslation();
   const { panelName } = usePanelBranding();
@@ -36,9 +37,7 @@ export function AdminOverview() {
             }),
             href: "/admin/services?status=FAILED",
           })) ?? []),
-        ...(data.eggs?.some(
-          (item) => !item.isEnabled && item._count > 0,
-        )
+        ...(data.eggs?.some((item) => !item.isEnabled && item._count > 0)
           ? [
               {
                 key: "eggs-pending",
@@ -72,6 +71,7 @@ export function AdminOverview() {
         </p>
       </div>
       {query.isPending && <p role="status">{t("common.loading")}</p>}
+      <PanelUpdates compact />
       {query.isError && (
         <div
           role="alert"

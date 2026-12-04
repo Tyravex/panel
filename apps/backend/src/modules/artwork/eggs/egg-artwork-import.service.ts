@@ -16,6 +16,7 @@ import {
 import { EggArtworkDownloadService } from './egg-artwork-download.service';
 import { pinnedArtworkUrl, validateEggArtwork } from './egg-artwork-manifest';
 import { isArtworkTargetConstraintError } from './egg-artwork-schema-error';
+import { eggArtworkEntries } from './egg-artwork-entries';
 
 @Injectable()
 export class EggArtworkImportService {
@@ -79,17 +80,26 @@ export class EggArtworkImportService {
   async import(id: string, actorId: number | null) {
     const egg = await this.egg(id),
       manifest = egg.manifest as unknown as EggManifest;
-    const entries: { profileId?: string; name: string; artwork: EggArtwork }[] =
-      [];
+    const declarations: {
+      profileId?: string;
+      name: string;
+      artwork: EggArtwork;
+    }[] = [];
     if (manifest.artwork)
-      entries.push({ name: egg.name, artwork: manifest.artwork });
+      declarations.push({ name: egg.name, artwork: manifest.artwork });
     for (const profile of manifest.catalog?.profiles ?? [])
       if (profile.artwork)
-        entries.push({
+        declarations.push({
           profileId: profile.id,
           name: profile.name,
           artwork: profile.artwork,
         });
+    const entries = declarations.flatMap((entry) =>
+      eggArtworkEntries(entry.name, entry.artwork).map((choice) => ({
+        ...choice,
+        profileId: entry.profileId,
+      })),
+    );
     if (!entries.length) return { imported: 0 };
     // Normalize every source before publishing any choice. Existing admin choices are never touched.
     const prepared: Array<{
@@ -131,39 +141,45 @@ export class EggArtworkImportService {
         entry.profileId,
       );
       prepared.push({
-        id: `egg-artwork-${createHash('sha256').update(targetKey).digest('hex')}`,
+        id: `egg-artwork-${createHash('sha256')
+          .update(
+            entry.iconId ? `${targetKey}:icon:${entry.iconId}` : targetKey,
+          )
+          .digest('hex')}`,
         data: {
           targetKind: entry.profileId ? 'PROFILE_SOURCE' : 'EGG_SOURCE',
           targetKey,
           name: entry.name.slice(0, 100),
           ...assets,
           isEnabled: true,
-          isDefault: true,
-          sortOrder: 0,
+          isDefault: entry.isDefault,
+          sortOrder: entry.sortOrder,
         },
       });
     }
-    await this.prisma.$transaction(async (tx) => {
-      for (const entry of prepared)
-        await tx.artworkChoice.upsert({
-          where: { id: entry.id },
-          create: { id: entry.id, ...entry.data },
-          update: { ...entry.data, version: { increment: 1 } },
+    await this.prisma
+      .$transaction(async (tx) => {
+        for (const entry of prepared)
+          await tx.artworkChoice.upsert({
+            where: { id: entry.id },
+            create: { id: entry.id, ...entry.data },
+            update: { ...entry.data, version: { increment: 1 } },
+          });
+        await tx.adminAuditLog.create({
+          data: {
+            actorId,
+            action: 'EGG_ARTWORK_IMPORTED',
+            targetType: 'EGG',
+            targetId: id,
+            metadata: { choices: prepared.length },
+          },
         });
-      await tx.adminAuditLog.create({
-        data: {
-          actorId,
-          action: 'EGG_ARTWORK_IMPORTED',
-          targetType: 'EGG',
-          targetId: id,
-          metadata: { choices: prepared.length },
-        },
+      })
+      .catch((error: unknown) => {
+        if (isArtworkTargetConstraintError(error))
+          throw new ServiceUnavailableException('EGG_ARTWORK_SCHEMA_OUTDATED');
+        throw error;
       });
-    }).catch((error: unknown) => {
-      if (isArtworkTargetConstraintError(error))
-        throw new ServiceUnavailableException('EGG_ARTWORK_SCHEMA_OUTDATED');
-      throw error;
-    });
     return { imported: prepared.length };
   }
   async tryImport(id: string, actorId: number | null) {

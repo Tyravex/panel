@@ -63,9 +63,26 @@ describe('service network configuration fencing', () => {
     };
   }
   const input = { expectedUpdatedAt: revision.toISOString(), enabled: false };
+  it.each([7, 99])(
+    'rejects owner network mutations for actor %s before contacting the database or agent',
+    async (actor) => {
+      const { service, db, workspace, tx } = setup();
+      await expect(
+        service.save(
+          actor,
+          'service',
+          { ...input, enabled: true, hostPort: 25566, addressId: 'other' },
+          actor,
+        ),
+      ).rejects.toThrow('NETWORK_ADMIN_MANAGED');
+      expect(db.service.findFirst).not.toHaveBeenCalled();
+      expect(workspace.execute).not.toHaveBeenCalled();
+      expect(tx.servicePortAllocation.deleteMany).not.toHaveBeenCalled();
+    },
+  );
   it('requires a fresh stopped reply instead of cached metrics and keeps read-only operations available', async () => {
     const { service, workspace, tx } = setup();
-    await service.save(7, 'service', input, 7);
+    await service.save(7, 'service', input);
     expect(workspace.execute).toHaveBeenCalledWith(
       7,
       'service',
@@ -90,7 +107,7 @@ describe('service network configuration fencing', () => {
     async (running) => {
       const { service, workspace, tx } = setup();
       workspace.execute.mockResolvedValue({ running });
-      await expect(service.save(7, 'service', input, 7)).rejects.toThrow(
+      await expect(service.save(7, 'service', input)).rejects.toThrow(
         'NETWORK_STOP_CONFIRMATION_REQUIRED',
       );
       expect(tx.servicePortAllocation.deleteMany).not.toHaveBeenCalled();
@@ -99,7 +116,7 @@ describe('service network configuration fencing', () => {
   it('checks ownership before contacting the agent', async () => {
     const { service, db, workspace } = setup();
     db.service.findFirst.mockResolvedValue(null);
-    await expect(service.save(99, 'service', input, 99)).rejects.toThrow(
+    await expect(service.save(99, 'service', input)).rejects.toThrow(
       'NETWORK_SERVICE_NOT_FOUND',
     );
     expect(workspace.execute).not.toHaveBeenCalled();
@@ -107,7 +124,7 @@ describe('service network configuration fencing', () => {
   it('rejects session changes after the stopped reply', async () => {
     const { service, agent, tx } = setup();
     agent.getNodeSessionId.mockReturnValueOnce('old').mockReturnValue('new');
-    await expect(service.save(7, 'service', input, 7)).rejects.toThrow(
+    await expect(service.save(7, 'service', input)).rejects.toThrow(
       'NETWORK_STOP_CONFIRMATION_REQUIRED',
     );
     expect(tx.servicePortAllocation.deleteMany).not.toHaveBeenCalled();
@@ -117,7 +134,7 @@ describe('service network configuration fencing', () => {
     async (delegate) => {
       const { service, tx } = setup();
       tx[delegate].count.mockResolvedValue(1);
-      await expect(service.save(7, 'service', input, 7)).rejects.toThrow(
+      await expect(service.save(7, 'service', input)).rejects.toThrow(
         'NETWORK_CONFIGURATION_LOCKED',
       );
       expect(tx.servicePortAllocation.deleteMany).not.toHaveBeenCalled();
@@ -126,21 +143,19 @@ describe('service network configuration fencing', () => {
   it('preserves active domains when disabling network and blocks active DNS leases', async () => {
     const { service, tx } = setup();
     tx.serviceDomain.count.mockResolvedValueOnce(1);
-    await expect(service.save(7, 'service', input, 7)).rejects.toThrow();
+    await expect(service.save(7, 'service', input)).rejects.toThrow();
     expect(tx.servicePortAllocation.deleteMany).not.toHaveBeenCalled();
   });
   it('rejects stale revisions and disabling required game ports', async () => {
     const { service, row, tx } = setup();
     await expect(
-      service.save(
-        7,
-        'service',
-        { ...input, expectedUpdatedAt: new Date(0).toISOString() },
-        7,
-      ),
+      service.save(7, 'service', {
+        ...input,
+        expectedUpdatedAt: new Date(0).toISOString(),
+      }),
     ).rejects.toThrow('NETWORK_CONFIGURATION_CHANGED');
     row.egg.manifest = { category: 'server' };
-    await expect(service.save(7, 'service', input, 7)).rejects.toThrow(
+    await expect(service.save(7, 'service', input)).rejects.toThrow(
       'NETWORK_REQUIRED_BY_EGG',
     );
     expect(tx.servicePortAllocation.deleteMany).not.toHaveBeenCalled();

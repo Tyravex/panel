@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
+import { resolveServiceAccess } from '../services/access/service-access.service';
 
 @Injectable()
 export class DomainAccessService {
@@ -9,9 +10,12 @@ export class DomainAccessService {
     id: string,
     ownerId?: number,
     tx: Prisma.TransactionClient = this.prisma,
+    permission: string = 'service:domains:view',
   ) {
+    if (ownerId !== undefined)
+      await resolveServiceAccess(tx, ownerId, id, permission);
     const service = await tx.service.findFirst({
-      where: { id, ...(ownerId === undefined ? {} : { userId: ownerId }) },
+      where: { id },
       include: {
         egg: { select: { key: true, manifest: true } },
         node: { include: { domainEndpoint: true } },

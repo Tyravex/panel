@@ -7,6 +7,7 @@ import type { PrismaService } from '@/prisma/prisma.service';
 
 describe('Owner service lifecycle', () => {
   const tx = {
+    serviceMember: { findUnique: jest.fn() },
     node: { findUnique: jest.fn() },
     servicePortAllocation: { findUnique: jest.fn() },
     nodePortReservation: { findMany: jest.fn() },
@@ -59,6 +60,7 @@ describe('Owner service lifecycle', () => {
   });
   beforeEach(() => {
     jest.resetAllMocks();
+    tx.serviceMember.findUnique.mockResolvedValue(null);
     tx.service.findUnique.mockResolvedValue(fixture());
     files.blockers.mockResolvedValue([]);
     tx.nodePortReservation.findMany.mockResolvedValue([]);
@@ -83,7 +85,15 @@ describe('Owner service lifecycle', () => {
           status: 'PENDING',
           installConfig:
             action === 'STOP'
-              ? { nodeId: 'node-1' }
+              ? expect.objectContaining({
+                  nodeId: 'node-1',
+                  _serviceAccess: {
+                    actorId: 7,
+                    ownerId: 7,
+                    required: 'service:power:stop',
+                    administrative: false,
+                  },
+                })
               : (expect.objectContaining<unknown>({
                   nodeId: 'node-1',
                   formatVersion: 2,
@@ -145,7 +155,16 @@ describe('Owner service lifecycle', () => {
         serviceId: 'service-1',
         type: 'STOP',
         status: 'PENDING',
-        installConfig: { nodeId: 'node-1', force: true },
+        installConfig: expect.objectContaining({
+          nodeId: 'node-1',
+          force: true,
+          _serviceAccess: {
+            actorId: 7,
+            ownerId: 7,
+            required: 'service:power:stop',
+            administrative: false,
+          },
+        }),
         progress: 0,
       },
     });

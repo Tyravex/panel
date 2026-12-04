@@ -15,6 +15,7 @@ import {
 } from '@shared/types';
 import { ServiceWorkspaceBroker } from '@/modules/services/workspace/service-workspace.broker';
 import { AgentWebSocketLifecycle } from '@/modules/nodes/transport/websocket/agent-websocket.lifecycle';
+import { resolveServiceAccess } from '@/modules/services/access/service-access.service';
 import { networkBindings, networkBlockers } from './service-network.policy';
 import { inspectPublication } from './port-publication';
 import { adoptLegacyAddress } from './addresses/adopt-legacy-address';
@@ -361,10 +362,16 @@ export class NodeNetworkService {
     serviceId: string,
     ownerId?: number,
   ): Promise<ServiceNetworkView> {
+    if (ownerId !== undefined)
+      await resolveServiceAccess(
+        this.prisma,
+        ownerId,
+        serviceId,
+        'service:network:view',
+      );
     const service = await this.prisma.service.findFirst({
       where: {
         id: serviceId,
-        ...(ownerId === undefined ? {} : { userId: ownerId }),
       },
       include: {
         node: { include: { domainEndpoint: true } },
@@ -409,6 +416,9 @@ export class NodeNetworkService {
       ? await this.prisma.nodeAddress.findMany({
           where: {
             nodeId: service.nodeId,
+            ...(ownerId !== undefined
+              ? { id: service.portAllocation?.addressId ?? '' }
+              : {}),
             OR: [
               { isEnabled: true },
               { id: service.portAllocation?.addressId ?? '' },
@@ -425,6 +435,13 @@ export class NodeNetworkService {
           },
         })
       : [];
+    if (ownerId !== undefined)
+      await resolveServiceAccess(
+        this.prisma,
+        ownerId,
+        serviceId,
+        'service:network:view',
+      );
     return {
       serviceId,
       addressId: service.portAllocation?.addressId ?? null,
@@ -443,13 +460,14 @@ export class NodeNetworkService {
         service.nodeId,
       ),
       editable:
-        ['DRAFT', 'FAILED'].includes(service.installStatus) ||
-        (service.installStatus === 'INSTALLED' &&
-          runtime?.running === false &&
-          !!service.nodeId &&
-          !!this.agent
-            ?.getNodeCapabilities(service.nodeId)
-            .includes('service.network.v1')),
+        ownerId === undefined &&
+        (['DRAFT', 'FAILED'].includes(service.installStatus) ||
+          (service.installStatus === 'INSTALLED' &&
+            runtime?.running === false &&
+            !!service.nodeId &&
+            !!this.agent
+              ?.getNodeCapabilities(service.nodeId)
+              .includes('service.network.v1'))),
       expectedUpdatedAt: service.updatedAt?.toISOString(),
       inspection:
         service.installStatus !== 'INSTALLED'

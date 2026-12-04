@@ -23,6 +23,11 @@ export class ServiceOwnerConfigurationController {
   get(@Param('id') id: string, @Req() request: { user: { id: number } }) {
     return this.configuration.get(request.user.id, id);
   }
+  @Get('software')
+  @Header('Cache-Control', 'no-store')
+  software(@Param('id') id: string, @Req() request: { user: { id: number } }) {
+    return this.configuration.software(request.user.id, id);
+  }
   @Patch()
   @Header('Cache-Control', 'no-store')
   update(

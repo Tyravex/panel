@@ -15,6 +15,7 @@ import { UserDTO } from '@shared/types';
 
 import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { ServiceJobsService } from './service-jobs.service';
+import { publicServiceJob } from './job-public-projection';
 
 class CreateServiceJobDto {
   @IsEnum(JobType)
@@ -44,15 +45,17 @@ export class ServiceJobsController {
   }
 
   @Post('power')
-  power(
+  async power(
     @Request() req: AuthenticatedRequest,
     @Param('serviceId') serviceId: string,
     @Body() dto: ServicePowerDto,
   ) {
-    return this.serviceJobsService.createOwnerLifecycle(
-      req.user.id,
-      serviceId,
-      dto.action,
+    return publicServiceJob(
+      await this.serviceJobsService.createOwnerLifecycle(
+        req.user.id,
+        serviceId,
+        dto.action,
+      ),
     );
   }
 
@@ -65,11 +68,13 @@ export class ServiceJobsController {
   }
 
   @Post()
-  create(
+  async create(
     @Request() req: AuthenticatedRequest,
     @Param('serviceId') serviceId: string,
     @Body() dto: CreateServiceJobDto,
   ) {
-    return this.serviceJobsService.create(req.user.id, serviceId, dto.type);
+    return publicServiceJob(
+      await this.serviceJobsService.create(req.user.id, serviceId, dto.type),
+    );
   }
 }

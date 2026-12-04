@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { PendingServiceInvitations } from "@/features/services/members/PendingServiceInvitations";
 import { useTranslation } from "react-i18next";
 import {
   ArrowRight,
@@ -95,7 +96,6 @@ export const DashboardPage = () => {
   const byService = new Map(
     (metrics.data ?? []).map((entry) => [entry.serviceId, entry]),
   );
-  const stale = metrics.isError || metrics.expired;
   const refresh = () => {
     void servicesQuery.refetch();
     if (pageServices.some((service) => service.installStatus === "INSTALLED"))
@@ -104,6 +104,7 @@ export const DashboardPage = () => {
 
   return (
     <div className="space-y-8">
+      <PendingServiceInvitations />
       <section className="relative overflow-hidden rounded-3xl border border-border-subtle bg-surface p-6 sm:p-8">
         <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary">
           <ShieldCheck size={14} aria-hidden="true" />
@@ -245,7 +246,8 @@ export const DashboardPage = () => {
                     key={service.id}
                     service={service}
                     metrics={byService.get(service.id)}
-                    stale={stale}
+                    loading={metrics.initialLoading}
+                    refreshing={metrics.isFetching && !metrics.initialLoading}
                   />
                 ))}
               </div>

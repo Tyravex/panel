@@ -1,3 +1,4 @@
+import { useServicePermission } from "@/features/services/access/ServiceAccessContext";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
@@ -26,9 +27,11 @@ export function ServiceDomains({
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const permissions = useAuthStore((state) => state.user?.permissions) ?? [];
+  const memberCanManage = useServicePermission("service:settings:update");
   const canManage =
-    !admin ||
-    (permissions.includes("domain:manage") &&
+    (!admin && memberCanManage) ||
+    (admin &&
+      permissions.includes("domain:manage") &&
       permissions.includes("service:manage:any"));
   const canReadNetwork = !admin || permissions.includes("network:read");
   const [busy, setBusy] = useState(false),
@@ -55,6 +58,7 @@ export function ServiceDomains({
     (domain) => domain.id === selectedId,
   );
   async function action(work: () => Promise<unknown>) {
+    if (!canManage) return false;
     setBusy(true);
     setError(null);
     try {

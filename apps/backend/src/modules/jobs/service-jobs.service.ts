@@ -1,4 +1,5 @@
 import { steamInstallProject } from '@/modules/services/steam/steam-install-project';
+import { resolveServiceAccess } from '@/modules/services/access/service-access.service';
 import { AgentWebSocketLifecycle } from '@/modules/nodes/transport/websocket/agent-websocket.lifecycle';
 import { ServiceProjectFilesService } from '@/modules/services/files/service-project-files.service';
 import {
@@ -182,21 +183,43 @@ export class ServiceJobsService {
   }
 
   async getOwnerHistory(userId: number, serviceId: string) {
+    await resolveServiceAccess(this.prisma, userId, serviceId, 'service:view');
     if (
       !(await this.prisma.service.findFirst({
-        where: { id: serviceId, userId },
+        where: { id: serviceId },
         select: { id: true },
       }))
     )
       throw new NotFoundException('Service not found');
-    return this.getHistory(serviceId);
+    const history = await this.getHistory(serviceId);
+    const access = await resolveServiceAccess(
+      this.prisma,
+      userId,
+      serviceId,
+      'service:view',
+    );
+    return access.permissions.includes('service:software:view')
+      ? history
+      : history.map((row) => ({
+          id: row.id,
+          type: row.type,
+          status: row.status,
+          progress: row.progress,
+          createdAt: row.createdAt,
+        }));
   }
 
   async getActive(userId: number, serviceId: string, administrative = false) {
+    const initialAccess = await resolveServiceAccess(
+      this.prisma,
+      userId,
+      serviceId,
+      'service:view',
+      administrative,
+    );
     const service = await this.prisma.service.findFirst({
       where: {
         id: serviceId,
-        ...(administrative ? {} : { userId }),
       },
       select: {
         id: true,
@@ -207,6 +230,15 @@ export class ServiceJobsService {
       throw new NotFoundException('Service not found');
     }
 
+    const commandDetails = initialAccess.permissions.some((key) =>
+      [
+        'service:software:manage',
+        'service:power:start',
+        'service:power:stop',
+        'service:power:restart',
+        'service:operations:view',
+      ].includes(key),
+    );
     const job = await this.prisma.job.findFirst({
       where: {
         serviceId,
@@ -217,15 +249,17 @@ export class ServiceJobsService {
       select: {
         id: true,
         type: true,
-        queueJobId: true,
-        agentCommands: {
-          select: {
-            status: true,
-            sentAt: true,
-            acceptedAt: true,
-            sessionId: true,
-          },
-        },
+        queueJobId: commandDetails,
+        agentCommands: commandDetails
+          ? {
+              select: {
+                status: true,
+                sentAt: true,
+                acceptedAt: true,
+                sessionId: true,
+              },
+            }
+          : false,
         status: true,
         progress: true,
         createdAt: true,
@@ -234,18 +268,43 @@ export class ServiceJobsService {
         createdAt: 'desc',
       },
     });
+    const currentAccess = await resolveServiceAccess(
+      this.prisma,
+      userId,
+      serviceId,
+      'service:view',
+      administrative,
+    );
     if (!job) return null;
     const { agentCommands, ...visible } = job;
     delete (visible as Partial<typeof visible>).queueJobId;
-    const outcomeUnknown = agentCommands.some(
-      (command) => command.status === 'UNKNOWN',
-    );
+    const canReadCommands =
+      commandDetails &&
+      currentAccess.permissions.some((key) =>
+        [
+          'service:software:manage',
+          'service:power:start',
+          'service:power:stop',
+          'service:power:restart',
+          'service:operations:view',
+        ].includes(key),
+      );
+    const outcomeUnknown =
+      canReadCommands &&
+      agentCommands.some((command) => command.status === 'UNKNOWN');
     return {
       ...visible,
-      outcomeUnknown,
+      ...(canReadCommands ? { outcomeUnknown } : {}),
       canReconcile:
-        outcomeUnknown && ['START', 'STOP', 'RESTART'].includes(job.type),
-      canCancel: canCancelUnsentInstallation(job),
+        outcomeUnknown &&
+        ['START', 'STOP', 'RESTART'].includes(job.type) &&
+        currentAccess.permissions.includes(
+          `service:power:${job.type.toLowerCase()}` as never,
+        ),
+      canCancel:
+        canReadCommands &&
+        currentAccess.permissions.includes('service:software:manage') &&
+        canCancelUnsentInstallation(job),
     };
   }
 
@@ -272,7 +331,6 @@ export class ServiceJobsService {
                 SELECT "id"
                 FROM "Service"
                 WHERE "id" = ${serviceId}
-                  AND (${administrative} = true OR "userId" = ${userId})
                 FOR UPDATE
             `;
 
@@ -304,6 +362,13 @@ export class ServiceJobsService {
       if (!service) {
         throw new NotFoundException('Service not found');
       }
+      await resolveServiceAccess(
+        tx,
+        userId,
+        serviceId,
+        'service:software:manage',
+        administrative,
+      );
 
       if (requireEmail) {
         if (service.userId)
@@ -485,7 +550,15 @@ export class ServiceJobsService {
           type: JobType.INSTALL,
           status: 'PENDING',
           progress: 0,
-          installConfig,
+          installConfig: {
+            ...installConfig,
+            _serviceAccess: {
+              actorId: userId,
+              ownerId: service.userId,
+              required: 'service:software:manage',
+              administrative,
+            },
+          },
         },
       });
     });

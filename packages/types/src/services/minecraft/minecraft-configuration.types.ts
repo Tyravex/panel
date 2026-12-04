@@ -1,5 +1,7 @@
 import type { MinecraftVersion } from "./minecraft.types";
 export interface MinecraftServiceConfiguration {
+  networkAllocated?: boolean;
+  allocatedPort?: number | null;
   addressId?: string | null;
   addresses?: import("../../network").ServiceAddressOption[];
   serviceId: string;
@@ -10,7 +12,7 @@ export interface MinecraftServiceConfiguration {
   configuration: {
     version: string;
     javaMajor: number;
-    hostPort: number;
+    hostPort?: number;
     eulaAcceptedAt: string;
   } | null;
 }
@@ -18,6 +20,6 @@ export interface SaveMinecraftConfiguration {
   addressId?: string;
   expectedUpdatedAt: string;
   version: string;
-  hostPort: number;
+  hostPort?: number;
   eulaAccepted: true;
 }

@@ -1,8 +1,13 @@
 import type { Prisma } from '@prisma/client';
-import type { ServiceSummary } from '@shared/types';
+import {
+  serviceWebLinks,
+  type ServiceAccessSummary,
+  type ServiceSummary,
+} from '@shared/types';
 import { serviceConnectionAddress } from './service-connection-address';
 
 export const serviceSummarySelect = {
+  presentation: { select: { links: true } },
   id: true,
   name: true,
   description: true,
@@ -53,34 +58,51 @@ type SelectedService = Prisma.ServiceGetPayload<{
   select: typeof serviceSummarySelect;
 }>;
 
-export function toServiceSummary(row: SelectedService): ServiceSummary {
+export function toServiceSummary(
+  row: SelectedService,
+  access?: ServiceAccessSummary,
+): ServiceSummary {
+  // Administrative projections omit access; user projections always supply it.
+  const can = (permission: string) =>
+    !access || access.permissions.includes(permission as never);
+  const settings = can('service:settings:view');
+  const resources = can('service:resources:view');
+  const network = can('service:network:view');
   return {
+    webLinks:
+      settings && network
+        ? (serviceWebLinks(row.presentation?.links ?? []) ?? [])
+        : [],
     id: row.id,
     name: row.name,
-    description: row.description ?? null,
-    connectionAddress: serviceConnectionAddress(row),
-    userId: row.userId,
+    description: settings ? (row.description ?? null) : null,
+    connectionAddress: network ? serviceConnectionAddress(row) : null,
+    userId: settings ? row.userId : null,
     categoryId: row.categoryId,
     installStatus: row.installStatus,
-    memoryMb: row.memoryMb,
-    cpuPercent: row.cpuPercent,
-    diskMb: row.diskMb,
+    isMinecraft:
+      !!row.minecraftConfiguration ||
+      /(?:^|[.:_-])minecraft(?:[.:_-]|$)/i.test(row.egg?.key ?? ''),
+    memoryMb: resources ? row.memoryMb : null,
+    cpuPercent: resources ? row.cpuPercent : null,
+    diskMb: resources ? row.diskMb : null,
     category: { key: row.category.key, name: row.category.name },
-    egg: row.egg
-      ? {
-          id: row.egg.id,
-          key: row.egg.key,
-          name: row.egg.name,
-          version: row.egg.version,
-          isEnabled: row.egg.isEnabled,
-          repository: {
-            id: row.egg.repository.id,
-            name: row.egg.repository.name,
-            status: row.egg.repository.status,
-          },
-        }
-      : null,
-    createdAt: row.createdAt.toISOString(),
-    updatedAt: row.updatedAt.toISOString(),
+    egg:
+      can('service:software:view') && row.egg
+        ? {
+            id: row.egg.id,
+            key: row.egg.key,
+            name: row.egg.name,
+            version: row.egg.version,
+            isEnabled: row.egg.isEnabled,
+            repository: {
+              id: row.egg.repository.id,
+              name: row.egg.repository.name,
+              status: row.egg.repository.status,
+            },
+          }
+        : null,
+    createdAt: settings ? row.createdAt.toISOString() : null,
+    updatedAt: settings ? row.updatedAt.toISOString() : null,
   };
 }

@@ -167,3 +167,71 @@ it("releases media preview URLs when the preview closes", () => {
   unmount();
   expect(revokeObjectURL).toHaveBeenCalledWith("blob:fixture-image");
 });
+
+it("shows the canonical file returned by save and uses it as the clean baseline", async () => {
+  const saved = "server-port=25565\nmotd=Hello\n";
+  const onSave = vi.fn().mockResolvedValue(saved);
+  renderWithUnsavedChanges(
+    <ServerFileEditor
+      fileName="server.properties"
+      filePath="/server.properties"
+      initialContent="server-port=25565\n"
+      isDemoMode={false}
+      writable
+      onBack={vi.fn()}
+      onSave={onSave}
+    />,
+  );
+  const editor = screen.getByRole<HTMLTextAreaElement>("textbox", {
+    name: "File editor",
+  });
+  fireEvent.change(editor, {
+    target: { value: "server-port=12345\nmotd=Hello\n" },
+  });
+  const save = screen.getByRole<HTMLButtonElement>("button", {
+    name: "servers.files.editorUi.save",
+  });
+  fireEvent.click(save);
+  await waitFor(() => expect(editor.value).toBe(saved));
+  expect(save.disabled).toBe(true);
+});
+
+it("keeps a newer draft when canonical save completes after further typing", async () => {
+  let resolve!: (value: string) => void;
+  const onSave = vi.fn(
+    () =>
+      new Promise<string>((done) => {
+        resolve = done;
+      }),
+  );
+  renderWithUnsavedChanges(
+    <ServerFileEditor
+      fileName="server.properties"
+      filePath="/server.properties"
+      initialContent="server-port=25565\n"
+      isDemoMode={false}
+      writable
+      onBack={vi.fn()}
+      onSave={onSave}
+    />,
+  );
+  const editor = screen.getByRole<HTMLTextAreaElement>("textbox", {
+    name: "File editor",
+  });
+  fireEvent.change(editor, {
+    target: { value: "server-port=12345\nmotd=First\n" },
+  });
+  fireEvent.click(
+    screen.getByRole("button", { name: "servers.files.editorUi.save" }),
+  );
+  fireEvent.change(editor, {
+    target: { value: "server-port=12345\nmotd=Newer\n" },
+  });
+  await act(async () => resolve("server-port=25565\nmotd=First\n"));
+  expect(editor.value).toContain("motd=Newer");
+  expect(
+    screen.getByRole<HTMLButtonElement>("button", {
+      name: "servers.files.editorUi.save",
+    }).disabled,
+  ).toBe(false);
+});

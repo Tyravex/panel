@@ -38,3 +38,16 @@ test("artwork resolution remains callable through the public package entry point
     );
   }
 });
+
+test("the basic observer receives no module grants and editing adds only explicit read prerequisites", () => {
+  assert.deepEqual(shared.SERVICE_PERMISSION_PRESETS.observer, ["service:view"]);
+  assert.deepEqual(shared.withServicePermissionDependencies(["service:view"]), ["service:view"]);
+  const permissions = shared.withServicePermissionDependencies(["service:domains:manage", "service:minecraft:moderate", "service:settings:update"]);
+  assert.ok(permissions.includes("service:domains:view"));
+  assert.ok(permissions.includes("service:minecraft:players:view"));
+  assert.ok(permissions.includes("service:settings:view"));
+  for (const excluded of ["service:network:view", "service:resources:view", "service:files:secrets", "service:appearance:manage"]) assert.ok(!permissions.includes(excluded));
+  const reduced = shared.withoutServicePermission(permissions, "service:minecraft:players:view");
+  assert.ok(!reduced.includes("service:minecraft:moderate"));
+  assert.ok(reduced.includes("service:domains:manage"));
+});

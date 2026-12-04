@@ -29,6 +29,13 @@
     "mail": "Poczta",
     "panelbackups": "Kopie panelu",
     "diagnostics": "Diagnostyka",
-    "network": "Sieć"
+    "network": "Sieć",
+    "marketplace": "Marketplace",
+    "allservices": "Wszystkie usługi",
+    "projectsgroups": "Projekty i grupy",
+    "sharedwithme": "Udostępnione mi",
+    "operations": "Operacje",
+    "activityhistory": "Historia aktywności",
+    "resources": "Zasoby"
   }
 }

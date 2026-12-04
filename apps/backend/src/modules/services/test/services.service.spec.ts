@@ -5,8 +5,9 @@ import { ServicesService } from '../services.service';
 describe('Service public projection and ownership', () => {
   const findMany = jest.fn();
   const findFirst = jest.fn();
+  const findUnique = jest.fn();
   const service = new ServicesService({
-    service: { findMany, findFirst },
+    service: { findMany, findFirst, findUnique },
   } as unknown as PrismaService);
   const date = new Date('2026-11-22T12:00:00Z');
   const record = {
@@ -33,7 +34,19 @@ describe('Service public projection and ownership', () => {
       findMany.mockResolvedValue([]);
       await expect(service.getUserServices(userId)).resolves.toEqual([]);
       expect(findMany).toHaveBeenCalledWith(
-        expect.objectContaining({ where: { userId } }),
+        expect.objectContaining({
+          where: {
+            OR: [
+              { userId },
+              {
+                userId: { not: null },
+                members: {
+                  some: { userId, permissions: { has: 'service:view' } },
+                },
+              },
+            ],
+          },
+        }),
       );
     },
   );
@@ -50,12 +63,12 @@ describe('Service public projection and ownership', () => {
     expect(rows[0]).not.toHaveProperty('dockerImage');
   });
   it('checks ownership on detail reads and returns no foreign data', async () => {
-    findFirst.mockResolvedValue(null);
+    findUnique.mockResolvedValue(null);
     await expect(service.getUserService('foreign', 7)).rejects.toBeInstanceOf(
       NotFoundException,
     );
-    expect(findFirst).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: 'foreign', userId: 7 } }),
+    expect(findUnique).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: 'foreign' } }),
     );
   });
   it('uses the assigned address on service cards without exposing Docker bind metadata', async () => {
@@ -112,6 +125,93 @@ describe('Service public projection and ownership', () => {
     expect(JSON.stringify(rows)).not.toMatch(
       /private-manifest|private-repository-url/,
     );
+  });
+  it('projects a view-only member to name, type and installation status', async () => {
+    findMany.mockResolvedValue([
+      {
+        ...record,
+        userId: 1,
+        description: 'private description',
+        members: [{ permissions: ['service:view'] }],
+        minecraftConfiguration: { serviceId: 'service-1' },
+        egg: {
+          id: 'egg',
+          key: 'tyravex.minecraft.java.vanilla',
+          name: 'Vanilla',
+          version: '1.2.0',
+          isEnabled: true,
+          repository: { id: 'repository', name: 'Official', status: 'ENABLED' },
+        },
+        nodeId: 'node',
+        node: { connectionHost: 'private.example.com', domainEndpoint: null },
+        portAllocation: { nodeId: 'node', hostPort: 25565, addressId: null },
+        presentation: {
+          links: [
+            {
+              kind: 'website',
+              label: 'Website',
+              url: 'https://private.example.com',
+            },
+          ],
+        },
+      },
+    ]);
+    const [result] = await service.getUserServices(7);
+    expect(result).toMatchObject({
+      id: record.id,
+      name: record.name,
+      category: record.category,
+      installStatus: 'DRAFT',
+      isMinecraft: true,
+      description: null,
+      connectionAddress: null,
+      memoryMb: null,
+      cpuPercent: null,
+      diskMb: null,
+      egg: null,
+      userId: null,
+      createdAt: null,
+      updatedAt: null,
+      webLinks: [],
+    });
+    expect(JSON.stringify(result)).not.toContain('private');
+    expect(result.access?.permissions).toEqual(['service:view']);
+  });
+  it('keeps resources, software and network grants independent of account settings', async () => {
+    findMany.mockResolvedValue([
+      {
+        ...record,
+        userId: 1,
+        description: 'private description',
+        members: [
+          {
+            permissions: [
+              'service:view',
+              'service:resources:view',
+              'service:network:view',
+              'service:software:view',
+            ],
+          },
+        ],
+        nodeId: 'node',
+        node: { connectionHost: 'games.example.com', domainEndpoint: null },
+        portAllocation: { nodeId: 'node', hostPort: 25565, addressId: null },
+        egg: {
+          id: 'egg',
+          key: 'tyravex.minecraft.java.vanilla',
+          name: 'Vanilla',
+          version: '1.2.0',
+          isEnabled: true,
+          repository: { id: 'repository', name: 'Official', status: 'ENABLED' },
+        },
+      },
+    ]);
+    const [result] = await service.getUserServices(7);
+    expect(result.memoryMb).toBe(512);
+    expect(result.connectionAddress).toBe('games.example.com:25565');
+    expect(result.egg?.id).toBe('egg');
+    expect(result.description).toBeNull();
+    expect(result.createdAt).toBeNull();
   });
   it('propagates database failures without an unfiltered fallback', async () => {
     findMany.mockRejectedValue(new Error('Database unavailable'));

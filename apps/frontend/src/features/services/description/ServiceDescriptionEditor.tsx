@@ -12,16 +12,22 @@ export function ServiceDescriptionEditor({
   disabled = false,
   onSaved,
   onEditingChange,
+  initiallyEditing = false,
+  onCancel,
+  onBusyChange,
 }: {
   service: { id: string; description?: string | null; updatedAt: string };
   disabled?: boolean;
   onSaved: (result: ServiceDescriptionResult) => void | Promise<void>;
   onEditingChange?: (editing: boolean) => void;
+  initiallyEditing?: boolean;
+  onCancel?: () => void;
+  onBusyChange?: (busy: boolean) => void;
 }) {
   const { t } = useTranslation();
   const client = useQueryClient(),
     ownerId = useAuthStore((state) => state.user?.id);
-  const [editing, setEditing] = useState(false),
+  const [editing, setEditing] = useState(initiallyEditing),
     [draft, setDraft] = useState(service.description ?? ""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(false);
@@ -32,6 +38,10 @@ export function ServiceDescriptionEditor({
     onEditingChange?.(editing);
     return () => onEditingChange?.(false);
   }, [editing, onEditingChange]);
+  useEffect(() => {
+    onBusyChange?.(busy);
+    return () => onBusyChange?.(false);
+  }, [busy, onBusyChange]);
   const save = async (event: FormEvent) => {
     event.preventDefault();
     if (busy || disabled) return;
@@ -66,32 +76,40 @@ export function ServiceDescriptionEditor({
     }
   };
   return (
-    <section className="space-y-4 rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-semibold">
-            {t("services.description.title")}
-          </h2>
-          <p className="mt-1 text-sm text-text-secondary">
-            {t("services.description.help")}
-          </p>
-        </div>
-        {!editing && (
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={() => {
-              setDraft(service.description ?? "");
-              setError(false);
-              setEditing(true);
-            }}
-            className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary disabled:opacity-40"
-          >
-            <Pencil size={15} aria-hidden="true" />
-            {t("services.description.edit")}
-          </button>
-        )}
-      </header>
+    <section
+      className={
+        initiallyEditing
+          ? "space-y-4"
+          : "space-y-4 rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6"
+      }
+    >
+      {!initiallyEditing && (
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-semibold">
+              {t("services.description.title")}
+            </h2>
+            <p className="mt-1 text-sm text-text-secondary">
+              {t("services.description.help")}
+            </p>
+          </div>
+          {!editing && (
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() => {
+                setDraft(service.description ?? "");
+                setError(false);
+                setEditing(true);
+              }}
+              className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary disabled:opacity-40"
+            >
+              <Pencil size={15} aria-hidden="true" />
+              {t("services.description.edit")}
+            </button>
+          )}
+        </header>
+      )}
       {editing ? (
         <form onSubmit={(event) => void save(event)} className="space-y-3">
           <label className="block space-y-2 text-sm">
@@ -129,7 +147,11 @@ export function ServiceDescriptionEditor({
             <button
               type="button"
               disabled={busy}
-              onClick={() => guard.requestAction(() => setEditing(false))}
+              onClick={() =>
+                guard.requestAction(() =>
+                  onCancel ? onCancel() : setEditing(false),
+                )
+              }
               className="rounded-xl border border-border-subtle px-4 py-2 text-sm"
             >
               {t("common.cancel")}

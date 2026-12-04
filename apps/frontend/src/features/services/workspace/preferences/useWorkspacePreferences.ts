@@ -12,8 +12,8 @@ import {
 } from "react";
 import { useAuthStore } from "@/app/store/auth.store";
 
-import type { ServiceAppearancePreferences as WorkspacePreferences } from '@shared/types';
-export type { ServiceAppearancePreferences as WorkspacePreferences } from '@shared/types';
+import type { ServiceAppearancePreferences as WorkspacePreferences } from "@shared/types";
+export type { ServiceAppearancePreferences as WorkspacePreferences } from "@shared/types";
 
 export const defaultWorkspacePreferences: WorkspacePreferences = {
   navigation: "side",
@@ -21,7 +21,7 @@ export const defaultWorkspacePreferences: WorkspacePreferences = {
   compact: false,
   advanced: false,
   autoScroll: true,
-  wrapLines: false,
+  wrapLines: true,
   timestamps: true,
   fontSize: 14,
 };
@@ -139,7 +139,7 @@ export function useWorkspacePreferences() {
       active = false;
       window.removeEventListener("focus", load);
     };
-  }, [userId, session, publish]);
+  }, [userId, session, publish, key]);
   const save = useCallback(
     async (value: WorkspacePreferences) => {
       const version = (versions.get(key) ?? 0) + 1;
@@ -157,7 +157,7 @@ export function useWorkspacePreferences() {
         throw reason;
       }
     },
-    [userId, session, publish],
+    [userId, session, publish, key],
   );
   const update = useCallback(
     (patch: Partial<WorkspacePreferences>) => {

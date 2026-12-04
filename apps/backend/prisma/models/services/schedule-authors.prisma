@@ -1,0 +1,12 @@
+model ServiceScheduleAuthor {
+ scheduleId String @id
+ schedule ServiceSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+ actorId Int
+ actor User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+}
+model ServiceScheduleRunAuthor {
+ runId String @id
+ run ServiceScheduleRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+ actorId Int
+ actor User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+}

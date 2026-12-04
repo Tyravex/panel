@@ -154,12 +154,31 @@
         "backups": "Kopie zapasowe",
         "schedules": "Harmonogramy",
         "settings": "Ustawienia",
-        "domains": "Sieć i domeny"
+        "domains": "Domeny i subdomeny",
+        "software": "Oprogramowanie",
+        "worlds": "Światy",
+        "minecraft-config": "Konfiguracja Minecraft",
+        "minecraft-identity": "MOTD i ikona",
+        "minecraft-diagnostics": "Diagnostyka",
+        "members": "Współużytkownicy",
+        "databases": "Bazy danych",
+        "operations": "Diagnostyka i restarty",
+        "sftp": "SFTP",
+        "minecraft-extensions": "Mody i pluginy",
+        "network": "Sieć",
+        "appearance": "Wygląd"
       }
     },
     "username": "Nazwa użytkownika",
     "welcome": "Witaj, {{username}}!",
     "cards": {
+      "checking": "Sprawdzanie…",
+      "refreshing": "Odświeżanie statusu",
+      "players": "Gracze",
+      "minecraftJava": "Minecraft Java",
+      "actions": "Opcje usługi {{name}}",
+      "open": "Otwórz usługę {{name}}",
+      "addDescription": "Dodaj opis",
       "resources": "Zużycie zasobów usługi",
       "resourceLimit": "z {{value}}",
       "noLimit": "Brak limitu",
@@ -173,7 +192,28 @@
       "agentOffline": "Agent jest rozłączony — brak bieżącego odczytu.",
       "noMetrics": "Brak aktualnych danych o zużyciu zasobów.",
       "pagination": "Strony usług",
-      "page": "Strona {{page}} z {{pages}}"
+      "page": "Strona {{page}} z {{pages}}",
+      "pin": "Dodaj {{name}} do ulubionych",
+      "unpin": "Usuń {{name}} z ulubionych",
+      "uptime": "Czas działania",
+      "uptimeLessMinute": "< 1 min",
+      "uptimeDays": "{{count}} d",
+      "uptimeHours": "{{count}} godz.",
+      "uptimeMinutes": "{{count}} min",
+      "serviceLinks": "Linki usługi",
+      "editLinks": "Zarządzaj linkami",
+      "linksHelp": "Dodaj rzeczywiste adresy panelu WWW, strony lub mapy. Puste pola nie pojawią się na karcie. Używaj adresów HTTP lub HTTPS bez hasła i parametrów z tokenami. Te linki nie zmieniają przydziału portów.",
+      "linksLoadFailed": "Nie udało się wczytać linków usługi. Zamknij okno i spróbuj ponownie.",
+      "linkKinds": {
+        "panel": "Panel WWW",
+        "website": "Strona WWW",
+        "map": "Mapa / minimapa"
+      },
+      "linkErrors": {
+        "SERVICE_LINKS_INVALID": "Podaj poprawne, różne rodzaje linków HTTP lub HTTPS, bez loginu, hasła ani parametrów zapytania.",
+        "SERVICE_LINKS_CONFLICT": "Konfiguracja usługi uległa zmianie. Zachowaj swoje adresy, zamknij okno i wczytaj aktualne ustawienia.",
+        "SERVICE_LINKS_FAILED": "Nie udało się zapisać linków. Spróbuj ponownie."
+      }
     }
   }
 }

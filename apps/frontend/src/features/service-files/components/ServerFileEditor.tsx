@@ -21,8 +21,10 @@ type Props = {
   initialContent: string;
   isDemoMode: boolean;
   onBack: () => void;
-  onSave?: (content: string) => void | Promise<void>;
+  onSave?: (content: string) => void | string | Promise<void | string>;
   writable?: boolean;
+  onEditingChange?: (blocked: boolean) => void;
+  backLabel?: string;
 };
 
 const getLanguage = (fileName: string): string => {
@@ -127,6 +129,8 @@ const FileEditorSession = ({
   onBack,
   onSave,
   writable = isDemoMode,
+  onEditingChange,
+  backLabel,
 }: Props) => {
   const { t } = useTranslation();
   const privateSecrets = usePrivateValue("secret");
@@ -150,6 +154,10 @@ const FileEditorSession = ({
 
   const isDirty = content !== savedContent;
   const unsaved = useUnsavedChanges(isDirty);
+  useEffect(() => {
+    onEditingChange?.(isDirty || saving);
+  }, [isDirty, saving, onEditingChange]);
+  useEffect(() => () => onEditingChange?.(false), [onEditingChange]);
 
   const lineCount = useMemo(
     () => Math.max(1, content.split("\n").length),
@@ -186,8 +194,10 @@ const FileEditorSession = ({
     setSaving(true);
     setSaveError("");
     try {
-      await onSave?.(submitted);
-      setSavedContent(submitted);
+      const result = await onSave?.(submitted);
+      const saved = typeof result === "string" ? result : submitted;
+      setSavedContent(saved);
+      setContent((current) => (current === submitted ? saved : current));
       setShowSaved(true);
     } catch {
       setSaveError(t("services.live.saveFailed"));
@@ -252,7 +262,7 @@ const FileEditorSession = ({
           <button
             type="button"
             onClick={handleBack}
-            aria-label={t("servers.files.editorUi.backToFiles")}
+            aria-label={backLabel ?? t("servers.files.editorUi.backToFiles")}
             className="rounded-lg border border-border-subtle p-2 text-text-secondary transition-colors hover:bg-white/5 hover:text-text-primary"
           >
             <ArrowLeft size={18} aria-hidden="true" />

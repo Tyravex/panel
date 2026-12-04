@@ -1,5 +1,5 @@
 import { Test } from '@nestjs/testing';
-import type { INestApplication } from '@nestjs/common';
+import type { INestApplication, ExecutionContext } from '@nestjs/common';
 import request from 'supertest';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { ArtworkController } from '../artwork.controller';
@@ -15,6 +15,7 @@ describe('Artwork HTTP authorization', () => {
     forUser: jest.fn(),
     select: jest.fn(),
     image: jest.fn(),
+    adminImageForService: jest.fn(),
     removeAsset: jest.fn(),
     removeChoice: jest.fn(),
   };
@@ -25,9 +26,10 @@ describe('Artwork HTTP authorization', () => {
     })
       .overrideGuard(JwtAuthGuard)
       .useValue({
-        canActivate: (context: any) => {
+        canActivate: (context: ExecutionContext) => {
           if (!actor) return false;
-          context.switchToHttp().getRequest().user = actor;
+          context.switchToHttp().getRequest<{ user: typeof actor }>().user =
+            actor;
           return true;
         },
       })

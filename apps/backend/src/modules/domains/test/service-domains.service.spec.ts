@@ -85,7 +85,12 @@ describe('service domain authorization and reservations', () => {
       ),
     ).rejects.toThrow('DOMAIN_SERVICE_NOT_FOUND');
     expect(tx.serviceDomain.create).not.toHaveBeenCalled();
-    expect(access.service).toHaveBeenCalledWith('foreign', 7, tx);
+    expect(access.service).toHaveBeenCalledWith(
+      'foreign',
+      7,
+      tx,
+      'service:domains:manage',
+    );
   });
   it('enforces the per-service plan quota before reserving a name', async () => {
     const { service, tx } = setup();

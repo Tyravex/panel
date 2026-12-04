@@ -7,6 +7,25 @@ import {
 import { PrismaService } from '@/prisma/prisma.service';
 import { Prisma } from '@prisma/client';
 import { ArtworkStore } from './artwork.store';
+import { resolveServiceAccess } from '../services/access/service-access.service';
+import { assertDeferredServiceActor } from '../services/access/deferred-actor.policy';
+import { userServiceArtwork } from './artwork-user-projection';
+
+const artworkUserScope = (userId: number): Prisma.ServiceWhereInput => ({
+  OR: [
+    { userId },
+    {
+      userId: { not: null },
+      members: {
+        some: {
+          userId,
+          permissions: { has: 'service:appearance:view' },
+          user: { isActive: true },
+        },
+      },
+    },
+  ],
+});
 
 import {
   artworkTargetKey,
@@ -199,20 +218,36 @@ export class ArtworkService {
         },
         select: { id: true },
       }));
+    let serviceIds: string[] = [];
     if (!admin && !eggAsset) {
       const services = await this.forUser(userId);
-      const allowed = Object.values(services).some((result) =>
-        result.choices.some(
-          (choice) => choice.bannerAssetId === id || choice.iconAssetId === id,
-        ),
-      );
-      if (!allowed) throw new NotFoundException();
+      serviceIds = Object.entries(services)
+        .filter(([, result]) =>
+          result.choices.some(
+            (choice) =>
+              choice.bannerAssetId === id || choice.iconAssetId === id,
+          ),
+        )
+        .map(([serviceId]) => serviceId);
+      if (!serviceIds.length) throw new NotFoundException();
     }
-    return this.store.read(asset.sha256);
+    const bytes = await this.store.read(asset.sha256);
+    if (!admin && !eggAsset) {
+      await assertDeferredServiceActor(this.prisma, userId);
+      if (
+        !(await this.prisma.service.count({
+          where: {
+            AND: [artworkUserScope(userId), { id: { in: serviceIds } }],
+          },
+        }))
+      )
+        throw new NotFoundException();
+    }
+    return bytes;
   }
   async forUser(userId: number) {
     const services = await this.prisma.service.findMany({
-      where: { userId },
+      where: artworkUserScope(userId),
       select: {
         id: true,
         categoryId: true,
@@ -236,17 +271,34 @@ export class ArtworkService {
           orderBy: [{ isDefault: 'desc' }, { sortOrder: 'asc' }, { id: 'asc' }],
         })
       : [];
+    const current = new Set(
+      (
+        await this.prisma.service.findMany({
+          where: {
+            AND: [
+              artworkUserScope(userId),
+              { id: { in: services.map((service) => service.id) } },
+            ],
+          },
+          select: { id: true },
+        })
+      ).map((service) => service.id),
+    );
     return Object.fromEntries(
-      services.map((service) => {
-        const allowed = serviceTargets(service);
-        const eligible = choices.filter((choice) =>
-          artworkMatchesTargets(choice, allowed),
-        );
-        return [
-          service.id,
-          resolveServiceArtwork(eligible, service.artworkChoiceId),
-        ];
-      }),
+      services
+        .filter((service) => current.has(service.id))
+        .map((service) => {
+          const allowed = serviceTargets(service);
+          const eligible = choices.filter((choice) =>
+            artworkMatchesTargets(choice, allowed),
+          );
+          return [
+            service.id,
+            userServiceArtwork(
+              resolveServiceArtwork(eligible, service.artworkChoiceId),
+            ),
+          ];
+        }),
     );
   }
   async save(id: string | null, input: unknown, actorId: number) {
@@ -317,7 +369,7 @@ export class ArtworkService {
         body[key] !== null &&
         (typeof body[key] !== 'string' ||
           !(await this.prisma.artworkAsset.findUnique({
-            where: { id: body[key] as string },
+            where: { id: body[key] },
           })))
       )
         throw new BadRequestException('INVALID_ARTWORK_ASSET');
@@ -374,9 +426,16 @@ export class ArtworkService {
       return choice;
     });
   }
-  async forService(id: string, userId: number) {
-    const service = await this.prisma.service.findFirst({
-      where: { id, userId },
+  async forService(
+    id: string,
+    userId: number,
+    admin = false,
+    db: Prisma.TransactionClient = this.prisma,
+  ) {
+    if (!admin)
+      await resolveServiceAccess(db, userId, id, 'service:appearance:view');
+    const service = await db.service.findFirst({
+      where: { id },
       select: {
         id: true,
         categoryId: true,
@@ -394,11 +453,32 @@ export class ArtworkService {
     });
     if (!service) throw new NotFoundException();
     const targets = serviceArtworkTargets(service);
-    const choices = await this.prisma.artworkChoice.findMany({
+    const choices = await db.artworkChoice.findMany({
       where: { isEnabled: true, OR: artworkQueryTargets(targets) },
       orderBy: [{ isDefault: 'desc' }, { sortOrder: 'asc' }, { id: 'asc' }],
     });
-    return resolveServiceArtwork(choices.filter(choice => artworkMatchesTargets(choice, targets)), service.artworkChoiceId);
+    if (!admin)
+      await resolveServiceAccess(db, userId, id, 'service:appearance:view');
+    const artwork = resolveServiceArtwork(
+      choices.filter((choice) => artworkMatchesTargets(choice, targets)),
+      service.artworkChoiceId,
+    );
+    return admin ? artwork : userServiceArtwork(artwork);
+  }
+  async adminImageForService(
+    serviceId: string,
+    assetId: string,
+    actorId: number,
+  ) {
+    const available = await this.forService(serviceId, actorId, true);
+    if (
+      !available.choices.some(
+        (choice) =>
+          choice.iconAssetId === assetId || choice.bannerAssetId === assetId,
+      )
+    )
+      throw new NotFoundException('Artwork not found');
+    return this.image(assetId, actorId, true);
   }
   async select(id: string, userId: number, input: unknown) {
     const body = input as Record<string, unknown>;
@@ -408,17 +488,25 @@ export class ArtworkService {
       !(body.choiceId === null || typeof body.choiceId === 'string')
     )
       throw new BadRequestException('INVALID_ARTWORK_SELECTION');
-    const available = await this.forService(id, userId);
-    if (
-      body.choiceId !== null &&
-      !available.choices.some((choice) => choice.id === body.choiceId)
-    )
-      throw new BadRequestException('ARTWORK_NOT_AVAILABLE');
-    const result = await this.prisma.service.updateMany({
-      where: { id, userId },
-      data: { artworkChoiceId: body.choiceId as string | null },
+    const choiceId = body.choiceId;
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "Service" WHERE "id"=${id} FOR UPDATE`;
+      await resolveServiceAccess(tx, userId, id, [
+        'service:appearance:view',
+        'service:appearance:manage',
+      ]);
+      const available = await this.forService(id, userId, false, tx);
+      if (
+        choiceId !== null &&
+        !available.choices.some((choice) => choice.id === choiceId)
+      )
+        throw new BadRequestException('ARTWORK_NOT_AVAILABLE');
+      const result = await tx.service.updateMany({
+        where: { id },
+        data: { artworkChoiceId: choiceId },
+      });
+      if (!result.count) throw new NotFoundException();
+      return this.forService(id, userId, false, tx);
     });
-    if (!result.count) throw new NotFoundException();
-    return this.forService(id, userId);
   }
 }

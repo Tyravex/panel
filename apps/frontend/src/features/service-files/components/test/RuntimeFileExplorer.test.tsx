@@ -10,6 +10,7 @@ import {
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderWithUnsavedChanges } from "@/shared/lib/test/renderWithUnsavedChanges";
 import { RuntimeFileExplorer } from "../RuntimeFileExplorer";
+import { ServiceAccessContext } from "@/features/services/access/ServiceAccessContext";
 
 const mocks = vi.hoisted(() => ({
   command: vi.fn(),
@@ -53,6 +54,54 @@ const render = () =>
   );
 
 describe("Actual service files", () => {
+  it("keeps files readable while disabling writes and uploads for an observer", async () => {
+    renderWithUnsavedChanges(
+      <QueryClientProvider client={client}>
+        <ServiceAccessContext.Provider
+          value={{
+            id: "service-1",
+            name: "Shared",
+            access: {
+              serviceId: "service-1",
+              ownerId: 1,
+              isOwner: false,
+              permissions: ["service:view", "service:files:read"],
+            },
+          }}
+        >
+          <RuntimeFileExplorer serviceId="service-1" />
+        </ServiceAccessContext.Provider>
+      </QueryClientProvider>,
+    );
+    await screen.findByRole("link", { name: "app.js" });
+    const remove = screen.getByRole("button", {
+      name: "services.live.remove app.js",
+    });
+    expect(remove.hasAttribute("disabled")).toBe(true);
+    expect(
+      screen
+        .getByRole("button", { name: "services.live.rename app.js" })
+        .hasAttribute("disabled"),
+    ).toBe(true);
+    expect(
+      screen
+        .getByRole("button", { name: "services.live.upload" })
+        .hasAttribute("disabled"),
+    ).toBe(true);
+    expect(
+      screen
+        .getByRole("button", { name: "services.live.download app.js" })
+        .hasAttribute("disabled"),
+    ).toBe(false);
+    fireEvent.click(remove);
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(
+      mocks.command.mock.calls.every(([, operation]) =>
+        ["files.list", "files.tree"].includes(operation),
+      ),
+    ).toBe(true);
+    expect(mocks.upload).not.toHaveBeenCalled();
+  });
   it("opens the separate editor route using the returned service path", async () => {
     render();
     const link = await screen.findByRole("link", { name: "app.js" });

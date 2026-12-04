@@ -6,7 +6,7 @@ describe('ServicesService getMembers ownership authorization', () => {
   const serviceId = 'service-1';
   const ownerId = 101;
 
-  it('reads members through one ownership-filtered service query', async () => {
+  it('authorizes the current owner before reading members', async () => {
     const members = [
       {
         userId: 202,
@@ -18,10 +18,11 @@ describe('ServicesService getMembers ownership authorization', () => {
     ];
 
     const findFirst = jest.fn().mockResolvedValue({ members });
-    const findMany = jest.fn();
+    const findMany = jest.fn().mockResolvedValue(members);
+    const findUnique = jest.fn().mockResolvedValue({ userId: ownerId });
 
     const prisma = {
-      service: { findFirst },
+      service: { findFirst, findUnique },
       serviceMember: { findMany },
     };
 
@@ -31,43 +32,43 @@ describe('ServicesService getMembers ownership authorization', () => {
       members,
     );
 
-    expect(findFirst).toHaveBeenCalledTimes(1);
-    expect(findFirst).toHaveBeenCalledWith({
-      where: { id: serviceId, userId: ownerId },
+    expect(findUnique).toHaveBeenCalledWith({
+      where: { id: serviceId },
+      select: { userId: true },
+    });
+    expect(findMany).toHaveBeenCalledWith({
+      where: { serviceId },
       select: {
-        members: {
-          select: {
-            userId: true,
-            permissions: true,
-            createdAt: true,
-            updatedAt: true,
-            user: {
-              select: { id: true, username: true },
-            },
-          },
-          orderBy: { createdAt: 'asc' },
+        userId: true,
+        permissions: true,
+        createdAt: true,
+        updatedAt: true,
+        user: {
+          select: { id: true, username: true },
         },
       },
+      orderBy: { createdAt: 'asc' },
     });
-
-    expect(findMany).not.toHaveBeenCalled();
+    expect(findFirst).not.toHaveBeenCalled();
   });
 
   it('does not return members when the service is not owned by the caller', async () => {
     const prisma = {
       service: {
         findFirst: jest.fn().mockResolvedValue(null),
+        findUnique: jest.fn().mockResolvedValue({ userId: 999 }),
       },
       serviceMember: {
         findMany: jest.fn(),
+        findUnique: jest.fn().mockResolvedValue(null),
       },
     };
 
     const service = new ServicesService(prisma as never);
 
-    await expect(
-      service.getMembers(serviceId, ownerId),
-    ).rejects.toThrow(NotFoundException);
+    await expect(service.getMembers(serviceId, ownerId)).rejects.toThrow(
+      NotFoundException,
+    );
 
     expect(prisma.serviceMember.findMany).not.toHaveBeenCalled();
   });

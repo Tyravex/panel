@@ -1,29 +1,15 @@
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
 import { api } from "@/shared/api/client";
 import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
 import { ArtworkPreview } from "./ArtworkPreview";
 import type { ServiceArtwork } from "./artwork.api";
-export function useServiceArtwork(serviceId: string) {
-  const userId = useAuthStore((s) => s.user?.id);
-  const session = useAuthStore((s) => s.sessionVersion);
-  return useQuery({
-    queryKey: ["service-artwork", userId, session, serviceId],
-    queryFn: async ({ signal }) =>
-      (
-        await api.get<ServiceArtwork>(
-          `/services/${encodeURIComponent(serviceId)}/artwork`,
-          { signal },
-        )
-      ).data,
-    enabled: !!userId && !!serviceId,
-    staleTime: 30000,
-  });
-}
+import { useServicePermission } from "@/features/services/access/ServiceAccessContext";
+import { useServiceArtwork } from "./hooks/useServiceArtwork";
 export function ServiceArtworkPicker({ serviceId }: { serviceId: string }) {
   const { t } = useTranslation();
+  const canManage = useServicePermission("service:appearance:manage");
   const query = useServiceArtwork(serviceId);
   const client = useQueryClient();
   const [draft, setDraft] = useState<string | null | undefined>();
@@ -31,13 +17,15 @@ export function ServiceArtworkPicker({ serviceId }: { serviceId: string }) {
   const dirty = draft !== undefined && draft !== query.data?.selectedChoiceId;
   const guard = useUnsavedChanges(dirty);
   const save = useMutation({
-    mutationFn: async (choiceId: string | null) =>
-      (
+    mutationFn: async (choiceId: string | null) => {
+      if (!canManage) throw new Error("SERVICE_PERMISSION_REQUIRED");
+      return (
         await api.patch<ServiceArtwork>(
           `/services/${encodeURIComponent(serviceId)}/artwork`,
           { choiceId },
         )
-      ).data,
+      ).data;
+    },
     onSuccess: async () => {
       guard.markSaved();
       await client.invalidateQueries({ queryKey: ["service-artwork"] });
@@ -77,7 +65,7 @@ export function ServiceArtworkPicker({ serviceId }: { serviceId: string }) {
       )}
       {query.isPending && <p role="status">{t("common.loading")}</p>}
       <button
-        disabled={save.isPending || !query.data}
+        disabled={!canManage || save.isPending || !query.data}
         aria-pressed={selected === null}
         onClick={() => setDraft(null)}
         className="rounded-xl border border-border-subtle px-4 py-2"
@@ -94,7 +82,7 @@ export function ServiceArtworkPicker({ serviceId }: { serviceId: string }) {
           <button
             key={choice.id}
             aria-label={choice.name}
-            disabled={save.isPending}
+            disabled={!canManage || save.isPending}
             aria-pressed={selected === choice.id}
             onClick={() => setDraft(choice.id)}
             className={`rounded-2xl border p-2 text-left ${selected === choice.id ? "border-primary" : "border-border-subtle"}`}
@@ -115,7 +103,7 @@ export function ServiceArtworkPicker({ serviceId }: { serviceId: string }) {
         </div>
       )}
       <button
-        disabled={!dirty || save.isPending}
+        disabled={!canManage || !dirty || save.isPending}
         onClick={() => save.mutate(selected ?? null)}
         className="rounded-xl bg-primary px-4 py-2 font-semibold text-background disabled:opacity-50"
       >

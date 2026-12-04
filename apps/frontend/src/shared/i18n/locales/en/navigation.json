@@ -29,6 +29,13 @@
     "mail": "Mail",
     "panelbackups": "Panel backups",
     "diagnostics": "Diagnostics",
-    "network": "Network"
+    "network": "Network",
+    "marketplace": "Marketplace",
+    "allservices": "All services",
+    "projectsgroups": "Projects and groups",
+    "sharedwithme": "Shared with me",
+    "operations": "Operations",
+    "activityhistory": "Activity history",
+    "resources": "Resources"
   }
 }
