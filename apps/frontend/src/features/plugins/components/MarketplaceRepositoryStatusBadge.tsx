@@ -1,6 +1,6 @@
 import { CheckCircle2, CircleMinus } from 'lucide-react';
 
-import type { MarketplaceRepositoryStatus } from '@shared/types';
+import type { MarketplaceRepositoryStatus } from "@shared/types";
 
 interface Props {
     status: MarketplaceRepositoryStatus;

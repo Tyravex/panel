@@ -1,14 +1,13 @@
-import { supportTicketPath } from "@/shared/lib/routes/support";
+import { getFrontendPlugins } from "@/features/plugins/sdk/registry";
 import type { Notification } from "../model/notifications.store";
 import { parseScheduleNotification } from "./scheduleNotification";
 import {
   outcomeSeverity,
   type NotificationSeverity,
 } from "./notificationStatus";
-import { SUPPORT_NOTIFICATION_EVENTS } from "@shared/types";
 
 interface Presentation {
-  ticketId?: string;
+  reference?: string;
   namespace?: string;
   kind: "info" | "installation" | "invitation";
   titleKey: string;
@@ -122,61 +121,12 @@ export function notificationPresentation(
       /* Unrecognized structured content falls back to plain text. */
     }
   }
-  if (
-    notification.content.startsWith("tyravex:support:v1:") &&
-    notification.content.length < 2000
-  ) {
+  for (const plugin of getFrontendPlugins()) {
     try {
-      const data = JSON.parse(
-        notification.content.slice("tyravex:support:v1:".length),
-      );
-      if (
-        data &&
-        typeof data.ticketId === "string" &&
-        /^[a-f0-9-]{36}$/.test(data.ticketId) &&
-        typeof data.serviceId === "string" &&
-        /^[a-zA-Z0-9_-]{1,100}$/.test(data.serviceId) &&
-        typeof data.serviceName === "string" &&
-        data.serviceName.length <= 200 &&
-        typeof data.staff === "boolean"
-      ) {
-        const event = SUPPORT_NOTIFICATION_EVENTS.includes(data.event)
-          ? data.event
-          : null;
-        return {
-          kind: "info",
-          namespace: "plugin.tyravex.support-center",
-          titleKey: event ? `notification_${event}` : "notification",
-          descriptionKey: "notificationBody",
-          href: supportTicketPath(data.ticketId, data.staff),
-          severity:
-            event === "STATUS_RESOLVED"
-              ? "success"
-              : event === "ACCESS_REQUESTED" || event === "ACCESS_REJECTED"
-                ? "warning"
-                : "info",
-          serviceId: data.serviceId,
-          serviceName: data.serviceName,
-          ticketId: data.ticketId,
-        };
-      }
-    } catch {
-      /* Legacy support codes are handled below. */
-    }
+      const presentation = plugin.notification?.(notification.content);
+      if (presentation) return presentation;
+    } catch { /* Malformed plugin messages retain the plain-text fallback. */ }
   }
-  const support =
-    /^tyravex:support:v1:([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/.exec(
-      notification.content,
-    );
-  if (support)
-    return {
-      kind: "info",
-      namespace: "plugin.tyravex.support-center",
-      titleKey: "notification",
-      descriptionKey: "notificationBody",
-      href: supportTicketPath(support[1]),
-      severity: "info",
-    };
   const structured = parseScheduleNotification(notification.content);
   if (structured)
     return {

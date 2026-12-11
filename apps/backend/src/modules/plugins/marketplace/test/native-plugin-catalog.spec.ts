@@ -1,4 +1,5 @@
-import { SUPPORT_CENTER_MANIFEST } from '@shared/types';
+import { supportCenterManifest } from '@/plugins/support-center/manifest';
+import { userLastSeenManifest } from '@/plugins/user-last-seen/manifest';
 import { NativePluginCatalogService } from '../native/native-plugin-catalog.service';
 import {
   parseNativePluginCatalog,
@@ -30,7 +31,7 @@ describe('official native catalog', () => {
   beforeEach(() => {
     request = jest
       .spyOn(global, 'fetch')
-      .mockImplementation(async () => response());
+      .mockImplementation(() => Promise.resolve(response()));
   });
   afterEach(() => jest.restoreAllMocks());
 
@@ -51,7 +52,12 @@ describe('official native catalog', () => {
       plugins: [
         {
           publishedVersion: '9.0.0',
-          compiledVersion: SUPPORT_CENTER_MANIFEST.version,
+          compiledVersion: supportCenterManifest.version,
+        },
+        {
+          id: 'tyravex.user-last-seen',
+          publishedVersion: null,
+          compiledVersion: userLastSeenManifest.version,
         },
       ],
     });
@@ -82,7 +88,12 @@ describe('official native catalog', () => {
       plugins: [
         {
           publishedVersion: null,
-          compiledVersion: SUPPORT_CENTER_MANIFEST.version,
+          compiledVersion: supportCenterManifest.version,
+        },
+        {
+          id: 'tyravex.user-last-seen',
+          publishedVersion: null,
+          compiledVersion: userLastSeenManifest.version,
         },
       ],
     });
@@ -97,14 +108,13 @@ describe('official native catalog', () => {
         ?.compiledVersion,
     ).toBeNull();
     expect(
-      result.plugins.find((plugin) => plugin.id === SUPPORT_CENTER_MANIFEST.id)
+      result.plugins.find((plugin) => plugin.id === supportCenterManifest.id)
         ?.publishedVersion,
     ).toBeNull();
   });
   it.each([
     { repositoryUrl: 'https://evil.invalid' },
     { path: '../outside' },
-    { path: 'integrations/another-plugin' },
     { runtime: 'javascript' },
     { requiresHostIntegration: false },
     { languages: ['en', 'en'] },

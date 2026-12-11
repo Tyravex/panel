@@ -17,8 +17,14 @@ test("backend consumers can load runtime catalog and provisioning exports after 
         permission.startsWith("service:") && !permission.endsWith(":any"),
     ),
   );
-  assert.equal(shared.SUPPORT_CENTER_MANIFEST.id, shared.SUPPORT_PLUGIN_ID);
-  assert.ok(shared.SUPPORT_NOTIFICATION_EVENTS.includes("MESSAGE_ADDED"));
+  assert.equal(typeof shared.parseNativePluginManifest, "function");
+  assert.equal(typeof shared.resolvePluginPresentation, "function");
+  assert.equal("SUPPORT_CENTER_MANIFEST" in shared, false);
+  assert.equal("USER_LAST_SEEN_MANIFEST" in shared, false);
+  assert.equal("getKnownPluginPresentation" in shared, false);
+  assert.equal("SUPPORT_NOTIFICATION_EVENTS" in shared, false);
+  assert.equal("SUPPORT_PLUGIN_ID" in shared, false);
+  assert.equal("USER_LAST_SEEN_PLUGIN_ID" in shared, false);
   assert.match(shared.VALHEIM_RUNTIME_IMAGE, /@sha256:/);
 });
 

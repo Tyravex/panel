@@ -14,22 +14,22 @@ const {
 } = require('../../src/modules/auth/guards/jwt-auth.guard');
 const {
   SupportCenterController,
-} = require('../../src/modules/support-center/support-center.controller');
+} = require('../../src/plugins/support-center/runtime/support-center.controller');
 const {
   SupportCenterService,
-} = require('../../src/modules/support-center/support-center.service');
+} = require('../../src/plugins/support-center/runtime/support-center.service');
 const {
   SupportWorkflowController,
-} = require('../../src/modules/support-center/workflow/support-workflow.controller');
+} = require('../../src/plugins/support-center/runtime/workflow/support-workflow.controller');
 const {
   SupportWorkflowService,
-} = require('../../src/modules/support-center/workflow/support-workflow.service');
+} = require('../../src/plugins/support-center/runtime/workflow/support-workflow.service');
 const {
   SupportConsentController,
-} = require('../../src/modules/support-center/access/support-consent.controller');
+} = require('../../src/plugins/support-center/runtime/access/support-consent.controller');
 const {
   SupportConsentService,
-} = require('../../src/modules/support-center/access/support-consent.service');
+} = require('../../src/plugins/support-center/runtime/access/support-consent.service');
 
 // Only called with the disposable database. No mocked auth guard or forged req.user.
 module.exports = async function verifyHttpWorkflow({
@@ -76,7 +76,7 @@ module.exports = async function verifyHttpWorkflow({
         JwtAuthGuard,
         {
           provide: PrismaService,
-          useValue: { user: database.user, session: database.session },
+          useValue: { user: database.user, session: database.session, plugin: database.plugin },
         },
         { provide: SupportCenterService, useValue: support },
         { provide: SupportWorkflowService, useValue: workflow },

@@ -1,4 +1,5 @@
 import type { User } from "@/entities/User";
+import { getFrontendPlugins } from "@/features/plugins/sdk/registry";
 
 export type PermissionMatch = "all" | "any";
 export function matchesPermissions(
@@ -14,7 +15,6 @@ export function matchesPermissions(
 
 // Keep the administration entry point aligned with permission-gated admin routes.
 const ADMIN_ACCESS_PERMISSIONS = [
-  "support:read",
   "service:read:any",
   "service:create",
   "service:manage:any",
@@ -50,7 +50,7 @@ const ADMIN_ACCESS_PERMISSIONS = [
 
 export const hasAdminAccess = (user: User | null | undefined): boolean => {
   if (!user) return false;
-  return ADMIN_ACCESS_PERMISSIONS.some((permission) =>
+  return [...ADMIN_ACCESS_PERMISSIONS, ...getFrontendPlugins().flatMap(plugin => plugin.adminAccessPermissions ?? [])].some((permission) =>
     user.permissions.includes(permission),
   );
 };

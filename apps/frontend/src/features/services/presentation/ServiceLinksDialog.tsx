@@ -1,12 +1,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import {
-  serviceWebLinks,
-  type ServicePresentationResult,
-  type ServiceWebLinkKind,
-  type ServiceSummary,
-} from "@shared/types";
+import { serviceWebLinks, type ServicePresentationResult, type ServiceWebLinkKind, type ServiceSummary } from "@shared/types";
 import { Modal } from "@/shared/ui/Modal";
 import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
 import { useAuthStore } from "@/app/store/auth.store";

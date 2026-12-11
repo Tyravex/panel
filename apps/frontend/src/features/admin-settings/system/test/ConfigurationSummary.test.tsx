@@ -9,11 +9,7 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import {
-  DEFAULT_CONFIGURATION,
-  type ConfigurationRecord,
-  type ConfigurationSection,
-} from "@shared/types";
+import { DEFAULT_CONFIGURATION, type ConfigurationRecord, type ConfigurationSection } from "@shared/types";
 import { ConfigurationSummary } from "../components/ConfigurationSummary";
 import { configurationApi } from "../api/configuration.api";
 import {

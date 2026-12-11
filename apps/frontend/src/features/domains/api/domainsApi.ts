@@ -1,14 +1,5 @@
 import { api } from "@/shared/api/client";
-import type {
-  AddServiceDomain,
-  AdminDomainAssignment,
-  NetworkPage,
-  DomainAdministrationView,
-  DomainSettingsInput,
-  DomainZoneInput,
-  NodeDomainEndpointInput,
-  ServiceDomainsView,
-} from "@shared/types";
+import type { AddServiceDomain, AdminDomainAssignment, NetworkPage, DomainAdministrationView, DomainSettingsInput, DomainZoneInput, NodeDomainEndpointInput, ServiceDomainsView } from "@shared/types";
 
 export const domainsApi = {
   assignments: async (params: Record<string, string>, signal?: AbortSignal) =>

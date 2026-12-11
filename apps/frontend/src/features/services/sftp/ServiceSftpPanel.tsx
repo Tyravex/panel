@@ -2,10 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { KeyRound } from "lucide-react";
-import type {
-  IssuedServiceSftpCredential,
-  ServiceSftpView,
-} from "@shared/types";
+import type { IssuedServiceSftpCredential, ServiceSftpView } from "@shared/types";
 import { api } from "@/shared/api/client";
 import { useAuthStore } from "@/app/store/auth.store";
 import { workspaceError } from "../workspace/lib/workspaceError";

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import type { Dispatch, FormEvent, SetStateAction } from 'react';
-import type { AdminUserFormValues } from '@shared/types';
+import type { AdminUserFormValues } from "@shared/types";
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { renderWithUnsavedChanges } from '@/shared/lib/test/renderWithUnsavedChanges';

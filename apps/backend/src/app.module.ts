@@ -9,7 +9,7 @@ import { SystemSettingsModule } from '@/modules/system-settings/system-settings.
 import { ConfigurationCoreModule } from '@/modules/system-settings/configuration-core.module';
 import { AdminOverviewModule } from '@/modules/admin-overview/admin-overview.module';
 import { Module } from '@nestjs/common';
-import { SupportCenterModule } from '@/modules/support-center/support-center.module';
+import { backendPluginModules } from '@/plugins/generated-modules';
 import { ConfigModule } from '@nestjs/config';
 
 // Core
@@ -79,7 +79,7 @@ import { AdminAuditModule } from '@/modules/audit/admin-audit.module';
 
     // Extensions and localization
     PluginsModule,
-    SupportCenterModule,
+    ...backendPluginModules,
     LanguagesModule,
 
     // Notifications and audit

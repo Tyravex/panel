@@ -1,9 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  AUDIT_RETENTION_DAYS,
-  type AuditRetentionSettings,
-} from "@shared/types";
+import { AUDIT_RETENTION_DAYS, type AuditRetentionSettings } from "@shared/types";
 import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
 import { adminAuditApi } from "../api/adminAudit.api";
 

@@ -1,6 +1,6 @@
 import { api } from "@/shared/api/client";
-import type { SessionIdlePolicy } from '@shared/types';
-export type { SessionIdlePolicy } from '@shared/types';
+import type { SessionIdlePolicy } from "@shared/types";
+export type { SessionIdlePolicy } from "@shared/types";
 export const sessionIdleKey = (id: number | undefined, version: number) => [
   "session-idle",
   id,

@@ -1,8 +1,5 @@
 import { api } from "@/shared/api/client";
-import type {
-  MinecraftToolInput,
-  MinecraftToolsAvailability,
-} from "@shared/types";
+import type { MinecraftToolInput, MinecraftToolsAvailability } from "@shared/types";
 const base = (id: string, admin = false) =>
   `${admin ? "/admin" : ""}/services/${encodeURIComponent(id)}/minecraft-tools`;
 export const minecraftToolsApi = {

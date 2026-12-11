@@ -1,8 +1,4 @@
-import type {
-  CreateRegionRequest,
-  RegionRecord,
-  UpdateRegionRequest,
-} from '@shared/types';
+import type { CreateRegionRequest, RegionRecord, UpdateRegionRequest } from "@shared/types";
 import { api } from '@/shared/api/client';
 
 export const regionsApi = {

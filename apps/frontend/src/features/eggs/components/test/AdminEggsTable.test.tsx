@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, cleanup, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import type { EggCatalogItem } from '@shared/types';
+import type { EggCatalogItem } from "@shared/types";
 import { AdminEggsTable } from '../AdminEggsTable';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, values?: { version?: string }) => values?.version ? `${key} ${values.version}` : key }) }));

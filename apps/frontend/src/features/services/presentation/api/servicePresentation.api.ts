@@ -1,7 +1,4 @@
-import type {
-  ServicePresentationInput,
-  ServicePresentationResult,
-} from "@shared/types";
+import type { ServicePresentationInput, ServicePresentationResult } from "@shared/types";
 import { api } from "@/shared/api/client";
 const base = (id: string, admin = false) =>
   `${admin ? "/admin" : ""}/services/${encodeURIComponent(id)}/presentation`;

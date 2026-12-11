@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import type { EggRepository } from '@shared/types';
+import type { EggRepository } from "@shared/types";
 import { eggsApi } from '@/features/eggs/api/eggsApi';
 import { EggManifestEditor } from '@/features/eggs/components/EggManifestEditor';
 import { getApiErrorMessage as roleErrorMessage } from '@/shared/lib/getApiErrorMessage';

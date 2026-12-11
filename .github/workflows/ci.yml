@@ -43,6 +43,12 @@ jobs:
 
           echo "Repository structure check passed."
 
+      - name: Check reviewed native plugin composition
+        run: node scripts/plugins/composition.cjs check
+
+      - name: Test composition and guarded source synchronization
+        run: node --test scripts/plugins/composition.test.cjs
+
   frontend-check:
     name: Frontend Build
     runs-on: ubuntu-latest
@@ -119,6 +125,9 @@ jobs:
 
       - name: Build backend
         run: pnpm --filter ./apps/backend build
+
+      - name: Build the actual panel without physical plugin sources
+        run: pnpm test:pluginless
 
   database-contracts:
     name: Database Upgrade and SQL Constraints

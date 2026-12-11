@@ -1,10 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type {
-  NodeNetworkView,
-  NetworkProtocol,
-  NodePortState,
-} from "@shared/types";
+import type { NodeNetworkView, NetworkProtocol, NodePortState } from "@shared/types";
 import { PortPoolEntries } from "./PortPoolEntries";
 import { networkBindingsConflict } from "@shared/types";
 import { InfoTip } from "@/shared/ui/InfoTip";

@@ -1,6 +1,6 @@
 import { api } from '@/shared/api/client';
-import type { NotificationPreferences } from '@shared/types';
-export type { NotificationPreferences } from '@shared/types';
+import type { NotificationPreferences } from "@shared/types";
+export type { NotificationPreferences } from "@shared/types";
 export async function getNotificationPreferences(signal?: AbortSignal): Promise<NotificationPreferences> {
   const { data } = await api.get('/notifications/preferences', { signal });
   if (typeof data?.showSuccess !== 'boolean') throw new Error('Invalid notification preferences');

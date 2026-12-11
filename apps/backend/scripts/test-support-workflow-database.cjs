@@ -114,23 +114,23 @@ async function main() {
     PluginLifecycleService,
   } = require('../src/modules/plugins/lifecycle/plugin-lifecycle.service');
   const {
-    PluginRoleManagementService,
-  } = require('../src/rbac/plugin-roles/plugin-role-management.service');
+    SupportRoleManagementService: PluginRoleManagementService,
+  } = require('../src/plugins/support-center/lifecycle/support-role-management.service');
   const {
     SupportCenterService,
-  } = require('../src/modules/support-center/support-center.service');
+  } = require('../src/plugins/support-center/runtime/support-center.service');
   const {
     SupportWorkflowService,
-  } = require('../src/modules/support-center/workflow/support-workflow.service');
+  } = require('../src/plugins/support-center/runtime/workflow/support-workflow.service');
   const {
     supportCenterInitialMigration,
   } = require('../src/plugins/support-center/migrations/001-initial');
   const {
     authorizeSupportWorkspace,
-  } = require('../src/modules/support-center/access/support-access.policy');
+  } = require('../src/plugins/support-center/runtime/access/support-access.policy');
   const {
     finishSupportOperation,
-  } = require('../src/modules/support-center/access/support-operation-audit');
+  } = require('../src/plugins/support-center/runtime/access/support-operation-audit');
   database = new PrismaService();
   await database.$connect();
   const permissions = ['support:read', 'support:manage', 'support:access'];
@@ -195,7 +195,7 @@ async function main() {
   const installer = new FunctionalPluginInstallerService(database);
   const {
     SupportMutationService,
-  } = require('../src/modules/support-center/mutations/support-mutation.service');
+  } = require('../src/plugins/support-center/runtime/mutations/support-mutation.service');
   const delivered = [];
   const mutations = new SupportMutationService(database, {
     sendToUser: async (userId, notification) => {
@@ -218,7 +218,7 @@ async function main() {
   const workflow = new SupportWorkflowService(database, mutations);
   const {
     SupportConsentService,
-  } = require('../src/modules/support-center/access/support-consent.service');
+  } = require('../src/plugins/support-center/runtime/access/support-consent.service');
   const consent = new SupportConsentService(mutations);
   const roles = new PluginRoleManagementService(database);
   const actor = (user) => ({

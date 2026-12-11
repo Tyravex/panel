@@ -1,8 +1,4 @@
-import type {
-  PanelBranding,
-  PanelBrandingAssetKind,
-  UpdatePanelBranding,
-} from "@shared/types";
+import type { PanelBranding, PanelBrandingAssetKind, UpdatePanelBranding } from "@shared/types";
 import { api } from "@/shared/api/client";
 
 export const brandingSettingsApi = {

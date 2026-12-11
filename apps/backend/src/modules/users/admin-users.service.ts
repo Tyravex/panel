@@ -4,10 +4,12 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { createUserWithDefaultRole } from '../../rbac/create-user-with-default-role';
+import { PluginRuntimeService } from '@/modules/plugins/sdk/plugin-runtime.service';
 
 const safeUserSelect = {
   id: true,
@@ -49,9 +51,18 @@ function validateOptionalName(value: unknown, field: string): string | null {
 
 @Injectable()
 export class AdminUsersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly plugins?: PluginRuntimeService,
+  ) {}
 
-  async list(rawPage?: string, rawSearch?: string, rawStatus?: string) {
+  async list(
+    rawPage?: string,
+    rawSearch?: string,
+    rawStatus?: string,
+    extensionQuery: Readonly<Record<string, unknown>> = {},
+    permissions: readonly string[] = [],
+  ) {
     const page = rawPage === undefined ? 1 : Number(rawPage);
     if (!Number.isSafeInteger(page) || page < 1 || page > 100000)
       throw new BadRequestException('Invalid page');
@@ -76,6 +87,30 @@ export class AdminUsersService {
         : {}),
     };
     const limit = 20;
+    if (!this.plugins && Object.keys(extensionQuery).length)
+      throw new BadRequestException('UNSUPPORTED_USER_QUERY');
+    const result = await this.plugins?.usersPage({
+      query: extensionQuery,
+      page,
+      limit,
+      search,
+      status: rawStatus,
+      permissions,
+      loadUsers: (tx, ids) =>
+        tx.user.findMany({
+          where: { id: { in: ids } },
+          select: safeUserSelect,
+        }),
+    });
+    if (result)
+      return {
+        ...result.metadata,
+        items: result.items,
+        total: result.total,
+        page,
+        limit,
+        pages: Math.ceil(result.total / limit),
+      };
     const [total, items] = await this.prisma.$transaction([
       this.prisma.user.count({ where }),
       this.prisma.user.findMany({
@@ -89,13 +124,14 @@ export class AdminUsersService {
     return { items, total, page, limit, pages: Math.ceil(total / limit) };
   }
 
-  async get(id: number) {
+  async get(id: number, permissions: readonly string[] = []) {
     const user = await this.prisma.user.findUnique({
       where: { id },
       select: safeUserSelect,
     });
     if (!user) throw new NotFoundException('User not found');
-    return user;
+    const fields = await this.plugins?.userDetail(id, permissions);
+    return fields ? { ...user, ...fields } : user;
   }
 
   async getServices(id: number) {

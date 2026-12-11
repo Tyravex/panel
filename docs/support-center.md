@@ -1,8 +1,10 @@
 ﻿# Support Center: local native plugin
 
-Support Center 0.3.0 is a host-reviewed native functional plugin, not downloaded JavaScript. Its frontend manifest and PL/EN/DE translations live in `apps/frontend/src/plugins/support-center`; backend registration and reviewed migrations live in `apps/backend/src/plugins/support-center`. Shared contracts are in `packages/types/src/plugins` and `packages/types/src/support-center`. Business logic, API adapters, components, hooks, preview fixtures and tests remain in their own module folders.
+Support Center 0.4.0 is a host-reviewed native functional plugin. Its manifest, PL/EN/DE translations, frontend, backend, contracts, migrations, role rules and tests belong to `apps/{frontend,backend}/src/plugins/support-center`. The canonical reviewed source lives in `tyravex-plugins`; the panel compiles a verified copy. `packages/types/src/plugins` contains only the generic plugin SDK.
 
-## Official Marketplace integration (0.3.1)
+Login hooks, user extensions, delegated workspace authorization, notifications and role ownership use generic host extension points. The panel can also build without any plugin source directories. See [Native plugin SDK](operations/native-plugin-sdk.md) for compatibility rules, failure isolation and the reviewed source workflow.
+
+## Official Marketplace integration (introduced in 0.3.1)
 
 The official repository listing combines the existing language/theme registry with the fixed `native-plugins.json` endpoint. The native catalog is read-only metadata and cannot provide executable code, installation state or compiled capabilities. Backend validation restricts repository URLs and paths, rejects duplicate IDs and bounds response size. The server supplies the locally compiled version independently of the published source version. Only the existing confirmed native installer can install or upgrade Support Center.
 
@@ -12,7 +14,7 @@ When GitHub is unavailable, language packages remain listed and the bundled Supp
 
 ## Source ownership and distribution
 
-The official native source package is maintained in `Tyravex/tyravex-plugins`, under `integrations/support-center`. The panel keeps an integrated compilation copy; shared contracts stay in `packages/types/src/support-center`. The package includes reviewed source files, migrations, PL/EN/DE resources and tests, with a `source-lock.json` checksum inventory and guarded synchronization scripts. Compare sources before editing or applying an update. The plugin repository's `native-plugins.json` lists native sources separately from installable language/theme ZIP packages in `registry.json`.
+The official native source package is maintained in `Tyravex/tyravex-plugins`, under `integrations/support-center`. The panel keeps an integrated compilation copy; feature contracts stay in the plugin-owned `contracts` folders. The package includes reviewed source files, migrations, PL/EN/DE resources and tests, with a `source-lock.json` checksum inventory and guarded synchronization scripts. Compare sources before editing or applying an update. The plugin repository's `native-plugins.json` lists native sources separately from installable language/theme ZIP packages in `registry.json`.
 
 Source synchronization does not execute migrations, install dependencies, start processes or change Git state. It requires compatible host integration and refuses conflicting local files. Publishing the native source does not enable dynamic installation of arbitrary executable code through Marketplace; enabling/upgrading the compiled plugin still uses the panel's existing confirmed native installer. Older published panel revisions may not contain the required host integration.
 

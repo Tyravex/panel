@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
-export type { NotificationRecord as Notification } from '@shared/types';
-import type { NotificationRecord as Notification } from '@shared/types';
+export type { NotificationRecord as Notification } from "@shared/types";
+import type { NotificationRecord as Notification } from "@shared/types";
 export type NotificationConnection = 'connecting' | 'live' | 'offline';
 
 export function parseNotification(raw: unknown): Notification | null {

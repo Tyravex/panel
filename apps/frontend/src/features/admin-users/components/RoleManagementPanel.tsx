@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { useSupportTranslation } from "@/features/support-center/lib/useSupportTranslation";
+import { PluginRoleHintSlot } from "@/features/plugins/sdk/slots";
 import { refreshCurrentUser } from "@/features/auth/model/refreshCurrentUser";
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/app/store/auth.store";
@@ -69,7 +68,6 @@ function getErrorMessage(error: unknown): string {
 
 export const RoleManagementPanel = ({ user, onChanged }: Props) => {
   const { t } = useTranslation();
-  const { t: supportT } = useSupportTranslation();
   const currentUser = useAuthStore((state) => state.user);
   const canAssignRoles = !!currentUser?.permissions?.includes("role:assign");
 
@@ -239,33 +237,7 @@ export const RoleManagementPanel = ({ user, onChanged }: Props) => {
                       ))
                     )}
                   </div>
-                  {role.name === "Support" &&
-                    !["support:read", "support:manage", "support:access"].every(
-                      (name) =>
-                        role.permissions.some(
-                          (permission) => permission.name === name,
-                        ),
-                    ) && (
-                      <p className="mt-3 text-xs text-amber-300">
-                        {supportT(
-                          ["support:read", "support:manage"].every((name) =>
-                            role.permissions.some(
-                              (permission) => permission.name === name,
-                            ),
-                          )
-                            ? "ticketRoleAccessOptional"
-                            : "ticketRoleMissing",
-                        )}{" "}
-                        {currentUser?.permissions.includes("role:manage") && (
-                          <Link
-                            className="underline"
-                            to={`/admin/roles/${encodeURIComponent(role.id)}/edit`}
-                          >
-                            {supportT("configureRole")}
-                          </Link>
-                        )}
-                      </p>
-                    )}
+                  <PluginRoleHintSlot role={role} location="assignment" />
                 </div>
 
                 {canAssignRoles && (

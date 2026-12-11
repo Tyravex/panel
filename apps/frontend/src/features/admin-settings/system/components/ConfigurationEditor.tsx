@@ -1,15 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import {
-  CONFIGURATION_PERMISSIONS,
-  DEFAULT_CONFIGURATION,
-  upgradeConfiguration,
-  validateConfiguration,
-  type ConfigurationRecord,
-  type ConfigurationSection,
-  type ConfigurationPreview,
-} from "@shared/types";
+import { CONFIGURATION_PERMISSIONS, DEFAULT_CONFIGURATION, upgradeConfiguration, validateConfiguration, type ConfigurationRecord, type ConfigurationSection, type ConfigurationPreview } from "@shared/types";
 import { Modal } from "@/shared/ui/Modal";
 import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
 import { configurationApi } from "../api/configuration.api";

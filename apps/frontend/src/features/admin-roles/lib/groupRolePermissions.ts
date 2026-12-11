@@ -1,22 +1,16 @@
-import { RBAC_V2_PERMISSION_GROUPS, SUPPORT_CENTER_MANIFEST, type RbacV2PermissionGroup } from '@shared/types';
-import type { RolePermission } from '../api/adminRolesApi';
-
+import { RBAC_V2_PERMISSION_GROUPS } from "@shared/types";
+import type { RolePermission } from "../api/adminRolesApi";
+import { getFrontendPlugins } from "@/features/plugins/sdk/registry";
 const groups = Object.entries(RBAC_V2_PERMISSION_GROUPS);
 const known = new Set<string>(groups.flatMap(([, names]) => [...names]));
-const support = new Set(SUPPORT_CENTER_MANIFEST.permissions);
-
-export const permissionTranslationKey = (name: string) => name.replaceAll(':', '_');
+export const permissionTranslationKey = (name: string) => name.replaceAll(":", "_");
 export const isCatalogPermission = (name: string) => known.has(name);
-
 /** Group only records returned by the API; never synthesize database permission IDs. */
 export function groupRolePermissions(permissions: RolePermission[]): {
-  id: RbacV2PermissionGroup | 'support' | 'other'; permissions: RolePermission[];
+    id: string;
+    permissions: RolePermission[];
 }[] {
-  const result = groups.map(([id, names]) => ({
-    id: id as RbacV2PermissionGroup | 'support' | 'other',
-    permissions: permissions.filter((permission) => (names as readonly string[]).includes(permission.name)),
-  }));
-  result.push({ id: 'support', permissions: permissions.filter(permission => support.has(permission.name)) });
-  result.push({ id: 'other', permissions: permissions.filter((permission) => !known.has(permission.name) && !support.has(permission.name)) });
-  return result.filter((group) => group.permissions.length > 0);
+    const definitions = [...groups.map(([id, names]) => ({ id, permissions: names as readonly string[] })), ...getFrontendPlugins().flatMap(plugin => plugin.roles?.groups ?? [])];
+    const assigned = new Set(definitions.flatMap(group => [...group.permissions]));
+    return [...definitions.map(group => ({ id: group.id, permissions: permissions.filter(permission => group.permissions.includes(permission.name)) })), { id: "other", permissions: permissions.filter(permission => !assigned.has(permission.name)) }].filter(group => group.permissions.length > 0);
 }

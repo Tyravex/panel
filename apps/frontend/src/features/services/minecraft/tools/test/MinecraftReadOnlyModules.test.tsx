@@ -8,10 +8,7 @@ import { MinecraftWorlds } from "../worlds/MinecraftWorlds";
 import { MinecraftDiagnostics } from "../diagnostics/MinecraftDiagnostics";
 import { MinecraftPresentation } from "../presentation/MinecraftPresentation";
 import { ServiceAccessContext } from "../../../access/ServiceAccessContext";
-import type {
-  MinecraftToolsAvailability,
-  ServicePermission,
-} from "@shared/types";
+import type { MinecraftToolsAvailability, ServicePermission } from "@shared/types";
 
 const mock = vi.hoisted(() => ({ read: vi.fn(), write: vi.fn() }));
 vi.mock("react-i18next", () => ({

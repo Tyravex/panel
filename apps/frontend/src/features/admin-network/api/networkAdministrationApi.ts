@@ -1,9 +1,5 @@
 import { api } from "@/shared/api/client";
-import type {
-  AdminNetworkNode,
-  AdminNetworkPool,
-  NetworkPage,
-} from "@shared/types";
+import type { AdminNetworkNode, AdminNetworkPool, NetworkPage } from "@shared/types";
 
 export const networkAdministrationApi = {
   nodes: async (params: Record<string, string>, signal?: AbortSignal) =>

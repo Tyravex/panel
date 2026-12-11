@@ -12,12 +12,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import {
-  activeMaintenance,
-  CONFIGURATION_PERMISSIONS,
-  type ConfigurationSection,
-  type MaintenanceSettings,
-} from "@shared/types";
+import { activeMaintenance, CONFIGURATION_PERMISSIONS, type ConfigurationSection, type MaintenanceSettings } from "@shared/types";
 import { SettingsSummaryCard } from "../../components/SettingsSummaryCard";
 import {
   configurationEditPath,

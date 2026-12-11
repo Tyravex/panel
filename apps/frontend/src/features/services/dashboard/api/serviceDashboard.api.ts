@@ -1,8 +1,4 @@
-import type {
-  ServiceCardMetrics,
-  ServiceDescriptionInput,
-  ServiceDescriptionResult,
-} from "@shared/types";
+import type { ServiceCardMetrics, ServiceDescriptionInput, ServiceDescriptionResult } from "@shared/types";
 import { api } from "@/shared/api/client";
 
 export const serviceDashboardApi = {

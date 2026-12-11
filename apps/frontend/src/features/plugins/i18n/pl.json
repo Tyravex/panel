@@ -1,0 +1,22 @@
+{
+  "name": "Nazwa",
+  "identifier": "Identyfikator techniczny",
+  "deleteData": "Trwale usuń zapisane dane tego dodatku",
+  "preserveData": "Domyślnie zapisane dane zostają zachowane. Dodatek można zainstalować ponownie.",
+  "disableFirst": "Przed odinstalowaniem wyłącz dodatek.",
+  "nativeHelp": "Ten natywny dodatek korzysta z wersji skompilowanej w panelu. Aktualizacja jego kodu wymaga aktualizacji backendu panelu.",
+  "upgrade": "Zastosuj dostępną aktualizację",
+  "upgradeHelp": "Zaktualizuj dodatek do wersji dostępnej w tym panelu. Zapisane dane zostaną zachowane.",
+  "manage": "Zarządzanie dodatkiem",
+  "available": "Znajdź dostępne dodatki w Marketplace",
+  "extensionUnavailable": "Widok wtyczki jest niedostępny.",
+  "preview": "Podgląd",
+  "publishedVersion": "Opublikowana wersja",
+  "versionUnknown": "Nieznana",
+  "nativeBuildRequired": "Wtyczka natywna musi być dołączona do kompilacji panelu.",
+  "sourceRepository": "Repozytorium źródłowe",
+  "ownershipUnavailable": "Nie można zweryfikować roli: kod wtyczki jest niedostępny.",
+  "compatibilityLegacy": "Nie zadeklarowano wymagań zgodności.",
+  "compatibilitySupported": "Zgodna z tym panelem.",
+  "compatibilityUnsupported": "Ta wtyczka wymaga innej wersji API wtyczek lub panelu."
+}

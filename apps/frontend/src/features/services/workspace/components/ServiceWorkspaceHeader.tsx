@@ -22,7 +22,7 @@ export function ServiceWorkspaceHeader({
   onChange,
   onReset,
   actions,
-  supportAction,
+  extensionActions,
   runtimeRunning,
   identity,
 }: {
@@ -32,7 +32,7 @@ export function ServiceWorkspaceHeader({
   onChange: (patch: Partial<WorkspacePreferences>) => void;
   onReset: () => void;
   actions?: ReactNode;
-  supportAction?: ReactNode;
+  extensionActions?: ReactNode;
   runtimeRunning?: boolean;
   identity?: ServiceSoftwareIdentity;
 }) {
@@ -110,7 +110,7 @@ export function ServiceWorkspaceHeader({
               onChange={onChange}
               onReset={onReset}
             />
-            {supportAction}
+            {extensionActions}
           </div>
         </div>
       </div>

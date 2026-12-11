@@ -1,11 +1,5 @@
 import { api } from "@/shared/api/client";
-import type {
-  ConfigurationSection,
-  ConfigurationRecord,
-  ConfigurationPreview,
-  ConfigurationRevision,
-  ConfigurationExport,
-} from "@shared/types";
+import type { ConfigurationSection, ConfigurationRecord, ConfigurationPreview, ConfigurationRevision, ConfigurationExport } from "@shared/types";
 export const configurationApi = {
   read: (section: ConfigurationSection, signal: AbortSignal) =>
     api

@@ -2,11 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Listbox, ListboxButton, ListboxOption, ListboxOptions } from '@headlessui/react';
 import { Info, MapPin, Pencil, Plus, RefreshCw, Trash2, X } from 'lucide-react';
-import type {
-  CreateLocationRequest,
-  LocationRecord,
-  RegionRecord,
-} from '@shared/types';
+import type { CreateLocationRequest, LocationRecord, RegionRecord } from "@shared/types";
 import { locationsApi } from '@/features/locations/api/locationsApi';
 import { regionsApi } from '@/features/regions/api/regionsApi';
 import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';

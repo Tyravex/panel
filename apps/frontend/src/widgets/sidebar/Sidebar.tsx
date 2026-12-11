@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { BrandMark } from "@/shared/ui/BrandMark";
 import { usePanelBranding } from "@/shared/branding/branding";
-import { SupportNavigationLink } from "@/features/support-center/components/SupportNavigationLink";
+import { PluginSidebarSlots } from "@/features/plugins/sdk/slots";
 import { NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/app/store/auth.store";
@@ -92,7 +92,7 @@ export function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
           <UserNavigation onNavigate={onNavigate} />
         )}
 
-        <SupportNavigationLink staff={isAdmin} onNavigate={onNavigate} />
+        <PluginSidebarSlots staff={isAdmin} onNavigate={onNavigate} />
         {filtered.map((section) => (
           <SidebarSection
             key={section.id}

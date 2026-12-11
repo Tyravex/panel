@@ -1,51 +1,23 @@
-import { useCallback, useEffect, useState } from 'react';
-
-import {
-    pluginsApi,
-    type PluginRecord,
-} from '../api/pluginsApi';
+import { useQuery } from "@tanstack/react-query";
+import { useAuthStore } from "@/app/store/auth.store";
+import { pluginsApi } from "../api/pluginsApi";
 
 export const usePlugins = () => {
-    const [plugins, setPlugins] = useState<PluginRecord[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(false);
-    const [refreshIndex, setRefreshIndex] = useState(0);
-
-    const refresh = useCallback(() => {
-        setRefreshIndex((previous) => previous + 1);
-    }, []);
-
-    useEffect(() => {
-        const controller = new AbortController();
-
-        setLoading(true);
-        setError(false);
-
-        void pluginsApi
-            .list(controller.signal)
-            .then((records) => {
-                if (!controller.signal.aborted) {
-                    setPlugins(records);
-                }
-            })
-            .catch(() => {
-                if (!controller.signal.aborted) {
-                    setError(true);
-                }
-            })
-            .finally(() => {
-                if (!controller.signal.aborted) {
-                    setLoading(false);
-                }
-            });
-
-        return () => controller.abort();
-    }, [refreshIndex]);
-
-    return {
-        plugins,
-        loading,
-        error,
-        refresh,
-    };
+  const actor = useAuthStore((state) => state.user);
+  const session = useAuthStore((state) => state.sessionVersion);
+  const canRead = !!actor?.permissions.includes("plugin:read");
+  const query = useQuery({
+    queryKey: ["installed-plugins", actor?.id, session],
+    queryFn: ({ signal }) => pluginsApi.list(signal),
+    enabled: canRead,
+    retry: false,
+  });
+  return {
+    plugins: canRead ? (query.data ?? []) : [],
+    loading: canRead && (query.isPending || query.isFetching),
+    error: canRead && query.isError,
+    refresh: () => {
+      if (canRead) void query.refetch();
+    },
+  };
 };

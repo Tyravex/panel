@@ -1,10 +1,4 @@
-import type {
-  BackupReadiness,
-  MailReadiness,
-  SystemDiagnostics,
-  SystemTaskSummary,
-  BackupStorageUsage,
-} from "@shared/types";
+import type { BackupReadiness, MailReadiness, SystemDiagnostics, SystemTaskSummary, BackupStorageUsage } from "@shared/types";
 import { api } from "@/shared/api/client";
 export const systemOperationsApi = {
   diagnostics: (signal?: AbortSignal) =>

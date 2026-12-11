@@ -13,7 +13,7 @@ import { pluginsRoutes } from './routes/admin/plugins.routes';
 import { systemRoutes } from './routes/admin/system.routes';
 import { servicesRoutes } from './routes/admin/services.routes';
 import { eggsRoutes } from './routes/admin/eggs.routes';
-import { supportRoutes } from './routes/support.routes';
+import { getFrontendPlugins } from "@/features/plugins/sdk/registry";
 
 const AdminOverview = () => {
   return <AdminRoute><AdminOverviewPage /></AdminRoute>;
@@ -26,7 +26,7 @@ export const appRoutes: RouteObject[] = [
       ...accountRoutes,
       { path: '/admin', element: <AdminOverview /> },
       ...usersRoutes, ...rolesRoutes, ...infrastructureRoutes, ...pluginsRoutes,
-      ...systemRoutes, ...servicesRoutes, ...eggsRoutes, ...supportRoutes,
+      ...systemRoutes, ...servicesRoutes, ...eggsRoutes, ...getFrontendPlugins().flatMap(plugin => plugin.routes?.() ?? []),
     ]
   },
 ];

@@ -20,7 +20,7 @@ import {
 import { NodeTokenDialog } from '@/features/nodes/components/NodeTokenDialog';
 import { regionsApi } from '@/features/regions/api/regionsApi';
 import { locationsApi } from '@/features/locations/api/locationsApi';
-import type { RegionRecord, LocationRecord } from '@shared/types';
+import type { RegionRecord, LocationRecord } from "@shared/types";
 import { useUnsavedChanges } from '@/shared/lib/useUnsavedChanges';
 
 const getError = (reason: unknown): string => {

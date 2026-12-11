@@ -1,10 +1,21 @@
 import { validateThemeTokens, type ThemeTokens } from '../theme-tokens';
+import {
+  isPluginDisplayText,
+  isPluginCompatibility,
+  type PluginCompatibility,
+  isPluginPresentation,
+  type PluginPresentation,
+} from '@shared/types';
 
 export interface ThemePluginManifest {
   schemaVersion: 1;
   id: string;
   type: 'theme';
   version: string;
+  compatibility?: PluginCompatibility;
+  presentation?: PluginPresentation;
+  name?: string;
+  description?: string;
   themes: Array<{
     key: string;
     name: string;
@@ -21,9 +32,20 @@ export function validateThemePluginManifest(
     if (
       Object.keys(value).some(
         (key) =>
-          !['schemaVersion', 'id', 'type', 'version', 'themes'].includes(key),
+          ![
+            'schemaVersion',
+            'compatibility',
+            'id',
+            'type',
+            'version',
+            'themes',
+            'presentation',
+            'name',
+            'description',
+          ].includes(key),
       ) ||
       value.schemaVersion !== 1 ||
+      (value.compatibility !== undefined && !isPluginCompatibility(value.compatibility)) ||
       value.type !== 'theme' ||
       typeof value.id !== 'string' ||
       value.id.length > 80 ||
@@ -32,7 +54,12 @@ export function validateThemePluginManifest(
       !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(value.version) ||
       !Array.isArray(value.themes) ||
       value.themes.length < 1 ||
-      value.themes.length > 12
+      value.themes.length > 12 ||
+      (value.name !== undefined && !isPluginDisplayText(value.name, 120)) ||
+      (value.description !== undefined &&
+        !isPluginDisplayText(value.description, 1000, true)) ||
+      (value.presentation !== undefined &&
+        !isPluginPresentation(value.presentation))
     )
       return false;
     const keys = new Set<string>();

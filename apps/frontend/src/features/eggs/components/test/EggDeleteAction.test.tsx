@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import type { AdminEgg } from '@shared/types';
+import type { AdminEgg } from "@shared/types";
 import { EggDeleteAction } from '../EggDeleteAction';
 const mocks = vi.hoisted(() => ({ remove: vi.fn(), navigate: vi.fn() }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));

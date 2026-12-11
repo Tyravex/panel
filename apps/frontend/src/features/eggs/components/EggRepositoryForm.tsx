@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import type { EggRepository } from '@shared/types';
+import type { EggRepository } from "@shared/types";
 import { useUnsavedChanges } from '@/shared/lib/useUnsavedChanges';
 import { eggsApi } from '../api/eggsApi';
 import { getApiErrorMessage as roleErrorMessage } from '@/shared/lib/getApiErrorMessage';

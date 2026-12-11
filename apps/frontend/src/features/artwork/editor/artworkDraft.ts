@@ -1,9 +1,4 @@
-import {
-  artworkTargetKey,
-  resolveServiceArtwork,
-  serviceArtworkTargets,
-  artworkMatchesTargets,
-} from "@shared/types";
+import { artworkTargetKey, resolveServiceArtwork, serviceArtworkTargets, artworkMatchesTargets } from "@shared/types";
 import type { ArtworkChoice, ArtworkLibrary } from "@shared/types";
 import { targetDetails } from "../assignments/artworkTargets";
 export interface ArtworkDraft {

@@ -1,4 +1,4 @@
-import type { ServiceSummary } from '@shared/types';
+import type { ServiceSummary } from "@shared/types";
 
 import { api } from '@/shared/api/client';
 

@@ -1,3 +1,4 @@
+import { PluginRuntimeModule } from '@/modules/plugins/sdk/plugin-runtime.module';
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -31,6 +32,8 @@ import {
 
 @Module({
   imports: [
+    PluginRuntimeModule,
+
     ConfigurationCoreModule,
     PassportModule,
     NotificationsModule,

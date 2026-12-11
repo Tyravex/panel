@@ -5,7 +5,7 @@ import {
   notificationTime,
 } from "../notificationPresentation";
 import { highestNotificationSeverity } from "../notificationStatus";
-import { SUPPORT_NOTIFICATION_EVENTS } from "@shared/types";
+import { SUPPORT_NOTIFICATION_EVENTS } from "@/plugins/support-center/contracts";
 it("shows service crash identity and directs users to diagnostics", () => {
   const result = notificationPresentation({
     id: 1,
@@ -48,7 +48,7 @@ it.each(SUPPORT_NOTIFICATION_EVENTS)(
     });
     expect(result).toMatchObject({
       titleKey: `notification_${event}`,
-      ticketId: "11111111-1111-4111-8111-111111111111",
+      reference: "#11111111-1111-4111-8111-111111111111",
       href: "/support/tickets/11111111-1111-4111-8111-111111111111",
     });
     expect(result.severity).toBe(

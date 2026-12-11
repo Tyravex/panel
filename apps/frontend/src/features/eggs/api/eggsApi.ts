@@ -1,6 +1,6 @@
 import { api } from '@/shared/api/client';
-import type { EggRepositoryDefinition } from '@shared/types';
-import type { AdminEgg, EggCatalogItem, EggManifest, EggRepository, EggRepositoryPreview, EggTag, EggTagColor, EggServiceUpdateResult } from '@shared/types';
+import type { EggRepositoryDefinition } from "@shared/types";
+import type { AdminEgg, EggCatalogItem, EggManifest, EggRepository, EggRepositoryPreview, EggTag, EggTagColor, EggServiceUpdateResult } from "@shared/types";
 
 export interface EggPage { items: EggCatalogItem[]; pagination: { page: number; totalPages: number; total: number; hasNextPage: boolean; hasPreviousPage: boolean } }
 export const eggsApi = {

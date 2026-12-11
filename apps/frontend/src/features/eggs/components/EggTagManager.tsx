@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EGG_TAG_COLORS, type EggTag, type EggTagColor } from '@shared/types';
+import { EGG_TAG_COLORS, type EggTag, type EggTagColor } from "@shared/types";
 import { useAuthStore } from '@/app/store/auth.store';
 import { useUnsavedChanges } from '@/shared/lib/useUnsavedChanges';
 import { getApiErrorMessage } from '@/shared/lib/getApiErrorMessage';

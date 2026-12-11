@@ -2,10 +2,7 @@ import { serviceDatabaseErrorKey } from "./database-error";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ServiceAccessSummary } from "@shared/types";
-import type {
-  ServiceDatabaseOverview,
-  ServiceDatabasePolicy,
-} from "@shared/types";
+import type { ServiceDatabaseOverview, ServiceDatabasePolicy } from "@shared/types";
 import { api } from "@/shared/api/client";
 import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 import { useAuthStore } from "@/app/store/auth.store";

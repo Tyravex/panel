@@ -1,4 +1,4 @@
-import type { EggApprovalStatus } from '@shared/types';
+import type { EggApprovalStatus } from "@shared/types";
 
 export interface EggAvailabilityInput {
   approvalStatus?: EggApprovalStatus;

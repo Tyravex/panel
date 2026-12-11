@@ -1,4 +1,4 @@
-import type { EggRepositoryDefinition, EggRepositoryPreview } from '@shared/types';
+import type { EggRepositoryDefinition, EggRepositoryPreview } from "@shared/types";
 import { isNewerEggVersion } from './egg-version';
 
 export type MarketplaceEntry = EggRepositoryPreview['entries'][number];

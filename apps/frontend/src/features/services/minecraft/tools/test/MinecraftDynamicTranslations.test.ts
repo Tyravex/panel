@@ -1,11 +1,6 @@
 import { createInstance } from "i18next";
 import { describe, expect, it } from "vitest";
-import {
-  MINECRAFT_TOOL_WRITES,
-  RBAC_V2_PERMISSION_GROUPS,
-  SERVICE_PERMISSIONS,
-  SERVICE_PERMISSION_PRESETS,
-} from "@shared/types";
+import { MINECRAFT_TOOL_WRITES, RBAC_V2_PERMISSION_GROUPS, SERVICE_PERMISSIONS, SERVICE_PERMISSION_PRESETS } from "@shared/types";
 import plServices from "@/shared/i18n/locales/pl/services.json";
 import enServices from "@/shared/i18n/locales/en/services.json";
 import plMembers from "@/shared/i18n/locales/pl/serviceMembers.json";

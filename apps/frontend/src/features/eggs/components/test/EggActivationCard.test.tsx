@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import type { AdminEgg } from '@shared/types';
+import type { AdminEgg } from "@shared/types";
 import { EggActivationCard } from '../EggActivationCard';
 const mocks = vi.hoisted(() => ({ permissions: [] as string[], approve: vi.fn(), enable: vi.fn(), t: (key: string) => key }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: mocks.t }) }));

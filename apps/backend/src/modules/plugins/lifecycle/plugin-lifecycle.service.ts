@@ -1,143 +1,167 @@
 import {
-    ConflictException,
-    Injectable,
-    NotFoundException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
 } from '@nestjs/common';
 
 import { PrismaService } from '@/prisma/prisma.service';
+import {
+  lockNativePlugin,
+  nativePluginDefinition,
+} from '../functional/native-plugin-registry';
+import { supportsNativePluginVersion } from '../functional/native-plugin-version';
+import { assertPluginHostCompatibility } from '../sdk/plugin-host-compatibility';
+import { readPresentationManifest } from '../metadata/plugin-presentation-reader';
+import { validateLanguagePluginManifest } from '../languages/language-plugin-manifest';
+import { validateThemePluginManifest } from '@/modules/themes/plugin/theme-plugin-manifest';
 
 type StablePluginStatus = 'INSTALLED' | 'DISABLED';
 
 @Injectable()
 export class PluginLifecycleService {
-    constructor(
-        private readonly prisma: PrismaService,
-    ) { }
+  constructor(private readonly prisma: PrismaService) {}
 
-    enable(id: string, actorId: number) {
-        return this.changeStatus(id, 'INSTALLED', actorId);
+  enable(id: string, actorId: number) {
+    return this.changeStatus(id, 'INSTALLED', actorId);
+  }
+
+  disable(id: string, actorId: number) {
+    return this.changeStatus(id, 'DISABLED', actorId);
+  }
+
+  private async changeStatus(
+    id: string,
+    targetStatus: StablePluginStatus,
+    actorId: number,
+  ) {
+    if (!Number.isSafeInteger(actorId) || actorId <= 0) {
+      throw new ConflictException(
+        'A valid administrator identity is required.',
+      );
     }
 
-    disable(id: string, actorId: number) {
-        return this.changeStatus(id, 'DISABLED', actorId);
-    }
+    return this.prisma.$transaction(async (tx) => {
+      const native = nativePluginDefinition(id);
+      if (native) await lockNativePlugin(tx, id);
+      const plugin = await tx.plugin.findUnique({
+        where: { id },
+        select: {
+          id: true,
+          type: true,
+          version: true,
+          status: true,
+          storagePath: true,
+        },
+      });
 
-    private async changeStatus(
-        id: string,
-        targetStatus: StablePluginStatus,
-        actorId: number,
-    ) {
-        if (!Number.isSafeInteger(actorId) || actorId <= 0) {
-            throw new ConflictException(
-                'A valid administrator identity is required.',
-            );
+      if (!plugin) {
+        throw new NotFoundException('Plugin not found.');
+      }
+      if (targetStatus === 'INSTALLED') {
+        if (native)
+          assertPluginHostCompatibility(native.manifest.compatibility);
+        else if (plugin.storagePath?.startsWith('native/'))
+          throw new ConflictException('PLUGIN_NATIVE_CODE_UNAVAILABLE');
+        else if (plugin.type === 'LANGUAGE' || plugin.type === 'THEME') {
+          const manifest = await readPresentationManifest(
+            plugin.storagePath,
+          ).catch(() => undefined);
+          // Legacy packages have no declaration. Invalid or missing storage remains handled by the existing loader.
+          if (
+            validateLanguagePluginManifest(manifest) ||
+            validateThemePluginManifest(manifest)
+          )
+            assertPluginHostCompatibility(manifest.compatibility);
         }
+      }
+      if (
+        native &&
+        (plugin.type !== 'INTEGRATION' || plugin.storagePath !== `native/${id}`)
+      ) {
+        throw new ConflictException('PLUGIN_NATIVE_REGISTRATION_INVALID');
+      }
+      if (
+        targetStatus === 'INSTALLED' &&
+        native &&
+        !supportsNativePluginVersion(native.manifest, plugin.version)
+      )
+        throw new ConflictException('PLUGIN_NATIVE_VERSION_UNSUPPORTED');
 
-        return this.prisma.$transaction(async (tx) => {
-            const plugin = await tx.plugin.findUnique({
-                where: { id },
-                select: {
-                    id: true,
-                    type: true,
-                    version: true,
-                    status: true,
-                    storagePath: true,
-                },
-            });
+      if (plugin.status !== 'INSTALLED' && plugin.status !== 'DISABLED') {
+        throw new ConflictException(
+          'Plugin cannot be changed in its current state.',
+        );
+      }
 
-            if (!plugin) {
-                throw new NotFoundException(
-                    'Plugin not found.',
-                );
-            }
+      if (plugin.status === targetStatus) {
+        throw new ConflictException(
+          targetStatus === 'INSTALLED'
+            ? 'Plugin is already enabled.'
+            : 'Plugin is already disabled.',
+        );
+      }
 
-            if (
-                plugin.status !== 'INSTALLED' &&
-                plugin.status !== 'DISABLED'
-            ) {
-                throw new ConflictException(
-                    'Plugin cannot be changed in its current state.',
-                );
-            }
+      const updated = await tx.plugin.updateMany({
+        where: {
+          id,
+          status: plugin.status,
+        },
+        data: {
+          status: targetStatus,
+        },
+      });
 
-            if (plugin.status === targetStatus) {
-                throw new ConflictException(
-                    targetStatus === 'INSTALLED'
-                        ? 'Plugin is already enabled.'
-                        : 'Plugin is already disabled.',
-                );
-            }
+      if (updated.count !== 1) {
+        throw new ConflictException('Plugin was modified concurrently.');
+      }
 
-            const updated = await tx.plugin.updateMany({
-                where: {
-                    id,
-                    status: plugin.status,
-                },
-                data: {
-                    status: targetStatus,
-                },
-            });
+      if (native && targetStatus === 'DISABLED') await native.onDisable?.(tx);
 
-            if (updated.count !== 1) {
-                throw new ConflictException(
-                    'Plugin was modified concurrently.',
-                );
-            }
-
-            if (id === 'tyravex.support-center' && plugin.type === 'INTEGRATION' && plugin.storagePath === 'native/tyravex.support-center' && targetStatus === 'DISABLED') {
-                // Disabling access must remain effective after the plugin is enabled again.
-                await tx.$executeRaw`UPDATE plugin_support_center.grants SET status = 'REVOKED' WHERE status IN ('PENDING', 'ACTIVE')`;
-            }
-
-            if (plugin.type === 'LANGUAGE') {
-                const updatedLanguages =
-                    await tx.language.updateMany({
-                        where: {
-                            pluginId: id,
-                            isBuiltIn: false,
-                        },
-                        data: {
-                            isEnabled:
-                                targetStatus === 'INSTALLED',
-                        },
-                    });
-
-                if (updatedLanguages.count !== 1) {
-                    throw new ConflictException(
-                        'Plugin language registration is missing or inconsistent.',
-                    );
-                }
-            }
-
-            await tx.adminAuditLog.create({
-                data: {
-                    actorId,
-                    action:
-                        targetStatus === 'INSTALLED'
-                            ? 'plugin.enabled'
-                            : 'plugin.disabled',
-                    targetType: 'Plugin',
-                    targetId: id,
-                    metadata: {
-                        version: plugin.version,
-                        previousStatus: plugin.status,
-                        newStatus: targetStatus,
-                    },
-                },
-            });
-
-            return tx.plugin.findUniqueOrThrow({
-                where: { id },
-                select: {
-                    id: true,
-                    type: true,
-                    version: true,
-                    status: true,
-                    sourceRepository: true,
-                    installedAt: true,
-                    updatedAt: true,
-                },
-            });
+      if (plugin.type === 'LANGUAGE') {
+        const updatedLanguages = await tx.language.updateMany({
+          where: {
+            pluginId: id,
+            isBuiltIn: false,
+          },
+          data: {
+            isEnabled: targetStatus === 'INSTALLED',
+          },
         });
-    }
+
+        if (updatedLanguages.count !== 1) {
+          throw new ConflictException(
+            'Plugin language registration is missing or inconsistent.',
+          );
+        }
+      }
+
+      await tx.adminAuditLog.create({
+        data: {
+          actorId,
+          action:
+            targetStatus === 'INSTALLED' ? 'plugin.enabled' : 'plugin.disabled',
+          targetType: 'Plugin',
+          targetId: id,
+          metadata: {
+            version: plugin.version,
+            previousStatus: plugin.status,
+            newStatus: targetStatus,
+          },
+        },
+      });
+
+      return tx.plugin.findUniqueOrThrow({
+        where: { id },
+        select: {
+          id: true,
+          type: true,
+          version: true,
+          status: true,
+          sourceRepository: true,
+          installedAt: true,
+          updatedAt: true,
+        },
+      });
+    });
+  }
 }

@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { RBAC_V2_PERMISSIONS } from '@shared/types';
+import { RBAC_V2_PERMISSIONS } from "@shared/types";
 import en from '@/shared/i18n/locales/en/adminRoles.json';
 import pl from '@/shared/i18n/locales/pl/adminRoles.json';
 import supportEn from '@/plugins/support-center/locales/en.json';
@@ -10,7 +10,7 @@ import { PermissionGroups } from '../PermissionGroups';
 import { groupRolePermissions, permissionTranslationKey } from '../../lib/groupRolePermissions';
 
 const availability = vi.hoisted(() => ({ enabled: false }));
-vi.mock('@/features/support-center/hooks/useSupportAvailability', () => ({
+vi.mock('@/plugins/support-center/runtime/hooks/useSupportAvailability', () => ({
   useSupportAvailability: () => ({ data: { enabled: availability.enabled }, isError: false, isPending: false }),
 }));
 
@@ -37,7 +37,7 @@ const Form = () => {
 };
 
 describe('Modular role permissions', () => {
-  it('groups plugin permissions separately and preserves selections while disabled', () => {
+  it('groups plugin permissions separately and preserves selections while disabled', async () => {
     const permissions = [{ id: 'read', name: 'support:read' }, { id: 'manage', name: 'support:manage' }, { id: 'access', name: 'support:access' }, ...records];
     const SupportForm = () => {
       const [selected, setSelected] = useState(['read', 'custom']);
@@ -45,7 +45,7 @@ describe('Modular role permissions', () => {
     };
     const view = render(<SupportForm />);
     const group = screen.getByRole('group', { name: 'Support Center' });
-    expect(within(group).getByRole('status').textContent).toContain('permissions are inactive');
+    expect((await within(group).findByRole('status')).textContent).toContain('permissions are inactive');
     expect(within(group).getAllByRole('checkbox')).toHaveLength(3);
     expect(within(screen.getByRole('group', { name: 'Other permissions' })).queryByText('support:read')).toBeNull();
     fireEvent.click(within(group).getByRole('checkbox', { name: /Reply to and manage tickets/ }));

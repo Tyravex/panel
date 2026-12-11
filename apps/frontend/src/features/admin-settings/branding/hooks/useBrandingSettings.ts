@@ -1,16 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
-import {
-  DEFAULT_PANEL_NAME,
-  PANEL_BRANDING_UPLOAD_LIMIT,
-  type PanelBranding,
-  type PanelBrandingAssetKind,
-  type PanelFooterLink,
-  type PanelFooterLinkKind,
-  normalizePanelFooterLinks,
-  createDefaultPanelFooterLinks,
-} from "@shared/types";
+import { DEFAULT_PANEL_NAME, PANEL_BRANDING_UPLOAD_LIMIT, type PanelBranding, type PanelBrandingAssetKind, type PanelFooterLink, type PanelFooterLinkKind, normalizePanelFooterLinks, createDefaultPanelFooterLinks } from "@shared/types";
 import { PANEL_BRANDING_QUERY_KEY } from "@/shared/branding/branding";
 import { brandingSettingsApi } from "../api/brandingSettings.api";
 

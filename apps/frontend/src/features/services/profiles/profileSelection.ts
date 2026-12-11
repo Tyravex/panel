@@ -1,4 +1,4 @@
-import type { EggCatalogOptions, EggManifest } from '@shared/types';
+import type { EggCatalogOptions, EggManifest } from "@shared/types";
 
 export function selectedProfile(catalog: EggCatalogOptions | null | undefined, id: string) {
   return catalog?.profiles.find((profile) => profile.id === (id || catalog.defaultProfile));

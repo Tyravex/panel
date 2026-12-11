@@ -8,7 +8,8 @@ import request from 'supertest';
 import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { FunctionalPluginController } from '../functional-plugin.controller';
 import { FunctionalPluginInstallerService } from '../functional-plugin-installer.service';
-import { PluginRoleManagementService } from '@/rbac/plugin-roles/plugin-role-management.service';
+import { SupportRoleManagementService as PluginRoleManagementService } from '@/plugins/support-center/lifecycle/support-role-management.service';
+import { SupportRoleManagementController } from '@/plugins/support-center/lifecycle/support-role-management.controller';
 
 describe('local plugin installation HTTP permissions', () => {
   let app: INestApplication;
@@ -25,7 +26,10 @@ describe('local plugin installation HTTP permissions', () => {
   };
   beforeAll(async () => {
     const module = await Test.createTestingModule({
-      controllers: [FunctionalPluginController],
+      controllers: [
+        FunctionalPluginController,
+        SupportRoleManagementController,
+      ],
       providers: [
         { provide: FunctionalPluginInstallerService, useValue: service },
         { provide: PluginRoleManagementService, useValue: roles },
@@ -135,5 +139,33 @@ describe('local plugin installation HTTP permissions', () => {
       .send({ confirmation: 'tyravex.support-center', deleteData: true })
       .expect(403);
     expect(service.uninstall).not.toHaveBeenCalled();
+  });
+  it('uses the same guarded install and explicit retention contract for User Last Seen', async () => {
+    const id = 'tyravex.user-last-seen';
+    permissions = ['plugin:read'];
+    await request(app.getHttpServer())
+      .post(`/admin/local-plugins/${id}/install`)
+      .send({ confirmation: id })
+      .expect(403);
+    permissions = ['plugin:read', 'plugin:manage', 'plugin:delete'];
+    await request(app.getHttpServer())
+      .post(`/admin/local-plugins/${id}/install`)
+      .send({ confirmation: id, sql: 'arbitrary SQL' })
+      .expect(400);
+    expect(service.install).not.toHaveBeenCalled();
+    await request(app.getHttpServer())
+      .post(`/admin/local-plugins/${id}/install`)
+      .send({ confirmation: id })
+      .expect(201);
+    expect(service.install).toHaveBeenCalledWith(id, 7, id);
+    await request(app.getHttpServer())
+      .post(`/admin/local-plugins/${id}/uninstall`)
+      .send({ confirmation: id })
+      .expect(400);
+    await request(app.getHttpServer())
+      .post(`/admin/local-plugins/${id}/uninstall`)
+      .send({ confirmation: id, deleteData: false })
+      .expect(201);
+    expect(service.uninstall).toHaveBeenCalledWith(id, 7, id, false);
   });
 });

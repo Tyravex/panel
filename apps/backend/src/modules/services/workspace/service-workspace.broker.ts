@@ -15,21 +15,17 @@ import {
 import { assertSoftwareIdle } from '../software/operations/software-reservation';
 import type { MinecraftToolRead } from '@shared/types';
 import { failUnclaimedSoftware } from '../software/operations/software-dispatch-recovery';
-import {
-  finishSupportOperation,
-  lockSupportAuditPlugin,
-} from '@/modules/support-center/access/support-operation-audit';
-import {
-  authorizeSupportWorkspace,
-  lockSupportPlugin,
-  type SupportWorkspaceAccess,
-  type StoredSupportWorkspaceAccess,
-} from '@/modules/support-center/access/support-access.policy';
+import { PluginRuntimeService } from '@/modules/plugins/sdk/plugin-runtime.service';
+import type {
+  DelegatedWorkspaceAccess,
+  StoredDelegatedWorkspaceAccess,
+} from '@/modules/plugins/sdk/backend-plugin';
 import {
   ConflictException,
   BadRequestException,
   ForbiddenException,
   Injectable,
+  Optional,
   NotFoundException,
   OnModuleInit,
   OnModuleDestroy,
@@ -78,7 +74,15 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
     private readonly prisma: PrismaService,
     private readonly nodes: NodesService,
     private readonly agent: AgentWebSocketLifecycle,
+    @Optional() private readonly pluginRuntime?: PluginRuntimeService,
   ) {}
+  private fallbackPlugins?: PluginRuntimeService;
+  private get plugins() {
+    return (
+      this.pluginRuntime ??
+      (this.fallbackPlugins ??= new PluginRuntimeService(this.prisma))
+    );
+  }
   async onModuleInit() {
     // A restart must never replay a filesystem mutation with an uncertain outcome.
     await failUnclaimedSoftware(this.prisma);
@@ -278,7 +282,7 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
     operation: string,
     value: Record<string, unknown>,
     administrative: boolean,
-    supportAccess?: SupportWorkspaceAccess,
+    delegatedAccess?: DelegatedWorkspaceAccess,
     administrativeRequired?: readonly string[],
   ) {
     if (
@@ -291,9 +295,13 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
       ].includes(operation)
     )
       return value;
-    // Support's explicit status consent does not confer metrics, network or console access.
-    if (supportAccess)
-      return projectRuntimeResponse(operation, value, ['service:view']);
+    // The provider controls projection independently of the host administrative permissions.
+    if (delegatedAccess)
+      return projectRuntimeResponse(
+        operation,
+        value,
+        this.plugins.workspaceProjection(delegatedAccess),
+      );
     await assertDeferredServiceActor(
       this.prisma,
       actorId,
@@ -319,7 +327,7 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
     args: Record<string, unknown> = {},
     administrative = false,
     scheduleRunId?: string,
-    supportAccess?: SupportWorkspaceAccess,
+    delegatedAccess?: DelegatedWorkspaceAccess,
     timing?: WorkspaceTimingObserver,
     administrativeRequired?: readonly string[],
   ): Promise<Record<string, unknown>> {
@@ -330,11 +338,12 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
     const id = randomUUID();
     const preparedAt = performance.now();
     const row = await this.prisma.$transaction(async (tx) => {
-      if (supportAccess) await lockSupportPlugin(tx);
+      if (delegatedAccess)
+        await this.plugins.lockWorkspace(tx, delegatedAccess);
       await tx.$queryRaw`SELECT "id" FROM "Service" WHERE "id" = ${serviceId} FOR UPDATE`;
       const service = await tx.service.findUnique({ where: { id: serviceId } });
       if (!service) throw new NotFoundException('Service not found');
-      if (!supportAccess)
+      if (!delegatedAccess)
         await assertWorkspaceServicePermission(
           tx,
           actorId,
@@ -343,14 +352,14 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
           args,
           administrative,
         );
-      if (supportAccess)
-        await authorizeSupportWorkspace(
+      if (delegatedAccess)
+        await this.plugins.authorizeWorkspace(
           tx,
           actorId,
           serviceId,
           operation,
           args,
-          supportAccess,
+          delegatedAccess,
           true,
           id,
         );
@@ -517,10 +526,10 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
                     }
                   : {}),
               }),
-              ...(supportAccess
+              ...(delegatedAccess
                 ? {
-                    support: JSON.stringify({
-                      ...supportAccess,
+                    extension: JSON.stringify({
+                      ...delegatedAccess,
                       ownerId: service.userId,
                       auditVersion: 2,
                     }),
@@ -559,10 +568,11 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
               }),
             )
             .then(async (changed) => {
-              if (supportAccess && changed.count)
+              if (delegatedAccess && changed.count)
                 await this.prisma.$transaction((tx) =>
-                  finishSupportOperation(
+                  this.plugins.finishWorkspace(
                     tx,
+                    delegatedAccess,
                     id,
                     'UNKNOWN',
                     'WORKSPACE_OUTCOME_UNKNOWN',
@@ -616,10 +626,11 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
             data: { status: 'FAILED', finishedAt: new Date() },
           })
           .then(async (changed) => {
-            if (supportAccess && changed.count)
+            if (delegatedAccess && changed.count)
               await this.prisma.$transaction((tx) =>
-                finishSupportOperation(
+                this.plugins.finishWorkspace(
                   tx,
+                  delegatedAccess,
                   id,
                   'FAILED',
                   'AGENT_WORKSPACE_UNAVAILABLE',
@@ -654,34 +665,20 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
         operation,
         value,
         administrative,
-        supportAccess,
+        delegatedAccess,
         administrativeRequired,
       ),
     );
   }
-  private supportContext(row: {
+  private delegatedContext(row: {
     serviceId: string;
     requestEncrypted: string | null;
-  }): StoredSupportWorkspaceAccess | undefined {
-    try {
-      const value = decryptServiceEnvironment(
-        `workspace:${row.serviceId}`,
-        row.requestEncrypted,
-      ).support;
-      if (!value) return undefined;
-      const parsed = JSON.parse(value) as StoredSupportWorkspaceAccess;
-      if (
-        !Number.isSafeInteger(parsed.ownerId) ||
-        parsed.ownerId <= 0 ||
-        ![parsed.ticketId, parsed.grantId].every(
-          (id) => typeof id === 'string' && /^[a-f0-9-]{36}$/.test(id),
-        )
-      )
-        return undefined;
-      return parsed;
-    } catch {
-      return undefined;
-    }
+  }): StoredDelegatedWorkspaceAccess | undefined {
+    const envelope = decryptServiceEnvironment(
+      `workspace:${row.serviceId}`,
+      row.requestEncrypted,
+    );
+    return this.plugins.restoreWorkspace(envelope);
   }
   private async authorizeMember(
     db: import('../access/service-access.service').AccessDatabase &
@@ -761,9 +758,9 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
       where: { id },
       include: { service: { select: { nodeId: true, userId: true } } },
     });
-    const supportAccess =
+    const delegatedAccess =
       row && !row.administrative && row.service.userId !== row.actorId
-        ? this.supportContext(row)
+        ? this.delegatedContext(row)
         : undefined;
     if (
       !row ||
@@ -773,16 +770,17 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
       row.expiresAt < new Date()
     )
       throw new ForbiddenException('Workspace request expired or reassigned');
-    if (!supportAccess)
+    if (!delegatedAccess)
       await this.authorizeMember(this.prisma, row, row.service.userId);
-    else if (supportAccess.ownerId !== row.service.userId)
+    else if (delegatedAccess.ownerId !== row.service.userId)
       throw new ForbiddenException('Workspace ownership changed');
-    return { ...row, supportAccess };
+    return { ...row, delegatedAccess };
   }
   async deliver(nodeId: string, token: string, sessionId: string, id: string) {
     const row = await this.authorize(nodeId, token, sessionId, id);
     const claimed = await this.prisma.$transaction(async (tx) => {
-      if (row.supportAccess) await lockSupportPlugin(tx);
+      if (row.delegatedAccess)
+        await this.plugins.lockWorkspace(tx, row.delegatedAccess);
       await tx.$queryRaw`SELECT "id" FROM "Service" WHERE "id" = ${row.serviceId} FOR UPDATE`;
       const current = await tx.service.findUnique({
         where: { id: row.serviceId },
@@ -793,24 +791,24 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
         !this.agent.isCurrentNodeSession(nodeId, sessionId)
       )
         throw new ForbiddenException('Workspace ownership changed');
-      if (!row.supportAccess)
+      if (!row.delegatedAccess)
         await this.authorizeMember(tx, row, current.userId);
-      else if (current.userId !== row.supportAccess.ownerId)
+      else if (current.userId !== row.delegatedAccess.ownerId)
         throw new ForbiddenException('Workspace ownership changed');
-      if (row.supportAccess) {
+      if (row.delegatedAccess) {
         const args = decodeWorkspaceArguments(
           decryptServiceEnvironment(
             `workspace:${row.serviceId}`,
             row.requestEncrypted,
           ).payload,
         );
-        await authorizeSupportWorkspace(
+        await this.plugins.authorizeWorkspace(
           tx,
           row.actorId,
           row.serviceId,
           row.operation,
           args,
-          row.supportAccess,
+          row.delegatedAccess,
           false,
         );
       }
@@ -896,8 +894,8 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
       throw new ForbiddenException('Workspace request not executing');
     const success = result.ok === true;
     const updated = await this.prisma.$transaction(async (tx) => {
-      if (row.supportAccess?.auditVersion === 2)
-        await lockSupportAuditPlugin(tx);
+      if (row.delegatedAccess?.auditVersion === 2)
+        await this.plugins.lockWorkspace(tx, row.delegatedAccess, true);
       await tx.$queryRaw`SELECT "id" FROM "Service" WHERE "id" = ${row.serviceId} FOR UPDATE`;
       const current = await tx.service.findUnique({
         where: { id: row.serviceId },
@@ -908,12 +906,12 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
         !this.agent.isCurrentNodeSession(nodeId, sessionId)
       )
         throw new ForbiddenException('Workspace ownership changed');
-      if (!row.supportAccess)
+      if (!row.delegatedAccess)
         await this.authorizeMember(tx, row, current.userId);
       else {
-        if (current.userId !== row.supportAccess.ownerId)
+        if (current.userId !== row.delegatedAccess.ownerId)
           throw new ForbiddenException('Workspace ownership changed');
-        await authorizeSupportWorkspace(
+        await this.plugins.authorizeWorkspace(
           tx,
           row.actorId,
           row.serviceId,
@@ -924,7 +922,7 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
               row.requestEncrypted,
             ).payload,
           ),
-          row.supportAccess,
+          row.delegatedAccess,
           false,
         );
       }
@@ -964,17 +962,18 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
                     ).access,
                   }
                 : {}),
-              ...(row.supportAccess
-                ? { support: JSON.stringify(row.supportAccess) }
+              ...(row.delegatedAccess
+                ? { extension: JSON.stringify(row.delegatedAccess) }
                 : {}),
             },
           ),
           finishedAt: new Date(),
         },
       });
-      if (changed.count && row.supportAccess?.auditVersion === 2)
-        await finishSupportOperation(
+      if (changed.count && row.delegatedAccess?.auditVersion === 2)
+        await this.plugins.finishWorkspace(
           tx,
+          row.delegatedAccess,
           id,
           success ? 'SUCCEEDED' : 'FAILED',
           result.error,

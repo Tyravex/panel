@@ -6,8 +6,7 @@ import { ServiceFeedback } from "@/features/services/components/ServiceFeedback"
 import { useServiceDetails } from "@/features/services/hooks/useServiceDetails";
 import { ServiceInstallationActions } from "@/features/services/installation/components/ServiceInstallationActions";
 import { ServiceWorkspace } from "@/features/services/workspace/ServiceWorkspace";
-import { ServiceSupportAction } from "@/features/support-center/components/ServiceSupportAction";
-import { ServiceSupportAccessBanner } from "@/features/support-center/components/ServiceSupportAccessBanner";
+import { PluginServiceSlots } from "@/features/plugins/sdk/slots";
 
 export const ServiceDetailsPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -68,8 +67,8 @@ export const ServiceDetailsPage = () => {
         <ServiceWorkspace
           key={service.id}
           service={service}
-          supportAction={<ServiceSupportAction service={service} />}
-          supportBanner={<ServiceSupportAccessBanner service={service} />}
+          extensionActions={<PluginServiceSlots slot="Action" service={service} />}
+          extensionBanners={<PluginServiceSlots slot="Banner" service={service} />}
           overview={
             service.installStatus !== "INSTALLED" ? (
               <ServiceInstallationActions

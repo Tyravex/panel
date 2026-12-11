@@ -8,12 +8,13 @@ import { AdminUsersBackLink } from "@/features/admin-users/components/AdminUsers
 import { SurfaceCard } from "@/shared/ui/SurfaceCard";
 import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 import type { AdminUser } from "@shared/types";
+import { getFrontendPlugins } from "@/features/plugins/sdk/registry";
+import { PluginBoundary } from "@/features/plugins/sdk/PluginBoundary";
 
 export const AdminUserDetailsPage = () => {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const me = useAuthStore((state) => state.user);
-
   const canManage = !!me?.permissions?.includes("user:manage");
   const canViewRoles =
     !!me?.permissions?.includes("user:read") &&
@@ -203,6 +204,11 @@ export const AdminUserDetailsPage = () => {
                       : user.language || "—"}
                 </dd>
               </div>
+              {getFrontendPlugins().map(plugin => {
+                const extension = plugin.userList;
+                const Details = extension?.Details;
+                return extension?.canUse(me) && Details ? <PluginBoundary key={plugin.manifest.id}><Details user={user}/></PluginBoundary>:null;
+              })}
             </dl>
           </SurfaceCard>
 

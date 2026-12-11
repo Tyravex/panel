@@ -1,4 +1,4 @@
-import type { EggTag } from '@shared/types';
+import type { EggTag } from "@shared/types";
 import { useTranslation } from 'react-i18next';
 
 export const eggTagStyles = {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { EggRepository } from '@shared/types';
+import type { EggRepository } from "@shared/types";
 import { eggsApi } from '../api/eggsApi';
 import { getApiErrorMessage as roleErrorMessage } from '@/shared/lib/getApiErrorMessage';
 

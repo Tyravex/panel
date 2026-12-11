@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { EggRepository } from '@shared/types';
+import type { EggRepository } from "@shared/types";
 import { eggsApi } from '../api/eggsApi';
 import { getApiErrorMessage } from '@/shared/lib/getApiErrorMessage';
 import { EggRepositoryCatalog } from '../components/EggRepositoryCatalog';

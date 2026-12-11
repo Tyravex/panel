@@ -1,12 +1,5 @@
 import { api } from "@/shared/api/client";
-import type {
-  NodeNetworkView,
-  NodePortPoolInput,
-  ServiceNetworkView,
-  NetworkProtocol,
-  ConfigureServiceNetwork,
-  NodePortState,
-} from "@shared/types";
+import type { NodeNetworkView, NodePortPoolInput, ServiceNetworkView, NetworkProtocol, ConfigureServiceNetwork, NodePortState } from "@shared/types";
 export const networkApi = {
   configure: (id: string, admin: boolean, input: ConfigureServiceNetwork) =>
     api.patch(`${admin ? "/admin" : ""}/services/${id}/network`, input),

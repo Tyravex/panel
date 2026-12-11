@@ -2,14 +2,11 @@ import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Blocks, Loader2, RefreshCw } from "lucide-react";
 
-import type {
-  MarketplacePlugin,
-  MarketplaceRepository,
-  NativeMarketplaceCatalog,
-} from "@shared/types";
+import type { MarketplacePlugin, MarketplaceRepository, NativeMarketplaceCatalog } from "@shared/types";
 
 import { marketplaceApi } from "../api/marketplaceApi";
 import { NativeMarketplacePluginCard } from "./NativeMarketplacePluginCard";
+import { resolvePluginPresentation } from "@shared/types";
 
 interface MarketplaceRepositoryDetailsProps {
   repository: MarketplaceRepository;
@@ -28,7 +25,7 @@ export function MarketplaceRepositoryDetails({
   repository,
   onBack,
 }: MarketplaceRepositoryDetailsProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [plugins, setPlugins] = useState<MarketplacePlugin[]>([]);
   const [nativeCatalog, setNativeCatalog] =
     useState<NativeMarketplaceCatalog>();
@@ -39,6 +36,8 @@ export function MarketplaceRepositoryDetails({
   useEffect(() => {
     const controller = new AbortController();
 
+    // Reset the asynchronous repository request before fetching its new contents.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLoading(true);
     setError(null);
     setPlugins([]);
@@ -185,7 +184,16 @@ export function MarketplaceRepositoryDetails({
 
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h4 className="font-semibold">{plugin.name}</h4>
+                      <h4 className="font-semibold">
+                        {
+                          resolvePluginPresentation(
+                            plugin.id,
+                            i18n?.resolvedLanguage ?? i18n?.language ?? "en",
+                            plugin.presentation,
+                            plugin,
+                          ).name
+                        }
+                      </h4>
 
                       <span className="rounded-full border border-border-subtle px-2 py-0.5 text-xs text-slate-400">
                         v{plugin.version}
@@ -199,12 +207,19 @@ export function MarketplaceRepositoryDetails({
                 </div>
 
                 <p className="mt-4 text-sm text-slate-400">
-                  {plugin.description}
+                  {
+                    resolvePluginPresentation(
+                      plugin.id,
+                      i18n?.resolvedLanguage ?? i18n?.language ?? "en",
+                      plugin.presentation,
+                      plugin,
+                    ).description
+                  }
                 </p>
 
                 <div className="mt-4 flex flex-wrap gap-2">
                   <span className="rounded-lg border border-border-subtle px-2.5 py-1 text-xs text-slate-400">
-                    {t(`adminPlugins.types.${plugin.type}`, {
+                    {t(`adminPlugins.types.${plugin.type.toUpperCase()}`, {
                       defaultValue: plugin.type,
                     })}
                   </span>

@@ -1,10 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type {
-  DomainAdministrationView,
-  DomainZone,
-  DomainZoneInput,
-} from "@shared/types";
+import type { DomainAdministrationView, DomainZone, DomainZoneInput } from "@shared/types";
 import { Modal } from "@/shared/ui/Modal";
 import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 

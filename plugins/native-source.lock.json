@@ -1,0 +1,676 @@
+{
+  "schemaVersion": 1,
+  "pluginApiVersion": 1,
+  "previousFiles": [],
+  "retiredFiles": [],
+  "plugins": [
+    {
+      "id": "tyravex.support-center",
+      "key": "support-center",
+      "version": "0.4.0",
+      "roots": [
+        "apps/backend/src/plugins/support-center",
+        "apps/frontend/src/plugins/support-center"
+      ],
+      "snapshotSha256": "2a7053d1566c9a78c0f99637f446794ce6affeaf78ca0aab884a8a63f0b7e933",
+      "files": [
+        {
+          "path": "apps/backend/src/plugins/support-center/contracts/index.ts",
+          "sha256": "c2a9dfdd7daf10f0f4fdbcb0c0cae8d817919020f0c0c4e5084055919911994f"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/contracts/support-center.types.ts",
+          "sha256": "2e6343b1f666ace473bba719710749dcc7c54e9bbe85552de54e611793b094b0"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/contracts/support-notification.types.ts",
+          "sha256": "2a658500e844b8466bfdb890ce4a90e40782a1ffedcdad6075edaab368ed9c46"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/definition.ts",
+          "sha256": "51e0d6f049f8adb342bb90b51a913bd272de5da1a79eb491ac5dbde4eaf0308f"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/entry.ts",
+          "sha256": "543a1e6a1445a0202a4fc6aea3d270cef90c1f7b3e20c06605a286344fbed35a"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/lifecycle/support-migrations.ts",
+          "sha256": "c27458f4ba1c591d8120b37614baf042f93890eb987c02a1fddc584765870307"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/lifecycle/support-role-management.controller.ts",
+          "sha256": "7968fd7138c0e7304ceac1693831161d2be061da12b3160d56330da228312005"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/lifecycle/support-role-management.service.ts",
+          "sha256": "40b07f3d952804f65d6c767bbc72ad1f8ef81e66764967136a3afabad612c911"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/lifecycle/support-role-templates.ts",
+          "sha256": "bb19005dc1c38947c9da852ffdafb54fe298db73e3cdec6178d6c0e1e5dd35d3"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/manifest.ts",
+          "sha256": "850b0a4f18d1a4af2a5fd8acdd93d21411ed738c0c33316ea0cf61fa71899060"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/migrations/001-initial.ts",
+          "sha256": "fa0b4471a5e3cf141c4af95de3e6271d52e6329ce4fc415232770ead39963ffc"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/migrations/002-managed-roles.ts",
+          "sha256": "2639a02f504bb410ed9ba660fa474a4d32dfe6847237dba9af286dd253c1f2b1"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/migrations/003-workflow.ts",
+          "sha256": "ea458cc9552f4010ed9355c6e99cbe5697b2beeab975dc09b08707681d3e67d2"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/migrations/004-reliability.ts",
+          "sha256": "55d69b77ef5abd4772833f8c976bef6e8bc8ff861eb749c2184985fa6971a306"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/module.ts",
+          "sha256": "9ebcecc7b7ff7a2086a7d00a986fbcb5c4c2894426e804acc1642310e11a3796"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/plugin.manifest.json",
+          "sha256": "fb97e016ee4525314e5246c81fd04b9bb9798be7bc25789592b8ea0b47cf853e"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/access/support-access.policy.ts",
+          "sha256": "1a87007711f738d67b78a526dfa08ed76b27da18ae244373919c76eac9c6c6d4"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/access/support-consent.controller.ts",
+          "sha256": "a82d09e07a594112cc59cfff733794951cc3b8f8f72cde2975192e3e15c0016b"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/access/support-consent.dto.ts",
+          "sha256": "64d5f1188a6bb80154f750d2e91d16963ff2ad63d8d93516e28dd1be1181267b"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/access/support-consent.service.ts",
+          "sha256": "a6502766e8d3f675048e76ad84821b8b859f2835fa77b49e7d8d79c04019fcdf"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/access/support-operation-audit.ts",
+          "sha256": "8d9844916d42ffa5b083acfec61c0f107171867169dae86a3b84793b218cf961"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/access/support-staff.policy.ts",
+          "sha256": "af9c486bebe93a5d844cea12b9520b970470d8d40a98b05778af0dfd1e5900b4"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/access/test/support-access.policy.spec.ts",
+          "sha256": "bb944a0b6305735d5374aa0154676c721894e206300f957f1d0a7765a1ca27d4"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/access/test/support-consent.service.spec.ts",
+          "sha256": "81a7a1ff58950e989c9afc46715440c2b8c55c8f4d181a8547414294a2393bcb"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/mutations/support-mutation.service.ts",
+          "sha256": "5232b9460964b0348f7c0c8ff7ab702d275b50288d884c489a32d22abb2fc789"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/mutations/support-rate-limit.exception.ts",
+          "sha256": "0b113064b22d27b675d8743d315ce7968134403989269ff11cba6d987f465c56"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/mutations/test/support-mutation.service.spec.ts",
+          "sha256": "c3c943f010801bda988d6eccc7a7ec0c6ca4fbe856c02d6a7e8cd746b34a8f43"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/notifications/support-notification-buffer.ts",
+          "sha256": "06534115c74c6dfeacb650f1d0f04dcc4c7cda0c642b66d4890cd542079319d6"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/notifications/support-notifications.ts",
+          "sha256": "90964d0e382f5685f1e4f001991e27a367ad19fc3c0696e401e9e3301bfb8198"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/support-activity.ts",
+          "sha256": "3b8a5141a7ee732174445e31c550e3db2bca17827401730a27a1158b48eec860"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/support-center.controller.ts",
+          "sha256": "b887ea54f67c00b5f0069d342413904c16efbea3af23a3406c7312ea3b82a421"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/support-center.dto.ts",
+          "sha256": "95b95a2f19df79993382ceaf60c45448f7a0679f3d558d507f27959910336d34"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/support-center.module.ts",
+          "sha256": "8c9e235f1416e50c3d89ca3a353e13e29d217f49886576d6caf581db72249f12"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/support-center.service.ts",
+          "sha256": "2000ff2843762c03404f289495c54b2a0af8d9883667aa95984edfe1d5a333d8"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/support-context.ts",
+          "sha256": "6faed866c40795016c12db247bd8a63c54ecbce5e121700fede58baadb284d67"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/test/support-center.http.spec.ts",
+          "sha256": "aae3bbfe2255d0cfe68ed5e6c9d28bc3186645fd41de8a305ccd8a62ea90e1be"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/test/support-center.service.spec.ts",
+          "sha256": "51038369e909c390a29ff458f450fb19a9ab61a648cea95d94507348779d7dd9"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/workflow/support-status.policy.ts",
+          "sha256": "2bd0fcc4ea819101f7da04a9cbf31b93826f83f6d8ea7b254eadd0cdceb45721"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/workflow/support-ticket.queries.ts",
+          "sha256": "2935465095c9b51a3572b40a3d4b4c4b21076525e9ec757eceaaab5e46d5712a"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/workflow/support-workflow.controller.ts",
+          "sha256": "c59363e49e501d985fc5095d8cc88cf99e2fe4140ceca58b7167673b512df6c2"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/workflow/support-workflow.dto.ts",
+          "sha256": "af64e817d437966685a49f87f8f5d2912e0e90ad07934d0d2fd6d58eb1dbcc45"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/workflow/support-workflow.policy.ts",
+          "sha256": "81d39263d4e18314ce53e037b73d56f708860efa9389250d3656aba584faddf2"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/workflow/support-workflow.service.ts",
+          "sha256": "fb16bf94c9a8a51eca0720ced5912c7959877715448e95a50e62ee1b2400966a"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/runtime/workflow/test/support-workflow.dto.spec.ts",
+          "sha256": "97c379d59de38bddd02e28abf6cd6231a7d6eb05c737b1be100775bdcb29f152"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/test/support-role-management.spec.ts",
+          "sha256": "cc2787a74d7b6a707d12bf360ca85fd2ff5824ebb0df8592143e32cfe2fb9e77"
+        },
+        {
+          "path": "apps/backend/src/plugins/support-center/test/support-role-templates.spec.ts",
+          "sha256": "7becd3fb13005992e07a955cd32788c4a279ed445ea4661481fa979023b9fe3d"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/contracts/index.ts",
+          "sha256": "c2a9dfdd7daf10f0f4fdbcb0c0cae8d817919020f0c0c4e5084055919911994f"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/contracts/support-center.types.ts",
+          "sha256": "38b0d77d4b1105ccf6051059f9508ea605ff898459d95c326c523e401564a556"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/contracts/support-notification.types.ts",
+          "sha256": "fd0b5c5adf072773eb11faab6614dfcb577e15e69e5678230bca68dd8de8c8e8"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/entry.ts",
+          "sha256": "3a205a6dc66075f8501c288791bad2c58706c29ff3454720748f30ea050d0560"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/extensions.tsx",
+          "sha256": "e9da2bfc13827ef7636f418c5933ecff49533dc82665df7975a3e9532fdd2b8f"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/locales/de.json",
+          "sha256": "a81ae8d26d4ed4434cc663299165063fcb089fc5126c41fd03d37e685ef0bd4d"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/locales/en.json",
+          "sha256": "a20c6cce11844578bcba22bbd77ae1f51176be7e0545fcacf2808185d0e5adf7"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/locales/pl.json",
+          "sha256": "5316912cc013baa772a953974b86e42deda32418920158e10e6dc5d9856177a1"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/manifest.ts",
+          "sha256": "6bc22a0db124dcc567deebd8ba95ef4c5caa51da2fece0f83e3214a585e742e8"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/notification.ts",
+          "sha256": "655e68a396f22c45613e0de70ec92638485e53e34f772c918440ec377950af1a"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/pages/SupportCenterPage.tsx",
+          "sha256": "74cd314ddfa88893423cf02661867f0baa851045ba833826ad68c703fa86734c"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/pages/SupportTicketPage.tsx",
+          "sha256": "1f67567fcfa4560043a368ea20358e147f4dfe8320e7f552f5bae32ce9ee1e0e"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/paths.ts",
+          "sha256": "6a9bae7238ae79671ef77c251b91bfcb41ff860ed41eb2fddcdcc33c8b347b7f"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/plugin.manifest.json",
+          "sha256": "6082987b8d6c6bdaec36cf4d347074dbe075d999b9d08c6c375ff358cca9238e"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/routes.tsx",
+          "sha256": "f31b7f4346e29526fbe4a658e257e12312838d26da7c0626ec3ec89f18948a02"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/api/supportCenterApi.ts",
+          "sha256": "d5b34678bd4220796b1a1857529e40cbdf87b6c5607f370775f1803411bf1af5"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/api/supportMutation.ts",
+          "sha256": "b0c8f3bda7a2bb62c323ee9ded003d79bbb5be7b685f47c97b6911c793dd1d08"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/LocalSupportPluginCard.tsx",
+          "sha256": "9480389c46f1d2308f3b80fbba6441a4a61084dbb0f3175ed83c7257584edb7c"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/PluginRoleBadges.tsx",
+          "sha256": "61dbcff1037be823566b0d17d614bb4aca3b663cc4dc2d2f388e2e141b352e9b"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/PluginRoleBindingPanel.tsx",
+          "sha256": "4d7822fdc24cb037579af1509b0f9cc81fbb5fab15d74098bd58f8b2b1950333"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/ServiceSupportAccessBanner.tsx",
+          "sha256": "b66f8b834a7fd9a402323363d2410d9c5d75c156caae640bc7fc302937c70bfd"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/ServiceSupportAction.tsx",
+          "sha256": "e9c8890550aa804f7a8b0c5bf2a78a501692e954bbeec9979effcc064e36cc82"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/SupportAccessPanel.tsx",
+          "sha256": "338efaf433a81b18b7e2f0dce4e428928410b029f6fc2ca33d6af6e728ddfb8a"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/SupportAssignmentPanel.tsx",
+          "sha256": "b81366d321c7c0e1fe3dcc8e7320a445ad7910f3f43045758fa851782e290535"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/SupportConsentForm.tsx",
+          "sha256": "5eed6b845cbbc0a78d049e1830cf57a897f322794597a36947e37635e97d5d7f"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/SupportConversation.tsx",
+          "sha256": "ee054922a6b5383e270379f703075c90c570cc111640bb3e288661619845a15b"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/SupportHistory.tsx",
+          "sha256": "670e92ffeb953e188e608c426045143194d40ff78294b09399fb4ededddda89b"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/SupportNavigationLink.tsx",
+          "sha256": "3d232a5d67353b91bbac3f5a610b98054c38419cc0d7b57844c66acdef2af7d2"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/SupportOwnerAccess.tsx",
+          "sha256": "2011173b4c5017678dc413193ea0982da483052acbf44f870cd3d49d7107b3fe"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/SupportPermissionStatus.tsx",
+          "sha256": "7f1e1cd26823d95c1346349fd78dab70081a31fe3b633e06c9a1b1f289091f73"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/SupportPluginCard.tsx",
+          "sha256": "5109b015b2bc8caf0b5cf3cffc68c781d8c5d24589e7596df1f85562dccd4229"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/SupportQueueFilters.tsx",
+          "sha256": "b92a29711ebd20f96b496b1dfa809cf67af0c7104c461a34d9c76659d0b1cf67"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/SupportTicketDetail.tsx",
+          "sha256": "cf9537ee14ddcab663ef51575510a98906e9a80aada0284713e980f3db732f71"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/SupportTicketForm.tsx",
+          "sha256": "6e24e4c1a32e82c66692c797fb301e50bb2c00eb93c8a9df37cd98ea60e10da8"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/SupportWorkspacePanel.tsx",
+          "sha256": "d4b7b4f3ecdad98cf63f3c8e2a5ec33ce9433a37a8249d06b1f28df2496357bc"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/layout/SupportCenterScreen.tsx",
+          "sha256": "1ea5b6fc99aadcc6f86b7e93396499d4b9ae0d1a2ce0a0951d05f027936660fb"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/layout/SupportPageHeader.tsx",
+          "sha256": "ed50f886831b1f65f081e258bdce9f2e02e85b78508efb0616ef1b89fd2094d1"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/layout/SupportPreviewToolbar.tsx",
+          "sha256": "05db531f5085346a030141f8373edf153dd8aaecd87a514cc85e8cf284733de4"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/queue/SupportQueue.tsx",
+          "sha256": "3a9cb1fe9bf137ffa663e64195cb3fba18bd136b68d113bef807d0ed6282d36a"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/queue/SupportStatusFilters.tsx",
+          "sha256": "9737bb8a79f8514028377d8ddb50da4a4d7351096313d3745c9d1ca6c2553f97"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/queue/SupportTicketList.tsx",
+          "sha256": "bdb9358388e46beb2b59461dc542c5208a95d45d370e2f92d753650a4718bb7e"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/ticket/SupportStatusBadge.tsx",
+          "sha256": "8f9e4fe5b2fa0a21eecaa205b2ac2186a373f00930df912894979a91e2fe3ddc"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/ticket/SupportTicketActions.tsx",
+          "sha256": "bac6d0e3d9849478a7c27d3f979677717a6dbbc0b1183857dbbeff58dac5d66b"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/ticket/SupportTicketContext.tsx",
+          "sha256": "c1af7801db0fc48d8ee2796019a6c6052d5a493e9daef60988eb64d8ddf2b22f"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/ticket/SupportTicketHeader.tsx",
+          "sha256": "5da4f093723a95418df3f7121b03e9930eebe9421fe76b7ad9f444fd9e192101"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/components/ticket/SupportTicketView.tsx",
+          "sha256": "faafba0dc98da6b6ac9bbcdcbb11af890b81b5e069d9da976043cb56d836f3c5"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/config/supportStatusStyles.ts",
+          "sha256": "a52df000ab167e7c49adfcb9c72c9c28b6e8878cbe006c3e1c6d95a3284171b8"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/hooks/useSupportAvailability.ts",
+          "sha256": "af225befa9062a7ded97bfdeb36be89f380a2b97867a8c83d1fbe4a0325f1b20"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/hooks/useSupportCenter.ts",
+          "sha256": "8e32f94aec206073d085f1dc88ed12e44f5c8146b85f3c9c60312c9cf995efd0"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/hooks/useSupportDetailsDisclosure.ts",
+          "sha256": "6cb11e240db660a16a89ec87830560bf8edd2ec1ae68f3789e65ac3b6b78e243"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/hooks/useSupportPublication.ts",
+          "sha256": "5e4e5897e295dca22ce65632f1407c2af3ac9e7d10321658b8578e56ad2d4840"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/hooks/useSupportUnreadCount.ts",
+          "sha256": "c2a49103f446329d7a47f18cd327323ab11fa5cb891292735619262d93d993a8"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/hooks/useSupportUpdates.ts",
+          "sha256": "0a47f357a5d96f1eeec6490e6a0e670bbcdede8ba9e2a53e785ac635174c3277"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/lib/nativePluginVersions.ts",
+          "sha256": "b644b1cc60b9b0210558e576597906c281e860728d5c032dd467b5b5b1b31dcb"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/lib/supportError.ts",
+          "sha256": "eb4511622b6bcd69a3e97a37c6bd2b86b1a8ac85abce16debe7db7adeb7c3f1e"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/lib/supportQueueParams.ts",
+          "sha256": "38b652409524b2bb2e233e188db6dca5661b79db68755740eb48f03065671c0f"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/lib/useSupportTranslation.ts",
+          "sha256": "7084f1f8487d1386bd43aef09474cb7fcce65ca15eab4e9313040060dc28a482"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/model/support-center.model.ts",
+          "sha256": "0e435de3472570bf38e8e0a5d4218d00f13785e41ee1109451f655fef6e63a00"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/preview/useSupportPreview.ts",
+          "sha256": "a0c25d1d3fd0a1a8a5f60bc13055f802e7f4c6875ae23d9856fe8b7990d8af23"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/test/LocalSupportPluginCard.test.tsx",
+          "sha256": "32f5ae2dce7e67c495c384cc230026c657065e028c01cb1bcd26ebf2e02d1346"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/test/PluginRoleBindingPanel.test.tsx",
+          "sha256": "709ebad3c1e5c556828a695c0e2d4b5196d4ee450e374a959b1b76d1ded7b542"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/test/ServiceSupportAction.test.tsx",
+          "sha256": "ebd9e62eadce84a65ee128c1a5e52be6132badcfacec79385eff39f340191656"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/test/SupportArchivedTicket.test.tsx",
+          "sha256": "5f93b79903a91564473f06a0fed887ebb41cf2391ed51b4101f3100143469cff"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/test/SupportAssignmentPanel.test.tsx",
+          "sha256": "2383afc5e2766a9fc20d2eee342f6f463bb83d98f866eeb954b3368666f4a40a"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/test/SupportCenterPreview.test.tsx",
+          "sha256": "af20b5d1ed73a8c63b9850379ee2ce617bb3290a3925e6204b6d892106645c14"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/test/SupportNavigation.test.tsx",
+          "sha256": "b3f41581a5573a075a3f736ceb01b0539849ddd4843ed222d54579f1a696c860"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/test/SupportOwnerAccess.test.tsx",
+          "sha256": "2fcee0298fe11701edfa256eb6e08bd5ea769f5bdaab1158adf3d5bdef699bf7"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/test/SupportPluginVersions.test.tsx",
+          "sha256": "079a95faf22cac87dcb35db531e4df44c7832ae6281833c4c27263c9d3dfadae"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/test/SupportTicketView.test.tsx",
+          "sha256": "e3e388432f574ed2ce302d993e26af7dc95589a177379d83a78d7bb3e68f7a4b"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/test/fixtures/supportTicket.ts",
+          "sha256": "7fa71181f42c652a392fa1875acbcb849d62a7bb2b70dc1cb868082632f893e6"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/test/supportMutation.test.ts",
+          "sha256": "7aa9a9333446718f459819874865ef1fa8e7d04e953432719df701cf3a4f9b0d"
+        },
+        {
+          "path": "apps/frontend/src/plugins/support-center/runtime/test/supportQueueParams.test.ts",
+          "sha256": "74c8e55b8bc6bb247a8aed585d61fe276cff37571e21f183dec0235a9bd6438e"
+        }
+      ]
+    },
+    {
+      "id": "tyravex.user-last-seen",
+      "key": "user-last-seen",
+      "version": "0.2.0",
+      "roots": [
+        "apps/backend/src/plugins/user-last-seen",
+        "apps/frontend/src/plugins/user-last-seen"
+      ],
+      "snapshotSha256": "3ffe0aa8b39300989894efc3a4df1d552cdf09cb4bdba681a5b3457ec4c72166",
+      "files": [
+        {
+          "path": "apps/backend/src/plugins/user-last-seen/contracts/index.ts",
+          "sha256": "c39134b2372534e91bfc3dfa674d90ce9b6f310e7253c08ce318084e11b75f00"
+        },
+        {
+          "path": "apps/backend/src/plugins/user-last-seen/contracts/user-last-seen.types.ts",
+          "sha256": "829b8b107bb9c1a0e66da092d95d1a3c0ead42e06285ab5a67af9795dcbe1c29"
+        },
+        {
+          "path": "apps/backend/src/plugins/user-last-seen/definition.ts",
+          "sha256": "8661759906fcea4e09188a1dd369cd42c97cf7aa86f154bbb2a555e814f66a45"
+        },
+        {
+          "path": "apps/backend/src/plugins/user-last-seen/entry.ts",
+          "sha256": "e588dfece81f004eb4ab30c9ccc38dbf5b60186a84d01734dd46306d38f0dc7f"
+        },
+        {
+          "path": "apps/backend/src/plugins/user-last-seen/manifest.ts",
+          "sha256": "10adde387e24a036e18eb05545e0cbb339db81861e5a3b628a51058d39ce7cd9"
+        },
+        {
+          "path": "apps/backend/src/plugins/user-last-seen/migrations/001-initial.ts",
+          "sha256": "e0e671e9858cb47910ac46f0feaeda08a3e8b1660e06ed44b882e04dafef805f"
+        },
+        {
+          "path": "apps/backend/src/plugins/user-last-seen/module.ts",
+          "sha256": "071bce8f9bf53846ba4159279423ac9859aa41c6dc8f27ec1e177bf5ef4d255f"
+        },
+        {
+          "path": "apps/backend/src/plugins/user-last-seen/plugin.manifest.json",
+          "sha256": "76857ded9cd4c52109bd17bcd16f5e3f2655a5cbbcaaf0a989334c97bf3ad72e"
+        },
+        {
+          "path": "apps/backend/src/plugins/user-last-seen/runtime/test/auth-user-last-seen.spec.ts",
+          "sha256": "46e9599a2c29dbb3c99899ebbc3cd1e3ab7e24ef415b588da305888cd71b85ba"
+        },
+        {
+          "path": "apps/backend/src/plugins/user-last-seen/runtime/test/user-last-seen.database.spec.ts",
+          "sha256": "dab7f577c61b67fa70ae77e8d7d1f5f05223cc6632bd86cb3802d77f12b88245"
+        },
+        {
+          "path": "apps/backend/src/plugins/user-last-seen/runtime/test/user-last-seen.http.spec.ts",
+          "sha256": "7e83e0607c8700a6efecaa56adf9e2c7bbff3bc1df0d35d951b62c9dc3468a94"
+        },
+        {
+          "path": "apps/backend/src/plugins/user-last-seen/runtime/test/user-last-seen.policy.spec.ts",
+          "sha256": "d74491dc6f324c7dc4775b84cac2ef95f499ba3ac991bbd6352f7f592cd1c046"
+        },
+        {
+          "path": "apps/backend/src/plugins/user-last-seen/runtime/test/user-last-seen.service.spec.ts",
+          "sha256": "d74fd5f5a728c2fc7079d5af59afd5bcdb1b341565afa7bed360a244f7f4a1b3"
+        },
+        {
+          "path": "apps/backend/src/plugins/user-last-seen/runtime/user-last-seen.module.ts",
+          "sha256": "2e32acd84e1b8294ddcfc7fa51b25dc0bf56c5446d0aca09343ef740fc25c2e6"
+        },
+        {
+          "path": "apps/backend/src/plugins/user-last-seen/runtime/user-last-seen.policy.ts",
+          "sha256": "a1abdd04839ecee65d74884a92711ecc3dc6d6fe1d77763120d2ece1fed3c980"
+        },
+        {
+          "path": "apps/backend/src/plugins/user-last-seen/runtime/user-last-seen.queries.ts",
+          "sha256": "f5b6d0b04e42b13ad8b1f41c7fc1553670a7c7fd0b6773b50185a4b21096bf2c"
+        },
+        {
+          "path": "apps/backend/src/plugins/user-last-seen/runtime/user-last-seen.service.ts",
+          "sha256": "540c64d9d04ec58a79608cc6ac2e8d8725053aa71326aed86048d81197a36ee3"
+        },
+        {
+          "path": "apps/frontend/src/plugins/user-last-seen/contracts/index.ts",
+          "sha256": "c39134b2372534e91bfc3dfa674d90ce9b6f310e7253c08ce318084e11b75f00"
+        },
+        {
+          "path": "apps/frontend/src/plugins/user-last-seen/contracts/user-last-seen.types.ts",
+          "sha256": "df9b96cf4191a96e27c5c75badffdd536071eabb33a1907ecaaa2e9323af8061"
+        },
+        {
+          "path": "apps/frontend/src/plugins/user-last-seen/entry.ts",
+          "sha256": "07d2662ec4793d2c98cfb08ad13d17a80e8ef6590cbff2a9ef5fa6669674cda5"
+        },
+        {
+          "path": "apps/frontend/src/plugins/user-last-seen/extensions.tsx",
+          "sha256": "554ebd92da2386514bc928916620c0b23274a92e7762800657c6cd243dd50f2d"
+        },
+        {
+          "path": "apps/frontend/src/plugins/user-last-seen/locales/de.json",
+          "sha256": "1e21a2e163a944daa408106d26f2bf89538b5a5f45bf56f4486f066f8a44d1b5"
+        },
+        {
+          "path": "apps/frontend/src/plugins/user-last-seen/locales/en.json",
+          "sha256": "25a1c5b88a89c921266c0ecafdd13796a2d4fb2ef5c9d1060ba7825716a32881"
+        },
+        {
+          "path": "apps/frontend/src/plugins/user-last-seen/locales/pl.json",
+          "sha256": "e5bc082c7b137174920fbdf60f4b759660662a6f59c76ce4bbee749f781afccd"
+        },
+        {
+          "path": "apps/frontend/src/plugins/user-last-seen/manifest.ts",
+          "sha256": "98f1d9349f830b24e6d2d3362c56552d4c6276310dadb9941fe310c1246aac08"
+        },
+        {
+          "path": "apps/frontend/src/plugins/user-last-seen/marketplace.tsx",
+          "sha256": "b79c3c4a258850b871da069272c7c8c7819b94c9198ca8fbe6970e18015b9afc"
+        },
+        {
+          "path": "apps/frontend/src/plugins/user-last-seen/plugin.manifest.json",
+          "sha256": "d4ffe16c4ac2b14eb18e1381434866274c3f92c25a88a8afdd0fdb6f70d97bfd"
+        },
+        {
+          "path": "apps/frontend/src/plugins/user-last-seen/runtime/api/userLastSeenPluginApi.ts",
+          "sha256": "69bc40d88d147acf3b080d307857361682c79a7f3803ec8bddc9637294d98ec5"
+        },
+        {
+          "path": "apps/frontend/src/plugins/user-last-seen/runtime/components/LastLoginAt.tsx",
+          "sha256": "40cff78d68bedbbce3a42e5f27cccd2aca6bd76dd30c770d15c3181b4645d31b"
+        },
+        {
+          "path": "apps/frontend/src/plugins/user-last-seen/runtime/components/UserLastSeenFilters.tsx",
+          "sha256": "7f809fda8aa4d58308b285827e20094c6ed1ca38eaa8a75082b2a80282943411"
+        },
+        {
+          "path": "apps/frontend/src/plugins/user-last-seen/runtime/components/UserLastSeenPluginCard.tsx",
+          "sha256": "396d137aee1f6c96f576db5c92d4455a450078b57591db4e5b4f599c330b83ca"
+        },
+        {
+          "path": "apps/frontend/src/plugins/user-last-seen/runtime/components/UserLastSeenPreview.tsx",
+          "sha256": "18f7e0f471a97d10b9dbb39532979282ff09533e4d5d87bd28704c464cc30481"
+        },
+        {
+          "path": "apps/frontend/src/plugins/user-last-seen/runtime/lib/lastLoginDate.ts",
+          "sha256": "bd891bc5c1f5935c6551a11031b645949481c0a4856d5a491631cb7a1e0b2bd6"
+        },
+        {
+          "path": "apps/frontend/src/plugins/user-last-seen/runtime/lib/refreshUserLastSeenAccess.ts",
+          "sha256": "c1935203348ac8f80a514f983f6e671ad8593ddaead29a79a8aaf5d41c095bff"
+        },
+        {
+          "path": "apps/frontend/src/plugins/user-last-seen/runtime/lib/useUserLastSeenTranslation.ts",
+          "sha256": "90027887f4424d38123d738cb3ec93966423f35ff97badb2b880ec70dc79e3b2"
+        },
+        {
+          "path": "apps/frontend/src/plugins/user-last-seen/runtime/lib/userLastSeenEvents.ts",
+          "sha256": "4b31aba681b7c3a185695d601464a1928f0dfd79910f73c99212096f28623010"
+        },
+        {
+          "path": "apps/frontend/src/plugins/user-last-seen/runtime/test/AdminUserDetailsLastSeen.test.tsx",
+          "sha256": "f40f452f798ebe33b4e66a5b82d9fa31fed60c3ac7dca000be3f6fe03a204fad"
+        },
+        {
+          "path": "apps/frontend/src/plugins/user-last-seen/runtime/test/AdminUserLastSeenIntegration.test.tsx",
+          "sha256": "f09614867aaed596dd3a3017db0a0d9f8e044db03f373e30fbfd19c1de80e6d6"
+        },
+        {
+          "path": "apps/frontend/src/plugins/user-last-seen/runtime/test/UserLastSeenPluginCard.test.tsx",
+          "sha256": "2896ad6a87fcdc784f67e8a42c97018fa289e0885fb1b458894849c0bc2ec15f"
+        },
+        {
+          "path": "apps/frontend/src/plugins/user-last-seen/runtime/test/UserLastSeenPresentation.test.tsx",
+          "sha256": "5a7c0933252d38bda96ca026a8038807f5946a9f2f4231a784b5a9087b32645f"
+        },
+        {
+          "path": "apps/frontend/src/plugins/user-last-seen/runtime/test/fixtures.ts",
+          "sha256": "982e6c8e21418514bc81b3f607635b64bf2cdeb2d606b07e5566308d807991aa"
+        },
+        {
+          "path": "apps/frontend/src/plugins/user-last-seen/runtime/test/lastLoginDate.test.ts",
+          "sha256": "d9a5e85bbe549633740e9d85935ff44ece461a872df1881a0314fd47bbd419ca"
+        },
+        {
+          "path": "apps/frontend/src/plugins/user-last-seen/runtime/test/useAdminUsersLastSeen.test.tsx",
+          "sha256": "8427202aa62e1a00d18f5a4c2a1a74f55763828d81765baf6be070c27d52528f"
+        }
+      ]
+    }
+  ]
+}

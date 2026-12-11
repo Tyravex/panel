@@ -28,10 +28,10 @@ const setup = (canManage = true, onDelete = vi.fn()) => {
 };
 
 describe('Compact role list', () => {
-  it('shows plugin protection and inactivity below a managed role and blocks deletion without blocking permission editing', () => {
+  it('shows plugin protection and inactivity below a managed role and blocks deletion without blocking permission editing', async () => {
     const onDelete = vi.fn();
     render(<MemoryRouter><AdminRolesTable roles={[{ id: 'plugin-support', name: 'Support', permissions: [], _count: { users: 0 }, management: { pluginId: 'tyravex.support-center', pluginStatus: 'DISABLED', protected: true } }]} total={1} loading={false} canManage saving={false} onDelete={onDelete} /></MemoryRouter>);
-    expect(screen.getByText('roleFromPlugin')).toBeTruthy();
+    expect(await screen.findByText('roleFromPlugin')).toBeTruthy();
     expect(screen.getByText('roleProtected')).toBeTruthy();
     expect(screen.getByText('roleInactive')).toBeTruthy();
     expect((screen.getByRole('button', { name: 'common.delete' }) as HTMLButtonElement).disabled).toBe(true);

@@ -1,4 +1,9 @@
-import type { NativeMarketplacePlugin } from '@shared/types';
+import {
+  copyPluginPresentation,
+  isPluginPresentation,
+  isPluginCompatibility,
+  type NativeMarketplacePlugin,
+} from '@shared/types';
 
 type SourceEntry = Omit<
   NativeMarketplacePlugin,
@@ -29,6 +34,8 @@ export function parseNativePluginCatalog(value: unknown): SourceEntry[] {
       entry.name.length > 120 ||
       typeof entry.version !== 'string' ||
       !/^\d{1,9}\.\d{1,9}\.\d{1,9}$/.test(entry.version) ||
+      (entry.compatibility !== undefined &&
+        !isPluginCompatibility(entry.compatibility)) ||
       entry.runtime !== 'native' ||
       entry.type !== 'integration' ||
       entry.distribution !== 'source' ||
@@ -36,8 +43,6 @@ export function parseNativePluginCatalog(value: unknown): SourceEntry[] {
       entry.requiresHostIntegration !== true ||
       typeof entry.path !== 'string' ||
       !/^integrations\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(entry.path) ||
-      (entry.id === 'tyravex.support-center' &&
-        entry.path !== 'integrations/support-center') ||
       !Array.isArray(entry.languages) ||
       !entry.languages.length ||
       entry.languages.length > 20 ||
@@ -46,14 +51,28 @@ export function parseNativePluginCatalog(value: unknown): SourceEntry[] {
           typeof language === 'string' &&
           /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(language),
       ) ||
-      new Set(entry.languages).size !== entry.languages.length
+      new Set(entry.languages).size !== entry.languages.length ||
+      (entry.description !== undefined &&
+        (typeof entry.description !== 'string' ||
+          entry.description.length > 1000)) ||
+      (entry.presentation !== undefined &&
+        !isPluginPresentation(entry.presentation))
     )
       throw new Error('Invalid native plugin entry');
     ids.add(entry.id);
     // Never forward remote claims about locally compiled code or installation state.
     return {
       id: entry.id,
+      ...(isPluginCompatibility(entry.compatibility)
+        ? { compatibility: { ...entry.compatibility } }
+        : {}),
       name: entry.name,
+      ...(typeof entry.description === 'string'
+        ? { description: entry.description }
+        : {}),
+      ...(isPluginPresentation(entry.presentation)
+        ? { presentation: copyPluginPresentation(entry.presentation) }
+        : {}),
       version: entry.version,
       runtime: 'native',
       type: 'integration',

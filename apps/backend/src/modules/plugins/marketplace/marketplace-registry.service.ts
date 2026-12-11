@@ -1,6 +1,11 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 
 import type { MarketplacePlugin, MarketplaceRegistry } from '@shared/types';
+import {
+  copyPluginPresentation,
+  isPluginCompatibility,
+  isPluginPresentation,
+} from '@shared/types';
 
 import {
   fetchOfficialRegistryJson,
@@ -18,6 +23,16 @@ function isPlugin(value: unknown): value is MarketplacePlugin {
   if (!isRecord(value)) {
     return false;
   }
+  if (
+    value.compatibility !== undefined &&
+    !isPluginCompatibility(value.compatibility)
+  )
+    return false;
+  if (
+    value.presentation !== undefined &&
+    !isPluginPresentation(value.presentation)
+  )
+    return false;
 
   const requiredFields = [
     'id',
@@ -30,7 +45,7 @@ function isPlugin(value: unknown): value is MarketplacePlugin {
   ] as const;
 
   for (const key of requiredFields) {
-    if (typeof value[key] !== 'string' || !(value[key] as string).trim()) {
+    if (typeof value[key] !== 'string' || !value[key].trim()) {
       return false;
     }
   }
@@ -83,7 +98,7 @@ function parseRegistry(value: unknown): MarketplaceRegistry {
     throw new Error('Invalid marketplace plugin entries');
   }
 
-  const plugins = value.plugins as MarketplacePlugin[];
+  const plugins = value.plugins;
   const ids = new Set<string>();
 
   for (const plugin of plugins) {
@@ -105,6 +120,32 @@ export class MarketplaceRegistryService {
   private cached: MarketplaceRegistry | null = null;
   private expiresAt = 0;
   private inFlight: Promise<MarketplaceRegistry> | null = null;
+
+  /** Read-only fallback for legacy installations; never initiates a network request. */
+  getCachedPluginMetadata(
+    id: string,
+    version: string,
+    type: string,
+  ): MarketplacePlugin | undefined {
+    if (!this.cached || Date.now() >= this.expiresAt) return undefined;
+    const plugin = this.cached.plugins.find(
+      (entry) =>
+        entry.id === id &&
+        entry.version === version &&
+        entry.type.toUpperCase() === type,
+    );
+    return plugin
+      ? {
+          ...plugin,
+          ...(plugin.compatibility
+            ? { compatibility: { ...plugin.compatibility } }
+            : {}),
+          ...(plugin.presentation
+            ? { presentation: copyPluginPresentation(plugin.presentation) }
+            : {}),
+        }
+      : undefined;
+  }
 
   async getOfficialRegistry(refresh = false): Promise<MarketplaceRegistry> {
     if (!refresh && this.cached && Date.now() < this.expiresAt) {

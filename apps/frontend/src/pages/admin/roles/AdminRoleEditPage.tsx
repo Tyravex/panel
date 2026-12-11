@@ -11,7 +11,7 @@ import { SurfaceCard } from '@/shared/ui/SurfaceCard';
 import { RoleChangeSummary } from '@/features/admin-roles/components/RoleChangeSummary';
 import { getRoleChanges, type RoleChanges } from '@/features/admin-roles/lib/roleChanges';
 import { useUnsavedChanges } from '@/shared/lib/useUnsavedChanges';
-import { PluginRoleBadges } from '@/features/support-center/components/PluginRoleBadges';
+import { PluginRoleBadgesSlot as PluginRoleBadges } from '@/features/plugins/sdk/slots';
 
 export const AdminRoleEditPage = () => {
   const { id } = useParams<{ id: string }>();

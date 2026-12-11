@@ -1,0 +1,22 @@
+{
+  "name": "Name",
+  "identifier": "Technical ID",
+  "deleteData": "Permanently delete this plugin's stored data",
+  "preserveData": "Stored data is kept by default. You can reinstall the plugin later.",
+  "disableFirst": "Disable the plugin before uninstalling it.",
+  "nativeHelp": "This native plugin uses the version compiled into the panel. Updates to its code require updating the panel backend.",
+  "upgrade": "Apply compiled update",
+  "upgradeHelp": "Update the plugin using the version available in this panel. Stored data is preserved.",
+  "manage": "Plugin management",
+  "available": "Find available plugins in Marketplace",
+  "extensionUnavailable": "This plugin view is unavailable.",
+  "preview": "Preview",
+  "publishedVersion": "Published version",
+  "versionUnknown": "Unknown",
+  "nativeBuildRequired": "The native plugin must be included in this panel build.",
+  "sourceRepository": "Source repository",
+  "ownershipUnavailable": "Role ownership cannot be verified because plugin code is unavailable.",
+  "compatibilityLegacy": "Compatibility requirements were not declared.",
+  "compatibilitySupported": "Compatible with this panel.",
+  "compatibilityUnsupported": "This plugin requires a different plugin API or panel version."
+}

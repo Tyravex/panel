@@ -45,6 +45,11 @@ describe('local functional plugin installation', () => {
   it('listing local plugins does not create schemas or register permissions', async () => {
     expect(await installer.localCatalog()).toMatchObject([
       { source: 'BUNDLED', installed: null },
+      {
+        manifest: { id: 'tyravex.user-last-seen' },
+        source: 'BUNDLED',
+        installed: null,
+      },
     ]);
     expect(prisma.$transaction).not.toHaveBeenCalled();
     expect(tx.$executeRawUnsafe).not.toHaveBeenCalled();

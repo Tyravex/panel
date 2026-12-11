@@ -1,13 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import {
-  networkBindingsConflict,
-  type NodeNetworkView,
-  type NodePortPoolView,
-  type NodePortState,
-  type NetworkProtocol,
-} from "@shared/types";
+import { networkBindingsConflict, type NodeNetworkView, type NodePortPoolView, type NodePortState, type NetworkProtocol } from "@shared/types";
 import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 
 export function PortPoolEntries({

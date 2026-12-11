@@ -4,67 +4,63 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { createHash } from 'node:crypto';
 import { PrismaService } from '@/prisma/prisma.service';
-import { supportCenterManifest as manifest } from '@/plugins/support-center/manifest';
-import { supportCenterInitialMigration } from '@/plugins/support-center/migrations/001-initial';
-import { registerPluginRoleTemplates } from './functional-plugin-role-templates';
 import {
-  applyManagedRoleMigration,
-  applySupportWorkflowMigration,
-  applySupportReliabilityMigration,
-} from './functional-plugin-migrations';
+  NATIVE_PLUGIN_DEFINITIONS,
+  lockNativePlugin,
+  nativePluginDefinition,
+} from './native-plugin-registry';
+import { applyNativePluginMigrations } from './native-plugin-migrations';
+import { newerPluginVersion } from '../updates/plugin-update-version';
+import {
+  assertPluginHostCompatibility,
+  pluginHostCompatibility,
+} from '../sdk/plugin-host-compatibility';
 
 @Injectable()
 export class FunctionalPluginInstallerService {
   constructor(private readonly prisma: PrismaService) {}
 
   async localCatalog() {
-    const installed = await this.prisma.plugin.findUnique({
-      where: { id: manifest.id },
-      select: { status: true, version: true },
-    });
-    return [{ manifest, source: 'BUNDLED' as const, installed }];
+    return Promise.all(
+      NATIVE_PLUGIN_DEFINITIONS.map(async ({ manifest }) => ({
+        manifest,
+        compatibilityStatus: pluginHostCompatibility(manifest.compatibility),
+        source: 'BUNDLED' as const,
+        installed: await this.prisma.plugin.findUnique({
+          where: { id: manifest.id },
+          select: { status: true, version: true },
+        }),
+      })),
+    );
+  }
+
+  private definition(id: string, confirmation: string) {
+    const definition = nativePluginDefinition(id);
+    if (!definition) throw new NotFoundException('PLUGIN_NOT_FOUND');
+    if (confirmation !== id)
+      throw new BadRequestException('PLUGIN_CONFIRMATION_REQUIRED');
+    return definition;
   }
 
   async install(id: string, actorId: number, confirmation: string) {
-    if (id !== manifest.id) throw new NotFoundException('PLUGIN_NOT_FOUND');
-    if (confirmation !== manifest.id)
-      throw new BadRequestException('PLUGIN_CONFIRMATION_REQUIRED');
+    const definition = this.definition(id, confirmation);
+    const { manifest } = definition;
+    assertPluginHostCompatibility(manifest.compatibility);
     return this.prisma.$transaction(
       async (tx) => {
-        await tx.$queryRaw`SELECT pg_advisory_xact_lock(847201, 1)::text`;
-        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('tyravex.support-center.lifecycle'))::text`;
+        await lockNativePlugin(tx, id);
         if (await tx.plugin.findUnique({ where: { id } }))
           throw new ConflictException('PLUGIN_ALREADY_INSTALLED');
         // Schema creation is explicit and transactional, never an application startup hook.
-        for (const sql of supportCenterInitialMigration.slice(0, 2))
-          await tx.$executeRawUnsafe(sql);
-        const checksum = createHash('sha256')
-          .update(supportCenterInitialMigration.join('\n'))
-          .digest('hex');
-        const applied = await tx.$queryRaw<
-          Array<{ checksum: string }>
-        >`SELECT checksum FROM plugin_support_center.migrations WHERE id = '001_initial'`;
-        if (applied.length && applied[0].checksum !== checksum)
-          throw new ConflictException('PLUGIN_MIGRATION_CHANGED');
-        if (!applied.length) {
-          for (const sql of supportCenterInitialMigration.slice(2))
-            await tx.$executeRawUnsafe(sql);
-          await tx.$executeRaw`INSERT INTO plugin_support_center.migrations (id, checksum) VALUES ('001_initial', ${checksum})`;
-        }
-        await applyManagedRoleMigration(tx);
-        await applySupportWorkflowMigration(tx);
-        await applySupportReliabilityMigration(tx);
-        // Retained data must not reactivate old grants after a reinstall.
-        await tx.$executeRaw`UPDATE plugin_support_center.grants SET status = 'REVOKED' WHERE status IN ('PENDING','ACTIVE')`;
+        await applyNativePluginMigrations(tx, definition);
         for (const name of manifest.permissions) {
           const permission = await tx.permission.upsert({
             where: { name },
             create: { name },
             update: {},
           });
-          // Only the system-managed Owner role receives new capabilities automatically.
+          // Existing custom roles and memberships are not changed automatically.
           const owner = await tx.role.findUnique({ where: { name: 'Owner' } });
           if (owner)
             await tx.role.update({
@@ -72,7 +68,7 @@ export class FunctionalPluginInstallerService {
               data: { permissions: { connect: { id: permission.id } } },
             });
         }
-        await registerPluginRoleTemplates(tx, manifest);
+        await definition.afterInstall?.(tx);
         const plugin = await tx.plugin.create({
           data: {
             id,
@@ -107,38 +103,19 @@ export class FunctionalPluginInstallerService {
     confirmation: string,
     deleteData: boolean,
   ) {
-    if (id !== manifest.id) throw new NotFoundException('PLUGIN_NOT_FOUND');
-    if (confirmation !== id)
-      throw new BadRequestException('PLUGIN_CONFIRMATION_REQUIRED');
+    const definition = this.definition(id, confirmation);
     return this.prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(847201, 1)::text`;
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('tyravex.support-center.lifecycle'))::text`;
+      await lockNativePlugin(tx, id);
       const rows = await tx.$queryRaw<
         Array<{ status: string; storagePath: string }>
-      >`SELECT status, "storagePath" FROM "Plugin" WHERE id = ${id} FOR UPDATE`;
+      >`SELECT status, "storagePath" FROM "Plugin" WHERE id=${id} AND type='INTEGRATION' FOR UPDATE`;
       if (!rows.length || rows[0].storagePath !== `native/${id}`)
         throw new NotFoundException('PLUGIN_NOT_FOUND');
       if (rows[0].status !== 'DISABLED')
         throw new ConflictException('PLUGIN_DISABLE_FIRST');
-      await tx.$executeRaw`UPDATE plugin_support_center.grants SET status = 'REVOKED' WHERE status IN ('PENDING','ACTIVE')`;
-      if (deleteData) {
-        await tx.$executeRawUnsafe(
-          'DROP TRIGGER IF EXISTS support_archive_service ON public."Service"',
-        );
-        await tx.$executeRawUnsafe(
-          'DROP FUNCTION IF EXISTS plugin_support_center.archive_service()',
-        );
-        // RESTRICT protects objects outside the plugin if an administrator added dependencies.
-        await tx.$executeRawUnsafe(
-          'DROP TABLE IF EXISTS plugin_support_center.mutation_receipts, plugin_support_center.rate_limits, plugin_support_center.reads, plugin_support_center.managed_roles, plugin_support_center.events, plugin_support_center.grants, plugin_support_center.messages, plugin_support_center.tickets, plugin_support_center.migrations',
-        );
-        await tx.$executeRawUnsafe(
-          'DROP FUNCTION IF EXISTS plugin_support_center.snapshot_service()',
-        );
-        await tx.$executeRawUnsafe(
-          'DROP SCHEMA plugin_support_center RESTRICT',
-        );
-      }
+      await definition.beforeUninstall?.(tx);
+      if (deleteData) await definition.removeData(tx);
+      // Permission assignments remain stored; runtime permission projection suspends inactive plugin grants.
       await tx.plugin.delete({ where: { id } });
       await tx.adminAuditLog.create({
         data: {
@@ -154,24 +131,28 @@ export class FunctionalPluginInstallerService {
   }
 
   async upgrade(id: string, actorId: number, confirmation: string) {
-    if (id !== manifest.id) throw new NotFoundException('PLUGIN_NOT_FOUND');
-    if (confirmation !== id)
-      throw new BadRequestException('PLUGIN_CONFIRMATION_REQUIRED');
+    const definition = this.definition(id, confirmation);
+    const { manifest } = definition;
+    assertPluginHostCompatibility(manifest.compatibility);
     return this.prisma.$transaction(
       async (tx) => {
-        await tx.$queryRaw`SELECT pg_advisory_xact_lock(847201, 1)::text`;
-        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext('tyravex.support-center.lifecycle'))::text`;
+        await lockNativePlugin(tx, id);
+        const storagePath = `native/${id}`;
         const plugin = await tx.$queryRaw<
-          Array<{ status: string }>
-        >`SELECT status FROM "Plugin" WHERE id=${id} AND "storagePath"='native/tyravex.support-center' FOR UPDATE`;
+          Array<{ status: string; version: string }>
+        >`SELECT status, version FROM "Plugin" WHERE id=${id} AND "storagePath"=${storagePath} AND type='INTEGRATION' FOR UPDATE`;
         if (
           !plugin.length ||
           !['INSTALLED', 'DISABLED'].includes(plugin[0].status)
         )
           throw new ConflictException('PLUGIN_NOT_FOUND');
-        await applyManagedRoleMigration(tx);
-        await applySupportWorkflowMigration(tx);
-        await applySupportReliabilityMigration(tx);
+        if (
+          typeof plugin[0].version !== 'string' ||
+          !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(plugin[0].version) ||
+          newerPluginVersion(plugin[0].version, manifest.version)
+        )
+          throw new ConflictException('PLUGIN_NATIVE_VERSION_UNSUPPORTED');
+        await applyNativePluginMigrations(tx, definition);
         await tx.plugin.update({
           where: { id },
           data: { version: manifest.version },

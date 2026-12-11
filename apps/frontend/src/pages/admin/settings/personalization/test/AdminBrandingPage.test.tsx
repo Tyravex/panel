@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_PANEL_BRANDING } from '@shared/types';
+import { DEFAULT_PANEL_BRANDING } from "@shared/types";
 import { UnsavedChangesProvider } from '@/app/providers/UnsavedChangesProvider';
 import { PersonalizationOverview } from '@/features/admin-settings/personalization/PersonalizationOverview';
 import { AdminBrandingPage } from '../AdminBrandingPage';

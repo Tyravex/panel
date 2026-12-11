@@ -2,9 +2,14 @@
   "name": "tyravex-panel",
   "private": true,
   "scripts": {
-    "test": "pnpm --filter @shared/types run test && pnpm --filter backend exec jest --runInBand && pnpm --filter frontend run test",
+    "test": "pnpm run test:plugins && pnpm --filter @shared/types run test && pnpm --filter backend exec jest --runInBand && pnpm --filter frontend run test",
     "verify": "pnpm run build && pnpm run test",
-    "build": "node scripts/release/build-metadata.cjs && pnpm -r build",
+    "build": "pnpm run plugins:check && node scripts/release/build-metadata.cjs && pnpm -r build",
+    "plugins:check": "node scripts/plugins/composition.cjs check",
+    "plugins:generate": "node scripts/plugins/composition.cjs generate",
+    "plugins:sync": "node scripts/plugins/composition.cjs sync",
+    "test:plugins": "node --test scripts/plugins/composition.test.cjs",
+    "test:pluginless": "node scripts/plugins/pluginless-build.cjs",
     "dev:backend": "pnpm --filter backend start:dev",
     "dev:frontend": "pnpm --filter frontend dev"
   },

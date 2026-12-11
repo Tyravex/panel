@@ -37,8 +37,14 @@ const literal = (value) => (value === null ? "null" : `'${value}'`);
 const fields = Object.entries(build)
   .map(([key, value]) => `  ${key}: ${literal(value)},`)
   .join("\n");
-fs.writeFileSync(
-  path.join(root, "apps/backend/src/modules/panel-updates/panel-build.ts"),
-  `import type { PanelBuild } from '@shared/types';\n/** Build metadata generated once, never resolved during an HTTP request. */\nexport const PANEL_BUILD: PanelBuild = {\n${fields}\n};\n`,
-);
+for (const relative of [
+  "apps/backend/src/modules/panel-updates/panel-build.ts",
+  "apps/frontend/src/shared/config/panel-build.ts",
+]) {
+  fs.mkdirSync(path.dirname(path.join(root, relative)), { recursive: true });
+  fs.writeFileSync(
+    path.join(root, relative),
+    `import type { PanelBuild } from '@shared/types';\n/** Build metadata generated once, never resolved during an HTTP request. */\nexport const PANEL_BUILD: PanelBuild = {\n${fields}\n};\n`,
+  );
+}
 console.log(`Panel build: ${build.version} (${build.channel}).`);

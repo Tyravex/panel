@@ -13,7 +13,7 @@ import {
     X,
 } from 'lucide-react';
 
-import type { MarketplaceRepository } from '@shared/types';
+import type { MarketplaceRepository } from "@shared/types";
 
 import { MarketplaceRepositoryDetails } from './MarketplaceRepositoryDetails';
 import { useMarketplaceRepositories } from '../hooks/useMarketplaceRepositories';

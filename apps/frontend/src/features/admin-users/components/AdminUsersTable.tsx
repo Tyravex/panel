@@ -1,6 +1,8 @@
 import { useTranslation } from "react-i18next";
 import type { Dispatch, FormEvent, SetStateAction } from "react";
 import type { AdminUser, UsersResponse } from "@shared/types";
+import { PluginBoundary } from "@/features/plugins/sdk/PluginBoundary";
+import type { ActivePluginUserListExtension } from "@/features/plugins/sdk/frontend-plugin";
 import { Avatar } from "@/shared/ui/Avatar";
 import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 
@@ -18,6 +20,7 @@ type Props = {
   busy: boolean;
   canManage: boolean;
   canViewRoles?: boolean;
+  extensions?: readonly ActivePluginUserListExtension[];
   currentUserId?: number;
   onView: (user: AdminUser) => void;
   onSelectRoles: (user: AdminUser) => void;
@@ -40,6 +43,7 @@ export const AdminUsersTable = ({
   busy,
   canManage,
   canViewRoles = false,
+  extensions = [],
   currentUserId,
   onView,
   onSelectRoles,
@@ -48,6 +52,7 @@ export const AdminUsersTable = ({
   onChangeStatus,
 }: Props) => {
   const { t } = useTranslation();
+  const visibleExtensions = extensions.filter(extension => extension.enabled && extension.definition.available(data));
 
   return (
     <section className="space-y-4">
@@ -97,6 +102,8 @@ export const AdminUsersTable = ({
         </div>
       </div>
 
+      {visibleExtensions.map(({definition,state,onChange}) => <PluginBoundary key={definition.id}><definition.Filters state={state} onChange={onChange} disabled={loading}/></PluginBoundary>)}
+
       <div className="overflow-hidden rounded-2xl border border-border-subtle bg-white/[0.02]">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
@@ -114,6 +121,7 @@ export const AdminUsersTable = ({
                 <th scope="col" className="px-4 py-4 text-center">
                   {t("adminUsers.services")}
                 </th>
+                {visibleExtensions.map(({definition,state}) => <PluginBoundary key={definition.id}><definition.Heading state={state}/></PluginBoundary>)}
                 <th scope="col" className="px-5 py-4 text-right">
                   {t("adminUsers.actions")}
                 </th>
@@ -189,6 +197,7 @@ export const AdminUsersTable = ({
                     <td className="px-4 py-4 text-center font-medium">
                       {user._count.services}
                     </td>
+                    {visibleExtensions.map(({definition}) => <td key={definition.id} className="px-4 py-4"><PluginBoundary><definition.Cell user={user}/></PluginBoundary></td>)}
 
                     <td className="px-5 py-4">
                       <div className="flex items-center justify-end gap-2">

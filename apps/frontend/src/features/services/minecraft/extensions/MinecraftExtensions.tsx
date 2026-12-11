@@ -1,11 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import type {
-  MinecraftExtensionPlan,
-  MinecraftExtensionSearchHit,
-  MinecraftExtensionsView,
-} from "@shared/types";
+import type { MinecraftExtensionPlan, MinecraftExtensionSearchHit, MinecraftExtensionsView } from "@shared/types";
 import { api } from "@/shared/api/client";
 import { MinecraftActionFeedback } from "../tools/components/MinecraftActionFeedback";
 import { MinecraftOperationConfirm } from "../tools/components/MinecraftOperationConfirm";

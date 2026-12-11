@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import type { PanelFooterLink } from '@shared/types';
+import type { PanelFooterLink } from "@shared/types";
 import { usePanelBranding } from '@/shared/branding/branding';
 export function PanelFooterLinks({ links, preview = false }: { links?: PanelFooterLink[]; preview?: boolean }) {
   const branding = usePanelBranding(); const { t } = useTranslation(); const items = links ?? branding.footerLinks ?? [];

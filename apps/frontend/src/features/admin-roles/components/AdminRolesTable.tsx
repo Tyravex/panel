@@ -1,3 +1,4 @@
+import { pluginRoleProtectionHelp } from "@/features/plugins/sdk/registry";
 import { permissionGroupLabel } from '../lib/permissionPresentation';
 import { Fragment, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -6,7 +7,7 @@ import { ChevronDown, ChevronRight, ShieldCheck } from 'lucide-react';
 import type { AdminRole } from '../api/adminRolesApi';
 import { groupRolePermissions } from '../lib/groupRolePermissions';
 import { RolePermissionDetails } from './RolePermissionDetails';
-import { PluginRoleBadges } from '@/features/support-center/components/PluginRoleBadges';
+import { PluginRoleBadgesSlot as PluginRoleBadges, PluginRoleHintSlot } from '@/features/plugins/sdk/slots';
 
 interface AdminRolesTableProps {
   roles: AdminRole[];
@@ -19,7 +20,6 @@ interface AdminRolesTableProps {
 
 export const AdminRolesTable = ({ roles, total, loading, canManage, saving, onDelete }: AdminRolesTableProps) => {
   const { t } = useTranslation();
-  const { t: supportText } = useTranslation('plugin.tyravex.support-center');
   const id = useId();
   const [expanded, setExpanded] = useState<Set<string>>(() => new Set());
   if (loading) return <p role="status" className="p-5 text-text-secondary">{t('adminRoles.list.loading')}</p>;
@@ -41,14 +41,14 @@ export const AdminRolesTable = ({ roles, total, loading, canManage, saving, onDe
         const pluginProtected = !!role.management?.protected;
         const open = expanded.has(role.id);
         const detailsId = `${id}-${encodeURIComponent(role.id)}`;
-        const blocked = owner ? t('adminRoles.list.ownerProtected') : pluginProtected ? supportText('roleProtectionHelp')
+        const blocked = owner ? t('adminRoles.list.ownerProtected') : pluginProtected ? pluginRoleProtectionHelp(role.management!.pluginId, t)
           : role._count.users > 0 ? t('adminRoles.unassignUsersFirst') : null;
         return <Fragment key={role.id}>
           <tr className="border-b border-border-subtle last:border-0">
             <th scope="row" className="min-w-44 p-4 font-medium">
               <span className="block">{role.name}</span>
               {role.management && <PluginRoleBadges management={role.management} />}
-              {!role.management && role.name === 'Support' && role.permissions.some(permission => permission.name.startsWith('support:')) && <Link to="/admin/plugins/tyravex.support-center" className="mt-2 block text-xs text-amber-300">{supportText('roleBindingNeeded')}</Link>}
+              <PluginRoleHintSlot role={role} location="list" />
               {owner && <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-1 text-xs text-primary">
                 <ShieldCheck size={13} aria-hidden="true" />{t('adminRoles.list.protected')}
               </span>}

@@ -1,9 +1,5 @@
 import { api } from "@/shared/api/client";
-import type {
-  AuditFilters,
-  AuditResponse,
-  AuditRetentionSettings,
-} from "@shared/types";
+import type { AuditFilters, AuditResponse, AuditRetentionSettings } from "@shared/types";
 
 export const adminAuditApi = {
   list: (params: AuditFilters, signal: AbortSignal) =>

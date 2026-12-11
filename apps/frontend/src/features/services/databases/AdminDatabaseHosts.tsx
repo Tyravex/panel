@@ -1,9 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type {
-  ServiceDatabaseHostSummary,
-  ServiceDatabaseEngine,
-} from "@shared/types";
+import type { ServiceDatabaseHostSummary, ServiceDatabaseEngine } from "@shared/types";
 import { api } from "@/shared/api/client";
 import { PrivateValue, PrivateField } from "@/shared/privacy/ui/PrivateValue";
 const button =

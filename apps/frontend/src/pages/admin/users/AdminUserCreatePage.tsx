@@ -9,7 +9,7 @@ import {
 } from '@/features/admin-users/api/admin-users.api';
 import { AdminUserForm } from '@/features/admin-users/components/AdminUserForm';
 import { AdminUsersBackLink } from '@/features/admin-users/components/AdminUsersBackLink';
-import type { AdminUserFormValues } from '@shared/types';
+import type { AdminUserFormValues } from "@shared/types";
 import { useUnsavedChanges } from '@/shared/lib/useUnsavedChanges';
 
 export const AdminUserCreatePage = () => {

@@ -28,7 +28,7 @@ export function NotificationItem({ notification, now, pending, disabled, onRead,
           {!notification.read && <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" aria-label={label('unread')} />}
         </div>
         {presentation.serviceName && <p className="break-words text-sm font-semibold text-text-primary">{presentation.serviceName}{presentation.serviceId && presentation.serviceId !== presentation.serviceName && <span className="break-all text-xs font-normal text-text-secondary"> — {presentation.serviceId}</span>}</p>}
-        {presentation.ticketId && <p className="break-all font-mono text-[11px] text-text-secondary">#{presentation.ticketId}</p>}
+        {presentation.reference && <p className="break-all font-mono text-[11px] text-text-secondary">{presentation.reference}</p>}
         {groupCount > 1 && <p className="text-xs font-medium text-primary">{t('Navbar.Notifications.repeated', { count: groupCount })}</p>}
         {presentation.action && <p className="break-words text-xs text-text-secondary">{presentation.scheduleName ? `${presentation.scheduleName} · ` : ''}{label(`action_${presentation.action}`)} · <span className={colors.text}>{label(`status_${presentation.status}`)}</span></p>}
         <p className={`break-words text-sm leading-6 text-text-secondary ${expanded ? 'whitespace-pre-wrap' : 'line-clamp-3'}`}>{content}</p>

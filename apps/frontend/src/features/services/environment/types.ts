@@ -1,7 +1,4 @@
-import type {
-  ServiceEnvironmentDetails,
-  ServiceEnvironmentVariable,
-} from "@shared/types";
+import type { ServiceEnvironmentDetails, ServiceEnvironmentVariable } from "@shared/types";
 
 export type EnvironmentVariable = ServiceEnvironmentVariable;
 export interface EnvironmentFormMetadata extends ServiceEnvironmentDetails {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { EggManifest } from '@shared/types';
+import type { EggManifest } from "@shared/types";
 import { profileProject, profileVariables } from '../profileSelection';
 
 const manifest: EggManifest = { format: 'tyravex-egg', formatVersion: 1, id: 'bot', name: 'Bot', version: '1.0.0', category: 'discord_bot', runtime: { image: 'node:22', startup: 'npm start' }, resources: { memoryMb: 512, cpuPercent: 100, diskMb: 1024 },

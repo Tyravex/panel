@@ -1,0 +1,22 @@
+{
+  "name": "Name",
+  "identifier": "Technische ID",
+  "deleteData": "Die gespeicherten Daten dieses Plugins dauerhaft löschen",
+  "preserveData": "Gespeicherte Daten bleiben standardmäßig erhalten. Das Plugin kann später erneut installiert werden.",
+  "disableFirst": "Deaktiviere das Plugin vor der Deinstallation.",
+  "nativeHelp": "Dieses native Plugin verwendet die im Panel kompilierte Version. Änderungen an seinem Code erfordern eine Aktualisierung des Panel-Backends.",
+  "upgrade": "Verfügbare Aktualisierung anwenden",
+  "upgradeHelp": "Aktualisiere das Plugin auf die in diesem Panel verfügbare Version. Gespeicherte Daten bleiben erhalten.",
+  "manage": "Plugin-Verwaltung",
+  "available": "Verfügbare Plugins im Marketplace finden",
+  "extensionUnavailable": "Diese Plugin-Ansicht ist nicht verfügbar.",
+  "preview": "Vorschau",
+  "publishedVersion": "Veröffentlichte Version",
+  "versionUnknown": "Unbekannt",
+  "nativeBuildRequired": "Das native Plugin muss in diesem Panel-Build enthalten sein.",
+  "sourceRepository": "Quellrepository",
+  "ownershipUnavailable": "Die Rollenverwaltung kann nicht geprüft werden, da der Plugin-Code nicht verfügbar ist.",
+  "compatibilityLegacy": "Es wurden keine Kompatibilitätsanforderungen angegeben.",
+  "compatibilitySupported": "Mit diesem Panel kompatibel.",
+  "compatibilityUnsupported": "Dieses Plugin erfordert eine andere Plugin-API- oder Panel-Version."
+}

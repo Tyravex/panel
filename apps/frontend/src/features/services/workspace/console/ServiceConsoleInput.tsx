@@ -6,10 +6,7 @@ import { Link } from "react-router-dom";
 import { useAuthStore } from "@/app/store/auth.store";
 import { PrivateField, PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 import { usePrivateValue } from "@/shared/privacy/model/privacyMode.store";
-import type {
-  ServiceConsoleAvailability,
-  ServiceConsoleResult,
-} from "@shared/types";
+import type { ServiceConsoleAvailability, ServiceConsoleResult } from "@shared/types";
 import { workspaceCommand } from "../api/workspaceApi";
 import { workspaceError } from "../lib/workspaceError";
 import { getApiErrorMessage } from "@/shared/lib/getApiErrorMessage";

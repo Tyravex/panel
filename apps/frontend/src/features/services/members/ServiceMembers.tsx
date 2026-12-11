@@ -2,14 +2,7 @@ import { ServicePermissionSelector } from "./components/ServicePermissionSelecto
 import { ServiceMembersReadOnly } from "./components/ServiceMembersReadOnly";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  SERVICE_PERMISSION_PRESETS,
-  withServicePermissionDependencies,
-  type ServiceAccessSummary,
-  type ServiceInvitationSummary,
-  type ServiceMemberSummary,
-  type ServicePermission,
-} from "@shared/types";
+import { SERVICE_PERMISSION_PRESETS, withServicePermissionDependencies, type ServiceAccessSummary, type ServiceInvitationSummary, type ServiceMemberSummary, type ServicePermission } from "@shared/types";
 import { api } from "@/shared/api/client";
 
 const button =

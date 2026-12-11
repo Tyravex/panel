@@ -1,17 +1,7 @@
 import { api } from "@/shared/api/client";
 
-import type {
-  NodeCredentials,
-  NodeRecord,
-  UpdateNodeRequest,
-  NodeServicesPage,
-} from "@shared/types";
-export type {
-  NodeCredentials,
-  NodeRecord,
-  NodeStatus,
-  UpdateNodeRequest,
-} from "@shared/types";
+import type { NodeCredentials, NodeRecord, UpdateNodeRequest, NodeServicesPage } from "@shared/types";
+export type { NodeCredentials, NodeRecord, NodeStatus, UpdateNodeRequest } from "@shared/types";
 
 export const nodesApi = {
   async services(

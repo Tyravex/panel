@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  AUDIT_ACTIONS,
-  auditTone,
-  canonicalAuditAction,
-  type AuditEntry,
-} from "@shared/types";
+import { AUDIT_ACTIONS, auditTone, canonicalAuditAction, type AuditEntry } from "@shared/types";
 import {
   actorName,
   targetName,

@@ -1,9 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import {
-  isApplicationEnvironmentKey,
-  type BotIdentitySelection,
-} from "@shared/types";
+import { isApplicationEnvironmentKey, type BotIdentitySelection } from "@shared/types";
 const automatic: BotIdentitySelection = { source: "auto" };
 export const defaultBotIdentitySelection = automatic;
 export const useBotIdentitySelection = create<{

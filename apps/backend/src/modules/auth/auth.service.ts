@@ -19,6 +19,8 @@ import { NotificationsGateway } from '@/modules/notifications/notifications.gate
 import { RegistrationSettingsService } from './registration-settings.service';
 import { validateRegistrationInput } from './registration-input.validator';
 import { createUserWithDefaultRole } from '@/rbac/create-user-with-default-role';
+import { PluginRuntimeService } from '@/modules/plugins/sdk/plugin-runtime.service';
+import { filterEnabledNativePermissions } from '@/rbac/plugin-roles/native-plugin-permissions';
 
 @Injectable()
 export class AuthService {
@@ -28,6 +30,7 @@ export class AuthService {
     private readonly notificationsGateway: NotificationsGateway,
     private readonly registrationSettings?: RegistrationSettingsService,
     @Optional() private readonly configuration?: ConfigurationRepository,
+    @Optional() private readonly plugins?: PluginRuntimeService,
   ) {}
 
   async validateUser(
@@ -138,6 +141,9 @@ export class AuthService {
         where: { id: session.id },
         data: { refreshTokenHash: tokenHash(refresh_token) },
       });
+    // Login is complete only after both tokens and the session are ready.
+    // Optional analytics must not turn a successful authentication into a failure.
+    await this.plugins?.loginSuccess(user.id, new Date());
     return { access_token, refresh_token, user };
   }
 
@@ -409,7 +415,7 @@ export class AuthService {
   }
 
   // Map a database user to a public DTO without exposing credentials.
-  private toUserDTO(
+  private async toUserDTO(
     user: Pick<
       Prisma.UserGetPayload<{
         include: {
@@ -425,7 +431,7 @@ export class AuthService {
       | 'createdAt'
       | 'updatedAt'
     >,
-  ): UserDTO {
+  ): Promise<UserDTO> {
     const memberships = Array.isArray(user.roles) ? user.roles : [];
 
     const roles: string[] = memberships.map(
@@ -447,7 +453,10 @@ export class AuthService {
       avatar: user.avatar,
       language: user.language,
       roles,
-      permissions,
+      permissions: await filterEnabledNativePermissions(
+        this.prisma,
+        permissions,
+      ),
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     };

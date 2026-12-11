@@ -1,9 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type {
-  MinecraftConfigurationView,
-  MinecraftToolsAvailability,
-} from "@shared/types";
+import type { MinecraftConfigurationView, MinecraftToolsAvailability } from "@shared/types";
 import { useMinecraftRead } from "../hooks/useMinecraftTools";
 import { useMinecraftAction } from "../hooks/useMinecraftAction";
 import { MinecraftActionFeedback } from "../components/MinecraftActionFeedback";

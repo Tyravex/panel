@@ -6,7 +6,7 @@ import type { AdminRole, RolePermission } from '../api/adminRolesApi';
 import { groupRolePermissions } from '../lib/groupRolePermissions';
 import { comparisonPermissions, permissionDiffers } from '../lib/compareRolePermissions';
 import { PermissionInfo } from './PermissionInfo';
-import { SupportPermissionStatus } from '@/features/support-center/components/SupportPermissionStatus';
+import { PluginPermissionGroupStatus } from '@/features/plugins/sdk/slots';
 
 export const RoleComparison = ({ roles, permissions }: { roles: AdminRole[]; permissions: RolePermission[] }) => {
   const { t } = useTranslation();
@@ -70,7 +70,7 @@ export const RoleComparison = ({ roles, permissions }: { roles: AdminRole[]; per
       </p>}
       {visibleGroups.map((group) => <section key={group.id} className="space-y-3">
         <h2 className="text-lg font-semibold">{permissionGroupLabel(t, group.id)}</h2>
-        {group.id === 'support' && <SupportPermissionStatus />}
+        <PluginPermissionGroupStatus id={group.id} />
         <div className="overflow-x-auto rounded-2xl border border-border-subtle bg-surface">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">{t('adminRoles.compare.title')} — {permissionGroupLabel(t, group.id)}</caption>

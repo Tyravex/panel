@@ -6,7 +6,8 @@
   "scripts": {
     "test": "vitest run --fsModuleCache=false",
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "node ../../scripts/plugins/composition.cjs check && tsc -b tsconfig.build.json && vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
     "preview": "vite preview"
   },

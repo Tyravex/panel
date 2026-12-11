@@ -1,12 +1,6 @@
 import { api } from "@/shared/api/client";
 
-import type {
-  CreateMarketplaceRepositoryRequest,
-  MarketplaceRepositoriesResponse,
-  MarketplaceRepository,
-  MarketplaceRegistry,
-  UpdateMarketplaceRepositoryRequest,
-} from "@shared/types";
+import type { CreateMarketplaceRepositoryRequest, MarketplaceRepositoriesResponse, MarketplaceRepository, MarketplaceRegistry, UpdateMarketplaceRepositoryRequest } from "@shared/types";
 
 const baseUrl = "/admin/plugins/marketplace/repositories";
 

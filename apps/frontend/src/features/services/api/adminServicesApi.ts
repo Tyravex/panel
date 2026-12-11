@@ -1,10 +1,6 @@
 import type { ProjectSourceType } from "../files/ProjectSourcePicker";
 import { api } from "@/shared/api/client";
-import type {
-  AdminEgg,
-  EggManifest,
-  ServiceInstallFailureCode,
-} from "@shared/types";
+import type { AdminEgg, EggManifest, ServiceInstallFailureCode } from "@shared/types";
 
 export interface AdminService {
   id: string;

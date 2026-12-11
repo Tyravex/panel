@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { RolePermission } from '../api/adminRolesApi';
 import { groupRolePermissions } from '../lib/groupRolePermissions';
 import { PermissionInfo } from './PermissionInfo';
-import { SupportPermissionStatus } from '@/features/support-center/components/SupportPermissionStatus';
+import { PluginPermissionGroupStatus } from '@/features/plugins/sdk/slots';
 
 interface PermissionGroupsProps {
   permissions: RolePermission[];
@@ -18,7 +18,7 @@ export const PermissionGroups = ({ permissions, selected, setSelected }: Permiss
     {groupRolePermissions(permissions).map((group) => (
       <fieldset key={group.id} className="rounded-xl border border-border-subtle p-4">
         <legend className="px-2 font-semibold">{permissionGroupLabel(t, group.id)}</legend>
-        {group.id === 'support' && <SupportPermissionStatus />}
+        <PluginPermissionGroupStatus id={group.id} />
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {group.permissions.map((permission) => {
             const { label, description } = permissionPresentation(t, permission.name);

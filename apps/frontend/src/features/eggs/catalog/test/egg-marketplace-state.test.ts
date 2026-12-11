@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { EggRepositoryDefinition } from '@shared/types';
+import type { EggRepositoryDefinition } from "@shared/types";
 import { eggMarketplaceState, latestMarketplaceEntries, type MarketplaceEntry } from '../egg-marketplace-state';
 
 const entry = { key: 'tyravex.discord.nodejs', version: '1.2.0', path: 'node.json', state: 'NEW', manifest: null } as MarketplaceEntry;

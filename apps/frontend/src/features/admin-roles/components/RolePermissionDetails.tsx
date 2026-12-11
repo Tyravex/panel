@@ -3,14 +3,14 @@ import { useTranslation } from 'react-i18next';
 import type { RolePermission } from '../api/adminRolesApi';
 import { groupRolePermissions } from '../lib/groupRolePermissions';
 import { PermissionInfo } from './PermissionInfo';
-import { SupportPermissionStatus } from '@/features/support-center/components/SupportPermissionStatus';
+import { PluginPermissionGroupStatus } from '@/features/plugins/sdk/slots';
 
 export const RolePermissionDetails = ({ permissions, compact = false }: { permissions: RolePermission[]; compact?: boolean }) => {
   const { t } = useTranslation();
   return <div className="space-y-5">
     {groupRolePermissions(permissions).map((group) => <section key={group.id} className="space-y-3">
       <h3 className="font-semibold">{permissionGroupLabel(t, group.id)}</h3>
-      {group.id === 'support' && <SupportPermissionStatus />}
+      <PluginPermissionGroupStatus id={group.id} />
       <ul className={compact ? 'space-y-2' : 'grid gap-3 md:grid-cols-2 xl:grid-cols-3'}>
         {group.permissions.map((permission) => {
           const { known, label, description } = permissionPresentation(t, permission.name);

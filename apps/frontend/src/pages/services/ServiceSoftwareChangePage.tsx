@@ -7,10 +7,7 @@ import {
 } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import type {
-  SoftwareAction,
-  SoftwareChangePreview as Preview,
-} from "@shared/types";
+import type { SoftwareAction, SoftwareChangePreview as Preview } from "@shared/types";
 import { useServiceSoftware } from "@/features/services/software/hooks/useServiceSoftware";
 import { softwareApi } from "@/features/services/software/api/softwareApi";
 import { SoftwareChangePreview } from "@/features/services/software/components/SoftwareChangePreview";

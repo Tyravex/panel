@@ -12,6 +12,7 @@ import { JWTPayload, UserDTO } from '@shared/types';
 import { enforceSessionIdle } from '../sessions/session-idle.policy';
 import { effectiveIdleMinutes } from '@shared/types';
 import { ConfigurationRepository } from '@/modules/system-settings/configuration/configuration.repository';
+import { filterEnabledNativePermissions } from '@/rbac/plugin-roles/native-plugin-permissions';
 
 const cookieExtractor = (req: Request): string | null => {
   const token: unknown = (req?.cookies as Record<string, unknown> | undefined)
@@ -150,7 +151,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       avatar: user.avatar,
       language: user.language,
       roles,
-      permissions,
+      permissions: await filterEnabledNativePermissions(
+        this.prisma,
+        permissions,
+      ),
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     };

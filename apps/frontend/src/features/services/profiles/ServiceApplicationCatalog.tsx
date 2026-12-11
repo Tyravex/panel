@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { EggApplicationListing } from '@shared/types';
+import type { EggApplicationListing } from "@shared/types";
 import { getApiErrorMessage } from '@/shared/lib/getApiErrorMessage';
 import type { ServiceEggOption } from '../api/adminServicesApi';
 import { serviceSelectClass } from '../lib/serviceForm';

@@ -1,12 +1,13 @@
 /// <reference types="vite/client" />
 
-import i18n from 'i18next';
-import { initReactI18next } from 'react-i18next';
-import { registerFunctionalPluginResources } from './functionalPluginResources';
-import { supportCenterPlugin, supportCenterTranslations } from '@/plugins/support-center/manifest';
+import i18n from "i18next";
+import { initReactI18next } from "react-i18next";
+import { registerFunctionalPluginResources } from "./functionalPluginResources";
+import { registerPluginManagementResources } from "@/features/plugins/i18n/pluginManagement";
+import { getFrontendPlugins } from "@/features/plugins/sdk/registry";
 
-import enManifest from './locales/en/manifest.json';
-import plManifest from './locales/pl/manifest.json';
+import enManifest from "./locales/en/manifest.json";
+import plManifest from "./locales/pl/manifest.json";
 
 type TranslationTree = Record<string, unknown>;
 
@@ -15,19 +16,19 @@ interface BuiltInLanguageManifest {
   code: string;
   name: string;
   nativeName: string;
-  type: 'built-in';
+  type: "built-in";
   translations: {
-    namespace: 'translation';
+    namespace: "translation";
     files: string[];
   };
 }
 
 // Account profile and user settings keep separate translation sections.
 const translationFiles = import.meta.glob<TranslationTree>(
-  ['./locales/en/*.json', './locales/pl/*.json'],
+  ["./locales/en/*.json", "./locales/pl/*.json"],
   {
     eager: true,
-    import: 'default',
+    import: "default",
   },
 );
 
@@ -38,11 +39,11 @@ const loadBuiltInTranslations = (
 
   for (const filename of manifest.translations.files) {
     if (
-      !filename.endsWith('.json') ||
-      filename.includes('/') ||
-      filename.includes('\\') ||
-      filename === 'manifest.json' ||
-      filename === 'common.legacy.json'
+      !filename.endsWith(".json") ||
+      filename.includes("/") ||
+      filename.includes("\\") ||
+      filename === "manifest.json" ||
+      filename === "common.legacy.json"
     ) {
       throw new Error(
         `Invalid translation file in ${manifest.code}: ${filename}`,
@@ -56,15 +57,13 @@ const loadBuiltInTranslations = (
       throw new Error(`Missing translation file: ${path}`);
     }
 
-    const section = filename.slice(0, -'.json'.length);
+    const section = filename.slice(0, -".json".length);
 
     if (
       Object.keys(resource).length !== 1 ||
       !Object.prototype.hasOwnProperty.call(resource, section)
     ) {
-      throw new Error(
-        `Invalid translation section structure: ${path}`,
-      );
+      throw new Error(`Invalid translation section structure: ${path}`);
     }
 
     if (Object.prototype.hasOwnProperty.call(translations, section)) {
@@ -79,15 +78,11 @@ const loadBuiltInTranslations = (
   return translations;
 };
 
-const en = loadBuiltInTranslations(
-  enManifest as BuiltInLanguageManifest,
-);
+const en = loadBuiltInTranslations(enManifest as BuiltInLanguageManifest);
 
-const pl = loadBuiltInTranslations(
-  plManifest as BuiltInLanguageManifest,
-);
+const pl = loadBuiltInTranslations(plManifest as BuiltInLanguageManifest);
 
-export const LANGUAGE_STORAGE_KEY = 'tyravex.language';
+export const LANGUAGE_STORAGE_KEY = "tyravex.language";
 
 export const getSavedLanguage = (): string => {
   try {
@@ -101,9 +96,9 @@ export const getSavedLanguage = (): string => {
       return saved;
     }
 
-    return 'en';
+    return "en";
   } catch {
-    return 'en';
+    return "en";
   }
 };
 
@@ -113,10 +108,10 @@ void i18n.use(initReactI18next).init({
     pl: { translation: pl },
   },
 
-  lng: 'en',
-  fallbackLng: 'en',
-  load: 'currentOnly',
-  defaultNS: 'translation',
+  lng: "en",
+  fallbackLng: "en",
+  load: "currentOnly",
+  defaultNS: "translation",
 
   returnNull: false,
   returnEmptyString: false,
@@ -130,6 +125,8 @@ void i18n.use(initReactI18next).init({
   },
 });
 
-registerFunctionalPluginResources(i18n, supportCenterPlugin, supportCenterTranslations);
+registerPluginManagementResources(i18n);
+for (const plugin of getFrontendPlugins())
+  registerFunctionalPluginResources(i18n, plugin.manifest, plugin.translations);
 
 export default i18n;

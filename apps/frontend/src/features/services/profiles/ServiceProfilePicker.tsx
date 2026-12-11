@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { EggCatalogOptions } from '@shared/types';
+import type { EggCatalogOptions } from "@shared/types";
 import { serviceSelectClass } from '../lib/serviceForm';
 import { selectedProfile } from './profileSelection';
 

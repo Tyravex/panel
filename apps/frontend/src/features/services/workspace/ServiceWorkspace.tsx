@@ -51,8 +51,8 @@ export interface ServiceWorkspaceProps {
         powerBlocked: boolean;
         refreshRuntime: () => Promise<unknown>;
       }) => ReactNode);
-  supportAction?: ReactNode;
-  supportBanner?: ReactNode;
+  extensionActions?: ReactNode;
+  extensionBanners?: ReactNode;
   readings?: ServiceResourceReadings;
   consoleLines?: ServiceConsoleLine[];
   consoleConnected?: boolean;
@@ -62,8 +62,8 @@ export function ServiceWorkspace({
   service,
   overview,
   actions,
-  supportAction,
-  supportBanner,
+  extensionActions,
+  extensionBanners,
   readings,
   consoleLines,
   consoleConnected,
@@ -284,7 +284,7 @@ export function ServiceWorkspace({
       <div
         className={`min-w-0 ${preferences.compact ? "space-y-3" : "space-y-5"}`}
       >
-        {supportBanner}
+        {extensionBanners}
         <ServiceWorkspaceHeader
           service={service}
           runtimeRunning={fresh ? runtime.data.running : undefined}
@@ -306,7 +306,7 @@ export function ServiceWorkspace({
               </fieldset>
             ) : undefined
           }
-          supportAction={supportAction}
+          extensionActions={extensionActions}
         />
         {syncError && (
           <p role="alert" className="text-sm text-amber-300">

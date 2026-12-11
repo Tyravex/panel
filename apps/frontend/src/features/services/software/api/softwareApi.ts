@@ -1,11 +1,5 @@
 import { api } from "@/shared/api/client";
-import type {
-  ServiceSoftwareView,
-  PreviewSoftwareChange,
-  SoftwareChangePreview,
-  SoftwareOperationSummary,
-  MinecraftVersion,
-} from "@shared/types";
+import type { ServiceSoftwareView, PreviewSoftwareChange, SoftwareChangePreview, SoftwareOperationSummary, MinecraftVersion } from "@shared/types";
 const base = (id: string, admin = false) =>
   `${admin ? "/admin" : ""}/services/${encodeURIComponent(id)}/software`;
 export const softwareApi = {

@@ -1,11 +1,7 @@
 import { useState } from "react";
 import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
 import { useTranslation } from "react-i18next";
-import type {
-  MinecraftPlayersView,
-  MinecraftToolsAvailability,
-  MinecraftToolInput,
-} from "@shared/types";
+import type { MinecraftPlayersView, MinecraftToolsAvailability, MinecraftToolInput } from "@shared/types";
 import { useMinecraftRead } from "../hooks/useMinecraftTools";
 import { useMinecraftAction } from "../hooks/useMinecraftAction";
 import { MinecraftActionFeedback } from "../components/MinecraftActionFeedback";

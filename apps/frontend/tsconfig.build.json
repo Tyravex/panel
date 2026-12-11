@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "tsBuildInfoFile": "./.cache/tsconfig.build.tsbuildinfo" },
+  "exclude": ["node_modules", "dist", "**/test/**", "**/tests/**", "**/*.spec.ts", "**/*.spec.tsx", "**/*.test.ts", "**/*.test.tsx", "src/test-setup.ts"]
+}

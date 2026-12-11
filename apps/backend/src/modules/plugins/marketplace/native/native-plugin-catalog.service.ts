@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { SUPPORT_CENTER_MANIFEST } from '@shared/types';
+import { copyPluginPresentation, isPluginPresentation } from '@shared/types';
+import { NATIVE_PLUGIN_DEFINITIONS } from '../../functional/native-plugin-registry';
 import type {
   NativeMarketplaceCatalog,
   NativeMarketplacePlugin,
@@ -13,17 +14,25 @@ import {
   parseNativePluginCatalog,
 } from './native-plugin-catalog.validation';
 
-const compiledSupport: NativeMarketplacePlugin = {
-  id: SUPPORT_CENTER_MANIFEST.id,
-  name: 'Support Center',
-  runtime: 'native',
-  type: 'integration',
-  repositoryUrl: NATIVE_SOURCE_REPOSITORY,
-  path: 'integrations/support-center',
-  languages: [...SUPPORT_CENTER_MANIFEST.translations.languages],
-  publishedVersion: null,
-  compiledVersion: SUPPORT_CENTER_MANIFEST.version,
-};
+const compiledPlugins: readonly NativeMarketplacePlugin[] =
+  NATIVE_PLUGIN_DEFINITIONS.map(({ manifest }) => ({
+    id: manifest.id,
+    compatibility: { ...manifest.compatibility },
+    name: manifest.name ?? manifest.id,
+    ...(manifest.description !== undefined
+      ? { description: manifest.description }
+      : {}),
+    ...(isPluginPresentation(manifest.presentation)
+      ? { presentation: copyPluginPresentation(manifest.presentation) }
+      : {}),
+    runtime: 'native',
+    type: 'integration',
+    repositoryUrl: NATIVE_SOURCE_REPOSITORY,
+    path: `integrations/${manifest.id.slice(manifest.id.indexOf('.') + 1)}`,
+    languages: [...manifest.translations.languages],
+    publishedVersion: null,
+    compiledVersion: manifest.version,
+  }));
 
 @Injectable()
 export class NativePluginCatalogService {
@@ -50,21 +59,35 @@ export class NativePluginCatalogService {
         await fetchOfficialRegistryJson(OFFICIAL_NATIVE_REGISTRY_URL),
       );
       const plugins: NativeMarketplacePlugin[] = entries.map(
-        ({ version, ...entry }) => ({
-          ...entry,
-          publishedVersion: version,
-          compiledVersion:
-            entry.id === compiledSupport.id
-              ? compiledSupport.compiledVersion
-              : null,
-        }),
+        ({ version, ...entry }) => {
+          const compiled = compiledPlugins.find(
+            (plugin) => plugin.id === entry.id,
+          );
+          return {
+            ...entry,
+            ...(compiled
+              ? {
+                  compatibility: compiled.compatibility,
+                  name: compiled.name,
+                  description: compiled.description,
+                  presentation: compiled.presentation,
+                }
+              : {}),
+            publishedVersion: version,
+            compiledVersion: compiled?.compiledVersion ?? null,
+          };
+        },
       );
-      if (!plugins.some((entry) => entry.id === compiledSupport.id))
-        plugins.push({ ...compiledSupport });
+      for (const compiled of compiledPlugins)
+        if (!plugins.some((entry) => entry.id === compiled.id))
+          plugins.push({ ...compiled });
       catalog = { status: 'AVAILABLE', plugins };
     } catch {
       // Preserve access to bundled administration, but do not claim stale data is published.
-      catalog = { status: 'UNAVAILABLE', plugins: [{ ...compiledSupport }] };
+      catalog = {
+        status: 'UNAVAILABLE',
+        plugins: compiledPlugins.map((plugin) => ({ ...plugin })),
+      };
     }
     this.cached = catalog;
     this.expiresAt =

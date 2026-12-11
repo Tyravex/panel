@@ -1,5 +1,5 @@
 import { api } from '@/shared/api/client';
-import type { PluginManagedRole } from '@shared/types';
+import type { PluginManagedRole } from "@shared/types";
 
 export type RolePermission = { id: string; name: string };
 export type RoleDefinition = { id: string; name: string; permissions: RolePermission[]; management?: PluginManagedRole | null };

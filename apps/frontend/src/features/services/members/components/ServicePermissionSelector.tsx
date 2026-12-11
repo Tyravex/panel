@@ -1,10 +1,5 @@
 import { useTranslation } from "react-i18next";
-import {
-  SERVICE_PERMISSIONS,
-  withServicePermissionDependencies,
-  withoutServicePermission,
-  type ServicePermission,
-} from "@shared/types";
+import { SERVICE_PERMISSIONS, withServicePermissionDependencies, withoutServicePermission, type ServicePermission } from "@shared/types";
 
 export function ServicePermissionSelector({
   allowed,

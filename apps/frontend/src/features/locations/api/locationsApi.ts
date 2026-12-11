@@ -1,8 +1,4 @@
-import type {
-  CreateLocationRequest,
-  LocationRecord,
-  UpdateLocationRequest,
-} from '@shared/types';
+import type { CreateLocationRequest, LocationRecord, UpdateLocationRequest } from "@shared/types";
 import { api } from '@/shared/api/client';
 
 export const locationsApi = {
