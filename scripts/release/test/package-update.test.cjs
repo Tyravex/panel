@@ -20,6 +20,12 @@ test("packages tagged source and compiled identity into a signed, verifiable rel
     ".gitignore": "**/dist/\n",
     "package.json": "{}",
     "apps/backend/package.json": "{}",
+    ".dockerignore": "**/node_modules\n**/dist\n",
+    "apps/backend/src/modules/system-settings/backups/panel-backup.store.ts":
+      "export const backup = true;",
+    "apps/backend/src/modules/plugins/storage/plugin-json-reader.ts":
+      "export const storage = true;",
+    "apps/backend/storage/private-runtime.txt": "MUST_NOT_PACKAGE",
     "plugins/native-source.lock.json": JSON.stringify({
       pluginApiVersion: 1,
       plugins: [],
@@ -62,6 +68,10 @@ test("packages tagged source and compiled identity into a signed, verifiable rel
     "apps/backend/dist/src/modules/panel-updates/panel-build.js": `exports.PANEL_BUILD=${JSON.stringify({ version: "1.0.1", commit, channel: "stable" })};`,
     "apps/frontend/dist/index.html": "<!doctype html>",
     "packages/types/dist/index.js": "// types",
+    "apps/backend/dist/src/modules/system-settings/backups/panel-backup.store.js":
+      "exports.backup = true;",
+    "apps/backend/dist/src/modules/plugins/storage/plugin-json-reader.js":
+      "exports.storage = true;",
   };
   for (const [name, value] of Object.entries(generated)) {
     const file = path.join(source, name);
@@ -104,6 +114,24 @@ test("packages tagged source and compiled identity into a signed, verifiable rel
   });
   assert.equal(result.state, "PREPARED");
   assert.equal(fs.existsSync(path.join(result.directory, ".git")), false);
+  for (const name of [
+    ".dockerignore",
+    "apps/backend/src/modules/system-settings/backups/panel-backup.store.ts",
+    "apps/backend/src/modules/plugins/storage/plugin-json-reader.ts",
+    "apps/backend/dist/src/modules/system-settings/backups/panel-backup.store.js",
+    "apps/backend/dist/src/modules/plugins/storage/plugin-json-reader.js",
+  ])
+    assert.equal(
+      fs.existsSync(path.join(result.directory, name)),
+      true,
+      `Missing release code: ${name}`,
+    );
+  assert.equal(
+    fs.existsSync(
+      path.join(result.directory, "apps/backend/storage/private-runtime.txt"),
+    ),
+    false,
+  );
   const forged = JSON.parse(
     fs.readFileSync(path.join(output, "panel-manifest.json"), "utf8"),
   );

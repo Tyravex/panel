@@ -68,9 +68,9 @@ async function packageUpdate({
     JSZip = load("jszip"),
     zip = new JSZip();
   const allowed =
-    /^(?:apps\/|packages\/|plugins\/|scripts\/|deployment\/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|tsconfig(?:\.base)?\.json$|LICENSE$)/;
+    /^(?:apps\/|packages\/|plugins\/|scripts\/|deployment\/|\.dockerignore$|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$|tsconfig(?:\.base)?\.json$|LICENSE$)/;
   const denied =
-    /(?:^|\/)(?:\.env[^/]*|node_modules|\.git|local-data|storage|backups|logs|coverage|\.aws|\.ssh|\.codex|\.agents)(?:\/|$)|\.(?:key|pem|pfx|p12|log|tvxbackup|sqlite|tsbuildinfo)$/i;
+    /(?:^|\/)(?:\.env[^/]*|node_modules|\.git|local-data|coverage|\.aws|\.ssh|\.codex|\.agents)(?:\/|$)|^(?:apps\/backend\/storage|storage|backups|logs)(?:\/|$)|\.(?:key|pem|pfx|p12|log|tvxbackup|sqlite|tsbuildinfo)$/i;
   const put = (name) => {
     if (!allowed.test(name) || denied.test(name)) return;
     const file = path.join(source, ...name.split("/")),
