@@ -15,7 +15,6 @@ import { NotificationsModule } from '@/modules/notifications/notifications.modul
 import { NodesModule } from '@/modules/nodes/nodes.module';
 import { StatusModule } from '@/modules/status/status.module';
 import { SystemTaskWorker } from './operations/system-task.worker';
-import { PanelBackupStore } from './backups/panel-backup.store';
 import { PanelBackupsController } from './backups/panel-backups.controller';
 import { PanelMailController } from './mail/panel-mail.controller';
 import { SystemDiagnosticsController } from './diagnostics/system-diagnostics.controller';
@@ -45,7 +44,6 @@ import { PanelResetService } from './reset/panel-reset.service';
     PanelResetProgressController,
   ],
   providers: [
-    PanelBackupStore,
     PanelResetService,
     SystemTaskWorker,
     { provide: APP_GUARD, useClass: MaintenanceGuard },

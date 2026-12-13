@@ -10,9 +10,15 @@ import {
   Wrench,
   Clock,
   SlidersHorizontal,
+  Download,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { activeMaintenance, CONFIGURATION_PERMISSIONS, type ConfigurationSection, type MaintenanceSettings } from "@shared/types";
+import {
+  activeMaintenance,
+  CONFIGURATION_PERMISSIONS,
+  type ConfigurationSection,
+  type MaintenanceSettings,
+} from "@shared/types";
 import { SettingsSummaryCard } from "../../components/SettingsSummaryCard";
 import {
   configurationEditPath,
@@ -23,6 +29,7 @@ import { useConfiguration } from "../hooks/useConfiguration";
 import { ConfigurationActivation } from "./ConfigurationActivation";
 
 const icons = {
+  updates: Download,
   maintenance: Wrench,
   security: ShieldCheck,
   mail: Mail,

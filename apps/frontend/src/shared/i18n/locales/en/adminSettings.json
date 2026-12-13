@@ -120,7 +120,8 @@
         "backups": "Panel backups",
         "alerts": "Administrative alerts",
         "operations": "System operation history",
-        "resources": "Service resource presets"
+        "resources": "Service resource presets",
+        "updates": "Panel updates"
       },
       "descriptions": {
         "maintenance": "Schedule maintenance and restrict access. Running services continue operating.",
@@ -129,7 +130,8 @@
         "backups": "Separate manual and automatic backup limits and a shared storage quota.",
         "alerts": "Notifications about unavailable nodes, failed jobs and panel backups.",
         "operations": "Retention for mail, backup and alert results. Audit logs have separate settings.",
-        "resources": "Save RAM, CPU and disk presets for service creation and editing."
+        "resources": "Save RAM, CPU and disk presets for service creation and editing.",
+        "updates": "Configure release discovery. Download and installation require a separate executor."
       },
       "version": "Configuration version: {{version}}",
       "readOnly": "You have read-only access to this configuration.",
@@ -200,7 +202,19 @@
         "certificateWarningDays": "Alert: agent certificate expiry (days)",
         "backupStorageWarningPercent": "Alert: backup storage used (%)",
         "historyRetentionDays": "Operation result history (days)",
-        "presets": "Saved resource presets"
+        "presets": "Saved resource presets",
+        "automaticChecks": "Check automatically",
+        "channel": "Release channel",
+        "checkIntervalHours": "Check interval (hours)",
+        "automaticDownload": "Download automatically",
+        "automaticInstall": "Install automatically",
+        "automaticScope": "Automatic installation scope",
+        "windowStart": "Window starts",
+        "windowEnd": "Window ends",
+        "timeZone": "Time zone",
+        "updateDays": "Allowed installation days",
+        "pinnedVersion": "Pin a version",
+        "ignoredVersions": "Ignored versions"
       },
       "help": {
         "mode": "A banner does not block access. Read-only blocks writes; restricted mode allows only Owner and accounts with bypass permission.",
@@ -240,11 +254,25 @@
         "certificateWarningDays": "Warn 1–90 days before the certificate configured in AGENT_TLS_CERT_FILE expires. Invalid certificates also trigger an alert.",
         "backupStorageWarningPercent": "50–99% threshold. Requires a panel backup storage quota. Does not change backup count limits.",
         "historyRetentionDays": "0 disables cleanup. Range 7–3650 days. Removes finished mail, alert and verification results, plus deleted or failed backup records, up to 500 per hour. Active tasks, live archives and audit logs are kept.",
-        "presets": "Presets assist service creation and editing. They do not change existing allocations or node limits."
+        "presets": "Presets assist service creation and editing. They do not change existing allocations or node limits.",
+        "automaticChecks": "Check the official Tyravex repository in the background. Disabling checks does not remove the last result or disable manual checking.",
+        "channel": "Stable excludes previews. Testing includes canonical beta.N and rc.N releases as well as stable releases; alpha and development builds are excluded. Switching to stable removes preview pins and ignored preview versions.",
+        "checkIntervalHours": "From 1 to 168 hours. GitHub results are cached; manual checks are limited to one per minute. Failed checks are retried after 15 minutes.",
+        "automaticDownload": "Requires a separate executor and authenticated release packages. No code or files are downloaded by the version check.",
+        "automaticInstall": "Requires an executor, verified backup, compatibility checks and post-installation health checks. Database migrations must be approved separately.",
+        "automaticScope": "Automatic installation covers stable patch or minor releases within the same major version. Previews and migrations always require approval.",
+        "windowStart": "Local start time in the selected time zone. A window may cross midnight.",
+        "windowEnd": "Local end time. Must differ from the start time.",
+        "timeZone": "IANA time zone for the future installation window, including daylight saving time.",
+        "updateDays": "Days on which a future installation window may begin. Select at least one day.",
+        "pinnedVersion": "Optional canonical version without v, e.g. 1.0.0 or 1.0.0-rc.1 in the testing channel. A pin limits checks to that release among the latest 100 published releases and never authorizes downgrades.",
+        "ignoredVersions": "Comma-separated canonical versions without v, at most 50. Ignored releases do not trigger the update banner. Remove a version here to restore its notification."
       },
       "MAIL_ENABLE_REQUIRED": "Configure and enable mail, the security key and the public panel URL before requiring verified email.",
       "EMAIL_POLICY_ENABLED": "First disable verified email before installation in Security → Account verification.",
-      "CONFIGURATION_CONFLICT": "Another administrator changed these settings. Refresh and review the current configuration."
+      "CONFIGURATION_CONFLICT": "Another administrator changed these settings. Refresh and review the current configuration.",
+      "PANEL_UPDATE_EXECUTOR_UNAVAILABLE": "Connect the host update executor before enabling or requesting installation.",
+      "PANEL_UPDATE_DOWNLOAD_REQUIRED": "Enable automatic downloading before automatic installation."
     },
     "operations": {
       "diagnostics": "Diagnostics",
@@ -355,14 +383,16 @@
         "security": "2FA enrollment",
         "mail": "SMTP mail",
         "backups": "Panel backup schedule",
-        "alerts": "Administrative alerts"
+        "alerts": "Administrative alerts",
+        "updates": "Automatic update checks"
       },
       "activationHelp": {
         "maintenance": "Disabling removes maintenance restrictions. Running services continue operating.",
         "security": "This changes whether accounts can enroll in 2FA. It does not remove or bypass existing account 2FA. The server must have PANEL_SECURITY_KEY configured.",
         "mail": "This controls panel mail delivery, including password reset and email verification links. Valid SMTP and server configuration are required.",
         "backups": "This controls only scheduled backups. Manual backups and saved archives remain available. Creating backups requires PANEL_BACKUP_KEY and available PostgreSQL tools.",
-        "alerts": "This controls administrative alerts about unavailable nodes and operation failures. It does not change user notification preferences."
+        "alerts": "This controls administrative alerts about unavailable nodes and operation failures. It does not change user notification preferences.",
+        "updates": "This changes version checks only. It does not enable downloading or installing updates."
       },
       "maintenance": {
         "off": "Off",

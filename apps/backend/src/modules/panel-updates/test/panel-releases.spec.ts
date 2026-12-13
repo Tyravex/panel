@@ -1,6 +1,9 @@
 import { PanelReleasesService } from '../panel-releases.service';
 import { stableReleaseVersion, newerStableVersion } from '../release-version';
 import { PANEL_BUILD } from '../panel-build';
+import { DEFAULT_CONFIGURATION } from '@shared/types';
+import { ConfigurationRepository } from '@/modules/system-settings/configuration/configuration.repository';
+import { PanelUpdateHistoryService } from '../panel-update-history.service';
 jest.mock('../panel-build', () => ({
   PANEL_BUILD: {
     version: 'development',
@@ -23,10 +26,19 @@ describe('Official panel release checks', () => {
     });
     fetcher = jest.fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>();
     global.fetch = fetcher;
-    service = new PanelReleasesService();
+    service = new PanelReleasesService(
+      {
+        read: jest
+          .fn()
+          .mockResolvedValue({ value: DEFAULT_CONFIGURATION.updates }),
+      } as unknown as ConfigurationRepository,
+      {
+        record: jest.fn().mockResolvedValue(undefined),
+      } as unknown as PanelUpdateHistoryService,
+    );
   });
-  afterEach(() => {
-    service.onModuleDestroy();
+  afterEach(async () => {
+    await service.onModuleDestroy();
     global.fetch = original;
     jest.useRealTimers();
     jest.restoreAllMocks();
@@ -63,17 +75,17 @@ describe('Official panel release checks', () => {
         finish = resolve;
       }),
     );
-    expect(service.get()).toMatchObject({
+    expect(await service.get()).toMatchObject({
       checking: true,
       latest: null,
       installation: 'development',
       updateAvailable: false,
     });
-    service.get(true);
+    await service.get(true);
     expect(fetcher).toHaveBeenCalledTimes(1);
     finish(release());
     await flush();
-    expect(service.get()).toMatchObject({
+    expect(await service.get()).toMatchObject({
       checking: false,
       latest: { tag: 'v1.2.3', version: '1.2.3' },
       updateAvailable: false,
@@ -84,12 +96,12 @@ describe('Official panel release checks', () => {
   });
   it('reuses ETag and retains last known release on a failed manual check', async () => {
     fetcher.mockResolvedValueOnce(release());
-    service.get();
+    await service.get();
     await flush();
     const now = Date.now();
     jest.spyOn(Date, 'now').mockReturnValue(now + 61_000);
     fetcher.mockResolvedValueOnce(new Response(null, { status: 304 }));
-    service.get(true);
+    await service.get(true);
     await flush();
     expect(
       (fetcher.mock.calls[1][1]?.headers as Record<string, string>)[
@@ -98,9 +110,9 @@ describe('Official panel release checks', () => {
     ).toBe('"first"');
     jest.spyOn(Date, 'now').mockReturnValue(now + 122_000);
     fetcher.mockResolvedValueOnce(new Response(null, { status: 429 }));
-    service.get(true);
+    await service.get(true);
     await flush();
-    expect(service.get()).toMatchObject({
+    expect(await service.get()).toMatchObject({
       latest: { version: '1.2.3' },
       error: 'RATE_LIMITED',
     });
@@ -112,12 +124,12 @@ describe('Official panel release checks', () => {
       channel: 'prerelease',
     });
     fetcher.mockResolvedValue(release('v1.0.0'));
-    expect(service.get()).toMatchObject({
+    expect(await service.get()).toMatchObject({
       current: { version: '1.0.0-rc.1', channel: 'prerelease' },
       installation: 'release',
     });
     await flush();
-    expect(service.get().updateAvailable).toBe(true);
+    expect((await service.get()).updateAvailable).toBe(true);
   });
   it('does not advertise a draft, prerelease or arbitrary URL from a response', async () => {
     fetcher.mockResolvedValue(
@@ -130,9 +142,9 @@ describe('Official panel release checks', () => {
         }),
       ),
     );
-    service.get();
+    await service.get();
     await flush();
-    expect(service.get()).toMatchObject({
+    expect(await service.get()).toMatchObject({
       latest: null,
       error: 'RELEASE_UNAVAILABLE',
     });

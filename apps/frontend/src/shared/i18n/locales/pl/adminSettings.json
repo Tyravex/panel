@@ -120,7 +120,8 @@
         "backups": "Kopie panelu",
         "alerts": "Alerty administracyjne",
         "operations": "Historia operacji systemowych",
-        "resources": "Presety zasobów usług"
+        "resources": "Presety zasobów usług",
+        "updates": "Aktualizacje panelu"
       },
       "descriptions": {
         "maintenance": "Zaplanuj prace i ogranicz dostęp. Uruchomione usługi nadal działają.",
@@ -129,7 +130,8 @@
         "backups": "Osobne limity kopii ręcznych i automatycznych oraz wspólna pojemność magazynu.",
         "alerts": "Powiadomienia o niedostępnych węzłach, błędach zadań i kopii panelu.",
         "operations": "Retencja wyników poczty, kopii i alertów. Dziennik audytu ma osobne ustawienia.",
-        "resources": "Zapisz zestawy RAM, CPU i dysku do wyboru podczas tworzenia lub edycji usługi."
+        "resources": "Zapisz zestawy RAM, CPU i dysku do wyboru podczas tworzenia lub edycji usługi.",
+        "updates": "Ustaw kanał i sprawdzanie wersji. Pobieranie i instalacja wymagają osobnego wykonawcy."
       },
       "version": "Wersja konfiguracji: {{version}}",
       "readOnly": "Masz dostęp tylko do odczytu tej konfiguracji.",
@@ -200,7 +202,19 @@
         "certificateWarningDays": "Alert: ważność certyfikatu agenta (dni)",
         "backupStorageWarningPercent": "Alert: zajętość magazynu kopii (%)",
         "historyRetentionDays": "Historia wyników operacji (dni)",
-        "presets": "Zapisane presety zasobów"
+        "presets": "Zapisane presety zasobów",
+        "automaticChecks": "Sprawdzaj automatycznie",
+        "channel": "Kanał aktualizacji",
+        "checkIntervalHours": "Odstęp sprawdzania (godziny)",
+        "automaticDownload": "Pobieraj automatycznie",
+        "automaticInstall": "Instaluj automatycznie",
+        "automaticScope": "Zakres automatycznej instalacji",
+        "windowStart": "Początek okna",
+        "windowEnd": "Koniec okna",
+        "timeZone": "Strefa czasowa",
+        "updateDays": "Dozwolone dni instalacji",
+        "pinnedVersion": "Przypnij wersję",
+        "ignoredVersions": "Pomijane wersje"
       },
       "help": {
         "mode": "Komunikat nie blokuje pracy. Tryb tylko do odczytu blokuje zapisy, ograniczony blokuje dostęp poza właścicielem i osobami z uprawnieniem obejścia.",
@@ -240,11 +254,25 @@
         "certificateWarningDays": "Ostrzeżenie od 1 do 90 dni przed wygaśnięciem certyfikatu skonfigurowanego w AGENT_TLS_CERT_FILE. Błędny certyfikat także powoduje alert.",
         "backupStorageWarningPercent": "Próg 50–99%. Wymaga ustawienia limitu miejsca na kopie panelu. Nie zmienia limitów liczby kopii.",
         "historyRetentionDays": "0 wyłącza czyszczenie. Zakres 7–3650 dni. Czyści zakończone wyniki poczty, alertów i weryfikacji oraz wpisy o usuniętych lub nieudanych kopiach, do 500 wpisów na godzinę. Zachowuje aktywne zadania, zapisane archiwa i dziennik audytu.",
-        "presets": "Presety ułatwiają tworzenie i edycję usługi. Nie zmieniają istniejących przydziałów ani limitów węzła."
+        "presets": "Presety ułatwiają tworzenie i edycję usługi. Nie zmieniają istniejących przydziałów ani limitów węzła.",
+        "automaticChecks": "Sprawdzaj oficjalne repozytorium Tyravex w tle. Wyłączenie nie usuwa ostatniego wyniku ani możliwości ręcznego sprawdzenia.",
+        "channel": "Stabilny pomija wydania testowe. Testowy uwzględnia beta.N, rc.N i wydania stabilne; pomija alpha i kompilacje rozwojowe. Przejście na stabilny usuwa przypięcie i pomijanie wersji testowych.",
+        "checkIntervalHours": "Od 1 do 168 godzin. Wyniki GitHuba są buforowane; ręcznie można sprawdzać najwyżej raz na minutę. Po błędzie ponowienie następuje po 15 minutach.",
+        "automaticDownload": "Wymaga osobnego wykonawcy i uwierzytelnionych paczek wydań. Sprawdzanie wersji nie pobiera kodu ani plików instalacyjnych.",
+        "automaticInstall": "Wymaga wykonawcy, sprawdzonej kopii, kontroli zgodności i sprawdzenia działania po instalacji. Migracje bazy wymagają osobnego zatwierdzenia.",
+        "automaticScope": "Automatyczne instalacje obejmują stabilne poprawki lub wersje minor w obrębie tej samej wersji major. Wydania testowe i migracje zawsze wymagają zatwierdzenia.",
+        "windowStart": "Lokalna godzina rozpoczęcia w wybranej strefie. Okno może przechodzić przez północ.",
+        "windowEnd": "Lokalna godzina zakończenia. Musi różnić się od początku.",
+        "timeZone": "Strefa IANA dla przyszłego okna instalacji, z uwzględnieniem zmiany czasu.",
+        "updateDays": "Dni, w których może rozpoczynać się przyszłe okno instalacji. Wybierz co najmniej jeden dzień.",
+        "pinnedVersion": "Opcjonalna wersja bez v, np. 1.0.0 albo 1.0.0-rc.1 w kanale testowym. Przypięcie ogranicza sprawdzanie do tej wersji wśród ostatnich 100 opublikowanych wydań i nie zezwala na obniżenie wersji.",
+        "ignoredVersions": "Wersje bez v, oddzielone przecinkami, maksymalnie 50. Pomijane wydania nie wywołują baneru aktualizacji. Usuń wersję z listy, aby przywrócić informację o niej."
       },
       "MAIL_ENABLE_REQUIRED": "Najpierw skonfiguruj i włącz pocztę, klucz bezpieczeństwa oraz publiczny URL panelu. Dopiero wtedy możesz wymagać potwierdzonego e-maila.",
       "EMAIL_POLICY_ENABLED": "Najpierw wyłącz wymaganie potwierdzonego e-maila przed instalacją w sekcji Bezpieczeństwo → Weryfikacja kont.",
-      "CONFIGURATION_CONFLICT": "Inny administrator zmienił ustawienia. Odśwież dane i sprawdź aktualną konfigurację."
+      "CONFIGURATION_CONFLICT": "Inny administrator zmienił ustawienia. Odśwież dane i sprawdź aktualną konfigurację.",
+      "PANEL_UPDATE_EXECUTOR_UNAVAILABLE": "Połącz wykonawcę na hoście przed włączeniem lub zleceniem instalacji.",
+      "PANEL_UPDATE_DOWNLOAD_REQUIRED": "Włącz automatyczne pobieranie przed automatyczną instalacją."
     },
     "operations": {
       "diagnostics": "Diagnostyka",
@@ -355,14 +383,16 @@
         "security": "Możliwość konfiguracji 2FA",
         "mail": "Poczta SMTP",
         "backups": "Harmonogram kopii panelu",
-        "alerts": "Alerty administracyjne"
+        "alerts": "Alerty administracyjne",
+        "updates": "Automatyczne sprawdzanie aktualizacji"
       },
       "activationHelp": {
         "maintenance": "Wyłączenie usuwa ograniczenia konserwacji. Działające usługi pozostają uruchomione.",
         "security": "Zmiana dotyczy możliwości konfigurowania 2FA na kontach. Nie usuwa ani nie omija wcześniej skonfigurowanego 2FA. Serwer musi mieć skonfigurowany klucz PANEL_SECURITY_KEY.",
         "mail": "Ustawienie steruje wysyłką poczty panelu, w tym linków odzyskiwania hasła i weryfikacji adresu e-mail. Wymagana jest poprawna konfiguracja SMTP i serwera.",
         "backups": "Ustawienie steruje wyłącznie automatycznym harmonogramem. Ręczne tworzenie kopii i zapisane archiwa pozostają dostępne. Wykonanie kopii wymaga klucza PANEL_BACKUP_KEY i dostępnych narzędzi PostgreSQL.",
-        "alerts": "Ustawienie steruje alertami administracyjnymi o niedostępnych węzłach i błędach operacji. Nie zmienia preferencji powiadomień użytkowników."
+        "alerts": "Ustawienie steruje alertami administracyjnymi o niedostępnych węzłach i błędach operacji. Nie zmienia preferencji powiadomień użytkowników.",
+        "updates": "Zmiana dotyczy tylko sprawdzania wersji. Nie włącza pobierania ani instalowania aktualizacji."
       },
       "maintenance": {
         "off": "Wyłączona",

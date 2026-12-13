@@ -142,6 +142,14 @@ jobs:
       - name: Test operator recovery guards and encrypted backup authentication
         run: node --test scripts/installation/test/recovery.test.cjs
 
+      - name: Test signed update packaging and host executor safeguards
+        run: node --test deployment/updater/test/*.test.cjs scripts/release/test/*.test.cjs
+
+      - name: Test isolated panel image replacement and rollback
+        run: node --test deployment/updater/test/docker.integration.cjs
+        env:
+          TYRAVEX_TEST_UPDATER_DOCKER: '1'
+
       - name: Build the actual panel without physical plugin sources
         run: pnpm test:pluginless
 

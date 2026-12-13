@@ -1,29 +1,20 @@
-import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { Download, ExternalLink, RefreshCw } from "lucide-react";
-import { api } from "@/shared/api/client";
 import { useAuthStore } from "@/app/store/auth.store";
-import type { PanelReleaseStatus } from "@shared/types";
 import { useState } from "react";
+import { usePanelReleases } from "./hooks/usePanelUpdates";
+import { panelUpdatesApi } from "./api/panelUpdates.api";
+import { PanelUpdateInstaller } from "./components/PanelUpdateInstaller";
 
 export function PanelUpdates({ compact = false }: { compact?: boolean }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [checkFailed, setCheckFailed] = useState(false);
   const user = useAuthStore((s) => s.user);
   const session = useAuthStore((s) => s.sessionVersion);
   const read = !!user?.permissions?.includes("settings:read");
   const manage = !!user?.permissions?.includes("settings:manage");
-  const query = useQuery({
-    queryKey: ["panel-releases", user?.id, session],
-    enabled: read,
-    queryFn: async ({ signal }) =>
-      (await api.get<PanelReleaseStatus>("/admin/panel-updates", { signal }))
-        .data,
-    staleTime: 60_000,
-    refetchInterval: (data) =>
-      data.state.data?.checking ? 2000 : 6 * 60 * 60 * 1000,
-  });
+  const query = usePanelReleases(user?.id, session, read);
   const data = query.data;
   if (!read || (compact && !data?.updateAvailable)) return null;
   return (
@@ -51,7 +42,7 @@ export function PanelUpdates({ compact = false }: { compact?: boolean }) {
             onClick={async () => {
               setCheckFailed(false);
               try {
-                await api.post("/admin/panel-updates/check");
+                await panelUpdatesApi.check();
                 await query.refetch();
               } catch {
                 setCheckFailed(true);
@@ -73,6 +64,45 @@ export function PanelUpdates({ compact = false }: { compact?: boolean }) {
               · {t("panelUpdates.latest")}: <code>{data.latest.version}</code>
             </>
           )}
+        </p>
+      )}
+      {!compact && data?.policy && (
+        <div className="flex flex-wrap gap-3 text-sm text-text-secondary">
+          <span>
+            {t("panelUpdates.fields.channel")}:{" "}
+            {t(`panelUpdates.channels.${data.policy.channel}`)}
+          </span>
+          <span>
+            {t("panelUpdates.lastChecked")}:{" "}
+            {data.checkedAt
+              ? new Date(data.checkedAt).toLocaleString(i18n.resolvedLanguage)
+              : t("panelUpdates.notChecked")}
+          </span>
+          <span>
+            {t(
+              data.policy.automaticChecks
+                ? "panelUpdates.checksEnabled"
+                : "panelUpdates.checksDisabled",
+            )}
+          </span>
+        </div>
+      )}
+      {!compact && data?.latest?.prerelease && (
+        <p className="text-sm text-amber-300">
+          {t("panelUpdates.testingWarning")}
+        </p>
+      )}
+      {!compact &&
+        data?.eligibility &&
+        data.eligibility !== "AVAILABLE" &&
+        data.eligibility !== "DEVELOPMENT" && (
+          <p role="status" className="text-sm text-text-secondary">
+            {t(`panelUpdates.eligibility.${data.eligibility}`)}
+          </p>
+        )}
+      {!compact && data?.executor && !data.executor.available && (
+        <p className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm text-amber-300">
+          {t(`panelUpdates.executor.${data.executor.reason}`)}
         </p>
       )}
       {(query.isError || checkFailed) && (
@@ -131,6 +161,11 @@ export function PanelUpdates({ compact = false }: { compact?: boolean }) {
             ))}
           </ol>
         </>
+      )}
+      {!compact && (
+        <PanelUpdateInstaller
+          version={data?.updateAvailable ? data.latest?.version : undefined}
+        />
       )}
     </section>
   );

@@ -1,9 +1,17 @@
 import { api } from "@/shared/api/client";
-import type { ConfigurationSection, ConfigurationRecord, ConfigurationPreview, ConfigurationRevision, ConfigurationExport } from "@shared/types";
+import type {
+  ConfigurationSection,
+  ConfigurationRecord,
+  ConfigurationPreview,
+  ConfigurationRevision,
+  ConfigurationExport,
+} from "@shared/types";
 export const configurationApi = {
-  read: (section: ConfigurationSection, signal: AbortSignal) =>
+  read: <K extends ConfigurationSection>(section: K, signal: AbortSignal) =>
     api
-      .get<ConfigurationRecord>(`/admin/configuration/${section}`, { signal })
+      .get<
+        ConfigurationRecord<K>
+      >(`/admin/configuration/${section}`, { signal })
       .then((response) => response.data),
   preview: (
     section: ConfigurationSection,

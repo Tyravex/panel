@@ -15,9 +15,17 @@ function configuration(directory) {
   if (config.version !== 1 || !/^[a-f0-9-]{36}$/.test(config.deploymentId || '') || !Number.isInteger(config.httpPort) || !Number.isInteger(config.backendPort) || config.httpPort === config.backendPort || environment.HTTP_BIND_HOST !== '127.0.0.1' || environment.PORT !== String(config.backendPort)) throw new Error('NATIVE_CONFIGURATION_INVALID');
   return { config, environment };
 }
+function runtimeDirectory(directory, config) {
+  const runtime = config.runtimeDirectory ? path.resolve(config.runtimeDirectory) : path.join(directory, 'runtime');
+  if (config.runtimeDirectory && runtime !== path.join(directory, 'runtime') && !runtime.startsWith(path.join(directory,'releases') + path.sep)) throw new Error('NATIVE_RUNTIME_PATH_INVALID');
+  for(let p=runtime;p!==path.dirname(p);p=path.dirname(p)) if(fs.existsSync(p) && fs.lstatSync(p).isSymbolicLink()) throw new Error('NATIVE_RUNTIME_PATH_INVALID');
+  if(!fs.existsSync(path.join(runtime,'apps/backend/dist/src/main.js'))) throw new Error('NATIVE_RUNTIME_PATH_INVALID');
+  return runtime;
+}
 async function supervise(directory, options = {}) {
   directory = fs.realpathSync(directory);
   const { config, environment } = configuration(directory);
+  const runtime = runtimeDirectory(directory, config);
   const instanceId = process.env.TYRAVEX_NATIVE_LAUNCH_ID;
   if (!/^[a-f0-9-]{36}$/.test(instanceId || '')) throw new Error('NATIVE_LAUNCH_ID_REQUIRED');
   const token = randomBytes(32).toString('hex');
@@ -48,7 +56,7 @@ async function supervise(directory, options = {}) {
   };
   const start = (file, args, extraEnvironment = {}) => {
     const inherited = inheritedEnvironment();
-    const child = (options.spawn || spawn)(file, args, { cwd: path.join(directory, 'runtime/apps/backend'), env: { ...inherited, ...extraEnvironment }, stdio: ['ignore', 'inherit', 'inherit'], windowsHide: true, shell: false });
+    const child = (options.spawn || spawn)(file, args, { cwd: path.join(runtime, 'apps/backend'), env: { ...inherited, ...extraEnvironment }, stdio: ['ignore', 'inherit', 'inherit'], windowsHide: true, shell: false });
     children.push(child);
     child.once('error', () => { status = 'failed'; shutdown(); });
     child.once('exit', () => { if (!stopping) { status = 'failed'; shutdown(); } });
@@ -57,7 +65,7 @@ async function supervise(directory, options = {}) {
   try {
     await new Promise((resolve, reject) => { controller.once('error', reject); controller.listen(0, '127.0.0.1', resolve); });
     fs.writeFileSync(control.file(directory), JSON.stringify({ version: 1, deploymentId: config.deploymentId, instanceId, port: controller.address().port, token }), { flag: 'wx', mode: 0o600 });
-    start(process.execPath, [path.join(directory, 'runtime/apps/backend/dist/src/main.js')], environment);
+    start(process.execPath, [path.join(runtime, 'apps/backend/dist/src/main.js')], environment);
     const until = Date.now() + 120000;
     let healthy = false;
     while (Date.now() < until && status === 'starting') {
@@ -65,7 +73,7 @@ async function supervise(directory, options = {}) {
       await new Promise(resolve => setTimeout(resolve, 250));
     }
     if (!healthy) throw new Error('NATIVE_BACKEND_NOT_READY');
-    gateway = createGateway({ frontendDirectory: path.join(directory, 'runtime/apps/frontend/dist'), backendPort: config.backendPort, publicUrl: config.publicUrl });
+    gateway = createGateway({ frontendDirectory: path.join(runtime, 'apps/frontend/dist'), backendPort: config.backendPort, publicUrl: config.publicUrl });
     await new Promise((resolve, reject) => { gateway.once('error', reject); gateway.listen(config.httpPort, gatewayBind(config.publicUrl), resolve); });
     if (config.caddy) start('caddy', ['run', '--config', path.join(directory, 'Caddyfile'), '--adapter', 'caddyfile'], { XDG_DATA_HOME: path.join(config.dataDirectory, 'caddy'), XDG_CONFIG_HOME: path.join(config.dataDirectory, 'caddy-config') });
     status = 'ready';
@@ -74,4 +82,4 @@ async function supervise(directory, options = {}) {
   } catch (error) { status = 'failed'; await shutdown(); throw error; }
 }
 if (require.main === module) supervise(process.argv[2]).catch(() => { console.error('NATIVE_RUNTIME_FAILED'); process.exitCode = 1; });
-module.exports = { supervise, configuration };
+module.exports = { supervise, configuration, runtimeDirectory };

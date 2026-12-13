@@ -1,0 +1,79 @@
+name: Signed panel update package
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing reviewed release tag (v1.0.0, beta or RC)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: signed-panel-release-${{ inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    environment: panel-releases
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Require exact tagged source and successful main CI
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node - <<'NODE'
+          const {execFileSync}=require('node:child_process');
+          if(!/^v\d+\.\d+\.\d+(?:-(?:beta|rc)\.(?:0|[1-9]\d*))?$/.test(process.env.RELEASE_TAG)) throw Error('Canonical release tag required');
+          const sha=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+          const tag=execFileSync('git',['describe','--tags','--exact-match','HEAD'],{encoding:'utf8'}).trim();
+          if(tag!==process.env.RELEASE_TAG) throw Error('Exact tag required');
+          const runs=JSON.parse(execFileSync('gh',['api',`repos/${process.env.GITHUB_REPOSITORY}/actions/runs?head_sha=${sha}&event=push&per_page=100`],{encoding:'utf8'})).workflow_runs;
+          if(!runs.some(run=>run.name==='CI'&&run.head_sha===sha&&run.head_branch==='main'&&run.conclusion==='success')) throw Error('Successful main CI required for this exact source');
+          NODE
+      - run: pnpm install --frozen-lockfile
+      - name: Generate client and compile tagged panel
+        env:
+          DATABASE_URL: postgresql://build:unused@127.0.0.1:1/build
+        run: |
+          pnpm --filter backend prisma:generate
+          pnpm build
+      - name: Sign release package
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.PANEL_RELEASE_SIGNING_KEY }}
+          RELEASE_KEY_FINGERPRINT: ${{ vars.PANEL_RELEASE_PUBLIC_KEY_FINGERPRINT }}
+        run: |
+          node - <<'NODE'
+          const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+          const key=path.join(process.env.RUNNER_TEMP,'panel-release.key');
+          if(!process.env.RELEASE_SIGNING_KEY) throw Error('Configure PANEL_RELEASE_SIGNING_KEY in the protected panel-releases environment');
+          const publicKey=crypto.createPublicKey(crypto.createPrivateKey(process.env.RELEASE_SIGNING_KEY));
+          const fingerprint=crypto.createHash('sha256').update(publicKey.export({type:'spki',format:'der'})).digest('hex');
+          if(fingerprint!==process.env.RELEASE_KEY_FINGERPRINT) throw Error('The signing key does not match PANEL_RELEASE_PUBLIC_KEY_FINGERPRINT');
+          fs.writeFileSync(key,process.env.RELEASE_SIGNING_KEY,{flag:'wx',mode:0o600});
+          const {packageUpdate}=require('./scripts/release/package-update.cjs');
+          packageUpdate({output:path.join(process.env.RUNNER_TEMP,'panel-update-package'),keyFile:key}).finally(()=>fs.unlinkSync(key)).catch(error=>{console.error(error.message);process.exitCode=1;});
+          NODE
+      - name: Attach packages to existing release without overwriting assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY"
+          gh release upload "$RELEASE_TAG" "$RUNNER_TEMP/panel-update-package/panel-update.zip" "$RUNNER_TEMP/panel-update-package/panel-manifest.json" "$RUNNER_TEMP/panel-update-package/panel-manifest.sig" "$RUNNER_TEMP/panel-update-package/panel-release-public.pem" --repo "$GITHUB_REPOSITORY"

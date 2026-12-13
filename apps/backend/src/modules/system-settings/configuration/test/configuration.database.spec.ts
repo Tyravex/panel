@@ -31,7 +31,9 @@ describe('Configuration transactions and immutable revisions', () => {
       if (actor) {
         await db.systemConfiguration.deleteMany({
           where: {
-            section: { in: ['maintenance', 'operations', 'resources'] },
+            section: {
+              in: ['maintenance', 'operations', 'resources', 'updates'],
+            },
           },
         });
         await db.configurationRevision.deleteMany({
@@ -45,6 +47,35 @@ describe('Configuration transactions and immutable revisions', () => {
       if (previous === undefined) delete process.env.DATABASE_URL;
       else process.env.DATABASE_URL = previous;
     }
+  });
+  it('persists update policy with revisions and rejects unsupported automation', async () => {
+    const saved = await configuration.save(
+      'updates',
+      {
+        ...DEFAULT_CONFIGURATION.updates,
+        channel: 'testing',
+        checkIntervalHours: 12,
+      },
+      0,
+      actor,
+    );
+    expect(saved).toMatchObject({
+      version: 1,
+      value: { channel: 'testing', automaticInstall: false },
+    });
+    expect((await configuration.history('updates'))[0]).toMatchObject({
+      version: 1,
+      actorName: actor.username,
+    });
+    await expect(
+      configuration.save(
+        'updates',
+        { ...saved.value, automaticDownload: true, automaticInstall: true },
+        1,
+        actor,
+      ),
+    ).rejects.toThrow('PANEL_UPDATE_EXECUTOR_UNAVAILABLE');
+    expect((await configuration.read('updates')).version).toBe(1);
   });
   it('persists the new history and resource sections through real database constraints', async () => {
     const history = await configuration.save(

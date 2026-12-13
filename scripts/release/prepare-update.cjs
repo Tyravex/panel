@@ -2,10 +2,6 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const { createRequire } = require("node:module");
-const load = createRequire(
-  path.resolve(__dirname, "../../apps/backend/package.json"),
-);
-const JSZip = load("jszip");
 const workspace = path.resolve(__dirname, "../..");
 const contains = (parent, child) =>
   child === parent || child.startsWith(parent + path.sep);
@@ -17,7 +13,12 @@ async function prepareUpdate({
   publicKeyPath,
   artifactPath,
   destination,
+  dependencyRoot = path.resolve(__dirname, "../.."),
 }) {
+  const load = createRequire(
+    path.join(dependencyRoot, "apps/backend/package.json"),
+  );
+  const JSZip = load("jszip");
   if ((await fs.stat(artifactPath)).size > 128 * 1024 * 1024)
     throw Error("UPDATE_SIZE_LIMIT");
   const [manifestBytes, signature, key, archive] = await Promise.all([
@@ -41,14 +42,24 @@ async function prepareUpdate({
   const manifest = JSON.parse(manifestBytes.toString("utf8"));
   if (
     manifest.format !== "tyravex-panel-release" ||
-    manifest.formatVersion !== 1 ||
-    !/^\d+\.\d+\.\d+$/.test(manifest.version) ||
+    ![1, 2].includes(manifest.formatVersion) ||
+    !/^\d+\.\d+\.\d+(?:-(?:beta|rc)\.(?:0|[1-9]\d*))?$/.test(
+      manifest.version,
+    ) ||
     !/^\d+$/.test(String(manifest.nodeMajor)) ||
-    !Number.isInteger(manifest.databaseSchemaVersion) ||
-    manifest.databaseSchemaVersion < 1 ||
+    (manifest.formatVersion === 1 &&
+      (!Number.isInteger(manifest.databaseSchemaVersion) ||
+        manifest.databaseSchemaVersion < 1)) ||
     !/^[a-f0-9]{64}$/.test(manifest.sha256)
   )
     throw Error("UPDATE_MANIFEST_INVALID");
+  if (manifest.formatVersion === 2) {
+    require("../../deployment/updater/release-manifest.cjs").validateManifest(
+      manifest,
+    );
+    if ((await fs.stat(artifactPath)).size !== manifest.bytes)
+      throw Error("UPDATE_CHECKSUM_INVALID");
+  }
   if (
     crypto.createHash("sha256").update(archive).digest("hex") !==
     manifest.sha256
@@ -68,6 +79,7 @@ async function prepareUpdate({
   if (entries.length > 50000) throw Error("UPDATE_ENTRY_LIMIT");
   let total = 0;
   const checked = [];
+  const normalizedPaths = new Set();
   for (const entry of entries) {
     const name = entry.unsafeOriginalName || entry.name;
     const segments = name.replace(/\/$/, "").split("/");
@@ -93,6 +105,17 @@ async function prepareUpdate({
     const output = path.resolve(target, ...segments);
     if (!contains(target, output)) throw Error("UPDATE_UNSAFE_PATH");
     if (entry.dir) continue;
+    const normalized = name.toLowerCase();
+    if (
+      normalizedPaths.has(normalized) ||
+      segments.some(
+        (part) =>
+          /[. ]$/.test(part) ||
+          /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(part),
+      )
+    )
+      throw Error("UPDATE_UNSAFE_PATH");
+    normalizedPaths.add(normalized);
     // The signed archive hash verifies integrity; inspect sizes before decompressing entries.
     if (entry._data?.uncompressedSize > 64 * 1024 * 1024)
       throw Error("UPDATE_FILE_SIZE_LIMIT");
@@ -109,6 +132,41 @@ async function prepareUpdate({
   const embedded = JSON.parse(await zip.file("release.json").async("string"));
   if (embedded.version !== manifest.version)
     throw Error("UPDATE_PACKAGE_VERSION_MISMATCH");
+  if (manifest.formatVersion === 2) {
+    if (embedded.commit !== manifest.commit)
+      throw Error("UPDATE_PACKAGE_VERSION_MISMATCH");
+    const migrations = Object.keys(zip.files).filter((name) =>
+      /^apps\/backend\/prisma\/migrations\/[^/]+\/migration\.sql$/.test(name),
+    );
+    if (migrations.length !== manifest.migrations.length)
+      throw Error("UPDATE_PACKAGE_MIGRATIONS_INVALID");
+    for (const migration of manifest.migrations) {
+      const entry = zip.file(
+        `apps/backend/prisma/migrations/${migration.name}/migration.sql`,
+      );
+      if (
+        !entry ||
+        crypto
+          .createHash("sha256")
+          .update(await entry.async("nodebuffer"))
+          .digest("hex") !== migration.sha256
+      )
+        throw Error("UPDATE_PACKAGE_MIGRATIONS_INVALID");
+    }
+    const lockEntry = zip.file("plugins/native-source.lock.json");
+    if (!lockEntry) throw Error("UPDATE_PLUGIN_COMPATIBILITY_REQUIRED");
+    const lock = JSON.parse(await lockEntry.async("string"));
+    const versions = Object.fromEntries(
+      (lock.plugins ?? []).map((plugin) => [plugin.id, plugin.version]),
+    );
+    const canonical =
+      require("../../deployment/updater/protocol.cjs").canonical;
+    if (
+      lock.pluginApiVersion !== manifest.pluginApiVersion ||
+      canonical(versions) !== canonical(manifest.nativePluginVersions)
+    )
+      throw Error("UPDATE_PLUGIN_COMPATIBILITY_REQUIRED");
+  }
   // Exclusive creation avoids replacing an existing release or following a pre-existing directory link.
   await fs.mkdir(target, { recursive: false, mode: 0o700 });
   try {

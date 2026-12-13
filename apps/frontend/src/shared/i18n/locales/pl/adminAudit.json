@@ -107,7 +107,10 @@
       "NODE_PORT_ENABLED": "Włączono port",
       "NODE_PORT_DISABLED": "Wyłączono port",
       "NODE_PORT_REMOVED": "Usunięto port z puli",
-      "SERVICE_INVITATION_DECLINED": "Odrzucono zaproszenie do usługi"
+      "SERVICE_INVITATION_DECLINED": "Odrzucono zaproszenie do usługi",
+      "PANEL_UPDATE_CHECKED": "Sprawdzono aktualizacje panelu",
+      "PANEL_UPDATE_REQUESTED": "Zlecono aktualizację panelu",
+      "PANEL_UPDATE_FINISHED": "Zakończono operację aktualizacji panelu"
     },
     "activityHistory": "Historia aktywności",
     "actorId": "ID administratora",

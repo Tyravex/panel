@@ -5,8 +5,8 @@ export const configurationKey = (
   section: ConfigurationSection,
   sessionKey: string,
 ) => ["configuration", sessionKey, section] as const;
-export function useConfiguration(
-  section: ConfigurationSection,
+export function useConfiguration<K extends ConfigurationSection>(
+  section: K,
   sessionKey: string,
 ) {
   return useQuery({

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { PanelUpdates } from "@/features/admin-settings/updates/PanelUpdates";
+import { PanelUpdateWorkspace } from "@/features/admin-settings/updates/PanelUpdateWorkspace";
 export function AdminPanelUpdatesPage() {
   const { t } = useTranslation();
   return (
@@ -8,7 +8,7 @@ export function AdminPanelUpdatesPage() {
       <Link className="text-primary" to="/admin/settings/system">
         {t("adminSettings.title")}
       </Link>
-      <PanelUpdates />
+      <PanelUpdateWorkspace />
     </div>
   );
 }

@@ -70,6 +70,7 @@ export class ConfigurationController {
     @Req() request: ActorRequest,
   ) {
     const section = this.section(name, request, true);
+    if (section === 'updates') this.updatePermissions(body?.value, request);
     let next: Record<string, unknown>;
     try {
       next = validateConfiguration(section, body?.value) as unknown as Record<
@@ -125,6 +126,7 @@ export class ConfigurationController {
     @Req() request: ActorRequest,
   ) {
     const section = this.section(name, request, true);
+    if (section === 'updates') this.updatePermissions(body?.value, request);
     await this.sensitive.verifyPassword(
       request.user.id,
       body?.confirmationPassword,
@@ -166,5 +168,20 @@ export class ConfigurationController {
   @Post(':section/export')
   export(@Param('section') name: string, @Req() request: ActorRequest) {
     return this.configuration.export([this.section(name, request)]);
+  }
+  private updatePermissions(value: unknown, request: ActorRequest) {
+    const next = value as
+      | { automaticDownload?: unknown; automaticInstall?: unknown }
+      | undefined;
+    if (
+      (next?.automaticDownload === true || next?.automaticInstall === true) &&
+      !request.user.permissions.includes('system:manage')
+    )
+      throw new ForbiddenException();
+    if (
+      next?.automaticInstall === true &&
+      !request.user.permissions.includes('backup:create')
+    )
+      throw new ForbiddenException();
   }
 }

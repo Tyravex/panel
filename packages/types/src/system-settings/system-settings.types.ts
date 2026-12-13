@@ -1,4 +1,10 @@
+import {
+  DEFAULT_PANEL_UPDATE_SETTINGS,
+  type PanelUpdateSettings,
+} from "../panel-updates/settings";
+
 export type ConfigurationSection =
+  | "updates"
   | "maintenance"
   | "security"
   | "mail"
@@ -69,6 +75,7 @@ export interface ResourcePresetSettings {
   presets: ResourcePreset[];
 }
 export interface ConfigurationValues {
+  updates: PanelUpdateSettings;
   maintenance: MaintenanceSettings;
   security: SecuritySettings;
   mail: MailSettings;
@@ -113,6 +120,7 @@ export const CONFIGURATION_PERMISSIONS: Record<
   ConfigurationSection,
   { read: string; manage: string }
 > = {
+  updates: { read: "settings:read", manage: "settings:manage" },
   maintenance: { read: "maintenance:read", manage: "maintenance:manage" },
   security: { read: "security:read", manage: "security:manage" },
   mail: { read: "mail:read", manage: "mail:manage" },
@@ -122,6 +130,7 @@ export const CONFIGURATION_PERMISSIONS: Record<
   resources: { read: "system:read", manage: "system:manage" },
 };
 export const DEFAULT_CONFIGURATION: ConfigurationValues = {
+  updates: structuredClone(DEFAULT_PANEL_UPDATE_SETTINGS),
   maintenance: {
     mode: "off",
     messagePl: "",

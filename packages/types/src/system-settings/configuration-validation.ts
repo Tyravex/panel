@@ -4,6 +4,7 @@ import {
   type ConfigurationValues,
   type MaintenanceSettings,
 } from "./system-settings.types";
+import { validatePanelUpdateSettings } from "../panel-updates/settings";
 
 export const CONFIGURATION_SECTIONS = Object.keys(
   DEFAULT_CONFIGURATION,
@@ -49,6 +50,7 @@ export function validateConfiguration<K extends ConfigurationSection>(
   for (const [key, initial] of Object.entries(defaults))
     if (typeof initial === "boolean" && typeof value[key] !== "boolean")
       throw new Error("INVALID_CONFIGURATION");
+  if (section === "updates") validatePanelUpdateSettings(value);
   if (section === "maintenance") {
     if (
       !["off", "banner", "read-only", "restricted"].includes(String(value.mode))

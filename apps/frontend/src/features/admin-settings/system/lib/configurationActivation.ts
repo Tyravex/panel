@@ -16,7 +16,9 @@ export function configurationActivation(
       ? "mode"
       : record.section === "security"
         ? "mfaEnabled"
-        : "enabled";
+        : record.section === "updates"
+          ? "automaticChecks"
+          : "enabled";
   const enabled =
     field === "mode" ? current.mode !== "off" : current[field] === true;
   // Starting maintenance requires an explicit mode and time window in the editor.

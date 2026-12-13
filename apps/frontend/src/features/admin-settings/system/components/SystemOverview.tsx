@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { ConfigurationSummary } from "./ConfigurationSummary";
 import { SettingsSummaryCard } from "../../components/SettingsSummaryCard";
 import { diagnosticsSettingsPath } from "../../config/settingsNavigation";
+import { PanelUpdateSummary } from "../../updates/components/PanelUpdateSummary";
 export function SystemOverview({
   permissions,
   sessionKey,
@@ -85,23 +86,7 @@ export function SystemOverview({
           ),
         )}
       {permissions.includes("settings:read") && (
-        <SettingsSummaryCard
-          title={t("panelUpdates.title")}
-          description={t("panelUpdates.description")}
-          icon={Activity}
-          actions={
-            <Link
-              className="text-sm text-primary"
-              to="/admin/settings/system/updates"
-            >
-              {t("adminSettings.overview.open")}
-            </Link>
-          }
-        >
-          <p className="text-sm text-text-secondary">
-            {t("panelUpdates.description")}
-          </p>
-        </SettingsSummaryCard>
+        <PanelUpdateSummary sessionKey={sessionKey} />
       )}
     </section>
   );

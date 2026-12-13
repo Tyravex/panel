@@ -1,7 +1,20 @@
-import { useState, type FormEvent } from "react";
+import {
+  createElement,
+  useState,
+  type FormEvent,
+  type ComponentType,
+} from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { CONFIGURATION_PERMISSIONS, DEFAULT_CONFIGURATION, upgradeConfiguration, validateConfiguration, type ConfigurationRecord, type ConfigurationSection, type ConfigurationPreview } from "@shared/types";
+import {
+  CONFIGURATION_PERMISSIONS,
+  DEFAULT_CONFIGURATION,
+  upgradeConfiguration,
+  validateConfiguration,
+  type ConfigurationRecord,
+  type ConfigurationSection,
+  type ConfigurationPreview,
+} from "@shared/types";
 import { Modal } from "@/shared/ui/Modal";
 import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
 import { configurationApi } from "../api/configuration.api";
@@ -12,6 +25,12 @@ import { useConfiguration, configurationKey } from "../hooks/useConfiguration";
 import { scopeConfigurationDraft } from "../lib/configurationActivation";
 import { configurationError } from "../lib/configurationError";
 
+export type ConfigurationFieldRenderer = ComponentType<{
+  value: Record<string, unknown>;
+  disabled: boolean;
+  onChange: (field: string, value: unknown) => void;
+}>;
+
 function ConfigurationForm({
   record,
   sessionKey,
@@ -19,6 +38,8 @@ function ConfigurationForm({
   onSaved,
   fields,
   titleKey,
+  renderFields,
+  showHistory = true,
 }: {
   record: ConfigurationRecord;
   sessionKey: string;
@@ -26,6 +47,8 @@ function ConfigurationForm({
   onSaved: (value: ConfigurationRecord) => void;
   fields?: readonly string[];
   titleKey?: string;
+  renderFields?: ConfigurationFieldRenderer;
+  showHistory?: boolean;
 }) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState(
@@ -115,14 +138,23 @@ function ConfigurationForm({
             {t("adminSettings.configuration.readOnly")}
           </p>
         )}
-        <ConfigurationFields
-          fields={fields}
-          value={draft}
-          disabled={!canManage || busy}
-          onChange={(field, value) =>
-            setDraft((current) => ({ ...current, [field]: value }))
-          }
-        />
+        {renderFields ? (
+          createElement(renderFields, {
+            value: draft,
+            disabled: !canManage || busy,
+            onChange: (field, value) =>
+              setDraft((current) => ({ ...current, [field]: value })),
+          })
+        ) : (
+          <ConfigurationFields
+            fields={fields}
+            value={draft}
+            disabled={!canManage || busy}
+            onChange={(field, value) =>
+              setDraft((current) => ({ ...current, [field]: value }))
+            }
+          />
+        )}
         {error && (
           <p role="alert" className="text-sm text-rose-400">
             {t(`adminSettings.configuration.${error}`)}
@@ -148,12 +180,14 @@ function ConfigurationForm({
           </footer>
         )}
       </form>
-      <ConfigurationHistory
-        section={record.section}
-        sessionKey={sessionKey}
-        canManage={canManage}
-        onRestore={loadDraft}
-      />
+      {showHistory && (
+        <ConfigurationHistory
+          section={record.section}
+          sessionKey={sessionKey}
+          canManage={canManage}
+          onRestore={loadDraft}
+        />
+      )}
       <ConfigurationTransfer
         fields={fields}
         section={record.section}
@@ -239,12 +273,16 @@ export function ConfigurationEditor({
   sessionKey,
   fields,
   titleKey,
+  renderFields,
+  showHistory,
 }: {
   section: ConfigurationSection;
   permissions: readonly string[];
   sessionKey: string;
   fields?: readonly string[];
   titleKey?: string;
+  renderFields?: ConfigurationFieldRenderer;
+  showHistory?: boolean;
 }) {
   const { t } = useTranslation(),
     client = useQueryClient();
@@ -272,6 +310,8 @@ export function ConfigurationEditor({
       key={`${section}:${query.data.version}:${fields?.join(",") ?? "all"}`}
       fields={fields}
       titleKey={titleKey}
+      renderFields={renderFields}
+      showHistory={showHistory}
       record={query.data}
       sessionKey={sessionKey}
       canManage={permissions.includes(
@@ -279,6 +319,8 @@ export function ConfigurationEditor({
       )}
       onSaved={(value) => {
         client.setQueryData(key, value);
+        if (section === "updates")
+          void client.invalidateQueries({ queryKey: ["panel-releases"] });
         void client.invalidateQueries({
           queryKey: ["configuration-history", sessionKey, section],
         });

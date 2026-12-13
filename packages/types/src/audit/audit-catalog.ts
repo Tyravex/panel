@@ -124,6 +124,9 @@ const groups: Record<AuditModule, readonly string[]> = {
     "THEME_DEFAULT_CHANGED",
   ],
   system: [
+    "PANEL_UPDATE_CHECKED",
+    "PANEL_UPDATE_REQUESTED",
+    "PANEL_UPDATE_FINISHED",
     "SYSTEM_CONFIGURATION_UPDATED",
     "PANEL_BACKUP_CREATED",
     "PANEL_BACKUP_VERIFIED",

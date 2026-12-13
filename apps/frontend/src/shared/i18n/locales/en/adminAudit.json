@@ -107,7 +107,10 @@
       "NODE_PORT_ENABLED": "Port enabled",
       "NODE_PORT_DISABLED": "Port disabled",
       "NODE_PORT_REMOVED": "Port removed from pool",
-      "SERVICE_INVITATION_DECLINED": "Service invitation declined"
+      "SERVICE_INVITATION_DECLINED": "Service invitation declined",
+      "PANEL_UPDATE_CHECKED": "Panel updates checked",
+      "PANEL_UPDATE_REQUESTED": "Panel update requested",
+      "PANEL_UPDATE_FINISHED": "Panel update operation finished"
     },
     "activityHistory": "Activity history",
     "actorId": "Actor ID",

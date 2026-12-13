@@ -16,6 +16,10 @@ const source = {
 };
 
 test("clean RC and stable sources retain distinct versions/channels", () => {
+  assert.deepEqual(parseBuildVersion("v1.1.0-beta.2"), {
+    version: "1.1.0-beta.2",
+    channel: "prerelease",
+  });
   assert.deepEqual(parseBuildVersion("v12.34.56-rc.10"), {
     version: "12.34.56-rc.10",
     channel: "prerelease",
@@ -101,7 +105,7 @@ test("malformed or unsupported release identifiers are rejected", () => {
   for (const value of [
     "1.0.0-rc.01",
     "01.0.0",
-    "1.0.0-beta.1",
+    "1.0.0-alpha.1",
     "1.0.0-rc.",
     "../1.0.0",
     "1.0.0';x",

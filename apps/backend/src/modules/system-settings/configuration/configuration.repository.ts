@@ -3,6 +3,7 @@ import {
   ConflictException,
   Injectable,
   ServiceUnavailableException,
+  Optional,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { isDeepStrictEqual } from 'node:util';
@@ -16,6 +17,7 @@ import {
   type ConfigurationValues,
 } from '@shared/types';
 import { PrismaService } from '@/prisma/prisma.service';
+import { PanelUpdateHostChannel } from '@/modules/panel-updates/execution/host-channel';
 
 @Injectable()
 export class ConfigurationRepository {
@@ -27,7 +29,10 @@ export class ConfigurationRepository {
     ConfigurationSection,
     Promise<ConfigurationRecord>
   >();
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional() private readonly updater?: PanelUpdateHostChannel,
+  ) {}
   async read<K extends ConfigurationSection>(
     section: K,
   ): Promise<ConfigurationRecord<K>> {
@@ -89,6 +94,13 @@ export class ConfigurationRepository {
     }
     if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 0)
       throw new BadRequestException('INVALID_CONFIGURATION_VERSION');
+    if (
+      section === 'updates' &&
+      ((value as ConfigurationValues['updates']).automaticDownload ||
+        (value as ConfigurationValues['updates']).automaticInstall) &&
+      !this.updater?.status().available
+    )
+      throw new BadRequestException('PANEL_UPDATE_EXECUTOR_UNAVAILABLE');
     const result = await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT pg_advisory_xact_lock(847201, 8)::text`;
       const current = await tx.systemConfiguration.findUnique({

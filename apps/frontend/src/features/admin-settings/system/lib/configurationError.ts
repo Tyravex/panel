@@ -5,6 +5,8 @@ export function configurationError(error: unknown, fallback: string) {
     const code = error.response?.data?.message;
     if (
       code === "MAIL_ENABLE_REQUIRED" ||
+      code === "PANEL_UPDATE_EXECUTOR_UNAVAILABLE" ||
+      code === "PANEL_UPDATE_DOWNLOAD_REQUIRED" ||
       code === "EMAIL_POLICY_ENABLED" ||
       code === "CONFIGURATION_CONFLICT"
     )

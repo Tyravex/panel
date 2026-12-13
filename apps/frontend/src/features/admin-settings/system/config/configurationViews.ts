@@ -18,7 +18,9 @@ export const securityViewFields: Record<SecurityView, readonly string[]> = {
   accounts: ["requireVerifiedEmailForInstall"],
 };
 export function configurationOverviewPath(section: ConfigurationSection) {
-  return ["mail", "backups", "operations", "resources"].includes(section)
+  return ["mail", "backups", "operations", "resources", "updates"].includes(
+    section,
+  )
     ? `/admin/settings/system/${section}`
     : `/admin/settings/${section}`;
 }
@@ -31,6 +33,7 @@ export function configurationEditPath(
     : `${configurationOverviewPath(section)}/edit`;
 }
 export function configurationTab(section: ConfigurationSection) {
+  if (section === "updates") return "system";
   return section === "mail" ||
     section === "backups" ||
     section === "operations" ||

@@ -1,6 +1,6 @@
 const core = "(?:0|[1-9]\\d{0,8})";
 const release = new RegExp(
-  `^v?(${core}\\.${core}\\.${core}(?:-rc\\.${core})?)$`,
+  `^v?(${core}\\.${core}\\.${core}(?:-(?:beta|rc)\\.${core})?)$`,
 );
 
 /** Release candidates stay distinct from stable releases and development builds. */
@@ -8,7 +8,7 @@ function parseBuildVersion(value) {
   if (typeof value !== "string") return null;
   const version = release.exec(value)?.[1];
   return version
-    ? { version, channel: version.includes("-rc.") ? "prerelease" : "stable" }
+    ? { version, channel: version.includes("-") ? "prerelease" : "stable" }
     : null;
 }
 

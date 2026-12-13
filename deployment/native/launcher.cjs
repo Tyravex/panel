@@ -18,6 +18,7 @@ async function start(directory, options = {}) {
   directory = fs.realpathSync(directory);
   const config = JSON.parse(fs.readFileSync(path.join(directory, 'native.json'), 'utf8'));
   if (config.version !== 1) throw new Error('NATIVE_CONFIGURATION_INVALID');
+  const runtime = config.runtimeDirectory ? require('./supervisor.cjs').runtimeDirectory(directory, config) : path.join(directory, 'runtime');
   if (fs.existsSync(control.file(directory))) {
     const priorBytes = fs.readFileSync(control.file(directory));
     const record = control.read(directory);
@@ -34,7 +35,7 @@ async function start(directory, options = {}) {
   let child;
   try {
     const environment = inheritedEnvironment();
-    child = (options.spawn || spawn)(process.execPath, [path.join(directory, 'runtime/deployment/native/supervisor.cjs'), directory], { cwd: directory, env: { ...environment, TYRAVEX_NATIVE_LAUNCH_ID: launch }, detached: true, windowsHide: true, stdio: ['ignore', log, log] });
+    child = (options.spawn || spawn)(process.execPath, [path.join(runtime, 'deployment/native/supervisor.cjs'), directory], { cwd: directory, env: { ...environment, TYRAVEX_NATIVE_LAUNCH_ID: launch }, detached: true, windowsHide: true, stdio: ['ignore', log, log] });
     child.unref();
   } finally { fs.closeSync(log); }
   let spawnError = false; child.once('error', () => { spawnError = true; });

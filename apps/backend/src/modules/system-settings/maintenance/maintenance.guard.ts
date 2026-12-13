@@ -32,6 +32,7 @@ export class MaintenanceGuard implements CanActivate {
       path.startsWith('/branding/assets/') ||
       path === '/status' ||
       path === '/status/health' ||
+      path === '/status/build' ||
       (request.method === 'GET' && path === '/setup/status') ||
       (request.method === 'GET' && path.startsWith('/setup/reset/')) ||
       /^\/auth\/(login|logout|refresh|activity|mfa|password-reset|email-verification)(\/|$)/.test(
@@ -40,6 +41,12 @@ export class MaintenanceGuard implements CanActivate {
     )
       return true;
     const status = await this.policy.status();
+    if (
+      status.updateLocked &&
+      !['GET', 'HEAD'].includes(request.method) &&
+      !path.startsWith('/admin/panel-updates/')
+    )
+      throw new ServiceUnavailableException('PANEL_UPDATE_IN_PROGRESS');
     if (
       !status.active ||
       status.mode === 'banner' ||

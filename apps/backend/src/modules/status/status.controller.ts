@@ -1,5 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { StatusService } from './status.service';
+import { PANEL_BUILD } from '../panel-updates/panel-build';
 
 @Controller('status')
 export class StatusController {
@@ -18,5 +19,9 @@ export class StatusController {
       details: status,
     };
   }
-
+  @Get('build')
+  async getBuild() {
+    const status = await this.statusService.getStatus();
+    return { ...PANEL_BUILD, healthy: status.status === 'ok' };
+  }
 }
