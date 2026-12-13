@@ -104,6 +104,30 @@ test("packages tagged source and compiled identity into a signed, verifiable rel
   });
   assert.equal(result.state, "PREPARED");
   assert.equal(fs.existsSync(path.join(result.directory, ".git")), false);
+  const forged = JSON.parse(
+    fs.readFileSync(path.join(output, "panel-manifest.json"), "utf8"),
+  );
+  forged.migrations[0].lineEndingSha256 = ["f".repeat(64)];
+  const forgedBytes = Buffer.from(JSON.stringify(forged)),
+    forgedManifest = path.join(directory, "forged-manifest.json"),
+    forgedSignature = path.join(directory, "forged-manifest.sig");
+  fs.writeFileSync(forgedManifest, forgedBytes);
+  fs.writeFileSync(
+    forgedSignature,
+    crypto.sign(null, forgedBytes, keys.privateKey),
+  );
+  await assert.rejects(
+    prepareUpdate({
+      manifestPath: forgedManifest,
+      signaturePath: forgedSignature,
+      artifactPath: path.join(output, "panel-update.zip"),
+      publicKeyPath,
+      destination: path.join(directory, "forged-output"),
+      dependencyRoot: root,
+    }),
+    /PACKAGE_MIGRATIONS_INVALID/,
+  );
+  assert.equal(fs.existsSync(path.join(directory, "forged-output")), false);
   fs.writeFileSync(path.join(source, "unreviewed.txt"), "unexpected");
   await assert.rejects(
     packageUpdate({

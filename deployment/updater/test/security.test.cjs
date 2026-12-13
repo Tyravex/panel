@@ -6,8 +6,40 @@ const {
   verifyManifest,
   pendingMigrations,
   newer,
+  migrationChecksums,
 } = require("../release-manifest.cjs");
 const { fetchBytes } = require("../download.cjs");
+test("accepts only LF/CRLF equivalents of a migration and still rejects changed SQL", () => {
+  const lf = Buffer.from("CREATE TABLE example(id integer);\n-- retained\n"),
+    crlf = Buffer.from(lf.toString().replace(/\n/g, "\r\n"));
+  const entry = { name: "20260101000000_initial", ...migrationChecksums(lf) },
+    manifest = { migrations: [entry] };
+  assert.deepEqual(
+    pendingMigrations(
+      [{ name: entry.name, sha256: migrationChecksums(crlf).sha256 }],
+      manifest,
+    ),
+    [],
+  );
+  assert.throws(
+    () =>
+      pendingMigrations(
+        [
+          {
+            name: entry.name,
+            sha256: migrationChecksums(Buffer.from("DROP TABLE example;\r\n"))
+              .sha256,
+          },
+        ],
+        manifest,
+      ),
+    /HISTORY_CHANGED/,
+  );
+  assert.equal(
+    migrationChecksums(crlf).lineEndingSha256.includes(entry.sha256),
+    true,
+  );
+});
 const fs = require("node:fs");
 const path = require("node:path");
 const { runtimeDirectory } = require("../../native/supervisor.cjs");

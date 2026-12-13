@@ -1,5 +1,21 @@
 const crypto = require("node:crypto");
 const { versionPattern } = require("./protocol.cjs");
+function migrationChecksums(bytes) {
+  const raw = Buffer.from(bytes),
+    text = raw.toString("utf8");
+  if (!Buffer.from(text, "utf8").equals(raw))
+    throw Error("UPDATE_PACKAGE_MIGRATIONS_INVALID");
+  const hash = (value) =>
+    crypto.createHash("sha256").update(value).digest("hex");
+  const sha256 = hash(raw),
+    lf = text.replace(/\r\n/g, "\n");
+  const lineEndingSha256 = [
+    ...new Set([hash(lf), hash(lf.replace(/\n/g, "\r\n"))]),
+  ]
+    .filter((value) => value !== sha256)
+    .sort();
+  return { sha256, lineEndingSha256 };
+}
 function validateManifest(value) {
   if (
     !value ||
@@ -42,6 +58,14 @@ function validateManifest(value) {
       !migration ||
       !/^\d{14}_[a-z0-9_]{1,120}$/.test(migration.name || "") ||
       !/^[a-f0-9]{64}$/.test(migration.sha256 || "") ||
+      (migration.lineEndingSha256 !== undefined &&
+        (!Array.isArray(migration.lineEndingSha256) ||
+          migration.lineEndingSha256.length > 2 ||
+          new Set(migration.lineEndingSha256).size !==
+            migration.lineEndingSha256.length ||
+          migration.lineEndingSha256.some(
+            (hash) => !/^[a-f0-9]{64}$/.test(hash),
+          ))) ||
       names.has(migration.name)
     )
       throw Error("UPDATE_MANIFEST_INVALID");
@@ -64,11 +88,18 @@ function pendingMigrations(installed, manifest) {
   if (!Array.isArray(installed) || installed.length > 2000)
     throw Error("UPDATE_MIGRATION_SNAPSHOT_INVALID");
   const target = new Map(
-    manifest.migrations.map((value) => [value.name, value.sha256]),
+    manifest.migrations.map((value) => [
+      value.name,
+      [value.sha256, ...(value.lineEndingSha256 ?? [])],
+    ]),
   );
   const names = new Set();
   for (const row of installed) {
-    if (!row || names.has(row.name) || target.get(row.name) !== row.sha256)
+    if (
+      !row ||
+      names.has(row.name) ||
+      !target.get(row.name)?.includes(row.sha256)
+    )
       throw Error("UPDATE_MIGRATION_HISTORY_CHANGED");
     names.add(row.name);
   }
@@ -92,4 +123,10 @@ function newer(next, prior) {
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] > b[i];
   return false;
 }
-module.exports = { validateManifest, verifyManifest, pendingMigrations, newer };
+module.exports = {
+  validateManifest,
+  verifyManifest,
+  pendingMigrations,
+  newer,
+  migrationChecksums,
+};

@@ -152,6 +152,17 @@ async function prepareUpdate({
           .digest("hex") !== migration.sha256
       )
         throw Error("UPDATE_PACKAGE_MIGRATIONS_INVALID");
+      if (migration.lineEndingSha256 !== undefined) {
+        const {
+          migrationChecksums,
+        } = require("../../deployment/updater/release-manifest.cjs");
+        const actual = migrationChecksums(await entry.async("nodebuffer"));
+        if (
+          JSON.stringify([...migration.lineEndingSha256].sort()) !==
+          JSON.stringify(actual.lineEndingSha256)
+        )
+          throw Error("UPDATE_PACKAGE_MIGRATIONS_INVALID");
+      }
     }
     const lockEntry = zip.file("plugins/native-source.lock.json");
     if (!lockEntry) throw Error("UPDATE_PLUGIN_COMPATIBILITY_REQUIRED");

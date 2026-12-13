@@ -5,6 +5,7 @@ const { execFileSync } = require("node:child_process");
 const { createRequire } = require("node:module");
 const {
   validateManifest,
+  migrationChecksums,
 } = require("../../deployment/updater/release-manifest.cjs");
 const root = path.resolve(__dirname, "../..");
 const hash = (bytes) => crypto.createHash("sha256").update(bytes).digest("hex");
@@ -104,7 +105,7 @@ async function packageUpdate({
     .sort()
     .map((name) => ({
       name,
-      sha256: hash(
+      ...migrationChecksums(
         fs.readFileSync(
           path.join(
             source,

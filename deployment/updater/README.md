@@ -28,6 +28,10 @@ key separately through a trusted channel. The workflow never overwrites existing
 assets or creates tags. Package schema 2 binds source/compiled identity, size,
 checksum, migration hashes, plugin API and native plugin versions.
 
+Migration manifests may declare LF/CRLF checksum equivalents computed from the
+same SQL bytes. Extraction recomputes these variants; arbitrary historical hashes
+are rejected. Existing migration records and SQL files are never rewritten.
+
 Set the environment variable `PANEL_RELEASE_PUBLIC_KEY_FINGERPRINT` to the
 SHA-256 SPKI DER fingerprint of that key. The signing job checks it before
 creating or attaching assets. Restrict the environment to the reviewed main
