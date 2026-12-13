@@ -1,11 +1,26 @@
 import { PanelReleasesService } from '../panel-releases.service';
 import { stableReleaseVersion, newerStableVersion } from '../release-version';
+import { PANEL_BUILD } from '../panel-build';
+jest.mock('../panel-build', () => ({
+  PANEL_BUILD: {
+    version: 'development',
+    commit: null,
+    builtAt: null,
+    channel: 'development',
+  },
+}));
 const flush = () => new Promise((resolve) => setImmediate(resolve));
 describe('Official panel release checks', () => {
   const original = global.fetch;
   let fetcher: jest.MockedFunction<typeof fetch>;
   let service: PanelReleasesService;
   beforeEach(() => {
+    Object.assign(PANEL_BUILD, {
+      version: 'development',
+      commit: null,
+      builtAt: null,
+      channel: 'development',
+    });
     fetcher = jest.fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>();
     global.fetch = fetcher;
     service = new PanelReleasesService();
@@ -33,6 +48,13 @@ describe('Official panel release checks', () => {
     expect(newerStableVersion('1.2.3', 'development')).toBe(false);
     for (const tag of ['v01.2.3', 'latest', 'v1.0.0-rc.1', '../1.0.0'])
       expect(stableReleaseVersion(tag)).toBeNull();
+  });
+  it('offers the stable successor to an RC without treating an RC as a stable update', () => {
+    expect(newerStableVersion('1.0.0', '1.0.0-rc.1')).toBe(true);
+    expect(newerStableVersion('1.0.1', '1.0.0-rc.1')).toBe(true);
+    expect(newerStableVersion('0.9.9', '1.0.0-rc.1')).toBe(false);
+    expect(newerStableVersion('1.0.0-rc.2', '1.0.0-rc.1')).toBe(false);
+    expect(newerStableVersion('1.0.0', '1.0.0-rc.01')).toBe(false);
   });
   it('returns immediately, coalesces checks and keeps development workspaces distinct', async () => {
     let finish!: (response: Response) => void;
@@ -83,6 +105,19 @@ describe('Official panel release checks', () => {
       error: 'RATE_LIMITED',
     });
     jest.restoreAllMocks();
+  });
+  it('identifies an installed RC and offers its later stable successor', async () => {
+    Object.assign(PANEL_BUILD, {
+      version: '1.0.0-rc.1',
+      channel: 'prerelease',
+    });
+    fetcher.mockResolvedValue(release('v1.0.0'));
+    expect(service.get()).toMatchObject({
+      current: { version: '1.0.0-rc.1', channel: 'prerelease' },
+      installation: 'release',
+    });
+    await flush();
+    expect(service.get().updateAvailable).toBe(true);
   });
   it('does not advertise a draft, prerelease or arbitrary URL from a response', async () => {
     fetcher.mockResolvedValue(

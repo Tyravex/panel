@@ -9,8 +9,14 @@ export function stableReleaseVersion(tag: unknown): string | null {
 }
 export function newerStableVersion(next: string, previous: string): boolean {
   const a = stableReleaseVersion(next)?.split('.').map(BigInt);
-  const b = stableReleaseVersion(previous)?.split('.').map(BigInt);
+  const candidate =
+    /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-rc\.(0|[1-9]\d*)$/.exec(
+      previous,
+    );
+  const b =
+    stableReleaseVersion(previous)?.split('.').map(BigInt) ??
+    candidate?.slice(1, 4).map(BigInt);
   if (!a || !b) return false;
   for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
-  return false;
+  return !!candidate;
 }

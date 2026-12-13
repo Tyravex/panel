@@ -57,6 +57,9 @@ jobs:
       - name: Test first-installation planning and file protection
         run: node --test scripts/installation/test/install.test.cjs scripts/installation/test/readiness.test.cjs
 
+      - name: Test stable and release-candidate build identity
+        run: node --test scripts/release/test/build-metadata.test.cjs
+
       - name: Test host configurator validation and local operator access
         run: node --test scripts/installation/configurator/test/*.test.cjs
 

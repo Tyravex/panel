@@ -7,6 +7,7 @@ Tyravex is currently in early development and has not reached a stable productio
 | Version | Security Support |
 |---|---|
 | Development builds | Best effort |
+| Release candidates | Best effort; controlled testing only |
 | Stable releases | Not yet available |
 
 Development builds are not recommended for production use.

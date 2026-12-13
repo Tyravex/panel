@@ -10,6 +10,7 @@ With sibling local checkouts, open `../docs/README.md` from the panel workspace.
 - [Architectural decisions](decisions/README.md)
 - [Testing and isolated database checks](testing/README.md)
 - [Historical validation records](validation/README.md)
+- [Release candidate preparation](releases/v1.0.0-rc.1.md)
 - [Prisma schema ownership](../apps/backend/prisma/README.md)
 - [Reviewed native plugin composition](../scripts/plugins/README.md)
 

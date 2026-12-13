@@ -1,38 +1,33 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
+const { resolveBuildVersion } = require("./build-version.cjs");
 const root = path.resolve(__dirname, "../..");
 function git(args) {
+  const environment = { ...process.env };
+  for (const key of ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR"])
+    delete environment[key];
   try {
-    return execFileSync("git", args, {
+    return execFileSync("git", ["-c", `safe.directory=${root}`, ...args], {
       cwd: root,
       encoding: "utf8",
+      env: environment,
       stdio: ["ignore", "pipe", "ignore"],
     }).trim();
   } catch {
-    return "";
+    return null;
   }
 }
-const candidate =
-  process.env.PANEL_RELEASE_VERSION ||
-  process.env.GITHUB_REF_NAME ||
-  git(["describe", "--exact-match", "--tags", "HEAD"]);
-const matched = /^v?((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))$/.exec(
-  candidate,
-);
-const dirty = !!git(["status", "--porcelain", "--untracked-files=normal"]);
-if (process.env.PANEL_RELEASE_VERSION && (!matched || dirty))
-  throw new Error(
-    "Release builds require a stable SemVer tag and a clean source checkout",
-  );
-const stable = !dirty && matched;
-const commit = git(["rev-parse", "HEAD"]);
-const build = {
-  version: stable?.[1] || "development",
-  commit: /^[a-f0-9]{40,64}$/.test(commit) ? commit : null,
-  builtAt: stable ? new Date().toISOString() : null,
-  channel: stable ? "stable" : "development",
-};
+const sourceStatus = git(["status", "--porcelain", "--untracked-files=normal"]);
+const dirty = sourceStatus === null || sourceStatus !== "";
+const build = resolveBuildVersion({
+  explicitVersion: process.env.PANEL_RELEASE_VERSION,
+  exactTag: git(["describe", "--exact-match", "--tags", "HEAD"]),
+  githubRef: process.env.GITHUB_REF_NAME,
+  githubRefType: process.env.GITHUB_REF_TYPE,
+  commit: git(["rev-parse", "HEAD"]),
+  dirty,
+});
 const literal = (value) => (value === null ? "null" : `'${value}'`);
 const fields = Object.entries(build)
   .map(([key, value]) => `  ${key}: ${literal(value)},`)

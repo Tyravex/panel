@@ -2,7 +2,7 @@ export interface PanelBuild {
   version: string;
   commit: string | null;
   builtAt: string | null;
-  channel: "development" | "stable";
+  channel: "development" | "prerelease" | "stable";
 }
 export interface PanelReleaseStatus {
   current: PanelBuild;
