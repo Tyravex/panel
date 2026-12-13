@@ -39,6 +39,18 @@ test("enrolls native and Docker hosts without replacing operator data or an exis
       currentCommit: "a".repeat(40),
       apply: false,
     };
+    if (
+      mode === "docker" &&
+      process.platform !== "win32" &&
+      ![0, 1000].includes(process.getuid())
+    ) {
+      assert.throws(() => enroll(input), /UPDATER_QUEUE_PERMISSIONS_REQUIRED/);
+      assert.equal(
+        fs.existsSync(path.join(directory, ".panel-updater")),
+        false,
+      );
+      continue;
+    }
     const enrolled = enroll(input),
       config = configuration(enrolled.configuration);
     assert.equal(config.mode, mode);
