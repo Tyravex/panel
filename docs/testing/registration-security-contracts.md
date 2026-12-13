@@ -34,6 +34,9 @@ The security contract is intentionally excluded from the ordinary unit-test comm
 
 The harness uses generated account/role prefixes, restores the prior registration/default-role settings, removes its fixtures, and restores test JWT environment values. No files containing panel secrets are modified. The failure-injection test changes a table name only inside the isolated test database and restores it before cleanup.
 
-## Validation
+## Historical validation
+
+The following results were recorded during the original implementation. They are
+preserved as historical evidence, not the result of a new run on this checkout.
 
 The contract's **13/13 cases passed**. The complete PostgreSQL/Redis run passed **15 suites / 56 tests**, and both containers were removed. Backend TypeScript compilation passed. No TODO test declarations remain in the application/shared-package sources.

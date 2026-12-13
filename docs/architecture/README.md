@@ -5,16 +5,16 @@ Tyravex is a **modular monolith** in the Panel repository plus a **separate Go N
 ```text
 Browser -> React/Vite -> NestJS API -> PostgreSQL/Prisma
                               |
-                         Redis/BullMQ Jobs
+                         Redis / durable operations
                               |
                     authenticated WebSocket
                               |
                       Go Node Agent -> Docker
 ```
 
-**Implemented foundations:** node authentication, WebSocket hello/welcome, heartbeat/ack, service draft creation, ownership, RBAC, background jobs infrastructure.
+**Implemented foundations:** authenticated node transport, service drafts, granular ownership/membership, supported installation and process controls, files/console, schedules, Minecraft tools, reviewed plugin composition, setup and guarded recovery.
 
-**Not yet implemented end-to-end:** service installation and Agent command execution. Protocol command types exist but do not imply working provisioning.
+**Capability boundary:** installation and commands require a compatible agent/helper, enabled supported Egg, appropriate network/resources and database schema. Unsupported adapters and unknown operation outcomes remain blocked. A protocol name or interface card does not prove a feature is usable on every node.
 
 ## Architecture documents
 
@@ -24,6 +24,10 @@ Browser -> React/Vite -> NestJS API -> PostgreSQL/Prisma
 - [Go Agent](agent.md)
 - [Module rules — mandatory](module-rules.md)
 - [Migration plan](migration.md)
+- [Account module boundaries](account-module-structure.md)
+- [Workspace module boundaries](workspace-module-structure.md)
+- [Architectural decisions](../decisions/README.md)
+- [Testing](../testing/README.md)
 
 ## Design principles
 

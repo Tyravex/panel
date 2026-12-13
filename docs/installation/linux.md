@@ -1,16 +1,8 @@
-﻿# Linux installation
+# docs/installation/linux.md
 
-The first-run installer supports a fresh Docker Compose deployment with
-PostgreSQL, Redis and an HTTPS reverse proxy. It can also use dedicated external
-PostgreSQL and Redis. Read [First installation and setup](first-run.md) for
-prerequisites, the read-only plan, explicit apply, secrets and the browser wizard.
+The canonical guide is maintained in the separate Tyravex documentation repository.
 
-Docker installation, firewall rules and the node agent are configured separately.
-Never expose the Docker socket or the agent's local diagnostics publicly.
+- [English handbook](https://github.com/Tyravex/docs/blob/main/installation/index.md)
+- [Detailed implementation reference (English)](https://github.com/Tyravex/docs/blob/main/reference/panel/installation/linux.md)
 
-Production readiness still requires validation on the target Linux host, DNS,
-HTTPS, backups and the release acceptance criteria. Local Docker Desktop tests
-alone do not certify every production environment.
-
-Updates use the [release update procedure](../operations/panel-updates.md),
-not the first-install command against an existing directory or database.
+Local checkout: `../docs/reference/panel/installation/linux.md` relative to the panel workspace. Version compatibility and review provenance are recorded in the documentation repository.

@@ -1,6 +1,6 @@
 # Performance validation: 2026-11-22
 
-Implementation and repeatable commands: [performance.md](./performance.md).
+Implementation and repeatable commands: [performance.md](../performance.md).
 
 ## Isolated API/PostgreSQL load results
 

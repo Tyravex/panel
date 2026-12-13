@@ -1,28 +1,19 @@
 # Tyravex Go Agent
 
-The canonical Agent is a **separate repository**: [Tyravex/agent](https://github.com/Tyravex/agent). The previous `panel/apps/agent` TypeScript scaffold was removed in commit `c0c9eff`.
+The canonical agent is the separate [Tyravex/agent](https://github.com/Tyravex/agent) repository. The panel does not contain another TypeScript agent. The [operator handbook](https://github.com/Tyravex/docs/blob/main/agent/index.md) is maintained in the documentation repository.
 
 ## Current modules
 
-- `cmd/tyravex-agent`: CLI entry point.
-- `internal/agent`: runner, connection lifecycle.
-- `internal/transport`: WebSocket client and heartbeat.
-- `internal/api`: loopback-only local HTTP diagnostics API.
-- `internal/config`: YAML configuration and validation.
-- `internal/docker`: Docker Engine diagnostics.
-- `internal/heartbeat`: older HTTP heartbeat client; audit consumers before removal.
-- `internal/version`: version/build information.
+- cmd entry points build the host agent and matching Linux helpers.
+- internal/app owns application wiring; config validates private YAML/environment settings.
+- transport owns the authenticated outbound WebSocket lifecycle and heartbeat.
+- command owns command coordination; ownership tracks panel-authorized service assignments.
+- runtime and installation implement supported Docker service lifecycle and installers.
+- workspacefs handles confined file operations; software and minecraft implement their supported contracts.
+- serviceops and sftp provide explicitly configured diagnostics/restart policies and SFTP.
+- steamcmd owns the SteamCMD workload adapter; server owns the local diagnostic HTTP server.
+- buildinfo and heartbeat contain their current supporting code; inspect consumers before retirement.
 
-## Boundaries and future growth
+The local diagnostic API binds to loopback and uses a token separate from the node token. Do not expose it or the Docker socket publicly. Capabilities and helpers must match the installed panel and engine architecture. Unknown mutations are reconciled, not automatically repeated.
 
-`transport` owns network messages; future `protocol` validates wire types; future `executor` dispatches allowlisted commands and records results; future `services` manages installations; `docker` owns Docker API calls. Add these only when implementation starts, not as empty placeholders.
-
-Agent initiates the WebSocket connection to the Panel at `/agent/v1/ws`. Do not expose the local HTTP API publicly. Do not accept arbitrary shell commands or unvalidated Docker arguments. Authenticate the node, enforce operation allowlists and support idempotent retries.
-
-## Repository docs
-
-The Agent has its own [README](https://github.com/Tyravex/agent/blob/main/README.md). The Agent README may link to the Panel architecture after the documentation is published. Some existing Agent README wording about remote transport is outdated and should be reviewed against the implemented WebSocket heartbeat.
-
-## Verification
-
-Use `go fmt ./...`, `go vet ./...`, `go test ./...` and the existing build workflow before Agent commits.
+Keep code-specific ADRs, registry details and runtime tests in the agent repository. Run the relevant Go tests/vet/build before changes; never infer running-binary capability from a source directory alone.

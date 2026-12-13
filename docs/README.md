@@ -1,23 +1,31 @@
-# Tyravex documentation
+# Panel documentation
 
-## Architecture — start here
+Operator and user guides are maintained in the separate English
+[Tyravex documentation repository](https://github.com/Tyravex/docs).
+With sibling local checkouts, open `../docs/README.md` from the panel workspace.
 
-- [Architecture overview](architecture/README.md)
-- [Repository structure](architecture/repository-structure.md)
-- [Frontend boundaries](architecture/frontend.md)
-- [Backend boundaries](architecture/backend.md)
-- [Go Agent boundaries](architecture/agent.md)
-- [Required module rules](architecture/module-rules.md)
-- [Incremental migration checklist](architecture/migration.md)
+## Code-local documentation
 
-## Guides
+- [Architecture and module rules](architecture/README.md)
+- [Architectural decisions](decisions/README.md)
+- [Testing and isolated database checks](testing/README.md)
+- [Historical validation records](validation/README.md)
+- [Prisma schema ownership](../apps/backend/prisma/README.md)
+- [Reviewed native plugin composition](../scripts/plugins/README.md)
 
-- [Development](development.md)
-- [Configuration](configuration.md)
-- [Plugins](plugins.md)
-- [Linux installation](installation/linux.md)
-- [Docker Compose installation](installation/docker.md)
-- [First installation and browser setup](installation/first-run.md)
-- [Panel reset and emergency recovery](installation/panel-reset.md)
+## Operator and user guides
 
-The repository root [README](../README.md) is the public entry point.
+- [Installation and setup](https://github.com/Tyravex/docs/blob/main/installation/index.md)
+- [Requirements](https://github.com/Tyravex/docs/blob/main/installation/requirements.md)
+- [Configuration](https://github.com/Tyravex/docs/blob/main/installation/configuration.md)
+- [First Minecraft service](https://github.com/Tyravex/docs/blob/main/getting-started/minecraft.md)
+- [First Discord bot](https://github.com/Tyravex/docs/blob/main/getting-started/discord.md)
+- [First Telegram bot](https://github.com/Tyravex/docs/blob/main/getting-started/telegram.md)
+- [Permissions](https://github.com/Tyravex/docs/blob/main/administration/permissions.md)
+- [Troubleshooting](https://github.com/Tyravex/docs/blob/main/troubleshooting/index.md)
+- [Versions and reviewed sources](https://github.com/Tyravex/docs/blob/main/versions.md)
+
+Former handbook paths contain short forwarding notes. Do not maintain a second
+independent copy of user procedures here. Historical reports retain their original
+context and outcomes; they are not current-run test results. Package-specific
+implementation documentation belongs in its owning Egg/plugin repository.

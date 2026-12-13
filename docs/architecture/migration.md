@@ -1,6 +1,6 @@
 # Incremental modular migration
 
-This document is a **plan**. A checked item requires a verified commit; do not mark it complete based on intent alone.
+This document is a **historical incremental plan**, not a current completion report. Some listed legacy modules have already been replaced; inspect current files and the repository structure guide before applying a step. A checked item requires a verified commit; do not mark it complete based on intent alone.
 
 ## Phase A — architecture documentation
 
@@ -44,7 +44,7 @@ git diff --check
 git diff --cached --check
 ```
 
-Use `git mv` for file moves and `git add` with explicit paths; never stage `.vscode/` or local secrets.
+File moves, staging and commits follow the user-authorized scope. Never stage local secrets or unrelated editor files.
 
 ## Migration history
 

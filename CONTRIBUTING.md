@@ -24,7 +24,7 @@ When moving existing files or splitting modules, follow the [Migration Guide](do
 
 Use descriptive branch names, for example:
 
-- `feat/server-console`
+- `feat/service-console`
 - `fix/auth-refresh`
 - `docs/linux-installation`
 - `refactor/frontend-layout`
@@ -36,7 +36,7 @@ Prefer clear, focused commit messages.
 
 Examples:
 
-- `feat: add server console interface`
+- `feat: add service console interface`
 - `fix: correct refresh token validation`
 - `docs: update installation guide`
 - `refactor: simplify navigation layout`
@@ -79,9 +79,9 @@ When changing Prisma models:
 
 ## Plugin Contributions
 
-The plugin SDK and compatibility policy are still under development.
+The plugin SDK and compatibility policy are still under development. Native business source is authored in the plugin repository and compiled through the panel's reviewed composition; source synchronization does not install or activate a plugin.
 
-Do not rely on undocumented internal APIs as stable plugin interfaces. See [Plugin Documentation](docs/plugins.md) for the current status.
+Do not rely on undocumented internal APIs as stable plugin interfaces. See [Plugin Documentation](docs/plugins.md) for the current status. Use [the testing guide](docs/testing/README.md) for commands and [architectural decisions](docs/decisions/README.md) for ownership boundaries.
 
 ## Reporting Bugs
 

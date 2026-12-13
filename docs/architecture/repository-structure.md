@@ -1,80 +1,29 @@
-# Repository and file structure
+# Repository and file ownership
 
-**Status:** This document describes the *target organization based on existing directories*. Do not assume all example subfolders already exist. See [migration](migration.md).
+This inventory was checked on 2026-12-13. It describes current ownership rather than proposed empty folders.
 
-```text
-Tyravex/panel/
-├── README.md
-├── CONTRIBUTING.md
-├── SECURITY.md
-├── CHANGELOG.md
-├── apps/
-│   ├── frontend/
-│   │   ├── README.md
-│   │   └── src/
-│   │       ├── app/                 # app wiring, router, guards
-│   │       ├── pages/               # thin route compositions
-│   │       ├── features/            # services, nodes, admin-users, auth...
-│   │       │   └── services/
-│   │       │       ├── api/
-│   │       │       ├── components/
-│   │       │       ├── hooks/
-│   │       │       └── lib/
-│   │       ├── entities/            # domain representations
-│   │       ├── widgets/             # larger composed UI
-│   │       ├── layouts/
-│   │       └── shared/
-│   │           ├── api/
-│   │           ├── i18n/locales/{pl,en,de}/common.json
-│   │           └── ui/
-│   ├── backend/
-│   │   ├── README.md
-│   │   ├── prisma/                 # schema and migrations
-│   │   └── src/
-│   │       ├── modules/            # NestJS business modules
-│   │       │   ├── services/
-│   │       │   ├── server/         # legacy, preserve until migrated
-│   │       │   ├── nodes/
-│   │       │   │   ├── protocol/
-│   │       │   │   └── transport/
-│   │       │   ├── jobs/
-│   │       │   ├── users/
-│   │       │   └── ...
-│   │       ├── infrastructure/     # existing Redis/queue integrations
-│   │       ├── prisma/             # existing Prisma NestJS module
-│   │       └── rbac/
-├── packages/types/
-└── docs/
-    ├── README.md
-    ├── architecture/
-    │   ├── README.md
-    │   ├── repository-structure.md
-    │   ├── frontend.md
-    │   ├── backend.md
-    │   ├── agent.md
-    │   ├── module-rules.md
-    │   └── migration.md
-    ├── development.md
-    ├── configuration.md
-    ├── plugins.md
-    └── installation/{docker,linux}.md
+| Repository | Ownership |
+| --- | --- |
+| panel | React frontend, NestJS API, generic plugin host, shared contracts, migrations, setup/deployment tools |
+| agent | Go node agent and Linux workload/file/SFTP helpers |
+| tyravex-eggs | Workload manifests, profiles and their artwork |
+| tyravex-plugins | Plugin manifests, translations, palettes and reviewed native sources |
+| docs | Canonical English documentation, navigation, search and reviewed source-version metadata |
 
-Tyravex/agent/                      # separate GitHub repository
-├── README.md
-├── cmd/tyravex-agent/
-├── internal/
-│   ├── agent/
-│   ├── api/
-│   ├── config/
-│   ├── docker/
-│   ├── heartbeat/                 # legacy HTTP heartbeat client
-│   ├── transport/                 # WebSocket transport
-│   └── version/
-├── scripts/
-├── config.example.yml
-└── go.mod
-```
+## Panel
 
-`internal/protocol`, `internal/executor` and `internal/services` are possible **future Go agent modules**, not current directories.
+- apps/frontend/src/app: bootstrap/routing/providers; pages: route composition.
+- features: domain APIs, hooks and components; widgets/layouts: larger compositions.
+- shared: generic controls, API, i18n and utilities. PL/EN are built in; German resources belong to the language plugin.
+- apps/backend/src/modules: domain controllers, services and tests; nodes owns authenticated transport, jobs coordinates service commands.
+- apps/backend/prisma/models: modular schema; migrations remain ordered SQL history.
+- packages/types/src: shared domain and generic SDK contracts grouped by ownership.
+- deployment and scripts/installation: first installation, native/Compose operation and operator recovery.
+- plugins: reviewed native-source composition lock and generated host bindings.
+- docs/architecture and validation reports: code-local rules and historical evidence. Operational guide paths forward to the separate documentation repository.
 
-The old Panel `apps/agent` scaffold was removed in commit `c0c9eff`. Do not relocate the Go agent into `panel/apps`. Do not create empty folders for speculative features.
+## Agent
+
+Current internal domains include app, buildinfo, command, config, heartbeat, installation, minecraft, ownership, runtime, server, serviceops, sftp, software, steamcmd, transport and workspacefs. These are actual modules, not planned protocol/executor placeholders.
+
+Keep one owner for each domain. Add subfolders when existing behavior justifies them; do not move agent or canonical plugin authoring sources into the panel workspace.

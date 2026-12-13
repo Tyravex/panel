@@ -1,43 +1,33 @@
 # Tyravex
 
-Tyravex is an open-source hosting control panel for game servers, Discord/Telegram bots and containerized applications.
-
-> **Status:** Early development. Not production-ready.
+Tyravex is an open-source hosting control panel for game servers, Discord/Telegram bots and containerized applications. This checkout is a development snapshot, not an announced production-ready 1.0.0 release.
 
 ## Repositories
 
-- **[Tyravex/panel](https://github.com/Tyravex/panel):** React, TypeScript, Vite, NestJS, Prisma, PostgreSQL and Redis/BullMQ.
-- **[Tyravex/agent](https://github.com/Tyravex/agent):** separate Go daemon for hosting nodes, WebSocket heartbeat and Docker diagnostics.
-
-The canonical Node Agent lives in its **own Go repository**. The previous TypeScript scaffold was removed from the Panel in commit [`c0c9eff`](https://github.com/Tyravex/panel/commit/c0c9eff).
+- [Panel](https://github.com/Tyravex/panel): React/Vite, NestJS, Prisma/PostgreSQL and command coordination.
+- [Agent](https://github.com/Tyravex/agent): separate Go node runtime and supported Docker operations.
+- [Eggs](https://github.com/Tyravex/tyravex-eggs): workload definitions, profiles and packaged artwork.
+- [Plugins](https://github.com/Tyravex/tyravex-plugins): language/theme packages and reviewed native integration sources.
+- [Documentation](https://github.com/Tyravex/docs): canonical English documentation.
 
 ## Documentation
 
-Start at **[Documentation index](docs/README.md)**.
+- [English handbook](https://github.com/Tyravex/docs/blob/main/index.md)
+- [Installation](https://github.com/Tyravex/docs/blob/main/installation/index.md) · [First-run setup](https://github.com/Tyravex/docs/blob/main/installation/setup.md)
+- [Administrator](https://github.com/Tyravex/docs/blob/main/administration/security.md) · [Service user](https://github.com/Tyravex/docs/blob/main/user/services.md)
+- [Agent](https://github.com/Tyravex/docs/blob/main/agent/index.md) · [Developer](https://github.com/Tyravex/docs/blob/main/developers/index.md)
+- [Code-local architecture and validation records](docs/README.md)
 
-- [Architecture and modularity](docs/architecture/README.md)
-- [Repository structure](docs/architecture/repository-structure.md)
-- [Module rules](docs/architecture/module-rules.md)
-- [Migration plan](docs/architecture/migration.md)
-- [Development](docs/development.md)
-- [Configuration](docs/configuration.md)
-- [Plugins](docs/plugins.md)
-- [Linux installation](docs/installation/linux.md)
-- [Docker installation](docs/installation/docker.md)
-- [First installation and browser setup](docs/installation/first-run.md)
-
-**Contributors:** Read [the module rules](docs/architecture/module-rules.md) before changing code.
+The sibling local documentation checkout is `../docs`. Contributors must also read the [module rules](docs/architecture/module-rules.md).
 
 ## Current capabilities
 
-Authentication and RBAC, service drafts and ownership, node registration and authenticated WebSocket heartbeat, notifications, localization (PL/EN/DE) and background-jobs infrastructure.
+The code implements authenticated service ownership and granular membership, node transport, supported service installation/lifecycle operations, files, console, schedules, runtime observations, Minecraft tools, Eggs, reviewed native plugins, personalization, first-run setup and guarded recovery. Availability depends on configured database migrations, enabled definitions, permissions and matching agent/helper capabilities. Unsupported engines and uncertain operation results remain guarded.
 
-**Not yet complete:** end-to-end service installation, command execution on the Go agent, production Docker provisioning and production deployment.
+Application and agent builds remain separate deployment units. The root Compose file provides development infrastructure; first installation prepares a separate deployment. Never use installation or reset commands as an ordinary update procedure.
 
-## Development
+## Development and security
 
-See [the development guide](docs/development.md) for prerequisites, environment variables, commands, tests and database isolation.
+Use the pinned pnpm manager and lockfile. See the [development guide](https://github.com/Tyravex/docs/blob/main/developers/index.md) and [technical reference](https://github.com/Tyravex/docs/blob/main/reference/index.md). Database tests use isolated resources, not the application database.
 
-## Contributing and security
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Never commit secrets or expose node credentials.
+Read [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Keep real environment files, node credentials, private keys, installation codes and backups out of Git and public documentation.

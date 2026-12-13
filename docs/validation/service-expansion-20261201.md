@@ -21,13 +21,13 @@ Database hosts support PostgreSQL, MySQL, MariaDB and MongoDB. Configure a real 
 
 Diagnostics persist exit/OOM/retry events and correlate notifications with the service name and ID. Restart policies have desired state, retry limits and backoff. Manual STOP/KILL and the Minecraft `stop` command suppress automatic restart. Installation, recovery, ownership loss and disk limits block restart attempts.
 
-SFTP is disabled until explicitly configured and activated. It uses short-lived credentials, a dedicated SSH subsystem and one service volume. Writes require a stopped service. See [the deployment instructions](service-operations-and-sftp.md) for fingerprints, endpoint configuration, leases, revocation and Windows/Linux helpers.
+SFTP is disabled until explicitly configured and activated. It uses short-lived credentials, a dedicated SSH subsystem and one service volume. Writes require a stopped service. See [the deployment instructions](../operations/service-operations-and-sftp.md) for fingerprints, endpoint configuration, leases, revocation and Windows/Linux helpers.
 
 ## Egg and panel updates
 
 An enabled official Egg can advance the assigned definition when the effective executable recipe is compatible. Metadata and artwork updates do not replace the installed runtime. Image/startup/installer/network/required-variable changes require review through the software plan. The installed snapshot remains distinct from the current library definition.
 
-Panel release checks use official stable GitHub releases, cached asynchronously, with an overview banner. Development workspaces remain marked as development, including dirty tagged checkouts. The offline update preparation tool verifies an Ed25519 signature, archive hash and paths before creating a new immutable directory. Deployment activation and database migrations remain explicit operator steps. See [panel updates](panel-updates.md).
+Panel release checks use official stable GitHub releases, cached asynchronously, with an overview banner. Development workspaces remain marked as development, including dirty tagged checkouts. The offline update preparation tool verifies an Ed25519 signature, archive hash and paths before creating a new immutable directory. Deployment activation and database migrations remain explicit operator steps. See [panel updates](../operations/panel-updates.md).
 
 ## Application database activation
 

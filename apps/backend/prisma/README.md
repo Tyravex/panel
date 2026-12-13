@@ -34,7 +34,7 @@
 
 Keep related enums beside their models. A model has exactly one owning file; cross-domain relations do not require duplicate definitions or imports. Keep schema examples and backup `.prisma` files outside this directory because it is loaded recursively.
 
-The `models/` directory has one organizational level: `identity`, `infrastructure`, `services`, `eggs`, `plugins`, `appearance`, `operations` and `system`. Its 27 files contain 43 models and 11 enums. Add definitions to the owning domain rather than introducing a new folder for every individual model.
+The `models/` directory groups definitions by domain: `identity`, `infrastructure`, `services`, `eggs`, `plugins`, `appearance`, `operations` and `system`. Add definitions to the owning domain rather than introducing a new folder for every individual model. The actual schema is authoritative for the current model/enum inventory.
 
 ## Boundaries
 

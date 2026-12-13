@@ -1,24 +1,8 @@
-﻿# Docker Compose installation
+# docs/installation/docker.md
 
-Use [First installation and setup](first-run.md) for the deployment installer,
-English/Polish browser wizard and domain/HTTPS or local-development modes.
+The canonical guide is maintained in the separate Tyravex documentation repository.
 
-Templates live in `deployment/templates`; image definitions and reverse-proxy
-configuration live in `deployment/docker`. Generated configuration belongs
-outside the source checkout.
+- [English handbook](https://github.com/Tyravex/docs/blob/main/installation/index.md)
+- [Detailed implementation reference (English)](https://github.com/Tyravex/docs/blob/main/reference/panel/installation/docker.md)
 
-The root `docker-compose.yml` remains development PostgreSQL/Redis infrastructure
-only. The installer does not repurpose it or replace its volumes.
-
-The deployment publishes neither database nor backend ports. The frontend binds
-to loopback; optional Caddy exposes public HTTPS. The agent and workload containers
-remain on their separately configured nodes.
-
-Basic mode selects Caddy automatically from a public HTTPS URL. Advanced mode can
-use an existing host proxy through a loopback frontend port; backend/database
-ports remain unpublished. The host readiness report is read-only and contains no
-secrets. See [first-run modes](first-run.md) and the separate [recovery operator
-workflow](restore.md) for restoring an existing encrypted panel backup.
-
-Keep persistent volumes and encryption keys safe. Recreating application
-containers must preserve volumes and `.env`; deleting them is not an update.
+Local checkout: `../docs/reference/panel/installation/docker.md` relative to the panel workspace. Version compatibility and review provenance are recorded in the documentation repository.

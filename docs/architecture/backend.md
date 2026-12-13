@@ -1,12 +1,11 @@
 # Backend module structure
 
-Stack: NestJS, Prisma/PostgreSQL, Redis/BullMQ.
+Stack: NestJS, Prisma/PostgreSQL and Redis. Service execution uses the durable Agent command path.
 
 ## Existing organization
 
 - `src/modules/<domain>`: NestJS controllers, DTOs, services and tests.
 - `src/modules/services`: service drafts, ownership and membership.
-- `src/modules/server`: legacy server functionality — do not delete prematurely.
 - `src/modules/nodes/protocol` and `transport`: agent wire protocol and authenticated WebSocket.
 - `src/modules/jobs`: existing dispatcher, worker and handler registry.
 - `src/prisma`: existing NestJS Prisma module.
@@ -22,8 +21,8 @@ Controllers validate and authorize; services coordinate domain rules; repositori
 
 Service installation must validate node assignment, resources and ownership/permissions; record an auditable state transition; enqueue work; deliver allowlisted operations to the authenticated Agent; and persist final results. Handle retries, idempotency, timeouts and node disconnections.
 
-The existing agent protocol supports hello/welcome and heartbeat; it declares command message types and currently allows `server.start`, `server.stop`, `server.restart` payloads, but command dispatch is not complete. Do not present these operations as functional until integrated and tested.
+Authenticated agent sessions advertise supported runtime/workspace capabilities. The service command worker records and dispatches operations through the existing node transport; the agent performs the supported installation, lifecycle and workspace actions. Unknown outcomes require reconciliation rather than automatic replay. Retired legacy queue configuration is not the service execution path.
 
 ## Testing
 
-Run relevant Jest unit tests and backend build. Integration tests require the dedicated `tyravex_rbac_test` database; never point them at development or production data. See [Development](../development.md).
+Run relevant Jest unit tests and backend build. Database integration tests use the guarded isolated runners; the preferred temporary runner creates PostgreSQL and Redis for one run. Never point them at development or production data. See [Testing](../testing/README.md).
