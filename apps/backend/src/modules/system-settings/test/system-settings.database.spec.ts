@@ -4,7 +4,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import cookieParser from 'cookie-parser';
 import * as bcrypt from 'bcryptjs';
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { AppModule } from '@/app.module';
 import { PrismaService } from '@/prisma/prisma.service';
 import { requireIntegrationDatabase } from '@/test/test-database.guard';
@@ -17,9 +17,15 @@ describe('System settings application wiring on isolated PostgreSQL and Redis', 
     roleId: string;
   const name = 'system_smoke_' + randomUUID(),
     password = 'smoke-test-password-992';
-  const previous = process.env.DATABASE_URL;
+  const previous = {
+    DATABASE_URL: process.env.DATABASE_URL,
+    JWT_SECRET: process.env.JWT_SECRET,
+    JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET,
+  };
   beforeAll(async () => {
     process.env.DATABASE_URL = databaseUrl;
+    process.env.JWT_SECRET = randomBytes(48).toString('hex');
+    process.env.JWT_REFRESH_SECRET = randomBytes(48).toString('hex');
     const module = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();
@@ -55,9 +61,13 @@ describe('System settings application wiring on isolated PostgreSQL and Redis', 
       }
       if (roleId) await db.role.delete({ where: { id: roleId } });
     } finally {
-      await app?.close();
-      if (previous === undefined) delete process.env.DATABASE_URL;
-      else process.env.DATABASE_URL = previous;
+      try {
+        await app?.close();
+      } finally {
+        for (const [key, value] of Object.entries(previous))
+          if (value === undefined) delete process.env[key];
+          else process.env[key] = value;
+      }
     }
   });
   it('boots all providers, signs in, projects diagnostics and denies configuration changes without management permission', async () => {

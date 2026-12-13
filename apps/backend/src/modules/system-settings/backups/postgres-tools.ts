@@ -34,20 +34,24 @@ export async function postgresTool(
       name === 'pg_dump' ? 'PANEL_PG_DUMP_PATH' : 'PANEL_PG_RESTORE_PATH'
     ];
   const executable = configured || name;
-  try {
-    await execute(executable, ['--version'], {
-      timeout: 5000,
-      maxBuffer: 8192,
-      windowsHide: true,
-    });
-    return {
-      source: 'native',
-      executable,
-      prefix: [],
-      environment: postgresEnvironment(raw),
-    };
-  } catch {
-    if (configured) throw new Error('POSTGRES_TOOL_UNAVAILABLE');
+  // An explicitly selected database container supplies matching client tools.
+  // A configured native tool path remains an intentional operator override.
+  if (configured || !process.env.PANEL_POSTGRES_CONTAINER) {
+    try {
+      await execute(executable, ['--version'], {
+        timeout: 5000,
+        maxBuffer: 8192,
+        windowsHide: true,
+      });
+      return {
+        source: 'native',
+        executable,
+        prefix: [],
+        environment: postgresEnvironment(raw),
+      };
+    } catch {
+      if (configured) throw new Error('POSTGRES_TOOL_UNAVAILABLE');
+    }
   }
   const url = new URL(raw);
   if (!['127.0.0.1', 'localhost'].includes(url.hostname))
