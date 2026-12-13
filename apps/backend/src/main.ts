@@ -5,7 +5,9 @@ import type { Server } from 'node:http';
 import { NestFactory } from '@nestjs/core';
 import { HttpPerformanceMiddleware } from './infrastructure/observability/http-performance.middleware';
 import { ValidationPipe } from '@nestjs/common';
-import { AppModule } from './app.module';
+import { runFirstSetup } from './modules/setup/setup.bootstrap';
+import { waitForPanelReset } from './modules/system-settings/reset/reset-lifecycle';
+import { runOfflineReset } from './modules/system-settings/reset/reset-executor';
 import { workspaceBodyParser } from './modules/services/workspace/workspace-body-parser';
 import { minecraftToolsBodyParser } from './modules/services/minecraft/tools/minecraft-tools-body-parser';
 import { avatarBodyParser } from './modules/users/profile/avatar/avatar-body-parser';
@@ -21,12 +23,14 @@ import {
   type AgentTlsListener,
 } from './infrastructure/http/agent-tls-listener';
 
-async function bootstrap(): Promise<void> {
+async function servePanel(): Promise<string> {
   // Validate critical secrets before initializing NestJS.
   validateJwtEnvironment();
 
   // Validate database configuration and listening port.
-  const { port } = getRuntimeConfig();
+  const { port, bindHost } = getRuntimeConfig();
+  await runFirstSetup(port, bindHost);
+  const { AppModule } = await import('./app.module');
 
   const corsOrigins = getCorsOrigins();
 
@@ -78,13 +82,12 @@ async function bootstrap(): Promise<void> {
     console.log('Agent command recovery completed:', recoveryResult);
 
     // Attach the Agent transport only after durable recovery succeeds.
-    app
-      .get(AgentWebSocketLifecycle)
-      .attach(agentTls?.server ?? app.getHttpServer());
+    app.get(AgentWebSocketLifecycle).attach(agentTls?.server ?? httpServer);
 
     app.enableShutdownHooks();
 
-    await app.listen(port);
+    if (bindHost) await app.listen(port, bindHost);
+    else await app.listen(port);
     if (agentTls) {
       await listenAgentTls(agentTls);
       console.log(
@@ -93,6 +96,15 @@ async function bootstrap(): Promise<void> {
     }
 
     console.log(`Server running on port ${port}`);
+    const resetId = await waitForPanelReset();
+    // Disconnect agents before closing Prisma. Running service containers are not stopped.
+    app.get(AgentWebSocketLifecycle).onApplicationShutdown();
+    if (agentTls)
+      await new Promise<void>((resolve) =>
+        agentTls!.server.close(() => resolve()),
+      );
+    await app.close();
+    return resetId;
   } catch (error) {
     agentTls?.server.close();
     await app.close();
@@ -100,4 +112,10 @@ async function bootstrap(): Promise<void> {
   }
 }
 
+async function bootstrap() {
+  for (;;) {
+    const resetId = await servePanel();
+    await runOfflineReset(resetId);
+  }
+}
 void bootstrap();

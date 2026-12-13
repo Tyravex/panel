@@ -7,10 +7,12 @@ export function AdminSystemPage({
 }: {
   diagnostics?: boolean;
 }) {
+  const permissions = useAuthStore((state) => state.user?.permissions) ?? [];
+
   const user = useAuthStore((state) => state.user),
     version = useAuthStore((state) => state.sessionVersion);
   return (
-    <AdminSettingsLayout activeTab="system">
+    <AdminSettingsLayout permissions={permissions} activeTab="system">
       {diagnostics ? (
         <SystemDiagnosticsPanel sessionKey={`${user?.id}:${version}`} />
       ) : (

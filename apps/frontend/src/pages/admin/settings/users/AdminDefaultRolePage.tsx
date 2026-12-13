@@ -9,13 +9,15 @@ import { usersSettingsPath } from "@/features/admin-settings/config/settingsNavi
 import { DefaultRoleEditor } from "@/features/admin-settings/users/default-role/components/DefaultRoleEditor";
 
 export function AdminDefaultRolePage() {
+  const permissions = useAuthStore((state) => state.user?.permissions) ?? [];
+
   const { t } = useTranslation();
   const user = useAuthStore((state) => state.user),
     version = useAuthStore((state) => state.sessionVersion);
   const [dirty, setDirty] = useState(false);
   useUnsavedChanges(dirty);
   return (
-    <AdminSettingsLayout activeTab="users">
+    <AdminSettingsLayout permissions={permissions} activeTab="users">
       <div className="space-y-5">
         <Link
           to={usersSettingsPath}

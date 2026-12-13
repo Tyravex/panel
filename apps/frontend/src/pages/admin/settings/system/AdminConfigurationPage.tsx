@@ -7,18 +7,24 @@ import {
   securityViews,
 } from "@/features/admin-settings/system/config/configurationViews";
 import { SystemOperationsPanel } from "@/features/admin-settings/system/components/SystemOperationsPanel";
+import { ResetEntry } from "@/features/admin-settings/reset/ResetEntry";
 
 export function AdminConfigurationPage({
   section,
 }: {
   section: ConfigurationSection;
 }) {
+  const permissions = useAuthStore((state) => state.user?.permissions) ?? [];
+
   const user = useAuthStore((state) => state.user),
     session = useAuthStore((state) => state.sessionVersion);
   const activeTab = configurationTab(section);
   return (
-    <AdminSettingsLayout activeTab={activeTab}>
+    <AdminSettingsLayout permissions={permissions} activeTab={activeTab}>
       <div className="space-y-6">
+        {section === "maintenance" && user?.roles.includes("Owner") && (
+          <ResetEntry />
+        )}
         {section === "security" ? (
           <div className="grid items-start gap-5 xl:grid-cols-2">
             {securityViews.map((view) => (

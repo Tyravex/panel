@@ -1,7 +1,7 @@
 import { ArrowUp, ChevronRight, Home } from "lucide-react";
+import type { DragEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { getParent } from "../../utils/files/paths";
-import type { DragEvent } from "react";
 
 type Props = {
   directory: string;

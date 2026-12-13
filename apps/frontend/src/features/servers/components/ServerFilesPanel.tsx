@@ -1,2 +1,2 @@
-// Compatibility export; shared file workspace owns the implementation.
-export { ServerFilesPanel } from "../../service-files/components/ServerFilesPanel";
+// Compatibility entry point for legacy server routes.
+export { DemoFileExplorer as ServerFilesPanel } from "../../service-files/components/DemoFileExplorer";

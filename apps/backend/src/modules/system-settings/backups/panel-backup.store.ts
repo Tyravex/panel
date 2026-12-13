@@ -24,7 +24,7 @@ import { basename, join, relative, resolve, sep } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { Transform, Readable } from 'node:stream';
 import JSZip from 'jszip';
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import {
   postgresDatabaseArgs,
   postgresTool,
@@ -65,10 +65,16 @@ export function panelBackupKey() {
 }
 @Injectable()
 export class PanelBackupStore {
-  readonly root = resolve(
-    process.env.PANEL_BACKUP_DIRECTORY ||
-      join(process.cwd(), 'local-data', 'panel-backups'),
-  );
+  readonly root: string;
+  constructor(
+    @Optional() @Inject('PANEL_BACKUP_OPTIONS') options?: { root: string },
+  ) {
+    this.root = resolve(
+      options?.root ||
+        process.env.PANEL_BACKUP_DIRECTORY ||
+        join(process.cwd(), 'local-data', 'panel-backups'),
+    );
+  }
   private readonly maxBytes = Math.min(
     2 * 1024 ** 3,
     Math.max(

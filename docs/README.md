@@ -17,5 +17,7 @@
 - [Plugins](plugins.md)
 - [Linux installation](installation/linux.md)
 - [Docker Compose installation](installation/docker.md)
+- [First installation and browser setup](installation/first-run.md)
+- [Panel reset and emergency recovery](installation/panel-reset.md)
 
 The repository root [README](../README.md) is the public entry point.

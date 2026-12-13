@@ -1,5 +1,26 @@
 ﻿import { getRuntimeConfig } from '../runtime-config';
 
+describe('explicit backend bind address for native gateway deployments', () => {
+  const DATABASE_URL = 'postgresql://test:test@localhost:5432/test';
+  it('passes a loopback bind address through to startup without changing legacy defaults', () => {
+    expect(
+      getRuntimeConfig({ DATABASE_URL, HTTP_BIND_HOST: '127.0.0.1' }).bindHost,
+    ).toBe('127.0.0.1');
+    expect(
+      getRuntimeConfig({ DATABASE_URL, HTTP_BIND_HOST: '::1' }).bindHost,
+    ).toBe('::1');
+    expect(getRuntimeConfig({ DATABASE_URL })).not.toHaveProperty('bindHost');
+  });
+  it.each(['localhost', '127.0.0.1:3000', '0.0.0.0\n', ''])(
+    'rejects invalid bind address %p',
+    (HTTP_BIND_HOST) => {
+      expect(() => getRuntimeConfig({ DATABASE_URL, HTTP_BIND_HOST })).toThrow(
+        'HTTP_BIND_HOST',
+      );
+    },
+  );
+});
+
 describe('getRuntimeConfig environment validation', () => {
   const DATABASE_URL = 'postgresql://user:password@127.0.0.1:5433/tyravex';
 

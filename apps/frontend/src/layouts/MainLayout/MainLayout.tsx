@@ -5,7 +5,7 @@ import { X } from "lucide-react";
 
 import { Sidebar } from "@/widgets/sidebar/Sidebar";
 import { Navbar } from "@/widgets/navbar/ui/Navbar";
-import { Footer } from "@/widgets/footer/Footer";
+import { Footer } from "@/widgets/footer";
 import { MaintenanceBanner } from "@/features/admin-settings/system/components/MaintenanceBanner";
 import { MfaEnrollmentNotice } from "@/features/profile/security/components/MfaEnrollmentNotice";
 

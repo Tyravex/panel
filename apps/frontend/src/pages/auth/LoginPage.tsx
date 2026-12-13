@@ -71,7 +71,8 @@ export const LoginPage = () => {
           });
 
       if (authenticated === true) {
-        navigate("/dashboard", {
+        const next = new URLSearchParams(location.search).get("returnTo");
+        navigate(next === "/admin/setup/onboarding" ? next : "/dashboard", {
           replace: true,
           state: null,
         });

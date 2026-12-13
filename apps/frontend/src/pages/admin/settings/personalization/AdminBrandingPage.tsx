@@ -1,3 +1,4 @@
+import { useAuthStore } from "@/app/store/auth.store";
 import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -7,11 +8,13 @@ import { AdminSettingsLayout } from "@/features/admin-settings/components/AdminS
 import { personalizationPath } from "@/features/admin-settings/config/settingsNavigation";
 import { BrandingSettingsCard } from "@/features/admin-settings/branding/components/BrandingSettingsCard";
 export function AdminBrandingPage() {
+  const permissions = useAuthStore((state) => state.user?.permissions) ?? [];
+
   const { t } = useTranslation();
   const [dirty, setDirty] = useState(false);
   useUnsavedChanges(dirty);
   return (
-    <AdminSettingsLayout activeTab="personalization">
+    <AdminSettingsLayout permissions={permissions} activeTab="personalization">
       <Link
         to={personalizationPath}
         className="inline-flex items-center gap-2 text-sm text-text-secondary hover:text-primary"

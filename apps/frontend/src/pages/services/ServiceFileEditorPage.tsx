@@ -10,7 +10,7 @@ import {
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { invalidateBotIdentityQueries } from "@/features/services/identity/hooks/botIdentityQueryPolicy";
 import { useTranslation } from "react-i18next";
-import { ServerFileEditor } from "@/features/service-files/components/ServerFileEditor";
+import { ServiceFileEditor } from "@/features/service-files/components/ServiceFileEditor";
 import {
   workspaceCommand,
   decodeText,
@@ -111,7 +111,7 @@ function LoadedEditor({
   const [hash, setHash] = useState(data.sha256);
   const writable = useServicePermission("service:files:write");
   return (
-    <ServerFileEditor
+    <ServiceFileEditor
       fileName={path.split("/").pop() ?? path}
       filePath={path}
       initialContent={data.text}

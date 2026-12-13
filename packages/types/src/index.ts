@@ -17,3 +17,4 @@ export * from "./services";
 export * from "./system-settings";
 export * from "./users";
 export * from "./panel-updates";
+export * from "./setup";

@@ -54,7 +54,7 @@
       "iconPreview": "Icon preview",
       "preview": "Live preview",
       "loginPreview": "Login screen",
-      "attributionHelp": "A custom panel name displays “Powered by Tyravex” in the footer and on the login screen. The attribution stays visible while you use a custom name.",
+      "attributionHelp": "The default footer displays Tyravex copyright. A custom panel name, short name, logo, icon or login background additionally displays “Powered by Tyravex”, including login and setup.",
       "copyright": "© {{year}} {{name}}.",
       "readOnly": "You can view these settings. Editing requires permission to manage panel settings.",
       "discard": "Discard changes",

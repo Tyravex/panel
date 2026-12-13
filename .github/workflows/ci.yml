@@ -18,6 +18,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Verify required files
         shell: bash
         run: |
@@ -49,6 +54,12 @@ jobs:
       - name: Test composition and guarded source synchronization
         run: node --test scripts/plugins/composition.test.cjs
 
+      - name: Test first-installation planning and file protection
+        run: node --test scripts/installation/test/install.test.cjs scripts/installation/test/readiness.test.cjs
+
+      - name: Test host configurator validation and local operator access
+        run: node --test scripts/installation/configurator/test/*.test.cjs
+
   frontend-check:
     name: Frontend Build
     runs-on: ubuntu-latest
@@ -77,6 +88,9 @@ jobs:
 
       - name: Build frontend
         run: pnpm --filter frontend build
+
+      - name: Run frontend tests
+        run: pnpm --filter frontend test
 
   backend-check:
     name: Backend Tests and Build
@@ -126,8 +140,35 @@ jobs:
       - name: Build backend
         run: pnpm --filter ./apps/backend build
 
+      - name: Test operator recovery guards and encrypted backup authentication
+        run: node --test scripts/installation/test/recovery.test.cjs
+
       - name: Build the actual panel without physical plugin sources
         run: pnpm test:pluginless
+
+  installation-check:
+    name: First Installation Images and Setup
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate generated Compose configurations
+        run: node --test scripts/installation/test/compose.test.cjs
+        env:
+          TYRAVEX_TEST_COMPOSE_ACTIVE: '1'
+      - name: Build backend installation image
+        run: docker build -f deployment/docker/backend.Dockerfile -t tyravex-setup-backend-test:20261211 .
+      - name: Build frontend installation image
+        run: docker build -f deployment/docker/frontend.Dockerfile -t tyravex-setup-frontend-test:20261211 .
+      - name: Test first-run setup on isolated loopback infrastructure
+        run: node scripts/installation/test/setup-smoke.cjs
+        env:
+          TYRAVEX_TEST_SETUP_ACTIVE: '1'
 
   database-contracts:
     name: Database Upgrade and SQL Constraints

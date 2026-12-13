@@ -1,10 +1,9 @@
 import { Outlet } from "react-router-dom";
 import { MaintenanceBanner } from "@/features/admin-settings/system/components/MaintenanceBanner";
 import { BrandMark } from "@/shared/ui/BrandMark";
-import { PoweredByTyravex } from "@/shared/ui/PoweredByTyravex";
+import { FooterContent } from "@/shared/ui/footer";
 import { usePanelBranding } from "@/shared/branding/branding";
 import { brandingAssetUrl } from "@/shared/branding/branding.api";
-import { PanelFooterLinks } from "@/shared/ui/PanelFooterLinks";
 import { useTranslation } from "react-i18next";
 import { ShieldCheck, Server, Users } from "lucide-react";
 
@@ -18,7 +17,7 @@ export const AuthLayout = () => {
   const background = brandingAssetUrl(loginBackgroundUrl);
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-background text-text-primary">
+    <div className="relative flex min-h-screen flex-col overflow-hidden bg-background text-text-primary">
       {background && (
         <div
           aria-hidden="true"
@@ -42,7 +41,7 @@ export const AuthLayout = () => {
         <AuthLanguageSwitcher />
       </div>
 
-      <main className="relative mx-auto grid min-h-screen w-full max-w-7xl items-center gap-8 px-5 py-8 lg:grid-cols-2 lg:gap-20 lg:px-12">
+      <main className="relative mx-auto grid w-full max-w-7xl flex-1 items-center gap-8 px-5 py-8 lg:grid-cols-2 lg:gap-20 lg:px-12">
         {/* Desktop branding */}
         <section className="hidden space-y-10 lg:block">
           <TyravexLogo />
@@ -101,12 +100,11 @@ export const AuthLayout = () => {
             <MaintenanceBanner />
           </div>
           <Outlet />
-          <div className="w-full max-w-md space-y-3 text-center">
-            <PanelFooterLinks />
-            <PoweredByTyravex />
-          </div>
         </section>
       </main>
+      <footer className="relative flex shrink-0 flex-col items-center gap-3 px-5 py-6 text-center">
+        <FooterContent />
+      </footer>
     </div>
   );
 };

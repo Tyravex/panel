@@ -11,7 +11,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { DEFAULT_PANEL_BRANDING, createDefaultPanelFooterLinks } from "@shared/types";
 import { BrandingSettingsCard } from "../BrandingSettingsCard";
 import { BrandingProvider } from "@/app/providers/BrandingProvider";
-import { Footer } from "@/widgets/footer/Footer";
+import { Footer } from "@/widgets/footer";
 
 const mocks = vi.hoisted(() => ({
   get: vi.fn(),

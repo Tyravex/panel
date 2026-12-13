@@ -3,10 +3,7 @@ import { EggServiceUpdateService } from './catalog/egg-service-update.service';
 import { EggServiceUpdateController } from './catalog/egg-service-update.controller';
 import { ArtworkModule } from '../artwork/artwork.module';
 
-import {
-    EggsController,
-    EggStatusController,
-} from './eggs.controller';
+import { EggsController, EggStatusController } from './eggs.controller';
 
 import { EggLibraryController } from './egg-library.controller';
 import { EggsService } from './eggs.service';
@@ -26,16 +23,31 @@ import { ApplicationCatalogService } from './catalog/application-catalog.service
 import { ApplicationCatalogController } from './catalog/application-catalog.controller';
 
 @Module({
-    imports: [ArtworkModule],
-    controllers: [
-        EggServiceUpdateController,
-        EggsController,
-        EggStatusController,
-        EggLibraryController,
-        AdminEggsController,
-        EggCatalogController, EggTagsController, EggUpdateSettingsController, ApplicationCatalogController,
-    ],
-    providers: [EggServiceUpdateService, EggsService, EggRepositorySyncService, RemoteJsonService, EggTagsService, EggLibraryQueryService, EggRepositoryArchiveService,
-      EggUpdateSettingsService, OfficialEggUpdateService, OfficialEggUpdateWorker, ApplicationCatalogService],
+  exports: [EggsService, EggRepositorySyncService],
+  imports: [ArtworkModule],
+  controllers: [
+    EggServiceUpdateController,
+    EggsController,
+    EggStatusController,
+    EggLibraryController,
+    AdminEggsController,
+    EggCatalogController,
+    EggTagsController,
+    EggUpdateSettingsController,
+    ApplicationCatalogController,
+  ],
+  providers: [
+    EggServiceUpdateService,
+    EggsService,
+    EggRepositorySyncService,
+    RemoteJsonService,
+    EggTagsService,
+    EggLibraryQueryService,
+    EggRepositoryArchiveService,
+    EggUpdateSettingsService,
+    OfficialEggUpdateService,
+    OfficialEggUpdateWorker,
+    ApplicationCatalogService,
+  ],
 })
-export class EggsModule { }
+export class EggsModule {}

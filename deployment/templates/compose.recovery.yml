@@ -1,0 +1,27 @@
+services:
+  verify-backup:
+    image: ${TYRAVEX_BACKEND_IMAGE}
+    profiles: ["recovery"]
+    env_file: .env
+    command: ["node", "../../deployment/docker/restore-panel.cjs", "verify"]
+    network_mode: none
+    read_only: true
+    tmpfs: ["/tmp:size=3g,mode=1777"]
+    volumes: ["./recovery-input/backup.tvxbackup:/recovery/backup.tvxbackup:ro"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    restart: "no"
+  restore-backup:
+    image: ${TYRAVEX_BACKEND_IMAGE}
+    profiles: ["recovery"]
+    env_file: .env
+    command: ["node", "../../deployment/docker/restore-panel.cjs", "apply"]
+    networks: ["data"]
+    read_only: true
+    tmpfs: ["/tmp:size=3g,mode=1777"]
+    volumes:
+      - ./recovery-input/backup.tvxbackup:/recovery/backup.tvxbackup:ro
+      - panel-data:/app/apps/backend/storage
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    restart: "no"

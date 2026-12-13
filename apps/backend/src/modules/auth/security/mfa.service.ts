@@ -261,6 +261,24 @@ export class MfaService {
     if (result === null) throw new BadRequestException('MFA_CODE_INVALID');
     return result;
   }
+  async verifySensitiveAction(userId: number, code: unknown) {
+    const enabled = await this.prisma.userMfa.findUnique({ where: { userId } });
+    if (!enabled?.enabledAt) return null;
+    await this.rateLimit(userId);
+    if (typeof code !== 'string' || code.length > 128)
+      throw new BadRequestException('MFA_CODE_INVALID');
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(847202, ${userId})::text`;
+      const row = await tx.userMfa.findUnique({ where: { userId } });
+      const proof = row?.enabledAt ? this.proof(row, code, userId) : null;
+      if (!proof) throw new BadRequestException('MFA_CODE_INVALID');
+      const verified = await tx.userMfa.update({
+        where: { userId },
+        data: proof,
+      });
+      return verified.updatedAt;
+    });
+  }
   async disable(userId: number, password: unknown, code: unknown) {
     await this.sensitive.verifyPassword(userId, password);
     await this.rateLimit(userId);

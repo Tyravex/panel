@@ -19,11 +19,16 @@ export function AdminConfigurationEditorPage({
   section: ConfigurationSection;
   view?: SecurityView;
 }) {
+  const permissions = useAuthStore((state) => state.user?.permissions) ?? [];
+
   const { t } = useTranslation(),
     user = useAuthStore((state) => state.user),
     version = useAuthStore((state) => state.sessionVersion);
   return (
-    <AdminSettingsLayout activeTab={configurationTab(section)}>
+    <AdminSettingsLayout
+      permissions={permissions}
+      activeTab={configurationTab(section)}
+    >
       <div className="space-y-5">
         <Link
           to={configurationOverviewPath(section)}

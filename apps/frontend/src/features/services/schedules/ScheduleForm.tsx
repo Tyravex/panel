@@ -9,6 +9,7 @@ import {
 } from "./schedulesApi";
 import { localDateTime, scheduleDateToUtc } from "./scheduleDates";
 import { workspaceError } from "../workspace/lib/workspaceError";
+import { useInstanceDefaults } from '@/shared/config/instanceDefaults';
 
 export function ScheduleForm({
   serviceId,
@@ -22,6 +23,7 @@ export function ScheduleForm({
   onCancel: () => void;
 }) {
   const { t } = useTranslation();
+  const defaults = useInstanceDefaults();
   const tr = (key: string) => t(`services.schedules.${key}`);
   const [initial] = useState<ScheduleDraft>(() =>
     previous
@@ -41,7 +43,7 @@ export function ScheduleForm({
           name: "",
           action: "RESTART",
           cadence: "DAILY",
-          timezone: "",
+          timezone: defaults.timeZone,
           at: null,
           time: "04:00",
           days: [1, 2, 3, 4, 5],

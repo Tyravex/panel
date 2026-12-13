@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/shared/i18n', () => ({
     default: { hasResourceBundle: mocks.hasResourceBundle },
 }));
-vi.mock('@/features/auth/api/getLanguageOptions', () => ({
+vi.mock('@/shared/i18n/api/getLanguageOptions', () => ({
     getLanguageOptions: mocks.getLanguageOptions,
 }));
 vi.mock('../getPluginTranslations', () => ({

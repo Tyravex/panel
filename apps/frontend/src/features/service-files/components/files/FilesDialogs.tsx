@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { DialogFrame } from "@/shared/ui/dialog/DialogFrame";
 import { Trash2, X } from "lucide-react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type {
   DemoEntry,
@@ -54,22 +55,18 @@ export function FilesDialogs({
 }: Props) {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
-  useEffect(() => {
-    if (dialog) inputRef.current?.focus();
-  }, [dialog]);
   const folders = transferFolders;
   const source = { path: transferSourcePath };
   return (
     <>
       {dialog && (
-        <div
-          role="presentation"
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              onCloseName();
-            }
-          }}
+        <DialogFrame
+          open
+          onClose={onCloseName}
+          role="dialog"
+          label={t("servers.files.panelUi.fileManager")}
+          initialFocusRef={inputRef}
+          className="w-full max-w-md"
         >
           <form
             onSubmit={(event) => {
@@ -154,23 +151,18 @@ export function FilesDialogs({
               </button>
             </div>
           </form>
-        </div>
+        </DialogFrame>
       )}
 
       {(deleteTarget || bulkDeletePaths.length > 0) && (
-        <div
-          role="presentation"
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              onCloseDelete();
-            }
-          }}
+        <DialogFrame
+          open
+          onClose={onCloseDelete}
+          role="alertdialog"
+          labelledBy="delete-dialog-title"
+          className="w-full max-w-md"
         >
           <div
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="delete-dialog-title"
             aria-describedby="delete-dialog-description"
             className="w-full max-w-md rounded-2xl border border-border-subtle bg-slate-900 p-6 shadow-2xl shadow-black/50"
           >
@@ -256,25 +248,20 @@ export function FilesDialogs({
               </button>
             </div>
           </div>
-        </div>
+        </DialogFrame>
       )}
 
       {transferDialog &&
         (() => {
           return (
-            <div
-              role="presentation"
-              className="fixed inset-0 z-[70] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-              onMouseDown={(event) => {
-                if (event.target === event.currentTarget) {
-                  onCloseTransfer();
-                }
-              }}
+            <DialogFrame
+              open
+              onClose={onCloseTransfer}
+              role="dialog"
+              labelledBy="transfer-dialog-title"
+              className="w-full max-w-md"
             >
               <form
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="transfer-dialog-title"
                 onSubmit={(event) => {
                   event.preventDefault();
                   onSubmitTransfer();
@@ -404,7 +391,7 @@ export function FilesDialogs({
                   </button>
                 </div>
               </form>
-            </div>
+            </DialogFrame>
           );
         })()}
     </>

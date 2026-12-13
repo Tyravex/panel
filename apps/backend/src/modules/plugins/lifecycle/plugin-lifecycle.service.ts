@@ -16,13 +16,17 @@ import { validateLanguagePluginManifest } from '../languages/language-plugin-man
 import { validateThemePluginManifest } from '@/modules/themes/plugin/theme-plugin-manifest';
 
 type StablePluginStatus = 'INSTALLED' | 'DISABLED';
+export interface PluginEnablePin {
+  version: string;
+  storagePath: string;
+}
 
 @Injectable()
 export class PluginLifecycleService {
   constructor(private readonly prisma: PrismaService) {}
 
-  enable(id: string, actorId: number) {
-    return this.changeStatus(id, 'INSTALLED', actorId);
+  enable(id: string, actorId: number, expected?: PluginEnablePin) {
+    return this.changeStatus(id, 'INSTALLED', actorId, expected);
   }
 
   disable(id: string, actorId: number) {
@@ -33,6 +37,7 @@ export class PluginLifecycleService {
     id: string,
     targetStatus: StablePluginStatus,
     actorId: number,
+    expected?: PluginEnablePin,
   ) {
     if (!Number.isSafeInteger(actorId) || actorId <= 0) {
       throw new ConflictException(
@@ -57,6 +62,12 @@ export class PluginLifecycleService {
       if (!plugin) {
         throw new NotFoundException('Plugin not found.');
       }
+      if (
+        expected &&
+        (plugin.version !== expected.version ||
+          plugin.storagePath !== expected.storagePath)
+      )
+        throw new ConflictException('PLUGIN_CHANGED_AFTER_SELECTION');
       if (targetStatus === 'INSTALLED') {
         if (native)
           assertPluginHostCompatibility(native.manifest.compatibility);
@@ -105,6 +116,9 @@ export class PluginLifecycleService {
         where: {
           id,
           status: plugin.status,
+          ...(expected
+            ? { version: expected.version, storagePath: expected.storagePath }
+            : {}),
         },
         data: {
           status: targetStatus,

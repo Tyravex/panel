@@ -6,6 +6,7 @@ import {
 import {
   DEFAULT_PANEL_BRANDING,
   DEFAULT_PANEL_NAME,
+  requiresPanelAttribution,
   createDefaultPanelFooterLinks,
   normalizePanelFooterLinks,
   type PanelBranding,
@@ -56,8 +57,7 @@ function present(row: BrandingRow | null): PanelBranding {
     iconHash: row.iconHash,
     logoUrl: row.logoHash ? `/branding/assets/logo/${row.logoHash}` : null,
     iconUrl: row.iconHash ? `/branding/assets/icon/${row.iconHash}` : null,
-    showPoweredBy:
-      row.panelName.toLowerCase() !== DEFAULT_PANEL_NAME.toLowerCase(),
+    showPoweredBy: requiresPanelAttribution(row),
     updatedAt: row.updatedAt.toISOString(),
   };
 }

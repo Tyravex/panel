@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { FilePlus2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { ServerFileEditor } from "@/features/service-files/components/ServerFileEditor";
+import { ServiceFileEditor } from "@/features/service-files/components/ServiceFileEditor";
 import { environmentError } from "../lib/environmentError";
 import type { EnvironmentFileApi, EnvironmentFileSnapshot } from "../types";
 
@@ -120,7 +120,7 @@ export function EnvironmentFilePanel({
           </button>
         </div>
       ) : (
-        <ServerFileEditor
+        <ServiceFileEditor
           fileName=".env"
           filePath="/.env"
           initialContent={file.text}

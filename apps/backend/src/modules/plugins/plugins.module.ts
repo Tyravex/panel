@@ -83,6 +83,10 @@ export const MAX_PLUGIN_UPLOAD_BYTES = 20 * 1024 * 1024;
   exports: [
     PluginsService,
     PluginInstallerService,
+    MarketplaceRegistryService,
+    FunctionalPluginInstallerService,
+    PluginLifecycleService,
+    PluginPackageDownloadService,
   ],
 })
 export class PluginsModule implements NestModule {
@@ -95,9 +99,16 @@ export class PluginsModule implements NestModule {
           inflate: false,
         }),
       )
-      .forRoutes({ path: 'admin/plugins/:id/update-preview', method: RequestMethod.POST }, { path: 'admin/plugins/:id/update', method: RequestMethod.POST }, {
-        path: 'admin/plugins/install',
-        method: RequestMethod.POST,
-      });
+      .forRoutes(
+        {
+          path: 'admin/plugins/:id/update-preview',
+          method: RequestMethod.POST,
+        },
+        { path: 'admin/plugins/:id/update', method: RequestMethod.POST },
+        {
+          path: 'admin/plugins/install',
+          method: RequestMethod.POST,
+        },
+      );
   }
 }

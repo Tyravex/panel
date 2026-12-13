@@ -1,51 +1,24 @@
-# Docker Compose Installation
+﻿# Docker Compose installation
 
-> **Not yet available for production deployment.**
+Use [First installation and setup](first-run.md) for the deployment installer,
+English/Polish browser wizard and domain/HTTPS or local-development modes.
 
-Tyravex plans to support Docker Compose as a deployment option for the central Panel. A complete, verified deployment configuration has not yet been published.
+Templates live in `deployment/templates`; image definitions and reverse-proxy
+configuration live in `deployment/docker`. Generated configuration belongs
+outside the source checkout.
 
-The existing repository `docker-compose.yml` starts **development PostgreSQL and Redis infrastructure only**, not a production Panel stack. See [Development](../development.md) and [Configuration](../configuration.md).
+The root `docker-compose.yml` remains development PostgreSQL/Redis infrastructure
+only. The installer does not repurpose it or replace its volumes.
 
-## Planned Services
+The deployment publishes neither database nor backend ports. The frontend binds
+to loopback; optional Caddy exposes public HTTPS. The agent and workload containers
+remain on their separately configured nodes.
 
-The deployment may include:
+Basic mode selects Caddy automatically from a public HTTPS URL. Advanced mode can
+use an existing host proxy through a loopback frontend port; backend/database
+ports remain unpublished. The host readiness report is read-only and contains no
+secrets. See [first-run modes](first-run.md) and the separate [recovery operator
+workflow](restore.md) for restoring an existing encrypted panel backup.
 
-- Tyravex frontend
-- Tyravex backend
-- PostgreSQL
-- Redis for background jobs
-- Reverse proxy, depending on deployment configuration
-
-The [Go Node Agent](https://github.com/Tyravex/agent) is maintained and deployed separately on machines hosting workloads. It already supports authenticated WebSocket heartbeat and Docker diagnostics; complete provisioning and command execution are still under development.
-
-## Planned Installation Process
-
-1. Install Docker Engine and Docker Compose.
-2. Download a supported Tyravex release.
-3. Create the required environment configuration.
-4. Configure persistent database storage.
-5. Start the Compose services.
-6. Apply database migrations.
-7. Configure HTTPS.
-8. Complete initial administrator setup when supported.
-9. Install the separate Go Agent and connect hosting nodes when end-to-end integration is ready.
-
-These are planned steps, not verified commands.
-
-## Persistent Storage
-
-Database data must be stored in persistent volumes or another supported persistent storage solution. Backup and restore procedures must be verified before production deployment.
-
-## Security
-
-- Never publish database ports unnecessarily.
-- Use strong, unique secrets.
-- Protect environment files.
-- Avoid exposing the Docker socket to the Panel.
-- Keep images and dependencies updated.
-- Use HTTPS for external access.
-- Do not expose the Agent's local diagnostics API publicly.
-
-## Current Status
-
-A complete Compose file and verified commands will be added when the deployment implementation is ready.
+Keep persistent volumes and encryption keys safe. Recreating application
+containers must preserve volumes and `.env`; deleting them is not an update.

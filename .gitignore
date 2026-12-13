@@ -19,6 +19,8 @@ coverage/
 *.p12
 *.pfx
 *.secret
+setup-token
+.installation-token
 
 # Logs
 *.log

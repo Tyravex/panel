@@ -9,6 +9,9 @@ import { SystemSettingsModule } from '@/modules/system-settings/system-settings.
 import { ConfigurationCoreModule } from '@/modules/system-settings/configuration-core.module';
 import { AdminOverviewModule } from '@/modules/admin-overview/admin-overview.module';
 import { Module } from '@nestjs/common';
+import { SetupStatusModule } from '@/modules/setup/setup-status.module';
+import { SetupOnboardingModule } from '@/modules/setup/onboarding/setup-onboarding.module';
+import { SetupSecurityModule } from '@/modules/setup/security/setup-security.module';
 import { backendPluginModules } from '@/plugins/generated-modules';
 import { ConfigModule } from '@nestjs/config';
 
@@ -49,6 +52,9 @@ import { AdminAuditModule } from '@/modules/audit/admin-audit.module';
 
     // Core
     PrismaModule,
+    SetupStatusModule,
+    SetupOnboardingModule,
+    SetupSecurityModule,
     ConfigurationCoreModule,
     SystemSettingsModule,
     ObservabilityModule,

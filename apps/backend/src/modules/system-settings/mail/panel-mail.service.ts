@@ -1,7 +1,13 @@
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import {
+  Injectable,
+  Optional,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import nodemailer from 'nodemailer';
 import { ConfigurationRepository } from '../configuration/configuration.repository';
 import { securityKey } from '@/infrastructure/security/secret-vault';
+import { MailCredentialsService } from './mail-credentials.service';
+import type { MailSettings } from '@shared/types';
 
 export function publicPanelUrl() {
   try {
@@ -26,7 +32,19 @@ export function publicPanelUrl() {
 }
 @Injectable()
 export class PanelMailService {
-  constructor(private readonly configuration: ConfigurationRepository) {}
+  constructor(
+    private readonly configuration: ConfigurationRepository,
+    @Optional() private readonly credentials?: MailCredentialsService,
+  ) {}
+  private password(value: MailSettings) {
+    if (this.credentials)
+      return this.credentials.password(value.host, value.username);
+    return Promise.resolve(
+      process.env.SMTP_AUTH_HOST === value.host
+        ? process.env.SMTP_PASSWORD
+        : undefined,
+    );
+  }
   async readiness() {
     let keyReady = false;
     try {
@@ -36,10 +54,14 @@ export class PanelMailService {
       /* Only readiness leaves this module. */
     }
     const { value } = await this.configuration.read('mail');
-    const credentialsReady =
-      !value.username ||
-      (!!process.env.SMTP_PASSWORD &&
-        process.env.SMTP_AUTH_HOST === value.host);
+    let credentialsReady = !value.username;
+    if (value.username) {
+      try {
+        credentialsReady = !!(await this.password(value));
+      } catch {
+        /* Missing/decryptable credentials never produce an unauthenticated fallback. */
+      }
+    }
     let publicUrlReady = false;
     try {
       publicPanelUrl();
@@ -59,9 +81,13 @@ export class PanelMailService {
         keyReady,
     };
   }
-  async sendText(to: string, subject: string, text: string) {
+  private async readyTransport(requireEnabled = true) {
     const { value } = await this.configuration.read('mail');
-    if (!(await this.readiness()).ready)
+    securityKey();
+    if ((requireEnabled && !value.enabled) || !value.host || !value.from)
+      throw new ServiceUnavailableException('SMTP_CONFIGURATION_REQUIRED');
+    const password = await this.password(value);
+    if (value.username && !password)
       throw new ServiceUnavailableException('SMTP_CONFIGURATION_REQUIRED');
     const transport = nodemailer.createTransport({
       host: value.host,
@@ -69,7 +95,7 @@ export class PanelMailService {
       secure: value.secure,
       requireTLS: !value.secure,
       auth: value.username
-        ? { user: value.username, pass: process.env.SMTP_PASSWORD }
+        ? { user: value.username, pass: password }
         : undefined,
       connectionTimeout: 5000,
       greetingTimeout: 5000,
@@ -80,8 +106,23 @@ export class PanelMailService {
       disableFileAccess: true,
       disableUrlAccess: true,
     });
+    return { transport, from: value.from };
+  }
+  async verifyConnection() {
+    const { transport } = await this.readyTransport(false);
     try {
-      await transport.sendMail({ from: value.from, to, subject, text });
+      await transport.verify();
+      return { verified: true };
+    } catch {
+      throw new ServiceUnavailableException('SMTP_CONNECTION_FAILED');
+    } finally {
+      transport.close();
+    }
+  }
+  async sendText(to: string, subject: string, text: string) {
+    const { transport, from } = await this.readyTransport();
+    try {
+      await transport.sendMail({ from, to, subject, text });
     } catch {
       throw new ServiceUnavailableException('SMTP_DELIVERY_FAILED');
     } finally {

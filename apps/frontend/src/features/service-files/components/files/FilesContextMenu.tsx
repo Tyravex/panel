@@ -1,5 +1,4 @@
 import { useServicePermission } from "@/features/services/access/ServiceAccessContext";
-import type { RefObject } from "react";
 import {
   Copy,
   Download,
@@ -10,6 +9,7 @@ import {
   Pencil,
   Trash2,
 } from "lucide-react";
+import type { RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import type { ContextMenu, DemoEntry } from "../../types/files.types";
 

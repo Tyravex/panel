@@ -8,8 +8,8 @@ import { BrandingAssetStore } from '../assets/branding-asset.store';
 
 describe('Panel branding settings', () => {
   const findUnique = jest.fn();
-  const upsert = jest.fn();
-  const audit = jest.fn();
+  const upsert = jest.fn<Promise<unknown>, [Record<string, unknown>]>();
+  const audit = jest.fn<Promise<unknown>, [Record<string, unknown>]>();
   const assertExists = jest.fn();
   const tx = {
     panelBrandingSettings: { findUnique, upsert },
@@ -18,7 +18,9 @@ describe('Panel branding settings', () => {
   };
   const prisma = {
     panelBrandingSettings: { findUnique },
-    $transaction: jest.fn((callback) => callback(tx)),
+    $transaction: jest.fn((callback: (client: typeof tx) => Promise<unknown>) =>
+      callback(tx),
+    ),
   };
   let service: BrandingService;
   const row = {
@@ -76,14 +78,12 @@ describe('Panel branding settings', () => {
       },
       42,
     );
-    expect(upsert).toHaveBeenCalledWith(
-      expect.objectContaining({
-        create: expect.objectContaining({
-          shortName: 'Tyravex',
-          footerLinks: createDefaultPanelFooterLinks(),
-        }),
-      }),
-    );
+    expect(upsert.mock.calls[0][0]).toMatchObject({
+      create: {
+        shortName: 'Tyravex',
+        footerLinks: createDefaultPanelFooterLinks(),
+      },
+    });
   });
   it('keeps explicit empty values empty on subsequent reads and saves', async () => {
     const empty = { ...row, shortName: null, footerLinks: [] };
@@ -101,11 +101,9 @@ describe('Panel branding settings', () => {
       },
       42,
     );
-    expect(upsert).toHaveBeenCalledWith(
-      expect.objectContaining({
-        update: expect.objectContaining({ shortName: null, footerLinks: [] }),
-      }),
-    );
+    expect(upsert.mock.calls[0][0]).toMatchObject({
+      update: { shortName: null, footerLinks: [] },
+    });
   });
   it('preserves the current identity publicly while the optional extension migration is pending', async () => {
     findUnique
@@ -153,14 +151,12 @@ describe('Panel branding settings', () => {
     );
     expect(saved).toMatchObject({ panelName: 'Nebula', showPoweredBy: true });
     expect(prisma.$transaction).toHaveBeenCalledTimes(1);
-    expect(audit).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
-          actorId: 42,
-          action: 'PANEL_BRANDING_CHANGED',
-        }),
-      }),
-    );
+    expect(audit.mock.calls[0][0]).toMatchObject({
+      data: {
+        actorId: 42,
+        action: 'PANEL_BRANDING_CHANGED',
+      },
+    });
     expect(await service.publicSettings()).toEqual(saved);
     expect(findUnique).toHaveBeenCalledTimes(2);
   });
@@ -222,5 +218,31 @@ describe('Panel branding settings', () => {
     expect(await service.adminSettings()).toMatchObject({
       showPoweredBy: false,
     });
+  });
+  it.each([
+    { shortName: 'Hosting' },
+    { logoHash: 'a'.repeat(64) },
+    { iconHash: 'b'.repeat(64) },
+    { loginBackgroundHash: 'c'.repeat(64) },
+  ])(
+    'keeps attribution for other branding changes after restoring the standard name: %p',
+    async (customization) => {
+      findUnique.mockResolvedValue({
+        ...row,
+        panelName: 'Tyravex',
+        ...customization,
+      });
+      expect(await service.adminSettings()).toMatchObject({
+        showPoweredBy: true,
+      });
+    },
+  );
+  it('does not count missing or standard short names as custom branding', async () => {
+    for (const shortName of [undefined, null, '', 'Tyravex', ' TYRAVEX ']) {
+      findUnique.mockResolvedValue({ ...row, panelName: 'Tyravex', shortName });
+      expect(await service.adminSettings()).toMatchObject({
+        showPoweredBy: false,
+      });
+    }
   });
 });

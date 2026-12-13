@@ -1,0 +1,8 @@
+// SMTP credentials never enter the secret-free configuration revision history.
+model PanelMailCredential {
+  id                Int      @id @default(1)
+  host              String   @db.VarChar(253)
+  username          String   @db.VarChar(320)
+  encryptedPassword String
+  updatedAt         DateTime @updatedAt
+}

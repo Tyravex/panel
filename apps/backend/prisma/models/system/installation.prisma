@@ -1,0 +1,8 @@
+// First-run metadata is independent of ordinary user and role lifecycle.
+model PanelInstallation {
+  id              Int      @id @default(1)
+  defaultLanguage String   @db.VarChar(8)
+  timeZone        String   @db.VarChar(100)
+  completedAt     DateTime @default(now())
+  onboarding      Json     @default("{}")
+}

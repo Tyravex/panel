@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { renderWithUnsavedChanges } from "@/shared/lib/test/renderWithUnsavedChanges";
+import { usePrivacyMode } from "@/shared/privacy/model/privacyMode.store";
 import {
   act,
   cleanup,
@@ -8,11 +9,10 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { ServerFileEditor } from "../ServerFileEditor";
-import { FilesPreview } from "../files/FilesPreview";
-import { usePrivacyMode } from "@/shared/privacy/model/privacyMode.store";
-import { renderWithUnsavedChanges } from "@/shared/lib/test/renderWithUnsavedChanges";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { DemoEntry } from "../../types/files.types";
+import { ServiceFileEditor } from "../ServiceFileEditor";
+import { FilesPreview } from "../files/FilesPreview";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -49,7 +49,7 @@ const entry: DemoEntry = {
 it("unmounts the sensitive editor while retaining its unsaved draft and save behavior", async () => {
   const onSave = vi.fn().mockResolvedValue(undefined);
   const { container } = renderWithUnsavedChanges(
-    <ServerFileEditor
+    <ServiceFileEditor
       fileName=".env"
       filePath="/.env"
       initialContent="TOKEN=fixture-old"
@@ -83,7 +83,7 @@ it("unmounts the sensitive editor while retaining its unsaved draft and save beh
 it("keeps ordinary source files editable with privacy mode enabled", () => {
   usePrivacyMode.setState({ enabled: true });
   renderWithUnsavedChanges(
-    <ServerFileEditor
+    <ServiceFileEditor
       fileName="bot.js"
       filePath="/bot.js"
       initialContent="console.log('hello')"
@@ -172,7 +172,7 @@ it("shows the canonical file returned by save and uses it as the clean baseline"
   const saved = "server-port=25565\nmotd=Hello\n";
   const onSave = vi.fn().mockResolvedValue(saved);
   renderWithUnsavedChanges(
-    <ServerFileEditor
+    <ServiceFileEditor
       fileName="server.properties"
       filePath="/server.properties"
       initialContent="server-port=25565\n"
@@ -205,7 +205,7 @@ it("keeps a newer draft when canonical save completes after further typing", asy
       }),
   );
   renderWithUnsavedChanges(
-    <ServerFileEditor
+    <ServiceFileEditor
       fileName="server.properties"
       filePath="/server.properties"
       initialContent="server-port=25565\n"

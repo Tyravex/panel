@@ -45,7 +45,33 @@ function staticTranslationCalls(file: string, program: ts.Program): { key: strin
   const source = program.getSourceFile(file)!;
   const checker = program.getTypeChecker();
   const prefixes = new Map<string, string>();
+  function hookPrefix(node: ts.Expression, depth = 0): string | undefined {
+    if (!ts.isCallExpression(node) || depth > 3) return undefined;
+    if (ts.isIdentifier(node.expression) && node.expression.text === 'useTranslation') {
+      const options = node.arguments[1];
+      if (options && ts.isObjectLiteralExpression(options)) {
+        const property = options.properties.find(item => ts.isPropertyAssignment(item) && item.name.getText() === 'keyPrefix');
+        if (property && ts.isPropertyAssignment(property) && ts.isStringLiteralLike(property.initializer)) return `${property.initializer.text}.`;
+      }
+      return undefined;
+    }
+    // Resolve the actual imported wrapper declaration rather than guessing from its name.
+    let symbol = checker.getSymbolAtLocation(node.expression);
+    if (symbol && (symbol.flags & ts.SymbolFlags.Alias)) symbol = checker.getAliasedSymbol(symbol);
+    const declaration = symbol?.valueDeclaration;
+    if (declaration && ts.isVariableDeclaration(declaration) && declaration.initializer && ts.isArrowFunction(declaration.initializer)) {
+      const body = declaration.initializer.body;
+      if (ts.isCallExpression(body)) return hookPrefix(body, depth + 1);
+    }
+    return undefined;
+  }
   function findPrefixes(node: ts.Node) {
+    if (ts.isVariableDeclaration(node) && node.initializer && ts.isObjectBindingPattern(node.name)) {
+      const prefix = hookPrefix(node.initializer);
+      if (prefix) for (const binding of node.name.elements) {
+        if ((binding.propertyName ?? binding.name).getText(source) === 't') prefixes.set(binding.name.getText(source), prefix);
+      }
+    }
     if (ts.isVariableDeclaration(node) && node.initializer && ts.isArrowFunction(node.initializer)) {
       const body = node.initializer.body;
       if (ts.isCallExpression(body) && body.expression.getText(source) === 't') {
@@ -79,7 +105,9 @@ function staticTranslationCalls(file: string, program: ts.Program): { key: strin
   function visit(node: ts.Node) {
     if (ts.isCallExpression(node) && /^(t|tr|translate|label)$/.test(node.expression.getText(source))) {
       const argument = node.arguments[0];
-      if (argument) for (const value of literals(argument)) {
+      const options = node.arguments[1];
+      const returnsObject = options && ts.isObjectLiteralExpression(options) && options.properties.some(item => ts.isPropertyAssignment(item) && item.name.getText(source) === 'returnObjects' && item.initializer.kind === ts.SyntaxKind.TrueKeyword);
+      if (argument && !returnsObject) for (const value of literals(argument)) {
         const key = (prefixes.get(node.expression.getText(source)) ?? '') + value;
         if (key.includes('.')) calls.push({
           key,

@@ -1,2 +1,2 @@
-// Compatibility export; shared file workspace owns the implementation.
-export { ServerFileEditor } from "../../service-files/components/ServerFileEditor";
+// Compatibility entry point for legacy server routes.
+export { ServiceFileEditor as ServerFileEditor } from "../../service-files/components/ServiceFileEditor";

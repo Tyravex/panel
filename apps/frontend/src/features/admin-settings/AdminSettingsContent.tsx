@@ -9,15 +9,17 @@ import {
 } from "./config/settingsNavigation";
 
 import { RegistrationSettingsCard } from "./components/RegistrationSettingsCard";
-import { DefaultRoleOverview } from "./users/default-role/components/DefaultRoleOverview";
 import { EggUpdateSettingsOverview } from "./eggs/components/EggUpdateSettingsOverview";
-import { useAuthStore } from "@/app/store/auth.store";
+import { DefaultRoleOverview } from "./users/default-role/components/DefaultRoleOverview";
 
-export const AdminSettingsContent = () => {
+export const AdminSettingsContent = ({
+  permissions,
+}: {
+  permissions: readonly string[];
+}) => {
   const { t } = useTranslation();
 
   const activeTab = readSettingsTab(useLocation().search);
-  const permissions = useAuthStore((state) => state.user?.permissions);
   if (activeTab === "personalization")
     return <Navigate to={personalizationPath} replace />;
   if (
@@ -26,7 +28,7 @@ export const AdminSettingsContent = () => {
     return <Navigate to={settingsTabPath(activeTab, permissions)} replace />;
 
   return (
-    <AdminSettingsLayout activeTab={activeTab}>
+    <AdminSettingsLayout permissions={permissions} activeTab={activeTab}>
       {activeTab === "users" ? (
         <div className="space-y-6">
           <RegistrationSettingsCard />

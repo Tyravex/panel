@@ -25,7 +25,7 @@ import { FilesContextMenu } from "./files/FilesContextMenu";
 import { FilesExplorerFilters } from "./files/FilesExplorerFilters";
 import { FilesPreview } from "./files/FilesPreview";
 import { FilesSelectionToolbar } from "./files/FilesSelectionToolbar";
-import { ServerUploadWidget } from "./ServerUploadWidget";
+import { FileTransferWidget } from "./FileTransferWidget";
 export function RuntimeFileExplorer({ serviceId }: { serviceId: string }) {
   const canWrite = useServicePermission("service:files:write");
   const {
@@ -452,7 +452,7 @@ export function RuntimeFileExplorer({ serviceId }: { serviceId: string }) {
           />
         )}
       </section>
-      <ServerUploadWidget
+      <FileTransferWidget
         demo={false}
         title={v("transfersTitle")}
         transfers={queue.transfers}

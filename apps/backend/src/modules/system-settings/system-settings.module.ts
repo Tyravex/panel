@@ -20,6 +20,11 @@ import { PanelBackupsController } from './backups/panel-backups.controller';
 import { PanelMailController } from './mail/panel-mail.controller';
 import { SystemDiagnosticsController } from './diagnostics/system-diagnostics.controller';
 import { ResourcePresetsController } from './resources/resource-presets.controller';
+import {
+  PanelResetController,
+  PanelResetProgressController,
+} from './reset/panel-reset.controller';
+import { PanelResetService } from './reset/panel-reset.service';
 
 @Module({
   imports: [
@@ -36,9 +41,12 @@ import { ResourcePresetsController } from './resources/resource-presets.controll
     PanelMailController,
     SystemDiagnosticsController,
     ResourcePresetsController,
+    PanelResetController,
+    PanelResetProgressController,
   ],
   providers: [
     PanelBackupStore,
+    PanelResetService,
     SystemTaskWorker,
     { provide: APP_GUARD, useClass: MaintenanceGuard },
   ],

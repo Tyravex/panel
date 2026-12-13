@@ -32,6 +32,8 @@ export class MaintenanceGuard implements CanActivate {
       path.startsWith('/branding/assets/') ||
       path === '/status' ||
       path === '/status/health' ||
+      (request.method === 'GET' && path === '/setup/status') ||
+      (request.method === 'GET' && path.startsWith('/setup/reset/')) ||
       /^\/auth\/(login|logout|refresh|activity|mfa|password-reset|email-verification)(\/|$)/.test(
         path,
       )

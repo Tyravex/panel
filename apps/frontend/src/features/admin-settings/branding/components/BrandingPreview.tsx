@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { DEFAULT_PANEL_NAME, type PanelFooterLink } from "@shared/types";
-import { PoweredByTyravex } from "@/shared/ui/PoweredByTyravex";
-import { PanelFooterLinks } from "@/shared/ui/PanelFooterLinks";
+import {
+  DEFAULT_PANEL_NAME,
+  DEFAULT_PANEL_BRANDING,
+  type PanelFooterLink,
+} from "@shared/types";
+import { FooterContent } from "@/shared/ui/footer";
 
 interface Props {
   name: string;
@@ -25,8 +28,6 @@ export function BrandingPreview({
   const { t } = useTranslation();
   const [view, setView] = useState<"menu" | "login" | "footer">("login");
   const panelName = name.trim() || DEFAULT_PANEL_NAME;
-  const customName =
-    panelName.toLowerCase() !== DEFAULT_PANEL_NAME.toLowerCase();
   const mark = (
     <img
       src={icon ?? "/branding/tyravex-symbol.png"}
@@ -36,14 +37,18 @@ export function BrandingPreview({
   );
   const footer = (
     <div className="flex flex-col items-center gap-3 border-t border-border-subtle bg-surface/90 p-5 text-xs text-text-secondary">
-      <PanelFooterLinks links={footerLinks} preview />
-      <span>
-        {t("adminSettings.branding.copyright", {
-          year: new Date().getFullYear(),
-          name: panelName,
-        })}
-      </span>
-      <PoweredByTyravex visible={customName} />
+      <FooterContent
+        branding={{
+          ...DEFAULT_PANEL_BRANDING,
+          panelName,
+          shortName: shortName ?? null,
+          logoUrl: logo,
+          iconUrl: icon,
+          loginBackgroundUrl: background ?? null,
+          footerLinks,
+        }}
+        preview
+      />
     </div>
   );
   return (

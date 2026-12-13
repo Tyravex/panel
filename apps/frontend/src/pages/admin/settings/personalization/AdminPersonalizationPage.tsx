@@ -1,8 +1,11 @@
+import { useAuthStore } from "@/app/store/auth.store";
 import { AdminSettingsLayout } from "@/features/admin-settings/components/AdminSettingsLayout";
 import { PersonalizationOverview } from "@/features/admin-settings/personalization/PersonalizationOverview";
 export function AdminPersonalizationPage() {
+  const permissions = useAuthStore((state) => state.user?.permissions) ?? [];
+
   return (
-    <AdminSettingsLayout activeTab="personalization">
+    <AdminSettingsLayout permissions={permissions} activeTab="personalization">
       <PersonalizationOverview />
     </AdminSettingsLayout>
   );

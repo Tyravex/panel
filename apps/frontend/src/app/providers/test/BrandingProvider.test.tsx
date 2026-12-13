@@ -10,7 +10,7 @@ import {
   usePanelBranding,
 } from "@/shared/branding/branding";
 import { BrandMark } from "@/shared/ui/BrandMark";
-import { PoweredByTyravex } from "@/shared/ui/PoweredByTyravex";
+import { FooterContent } from "@/shared/ui/footer";
 
 const mocks = vi.hoisted(() => ({ get: vi.fn() }));
 vi.mock("@/shared/branding/branding.api", () => ({
@@ -24,7 +24,7 @@ function Consumer() {
   return (
     <>
       <span>{panelName}</span>
-      <PoweredByTyravex />
+      <FooterContent includeLinks={false} />
       <BrandMark />
     </>
   );

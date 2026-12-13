@@ -1,3 +1,6 @@
+import { AdminSetupOnboardingPage } from "@/pages/admin/setup/AdminSetupOnboardingPage";
+import { AdminPanelResetPage } from "@/pages/admin/settings/system/AdminPanelResetPage";
+import { panelResetPath } from "@/features/admin-settings/reset/ResetEntry";
 import type { RouteObject } from "react-router-dom";
 import { AdminPanelUpdatesPage } from "@/pages/admin/settings/system/AdminPanelUpdatesPage";
 import { Navigate } from "react-router-dom";
@@ -30,6 +33,12 @@ import {
 } from "@/features/admin-settings/config/settingsNavigation";
 
 export const systemRoutes: RouteObject[] = [
+  adminRoute(panelResetPath, "system:manage", <AdminPanelResetPage />),
+  adminRoute(
+    "/admin/setup/onboarding",
+    "settings:read",
+    <AdminSetupOnboardingPage />,
+  ),
   adminRoute(
     "/admin/settings/system/updates",
     "settings:read",

@@ -36,7 +36,10 @@
       "network.json",
       "panelUpdates.json",
       "serviceMembers.json",
-      "serviceDatabases.json"
+      "serviceDatabases.json",
+      "setup.json",
+      "hostSetup.json",
+      "panelReset.json"
     ]
   }
 }

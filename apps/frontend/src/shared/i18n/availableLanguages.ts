@@ -1,21 +1,21 @@
-import i18n from '@/shared/i18n';
+import i18n from "@/shared/i18n";
 
-import type { Language } from '@/features/auth/api/getLanguages';
+import type { Language } from "@/shared/i18n/api/getLanguages";
 import {
   getLanguageOptions,
   type LanguageOption,
-} from '@/features/auth/api/getLanguageOptions';
+} from "@/shared/i18n/api/getLanguageOptions";
 
-import { getPluginTranslations } from './getPluginTranslations';
+import { getPluginTranslations } from "./getPluginTranslations";
 import {
   isValidLanguageCode,
   registerPluginTranslations,
   unregisterPluginTranslations,
-} from './pluginTranslations';
+} from "./pluginTranslations";
 
 export const fallbackLanguage: Language = {
-  code: 'en',
-  name: 'English',
+  code: "en",
+  name: "English",
 };
 
 const fallbackOption: LanguageOption = {
@@ -23,7 +23,7 @@ const fallbackOption: LanguageOption = {
   enabled: true,
 };
 
-const BUILT_IN_LANGUAGES = new Set(['en', 'pl']);
+const BUILT_IN_LANGUAGES = new Set(["en", "pl"]);
 
 type LanguageSnapshot = {
   languages: Language[];
@@ -34,7 +34,7 @@ const registeredPluginLanguages = new Set<string>();
 let pendingRefresh: Promise<LanguageSnapshot> | null = null;
 
 export const hasLanguageResources = (code: string): boolean =>
-  i18n.hasResourceBundle(code, 'translation');
+  i18n.hasResourceBundle(code, "translation");
 
 const fallbackSnapshot = (): LanguageSnapshot => ({
   languages: [fallbackLanguage],
@@ -50,11 +50,15 @@ const removeUnavailableResources = (enabledCodes: Set<string>): void => {
   }
 };
 
-const refreshSnapshot = async (reloadResources = false): Promise<LanguageSnapshot> => {
+const refreshSnapshot = async (
+  reloadResources = false,
+): Promise<LanguageSnapshot> => {
   try {
     const initialOptions = await getLanguageOptions();
     const initialEnabledCodes = new Set(
-      initialOptions.filter((option) => option.enabled).map((option) => option.code),
+      initialOptions
+        .filter((option) => option.enabled)
+        .map((option) => option.code),
     );
 
     // Stop using previously registered resources for disabled plugins immediately.
@@ -74,7 +78,10 @@ const refreshSnapshot = async (reloadResources = false): Promise<LanguageSnapsho
         try {
           return await getPluginTranslations(option.code);
         } catch (error) {
-          console.error(`Failed to load language plugin "${option.code}":`, error);
+          console.error(
+            `Failed to load language plugin "${option.code}":`,
+            error,
+          );
           return null;
         }
       }),
@@ -84,7 +91,9 @@ const refreshSnapshot = async (reloadResources = false): Promise<LanguageSnapsho
     // a plugin is disabled while its translations are in flight.
     const latestOptions = await getLanguageOptions();
     const enabledCodes = new Set(
-      latestOptions.filter((option) => option.enabled).map((option) => option.code),
+      latestOptions
+        .filter((option) => option.enabled)
+        .map((option) => option.code),
     );
     removeUnavailableResources(enabledCodes);
 
@@ -99,7 +108,10 @@ const refreshSnapshot = async (reloadResources = false): Promise<LanguageSnapsho
         }
         registeredPluginLanguages.add(option.code);
       } catch (error) {
-        console.error(`Failed to register language plugin "${option.code}":`, error);
+        console.error(
+          `Failed to register language plugin "${option.code}":`,
+          error,
+        );
       }
     });
 
@@ -107,8 +119,8 @@ const refreshSnapshot = async (reloadResources = false): Promise<LanguageSnapsho
       .filter(
         (option) =>
           isValidLanguageCode(option.code) &&
-          typeof option.name === 'string' &&
-          typeof option.enabled === 'boolean',
+          typeof option.name === "string" &&
+          typeof option.enabled === "boolean",
       )
       .map((option) => ({
         ...option,
@@ -119,7 +131,7 @@ const refreshSnapshot = async (reloadResources = false): Promise<LanguageSnapsho
             registeredPluginLanguages.has(option.code)),
       }));
 
-    if (!options.some((option) => option.code === 'en')) {
+    if (!options.some((option) => option.code === "en")) {
       options.unshift(fallbackOption);
     }
 
@@ -130,7 +142,7 @@ const refreshSnapshot = async (reloadResources = false): Promise<LanguageSnapsho
         .map(({ code, name }) => ({ code, name })),
     };
   } catch (error) {
-    console.error('Failed to refresh available languages:', error);
+    console.error("Failed to refresh available languages:", error);
     return fallbackSnapshot();
   }
 };
@@ -154,8 +166,9 @@ const getSnapshot = (reloadResources = false): Promise<LanguageSnapshot> => {
 export const getAvailableLanguages = async (): Promise<Language[]> =>
   (await getSnapshot()).languages;
 
-export const getAvailableLanguageOptions = async (): Promise<LanguageOption[]> =>
-  (await getSnapshot()).options;
+export const getAvailableLanguageOptions = async (): Promise<
+  LanguageOption[]
+> => (await getSnapshot()).options;
 
 /** Reload validated plugin resources after a package update, retaining old resources on download failure. */
 export const reloadPluginLanguageResources = async (): Promise<void> => {
@@ -169,4 +182,4 @@ export const resolveActiveLanguage = (
 ): string =>
   availableLanguages.some((language) => language.code === preferredLanguage)
     ? preferredLanguage
-    : 'en';
+    : "en";

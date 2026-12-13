@@ -24,6 +24,7 @@ Start at **[Documentation index](docs/README.md)**.
 - [Plugins](docs/plugins.md)
 - [Linux installation](docs/installation/linux.md)
 - [Docker installation](docs/installation/docker.md)
+- [First installation and browser setup](docs/installation/first-run.md)
 
 **Contributors:** Read [the module rules](docs/architecture/module-rules.md) before changing code.
 

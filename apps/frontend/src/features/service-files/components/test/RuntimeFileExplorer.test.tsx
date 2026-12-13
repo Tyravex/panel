@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ServiceAccessContext } from "@/features/services/access/ServiceAccessContext";
+import { renderWithUnsavedChanges } from "@/shared/lib/test/renderWithUnsavedChanges";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   cleanup,
   fireEvent,
@@ -7,10 +9,8 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { renderWithUnsavedChanges } from "@/shared/lib/test/renderWithUnsavedChanges";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RuntimeFileExplorer } from "../RuntimeFileExplorer";
-import { ServiceAccessContext } from "@/features/services/access/ServiceAccessContext";
 
 const mocks = vi.hoisted(() => ({
   command: vi.fn(),

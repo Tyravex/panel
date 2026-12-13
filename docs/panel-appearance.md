@@ -12,7 +12,11 @@ Only users with `egg:import` may submit/import Egg definitions. Ordinary users c
 
 Built-in and plugin palettes are immutable; clone them to create an editable custom theme. The core Tyravex theme cannot be hidden. If a selected theme or its plugin is disabled or removed, the published panel default is used, with a built-in Tyravex palette as the final fallback. An active session refreshes availability every minute.
 
-Theme plugins use the existing ZIP installer and lifecycle. Manifest type `theme` accepts 1–12 named palettes, eleven six-digit hexadecimal colors and an integer radius from 0 to 24. Arbitrary CSS, scripts, resources and layout replacement are rejected. Plugin themes start unpublished; an administrator publishes them on the Themes page. See `examples/plugins/tyravex-theme-aurora`.
+Theme plugins use the existing ZIP installer and lifecycle. Manifest type `theme` accepts 1–12 named palettes, eleven six-digit hexadecimal colors and an integer radius from 0 to 24. Arbitrary CSS, scripts, resources and layout replacement are rejected. Plugin themes start unpublished; an administrator publishes them on the Themes page.
+
+Theme sources belong to the separate `tyravex-plugins` repository. Aurora lives in `themes/aurora/` there (`../tyravex-plugins/themes/aurora/` relative to the panel workspace). Its manifest owns the English plugin name and description plus EN/PL/DE presentation. The panel retains the theme contract, installer, lifecycle and their tests; it does not bundle the Aurora palette.
+
+From the plugin repository, run `node scripts/theme-plugin.cjs build --theme aurora` to create `dist/tyravex.theme.aurora-1.0.0.zip` and its SHA-256 file. Use `verify-archive` instead of `build` to check an existing package without overwriting it. Upload the ZIP through the plugin installer, then make the palette available from Themes. Building a local package does not install it or publish it to the Marketplace.
 
 ## Artwork
 

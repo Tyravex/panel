@@ -54,7 +54,7 @@
       "iconPreview": "Podgląd ikony",
       "preview": "Podgląd zmian",
       "loginPreview": "Ekran logowania",
-      "attributionHelp": "Po ustawieniu własnej nazwy w stopce i na logowaniu pojawi się „Powered by Tyravex”. Oznaczenie pozostaje widoczne podczas korzystania z własnej nazwy.",
+      "attributionHelp": "Domyślna stopka zawiera copyright Tyravex. Własna nazwa, skrócona nazwa, logo, ikona lub tło logowania dodają oznaczenie „Powered by Tyravex”, także na logowaniu i w kreatorze instalacji.",
       "copyright": "© {{year}} {{name}}.",
       "readOnly": "Możesz przeglądać te ustawienia. Edycja wymaga uprawnienia do zarządzania ustawieniami panelu.",
       "discard": "Odrzuć zmiany",
