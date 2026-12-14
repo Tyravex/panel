@@ -33,7 +33,10 @@ function presentUser<T extends { mfa?: { enabledAt: Date | null } | null }>(
   user: T,
 ) {
   const { mfa, ...fields } = user;
-  return { ...fields, twoFactorEnabled: !!mfa?.enabledAt };
+  return {
+    ...fields,
+    ...(mfa === undefined ? {} : { twoFactorEnabled: !!mfa?.enabledAt }),
+  };
 }
 
 const usernamePattern = /^[A-Za-z0-9_-]{3,32}$/;

@@ -75,6 +75,17 @@ describe('AdminUsersService', () => {
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 
+  it('does not report disabled 2FA when activation data is unavailable', async () => {
+    const user = { id: 1, username: 'tester' };
+    prisma.user.findMany.mockResolvedValue([user]);
+    prisma.$transaction.mockResolvedValue([1, [user]]);
+    prisma.user.findUnique.mockResolvedValue(user);
+
+    const result = await service.list();
+    expect(result.items[0]).not.toHaveProperty('twoFactorEnabled');
+    expect(await service.get(1)).not.toHaveProperty('twoFactorEnabled');
+  });
+
   it('rejects oversized search', async () => {
     await expect(service.list('1', 'x'.repeat(101))).rejects.toBeInstanceOf(BadRequestException);
   });
