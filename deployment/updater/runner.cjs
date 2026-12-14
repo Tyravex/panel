@@ -15,24 +15,6 @@ const terminal = new Set([
   "ROLLED_BACK",
   "RECOVERY_REQUIRED",
 ]);
-const progress = {
-  QUEUED: 0,
-  VERIFYING: 5,
-  DOWNLOADING: 15,
-  PREPARING: 30,
-  PLANNED: 100,
-  DOWNLOADED: 100,
-  BACKUP: 45,
-  STOPPING: 55,
-  MIGRATING: 65,
-  STARTING: 80,
-  HEALTHCHECK: 90,
-  SUCCEEDED: 100,
-  FAILED: 100,
-  ROLLED_BACK: 100,
-  RECOVERY_REQUIRED: 100,
-};
-
 function hostFile(config, name) {
   return protocol.safePath(path.join(config.hostRoot, name));
 }
@@ -72,11 +54,18 @@ function heartbeat(config, busy = false) {
         format: 1,
         deploymentId: config.deploymentId,
         updatedAt: Date.now(),
-        ready: !recovery,
+        ready: !recovery && !config.runtimeStatus?.reason,
         busy,
         mode: config.mode,
         currentVersion: current(config).version,
-        reason: recovery ? "UPDATE_RECOVERY_REQUIRED" : null,
+        reason: recovery
+          ? "UPDATE_RECOVERY_REQUIRED"
+          : (config.runtimeStatus?.reason ?? null),
+        managed: config.runtimeStatus?.managed === true,
+        pid: process.pid,
+        ...(config.runtimeStatus?.retryAt
+          ? { retryAt: config.runtimeStatus.retryAt }
+          : {}),
       },
       config.key,
       "heartbeat",
@@ -88,17 +77,7 @@ function writeState(config, request, phase, extra = {}) {
     config,
     request.id + ".state.json",
     protocol.seal(
-      {
-        format: 1,
-        deploymentId: config.deploymentId,
-        id: request.id,
-        operation: request.operation,
-        version: request.version,
-        phase,
-        progress: progress[phase],
-        updatedAt: Date.now(),
-        ...extra,
-      },
+      require("./telemetry.cjs").state(config, request, phase, extra),
       config.key,
       "state",
     ),
@@ -122,8 +101,8 @@ function planResult(value) {
   return publicPlan;
 }
 async function execute(config, request, options = {}) {
-  const phase = (value) => {
-    writeState(config, request, value);
+  const phase = (value, details = {}) => {
+    writeState(config, request, value, details);
     heartbeat(config, true);
   };
   if (fs.existsSync(hostFile(config, "recovery-required.json")))
@@ -243,6 +222,11 @@ async function execute(config, request, options = {}) {
     )
   )
     throw Error("UPDATE_PLAN_CHANGED");
+  phase("VERIFYING", {
+    previousVersion: previous.version,
+    pendingMigrations: plan.pendingMigrations.length,
+    completedStages: ["download", "backup"],
+  });
   const releases = protocol.safePath(path.join(config.directory, "releases"));
   fs.mkdirSync(releases, { recursive: true, mode: 0o700 });
   const release = path.join(releases, request.id);
@@ -254,6 +238,10 @@ async function execute(config, request, options = {}) {
     artifactPath: path.join(plan.archiveDirectory, "panel-update.zip"),
     destination: release,
     dependencyRoot: config.runtimeRoot,
+  });
+  phase("PREPARING", {
+    completedStages: ["download", "verify", "backup"],
+    previousVersion: previous.version,
   });
   // Verified code contains no operator secrets. Images run as an unprivileged user.
   const codePermissions = (directory) => {
@@ -293,7 +281,7 @@ async function execute(config, request, options = {}) {
     migrated = false,
     migrationCompleted = false;
   try {
-    phase("STOPPING");
+    phase("STOPPING", { completedStages: ["install"] });
     stopping = true;
     await adapter.stop(config, previous, command, logFile);
     if (plan.pendingMigrations.length) {
@@ -302,10 +290,14 @@ async function execute(config, request, options = {}) {
       await adapter.migrate(config, prepared, command, logFile);
       migrationCompleted = true;
     }
-    phase("STARTING");
+    phase("STARTING", {
+      completedStages: ["migrate"],
+      pendingMigrations: plan.pendingMigrations.length,
+    });
     await adapter.start(config, prepared, command, logFile);
-    phase("HEALTHCHECK");
+    phase("HEALTHCHECK", { completedStages: ["restart"] });
     await check(config, plan.version, plan.commit, options);
+    phase("HEALTHCHECK", { completedStages: ["health"] });
     protocol.writeJSON(
       hostFile(config, "current.json"),
       protocol.seal(
@@ -321,6 +313,8 @@ async function execute(config, request, options = {}) {
         commit: plan.commit,
         backup: request.backup,
         migrations: plan.pendingMigrations.length,
+        healthVerified: true,
+        healthVerifiedAt: new Date().toISOString(),
       },
     };
   } catch (error) {
@@ -330,6 +324,7 @@ async function execute(config, request, options = {}) {
       (!migrated || (migrationCompleted && plan.rollbackCompatible))
     ) {
       try {
+        phase("ROLLING_BACK");
         await adapter.stop(config, prepared, command, logFile);
         await adapter.start(config, previous, command, logFile);
         await check(config, previous.version, previous.commit, options);

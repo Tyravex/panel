@@ -1,105 +1,735 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="referrer" content="no-referrer">
-  <title>Tyravex — Host installation</title>
-  <link rel="icon" type="image/png" href="/assets/brand.png">
-  <link rel="stylesheet" href="/setup-layout.css">
-  <link rel="stylesheet" href="/styles.css">
-  <script type="module" src="/app.js"></script>
-</head>
-<body class="setup-host">
-<main class="tyravex-setup setup-shell" data-host-configurator>
-  <header class="setup-topbar">
-    <div class="setup-brand"><img src="/assets/brand.png" alt="" width="40" height="40"><span>Tyravex</span></div>
-    <div id="language-picker" class="setup-language-picker">
-      <button id="language-trigger" class="setup-language-trigger" type="button" data-i18n-aria="language" aria-expanded="false" aria-haspopup="true" aria-controls="language-options">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h12M10 3v2M6 5c0 6 6 10 6 10M14 5c0 6-7 11-10 12m10-2 4-9 4 9m-6-3h4"/></svg>
-        <span id="current-language-flag" class="setup-language-flag"><svg viewBox="0 0 24 16" aria-hidden="true"><path fill="#173a82" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="4" d="m0 0 24 16M24 0 0 16"/><path stroke="#ce1836" stroke-width="1.5" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="6" d="M12 0v16M0 8h24"/><path stroke="#ce1836" stroke-width="3" d="M12 0v16M0 8h24"/></svg></span><span id="current-language-name">English</span>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-      </button>
-      <div id="language-options" class="setup-language-options" hidden>
-        <button type="button" class="setup-language-option" data-language="pl" lang="pl" aria-pressed="false"><svg viewBox="0 0 24 16" aria-hidden="true"><path fill="#fff" d="M0 0h24v8H0z"/><path fill="#dc143c" d="M0 8h24v8H0z"/></svg><span>Polski</span></button>
-        <button type="button" class="setup-language-option" data-language="en" lang="en" aria-pressed="true"><svg viewBox="0 0 24 16" aria-hidden="true"><path fill="#173a82" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="4" d="m0 0 24 16M24 0 0 16"/><path stroke="#ce1836" stroke-width="1.5" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="6" d="M12 0v16M0 8h24"/><path stroke="#ce1836" stroke-width="3" d="M12 0v16M0 8h24"/></svg><span>English</span></button>
-      </div>
-    </div>
-  </header>
-  <div class="setup-container"><div class="setup-heading"><h1 data-i18n="title">Prepare your Tyravex host</h1><p data-i18n="subtitle">Choose a new installation directory, check the services and review the plan before applying changes.</p></div>
-<div class="setup-body">
-  <ol class="setup-steps" data-i18n-aria="title">
-    <li class="setup-step" data-host-step="unlock"><span class="setup-step-index">1</span><span data-i18n="unlockTitle"></span></li>
-    <li class="setup-step" data-host-step="configuration"><span class="setup-step-index">2</span><span data-i18n="configurationTitle"></span></li>
-    <li class="setup-step" data-host-step="services"><span class="setup-step-index">3</span><span data-i18n="servicesTitle"></span></li>
-    <li class="setup-step" data-host-step="plan"><span class="setup-step-index">4</span><span data-i18n="planTitle"></span></li>
-    <li class="setup-step" data-host-step="job"><span class="setup-step-index">5</span><span data-i18n="jobTitle"></span></li>
-  </ol>
-  <div id="global-message" class="setup-alert" role="alert" hidden></div>
-  <section class="setup-card unlock-card" aria-labelledby="unlock-title">
-    <div class="section-heading"><span class="step" data-host-index="unlock">1</span><div><h2 id="unlock-title" data-i18n="unlockTitle">Unlock this installer</h2><p data-i18n="tokenHelp">Use the private operator code printed by the launcher or saved in its protected file. It stays in memory.</p></div></div>
-    <form id="unlock-form" autocomplete="off"><div class="unlock-row"><label class="field"><span data-i18n="token">Operator code</span><input class="setup-field" id="operator-token" type="password" autocomplete="off" spellcheck="false" maxlength="64" minlength="64" required aria-describedby="token-note"></label><button id="unlock" class="setup-button setup-button--primary" type="submit" data-i18n="unlock">Unlock</button></div><p id="token-note" class="muted small" data-i18n="tokenPrivacy">Do not place this code in an address or share it. Passwords and the operator code are never stored in this browser.</p></form>
-    <p id="connection-message" class="small" role="status" hidden></p>
-  </section>
-  <form id="configuration-form" autocomplete="off">
-  <fieldset id="configuration-fields" disabled>
-    <section class="setup-card" aria-labelledby="configuration-title">
-      <div class="section-heading"><span class="step" data-host-index="configuration">2</span><div><h2 id="configuration-title" data-i18n="configurationTitle">Installation settings</h2><p data-i18n="newInstallationHelp">Use a new absolute directory outside the source checkout. The installer will check it before making changes.</p></div></div>
-      <div class="field-grid">
-        <label class="field"><span data-i18n="target">Deployment</span><select class="setup-field" name="target" id="target"><option value="docker" data-i18n="docker">Docker</option><option value="native" data-i18n="native">Native</option></select></label>
-        <label class="field"><span data-i18n="mode">Configuration mode</span><select class="setup-field" name="mode" id="mode"><option value="basic" data-i18n="basic">Basic</option><option value="advanced" data-i18n="advanced">Advanced</option></select></label>
-        <div class="field span-2"><div class="label-row"><label for="directory" data-i18n="directory">New installation directory</label><button type="button" class="info" data-tooltip="directory-help" data-i18n-aria="directoryInfo" aria-expanded="false" aria-controls="directory-help">i</button></div><input class="setup-field" name="directory" id="directory" required maxlength="1024" spellcheck="false" autocomplete="off" aria-describedby="directory-help"><p id="directory-help" class="tooltip" role="tooltip" data-i18n="directoryHelp" hidden>The server checks that this path is new and outside the source checkout.</p></div>
-        <div class="field span-2"><div class="label-row"><label for="public-url" data-i18n="publicUrl">Public panel address</label><button type="button" class="info" data-tooltip="url-help" data-i18n-aria="publicUrlInfo" aria-expanded="false" aria-controls="url-help">i</button></div><input class="setup-field" name="publicUrl" id="public-url" required type="url" maxlength="2048" autocomplete="off" spellcheck="false" aria-describedby="url-help"><p id="url-help" class="tooltip" role="tooltip" data-i18n="publicUrlHelp" hidden>Use an HTTP or HTTPS origin without a password, query or fragment.</p></div>
-        <label class="field" id="infrastructure-field"><span data-i18n="infrastructure">PostgreSQL and Redis</span><select class="setup-field" name="infrastructure" id="infrastructure"><option value="managed" data-i18n="managed">Managed by Docker</option><option value="external" data-i18n="external">Existing external services</option></select></label>
-      </div>
-      <p class="notice" id="basic-docker-help" data-i18n="basicDockerHelp">Basic Docker mode prepares managed PostgreSQL and Redis. No database credentials are needed in this form.</p>
-      <p class="notice" id="native-help" data-i18n="nativeHelp" hidden>Native installation requires existing PostgreSQL and Redis. The backend port remains private.</p>
-      <div id="advanced-fields" hidden>
-        <div class="divider"></div><h3 data-i18n="advancedTitle">Paths and transport</h3>
-        <div class="field-grid">
-          <label class="field span-2"><span data-i18n="dataDirectory">Data directory (optional)</span><input class="setup-field" name="dataDirectory" id="data-directory" maxlength="1024" autocomplete="off" spellcheck="false"></label>
-          <label class="field"><span data-i18n="proxy">Reverse proxy</span><select class="setup-field" name="proxy" id="proxy"><option value="automatic" data-i18n="automaticProxy">Automatic HTTPS edge</option><option value="external" data-i18n="externalProxy">Operator-managed proxy</option></select></label>
-          <label class="field"><span data-i18n="httpPort">Panel loopback HTTP port</span><input class="setup-field" name="httpPort" id="http-port" type="number" min="1" max="65535" step="1" required value="8080"></label>
-          <label class="field" id="backend-port-field"><span data-i18n="backendPort">Private backend port</span><input class="setup-field" name="backendPort" id="backend-port" type="number" min="1" max="65535" step="1" required value="3001"></label>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Tyravex — Host installation</title>
+    <link rel="icon" type="image/png" href="/assets/brand.png" />
+    <link rel="stylesheet" href="/setup-layout.css" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body class="setup-host">
+    <main class="tyravex-setup setup-shell" data-host-configurator>
+      <header class="setup-topbar">
+        <div class="setup-brand">
+          <img src="/assets/brand.png" alt="" width="40" height="40" /><span
+            >Tyravex</span
+          >
         </div>
-        <p class="notice" data-i18n="transportHelp">Changing these values prepares the host installation plan. Existing host services and DNS records are not rewritten.</p>
-        <p id="external-proxy-help" class="notice warning" data-i18n="externalProxyHelp" hidden>You must configure DNS and your own TLS reverse proxy to forward requests to this loopback HTTP port. The installer does not change your external proxy.</p>
+        <div id="language-picker" class="setup-language-picker">
+          <button
+            id="language-trigger"
+            class="setup-language-trigger"
+            type="button"
+            data-i18n-aria="language"
+            aria-expanded="false"
+            aria-haspopup="true"
+            aria-controls="language-options"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              aria-hidden="true"
+            >
+              <path
+                d="M4 5h12M10 3v2M6 5c0 6 6 10 6 10M14 5c0 6-7 11-10 12m10-2 4-9 4 9m-6-3h4"
+              />
+            </svg>
+            <span id="current-language-flag" class="setup-language-flag"
+              ><svg viewBox="0 0 24 16" aria-hidden="true">
+                <path fill="#173a82" d="M0 0h24v16H0z" />
+                <path stroke="#fff" stroke-width="4" d="m0 0 24 16M24 0 0 16" />
+                <path
+                  stroke="#ce1836"
+                  stroke-width="1.5"
+                  d="m0 0 24 16M24 0 0 16"
+                />
+                <path stroke="#fff" stroke-width="6" d="M12 0v16M0 8h24" />
+                <path
+                  stroke="#ce1836"
+                  stroke-width="3"
+                  d="M12 0v16M0 8h24"
+                /></svg></span
+            ><span id="current-language-name">English</span>
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+          <div id="language-options" class="setup-language-options" hidden>
+            <button
+              type="button"
+              class="setup-language-option"
+              data-language="pl"
+              lang="pl"
+              aria-pressed="false"
+            >
+              <svg viewBox="0 0 24 16" aria-hidden="true">
+                <path fill="#fff" d="M0 0h24v8H0z" />
+                <path fill="#dc143c" d="M0 8h24v8H0z" /></svg
+              ><span>Polski</span>
+            </button>
+            <button
+              type="button"
+              class="setup-language-option"
+              data-language="en"
+              lang="en"
+              aria-pressed="true"
+            >
+              <svg viewBox="0 0 24 16" aria-hidden="true">
+                <path fill="#173a82" d="M0 0h24v16H0z" />
+                <path stroke="#fff" stroke-width="4" d="m0 0 24 16M24 0 0 16" />
+                <path
+                  stroke="#ce1836"
+                  stroke-width="1.5"
+                  d="m0 0 24 16M24 0 0 16"
+                />
+                <path stroke="#fff" stroke-width="6" d="M12 0v16M0 8h24" />
+                <path
+                  stroke="#ce1836"
+                  stroke-width="3"
+                  d="M12 0v16M0 8h24"
+                /></svg
+              ><span>English</span>
+            </button>
+          </div>
+        </div>
+      </header>
+      <div class="setup-container">
+        <div class="setup-heading">
+          <h1 data-i18n="title">Prepare your Tyravex host</h1>
+          <p data-i18n="subtitle">
+            Choose a new installation directory, check the services and review
+            the plan before applying changes.
+          </p>
+        </div>
+        <div class="setup-body">
+          <ol class="setup-steps" data-i18n-aria="title">
+            <li class="setup-step" data-host-step="unlock">
+              <span class="setup-step-index">1</span
+              ><span data-i18n="unlockTitle"></span>
+            </li>
+            <li class="setup-step" data-host-step="configuration">
+              <span class="setup-step-index">2</span
+              ><span data-i18n="configurationTitle"></span>
+            </li>
+            <li class="setup-step" data-host-step="services">
+              <span class="setup-step-index">3</span
+              ><span data-i18n="servicesTitle"></span>
+            </li>
+            <li class="setup-step" data-host-step="plan">
+              <span class="setup-step-index">4</span
+              ><span data-i18n="planTitle"></span>
+            </li>
+            <li class="setup-step" data-host-step="job">
+              <span class="setup-step-index">5</span
+              ><span data-i18n="jobTitle"></span>
+            </li>
+          </ol>
+          <div
+            id="global-message"
+            class="setup-alert"
+            role="alert"
+            hidden
+          ></div>
+          <section
+            class="setup-card unlock-card"
+            aria-labelledby="unlock-title"
+          >
+            <div class="section-heading">
+              <span class="step" data-host-index="unlock">1</span>
+              <div>
+                <h2 id="unlock-title" data-i18n="unlockTitle">
+                  Unlock this installer
+                </h2>
+                <p data-i18n="tokenHelp">
+                  Use the private operator code printed by the launcher or saved
+                  in its protected file. It stays in memory.
+                </p>
+              </div>
+            </div>
+            <form id="unlock-form" autocomplete="off">
+              <div class="unlock-row">
+                <label class="field"
+                  ><span data-i18n="token">Operator code</span
+                  ><input
+                    class="setup-field"
+                    id="operator-token"
+                    type="password"
+                    autocomplete="off"
+                    spellcheck="false"
+                    maxlength="64"
+                    minlength="64"
+                    required
+                    aria-describedby="token-note" /></label
+                ><button
+                  id="unlock"
+                  class="setup-button setup-button--primary"
+                  type="submit"
+                  data-i18n="unlock"
+                >
+                  Unlock
+                </button>
+              </div>
+              <p id="token-note" class="muted small" data-i18n="tokenPrivacy">
+                Do not place this code in an address or share it. Passwords and
+                the operator code are never stored in this browser.
+              </p>
+            </form>
+            <p id="connection-message" class="small" role="status" hidden></p>
+          </section>
+          <form id="configuration-form" autocomplete="off">
+            <fieldset id="configuration-fields" disabled>
+              <section class="setup-card" aria-labelledby="configuration-title">
+                <div class="section-heading">
+                  <span class="step" data-host-index="configuration">2</span>
+                  <div>
+                    <h2 id="configuration-title" data-i18n="configurationTitle">
+                      Installation settings
+                    </h2>
+                    <p data-i18n="newInstallationHelp">
+                      Use a new absolute directory outside the source checkout.
+                      The installer will check it before making changes.
+                    </p>
+                  </div>
+                </div>
+                <div class="field-grid">
+                  <label class="field"
+                    ><span data-i18n="target">Deployment</span
+                    ><select class="setup-field" name="target" id="target">
+                      <option value="docker" data-i18n="docker">Docker</option>
+                      <option value="native" data-i18n="native">Native</option>
+                    </select></label
+                  >
+                  <label class="field"
+                    ><span data-i18n="mode">Configuration mode</span
+                    ><select class="setup-field" name="mode" id="mode">
+                      <option value="basic" data-i18n="basic">Basic</option>
+                      <option value="advanced" data-i18n="advanced">
+                        Advanced
+                      </option>
+                    </select></label
+                  >
+                  <div class="field span-2">
+                    <div class="label-row">
+                      <label for="directory" data-i18n="directory"
+                        >New installation directory</label
+                      ><button
+                        type="button"
+                        class="info"
+                        data-tooltip="directory-help"
+                        data-i18n-aria="directoryInfo"
+                        aria-expanded="false"
+                        aria-controls="directory-help"
+                      >
+                        i
+                      </button>
+                    </div>
+                    <input
+                      class="setup-field"
+                      name="directory"
+                      id="directory"
+                      required
+                      maxlength="1024"
+                      spellcheck="false"
+                      autocomplete="off"
+                      aria-describedby="directory-help"
+                    />
+                    <p
+                      id="directory-help"
+                      class="tooltip"
+                      role="tooltip"
+                      data-i18n="directoryHelp"
+                      hidden
+                    >
+                      The server checks that this path is new and outside the
+                      source checkout.
+                    </p>
+                  </div>
+                  <div class="field span-2">
+                    <div class="label-row">
+                      <label for="public-url" data-i18n="publicUrl"
+                        >Public panel address</label
+                      ><button
+                        type="button"
+                        class="info"
+                        data-tooltip="url-help"
+                        data-i18n-aria="publicUrlInfo"
+                        aria-expanded="false"
+                        aria-controls="url-help"
+                      >
+                        i
+                      </button>
+                    </div>
+                    <input
+                      class="setup-field"
+                      name="publicUrl"
+                      id="public-url"
+                      required
+                      type="url"
+                      maxlength="2048"
+                      autocomplete="off"
+                      spellcheck="false"
+                      aria-describedby="url-help"
+                    />
+                    <p
+                      id="url-help"
+                      class="tooltip"
+                      role="tooltip"
+                      data-i18n="publicUrlHelp"
+                      hidden
+                    >
+                      Use an HTTP or HTTPS origin without a password, query or
+                      fragment.
+                    </p>
+                  </div>
+                  <label class="field" id="infrastructure-field"
+                    ><span data-i18n="infrastructure">PostgreSQL and Redis</span
+                    ><select
+                      class="setup-field"
+                      name="infrastructure"
+                      id="infrastructure"
+                    >
+                      <option value="managed" data-i18n="managed">
+                        Managed by Docker
+                      </option>
+                      <option value="external" data-i18n="external">
+                        Existing external services
+                      </option>
+                    </select></label
+                  >
+                </div>
+                <label class="check"
+                  ><input type="checkbox" name="updaterAutostart" /><span
+                    data-i18n="updaterAutostart"
+                    >Enable host update executor autostart</span
+                  ></label
+                >
+                <p
+                  class="notice"
+                  id="updater-autostart-help"
+                  data-i18n="updaterAutostartHelp"
+                >
+                  Requires a tagged release, Node.js dependencies and a
+                  previously verified Ed25519 public key. Windows starts after
+                  login; Linux systemd registration requires root. Registration
+                  never authorizes an update.
+                </p>
+                <label class="field" id="updater-key-field" hidden
+                  ><span data-i18n="updaterPublicKeyFile"
+                    >Trusted release public key file (absolute host path)</span
+                  ><input
+                    class="setup-field"
+                    name="updaterPublicKeyFile"
+                    maxlength="1024"
+                    autocomplete="off"
+                    spellcheck="false"
+                    aria-describedby="updater-autostart-help"
+                /></label>
+                <p
+                  class="notice"
+                  id="basic-docker-help"
+                  data-i18n="basicDockerHelp"
+                >
+                  Basic Docker mode prepares managed PostgreSQL and Redis. No
+                  database credentials are needed in this form.
+                </p>
+                <p
+                  class="notice"
+                  id="native-help"
+                  data-i18n="nativeHelp"
+                  hidden
+                >
+                  Native installation requires existing PostgreSQL and Redis.
+                  The backend port remains private.
+                </p>
+                <div id="advanced-fields" hidden>
+                  <div class="divider"></div>
+                  <h3 data-i18n="advancedTitle">Paths and transport</h3>
+                  <div class="field-grid">
+                    <label class="field span-2"
+                      ><span data-i18n="dataDirectory"
+                        >Data directory (optional)</span
+                      ><input
+                        class="setup-field"
+                        name="dataDirectory"
+                        id="data-directory"
+                        maxlength="1024"
+                        autocomplete="off"
+                        spellcheck="false"
+                    /></label>
+                    <label class="field"
+                      ><span data-i18n="proxy">Reverse proxy</span
+                      ><select class="setup-field" name="proxy" id="proxy">
+                        <option value="automatic" data-i18n="automaticProxy">
+                          Automatic HTTPS edge
+                        </option>
+                        <option value="external" data-i18n="externalProxy">
+                          Operator-managed proxy
+                        </option>
+                      </select></label
+                    >
+                    <label class="field"
+                      ><span data-i18n="httpPort">Panel loopback HTTP port</span
+                      ><input
+                        class="setup-field"
+                        name="httpPort"
+                        id="http-port"
+                        type="number"
+                        min="1"
+                        max="65535"
+                        step="1"
+                        required
+                        value="8080"
+                    /></label>
+                    <label class="field" id="backend-port-field"
+                      ><span data-i18n="backendPort">Private backend port</span
+                      ><input
+                        class="setup-field"
+                        name="backendPort"
+                        id="backend-port"
+                        type="number"
+                        min="1"
+                        max="65535"
+                        step="1"
+                        required
+                        value="3001"
+                    /></label>
+                  </div>
+                  <p class="notice" data-i18n="transportHelp">
+                    Changing these values prepares the host installation plan.
+                    Existing host services and DNS records are not rewritten.
+                  </p>
+                  <p
+                    id="external-proxy-help"
+                    class="notice warning"
+                    data-i18n="externalProxyHelp"
+                    hidden
+                  >
+                    You must configure DNS and your own TLS reverse proxy to
+                    forward requests to this loopback HTTP port. The installer
+                    does not change your external proxy.
+                  </p>
+                </div>
+              </section>
+              <section
+                id="external-services"
+                class="setup-card"
+                aria-labelledby="services-title"
+                hidden
+              >
+                <div class="section-heading">
+                  <span class="step" data-host-index="services">3</span>
+                  <div>
+                    <h2 id="services-title" data-i18n="servicesTitle">
+                      External services
+                    </h2>
+                    <p data-i18n="servicesHelp">
+                      Enter the existing service connection details. Passwords
+                      stay in this page's memory and are sent only to this
+                      installer.
+                    </p>
+                  </div>
+                </div>
+                <div class="service-columns">
+                  <section class="service" aria-labelledby="postgres-title">
+                    <h3 id="postgres-title">PostgreSQL</h3>
+                    <div class="field-grid">
+                      <label class="field span-2"
+                        ><span data-i18n="host">Host</span
+                        ><input
+                          class="setup-field"
+                          name="postgresHost"
+                          id="postgres-host"
+                          maxlength="253"
+                          autocomplete="off"
+                          spellcheck="false"
+                          value="127.0.0.1"
+                      /></label>
+                      <label class="field"
+                        ><span data-i18n="port">Port</span
+                        ><input
+                          class="setup-field"
+                          name="postgresPort"
+                          id="postgres-port"
+                          type="number"
+                          min="1"
+                          max="65535"
+                          step="1"
+                          value="5432"
+                      /></label>
+                      <label class="field"
+                        ><span data-i18n="database">Database</span
+                        ><input
+                          class="setup-field"
+                          name="postgresDatabase"
+                          id="postgres-database"
+                          maxlength="128"
+                          autocomplete="off"
+                          spellcheck="false"
+                          value="tyravex"
+                      /></label>
+                      <label class="field span-2"
+                        ><span data-i18n="username">Username</span
+                        ><input
+                          class="setup-field"
+                          name="postgresUsername"
+                          id="postgres-username"
+                          maxlength="128"
+                          autocomplete="off"
+                          spellcheck="false"
+                          value="tyravex"
+                      /></label>
+                      <label class="field span-2"
+                        ><span data-i18n="password">Password</span
+                        ><input
+                          class="setup-field"
+                          name="postgresPassword"
+                          id="postgres-password"
+                          type="password"
+                          maxlength="4096"
+                          autocomplete="off"
+                      /></label>
+                    </div>
+                    <label class="check advanced-detail"
+                      ><input
+                        name="postgresTls"
+                        id="postgres-tls"
+                        type="checkbox"
+                      /><span data-i18n="postgresTls"
+                        >Use TLS for PostgreSQL</span
+                      ></label
+                    ><button
+                      type="button"
+                      id="test-postgres"
+                      class="setup-button setup-button--secondary"
+                      data-i18n="testPostgres"
+                    >
+                      Test PostgreSQL connection
+                    </button>
+                    <p
+                      id="postgres-result"
+                      class="test-result"
+                      role="status"
+                      hidden
+                    ></p>
+                  </section>
+                  <section class="service" aria-labelledby="redis-title">
+                    <h3 id="redis-title">Redis</h3>
+                    <div class="field-grid">
+                      <label class="field span-2"
+                        ><span data-i18n="host">Host</span
+                        ><input
+                          class="setup-field"
+                          name="redisHost"
+                          id="redis-host"
+                          maxlength="253"
+                          autocomplete="off"
+                          spellcheck="false"
+                          value="127.0.0.1"
+                      /></label>
+                      <label class="field"
+                        ><span data-i18n="port">Port</span
+                        ><input
+                          class="setup-field"
+                          name="redisPort"
+                          id="redis-port"
+                          type="number"
+                          min="1"
+                          max="65535"
+                          step="1"
+                          value="6379"
+                      /></label>
+                      <label class="field advanced-detail"
+                        ><span data-i18n="redisDatabase">Database number</span
+                        ><input
+                          class="setup-field"
+                          name="redisDatabase"
+                          id="redis-database"
+                          type="number"
+                          min="0"
+                          max="15"
+                          step="1"
+                          value="0"
+                      /></label>
+                      <label class="field span-2"
+                        ><span data-i18n="redisUsername"
+                          >Username (optional)</span
+                        ><input
+                          class="setup-field"
+                          name="redisUsername"
+                          id="redis-username"
+                          maxlength="128"
+                          autocomplete="off"
+                          spellcheck="false"
+                      /></label>
+                      <label class="field span-2"
+                        ><span data-i18n="redisPassword"
+                          >Password (optional)</span
+                        ><input
+                          class="setup-field"
+                          name="redisPassword"
+                          id="redis-password"
+                          type="password"
+                          maxlength="4096"
+                          autocomplete="off"
+                      /></label>
+                    </div>
+                    <label class="check advanced-detail"
+                      ><input
+                        name="redisTls"
+                        id="redis-tls"
+                        type="checkbox"
+                      /><span data-i18n="redisTls"
+                        >Use TLS for Redis</span
+                      ></label
+                    ><button
+                      type="button"
+                      id="test-redis"
+                      class="setup-button setup-button--secondary"
+                      data-i18n="testRedis"
+                    >
+                      Test Redis connection
+                    </button>
+                    <p
+                      id="redis-result"
+                      class="test-result"
+                      role="status"
+                      hidden
+                    ></p>
+                  </section>
+                </div>
+              </section>
+              <section class="setup-card actions-card">
+                <p class="muted" data-i18n="checkHelp">
+                  Checking creates a short-lived plan. It does not install
+                  dependencies, create database tables or start services.
+                </p>
+                <button
+                  id="check-plan"
+                  class="setup-button setup-button--primary"
+                  type="submit"
+                  data-i18n="check"
+                >
+                  Check and prepare plan
+                </button>
+              </section>
+            </fieldset>
+          </form>
+          <section
+            id="plan-section"
+            class="setup-card"
+            aria-labelledby="plan-title"
+            hidden
+          >
+            <div class="section-heading">
+              <span class="step" data-host-index="plan">4</span>
+              <div>
+                <h2 id="plan-title" data-i18n="planTitle">
+                  Review installation plan
+                </h2>
+                <p id="plan-expiry" class="muted small"></p>
+              </div>
+            </div>
+            <dl id="plan-summary" class="summary"></dl>
+            <ul id="plan-checks" class="checks"></ul>
+            <h3 data-i18n="actions">Planned actions</h3>
+            <ul id="plan-actions" class="action-list"></ul>
+            <div class="confirmations">
+              <label class="check"
+                ><input type="checkbox" id="confirm-new" /><span
+                  data-i18n="confirmNew"
+                  >I confirm this is a new installation in the reviewed
+                  directory.</span
+                ></label
+              ><label class="check"
+                ><input type="checkbox" id="confirm-migrations" /><span
+                  data-i18n="confirmMigrations"
+                  >I explicitly allow the reviewed database migrations and
+                  service startup.</span
+                ></label
+              >
+            </div>
+            <p class="notice warning" data-i18n="applyHelp">
+              Apply makes changes to the host. Review the paths and connections
+              first. It will never run automatically.
+            </p>
+            <button
+              id="apply-plan"
+              class="setup-button setup-button--primary"
+              type="button"
+              data-i18n="apply"
+              disabled
+            >
+              Apply reviewed plan
+            </button>
+          </section>
+          <section
+            id="job-section"
+            class="setup-card"
+            aria-labelledby="job-title"
+            hidden
+          >
+            <div class="section-heading">
+              <span class="step" data-host-index="job">5</span>
+              <div>
+                <h2 id="job-title" data-i18n="jobTitle">
+                  Installation progress
+                </h2>
+                <p class="muted small" data-i18n="pollHelp">
+                  This page reads progress only. It never repeats an
+                  installation request.
+                </p>
+              </div>
+            </div>
+            <p
+              id="job-state"
+              class="job-state"
+              role="status"
+              aria-live="polite"
+            ></p>
+            <p id="job-phase" class="muted"></p>
+            <ol id="job-events" class="events"></ol>
+            <p id="job-note" class="notice" hidden></p>
+            <div class="job-actions">
+              <button
+                id="refresh-status"
+                class="setup-button setup-button--secondary"
+                type="button"
+                data-i18n="refreshStatus"
+              >
+                Refresh status</button
+              ><a
+                id="open-panel"
+                class="setup-button setup-button--primary"
+                href="/"
+                data-i18n="openPanel"
+                hidden
+                >Open panel setup</a
+              >
+            </div>
+          </section>
+        </div>
+        <footer class="setup-footer">
+          <p
+            id="host-copyright"
+            data-copyright-template="© {{year}} Tyravex. All rights reserved."
+          ></p>
+        </footer>
       </div>
-    </section>
-    <section id="external-services" class="setup-card" aria-labelledby="services-title" hidden>
-      <div class="section-heading"><span class="step" data-host-index="services">3</span><div><h2 id="services-title" data-i18n="servicesTitle">External services</h2><p data-i18n="servicesHelp">Enter the existing service connection details. Passwords stay in this page's memory and are sent only to this installer.</p></div></div>
-      <div class="service-columns">
-        <section class="service" aria-labelledby="postgres-title"><h3 id="postgres-title">PostgreSQL</h3><div class="field-grid">
-          <label class="field span-2"><span data-i18n="host">Host</span><input class="setup-field" name="postgresHost" id="postgres-host" maxlength="253" autocomplete="off" spellcheck="false" value="127.0.0.1"></label>
-          <label class="field"><span data-i18n="port">Port</span><input class="setup-field" name="postgresPort" id="postgres-port" type="number" min="1" max="65535" step="1" value="5432"></label>
-          <label class="field"><span data-i18n="database">Database</span><input class="setup-field" name="postgresDatabase" id="postgres-database" maxlength="128" autocomplete="off" spellcheck="false" value="tyravex"></label>
-          <label class="field span-2"><span data-i18n="username">Username</span><input class="setup-field" name="postgresUsername" id="postgres-username" maxlength="128" autocomplete="off" spellcheck="false" value="tyravex"></label>
-          <label class="field span-2"><span data-i18n="password">Password</span><input class="setup-field" name="postgresPassword" id="postgres-password" type="password" maxlength="4096" autocomplete="off"></label>
-        </div><label class="check advanced-detail"><input name="postgresTls" id="postgres-tls" type="checkbox"><span data-i18n="postgresTls">Use TLS for PostgreSQL</span></label><button type="button" id="test-postgres" class="setup-button setup-button--secondary" data-i18n="testPostgres">Test PostgreSQL connection</button><p id="postgres-result" class="test-result" role="status" hidden></p></section>
-        <section class="service" aria-labelledby="redis-title"><h3 id="redis-title">Redis</h3><div class="field-grid">
-          <label class="field span-2"><span data-i18n="host">Host</span><input class="setup-field" name="redisHost" id="redis-host" maxlength="253" autocomplete="off" spellcheck="false" value="127.0.0.1"></label>
-          <label class="field"><span data-i18n="port">Port</span><input class="setup-field" name="redisPort" id="redis-port" type="number" min="1" max="65535" step="1" value="6379"></label>
-          <label class="field advanced-detail"><span data-i18n="redisDatabase">Database number</span><input class="setup-field" name="redisDatabase" id="redis-database" type="number" min="0" max="15" step="1" value="0"></label>
-          <label class="field span-2"><span data-i18n="redisUsername">Username (optional)</span><input class="setup-field" name="redisUsername" id="redis-username" maxlength="128" autocomplete="off" spellcheck="false"></label>
-          <label class="field span-2"><span data-i18n="redisPassword">Password (optional)</span><input class="setup-field" name="redisPassword" id="redis-password" type="password" maxlength="4096" autocomplete="off"></label>
-        </div><label class="check advanced-detail"><input name="redisTls" id="redis-tls" type="checkbox"><span data-i18n="redisTls">Use TLS for Redis</span></label><button type="button" id="test-redis" class="setup-button setup-button--secondary" data-i18n="testRedis">Test Redis connection</button><p id="redis-result" class="test-result" role="status" hidden></p></section>
-      </div>
-    </section>
-    <section class="setup-card actions-card"><p class="muted" data-i18n="checkHelp">Checking creates a short-lived plan. It does not install dependencies, create database tables or start services.</p><button id="check-plan" class="setup-button setup-button--primary" type="submit" data-i18n="check">Check and prepare plan</button></section>
-  </fieldset>
-  </form>
-  <section id="plan-section" class="setup-card" aria-labelledby="plan-title" hidden>
-    <div class="section-heading"><span class="step" data-host-index="plan">4</span><div><h2 id="plan-title" data-i18n="planTitle">Review installation plan</h2><p id="plan-expiry" class="muted small"></p></div></div>
-    <dl id="plan-summary" class="summary"></dl><ul id="plan-checks" class="checks"></ul>
-    <h3 data-i18n="actions">Planned actions</h3><ul id="plan-actions" class="action-list"></ul>
-    <div class="confirmations"><label class="check"><input type="checkbox" id="confirm-new"><span data-i18n="confirmNew">I confirm this is a new installation in the reviewed directory.</span></label><label class="check"><input type="checkbox" id="confirm-migrations"><span data-i18n="confirmMigrations">I explicitly allow the reviewed database migrations and service startup.</span></label></div>
-    <p class="notice warning" data-i18n="applyHelp">Apply makes changes to the host. Review the paths and connections first. It will never run automatically.</p>
-    <button id="apply-plan" class="setup-button setup-button--primary" type="button" data-i18n="apply" disabled>Apply reviewed plan</button>
-  </section>
-  <section id="job-section" class="setup-card" aria-labelledby="job-title" hidden><div class="section-heading"><span class="step" data-host-index="job">5</span><div><h2 id="job-title" data-i18n="jobTitle">Installation progress</h2><p class="muted small" data-i18n="pollHelp">This page reads progress only. It never repeats an installation request.</p></div></div><p id="job-state" class="job-state" role="status" aria-live="polite"></p><p id="job-phase" class="muted"></p><ol id="job-events" class="events"></ol><p id="job-note" class="notice" hidden></p><div class="job-actions"><button id="refresh-status" class="setup-button setup-button--secondary" type="button" data-i18n="refreshStatus">Refresh status</button><a id="open-panel" class="setup-button setup-button--primary" href="/" data-i18n="openPanel" hidden>Open panel setup</a></div></section>
-  </div>
-  <footer class="setup-footer"><p id="host-copyright" data-copyright-template="© {{year}} Tyravex. All rights reserved."></p></footer>
-  </div>
-</main>
-</body>
+    </main>
+  </body>
 </html>

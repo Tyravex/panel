@@ -2,11 +2,15 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { isAxiosError } from "axios";
-import type { PanelUpdatePlan } from "@shared/types";
+import type { PanelUpdatePlan, PanelUpdateInstallation } from "@shared/types";
 import { useAuthStore } from "@/app/store/auth.store";
 import { Modal } from "@/shared/ui/Modal";
 import { panelUpdatesApi } from "../api/panelUpdates.api";
 import { usePanelInstaller } from "../hooks/usePanelInstaller";
+import { PanelExecutorHelp } from "./PanelExecutorHelp";
+import { PanelDeploymentCenter } from "./PanelDeploymentCenter";
+import { temporaryDisconnect } from "../model/deployment-state";
+import { prepareRecoveryPage } from "../model/offline-recovery";
 
 export function PanelUpdateInstaller({
   version,
@@ -35,7 +39,8 @@ export function PanelUpdateInstaller({
     setBusy(true);
     setError("");
     try {
-      await action();
+      const result = await action();
+      query.track?.(result as PanelUpdateInstallation);
       setSelected(null);
       setPassword("");
       await query.refetch();
@@ -51,6 +56,9 @@ export function PanelUpdateInstaller({
       setBusy(false);
     }
   };
+  const deployment = query.data?.operations.find(
+    (row) => row.operation === "INSTALL",
+  );
   return (
     <section className="space-y-4 rounded-2xl border border-border-subtle bg-surface p-5">
       <h2 className="text-lg font-semibold">
@@ -61,16 +69,20 @@ export function PanelUpdateInstaller({
         )}
       </h2>
       {query.isPending && <p role="status">{t("common.loading")}</p>}
-      {query.isError && (
+      {query.isError && !query.reconnecting && (
         <p role="alert" className="text-rose-400">
           {t("common.error")}
         </p>
       )}
+      {deployment && !historyOnly && (
+        <PanelDeploymentCenter
+          row={deployment}
+          reconnecting={query.reconnecting}
+        />
+      )}
       {!historyOnly && query.data && (
         <>
-          <p className="text-sm text-text-secondary">
-            {t(`panelUpdates.executor.${query.data.executor.reason}`)}
-          </p>
+          <PanelExecutorHelp status={query.data.executor} />
           <p className="text-sm text-text-secondary">
             {t("panelUpdates.installer.packageHelp")}
           </p>
@@ -113,91 +125,93 @@ export function PanelUpdateInstaller({
           })}
         </p>
       )}
-      {query.data?.operations.map((row) => (
-        <article
-          key={row.id}
-          className="space-y-2 rounded-xl border border-border-subtle p-4 text-sm"
-        >
-          <div className="flex flex-wrap justify-between gap-3">
-            <strong>
-              {t(`panelUpdates.installer.operations.${row.operation}`)} ·{" "}
-              {row.version}
-            </strong>
-            <span
-              className={
-                row.status === "SUCCEEDED"
-                  ? "text-emerald-400"
-                  : row.status === "FAILED" || row.status === "UNKNOWN"
-                    ? "text-rose-400"
-                    : "text-primary"
-              }
-            >
-              {t(`panelUpdates.installer.status.${row.status}`)}
-            </span>
-          </div>
-          <p className="text-text-secondary">
-            {new Date(row.createdAt).toLocaleString(i18n.resolvedLanguage)} ·{" "}
-            {t(`panelUpdates.installer.phases.${row.phase}`, {
-              defaultValue: row.phase,
-            })}
-          </p>
-          {row.status === "RUNNING" && (
-            <progress
-              value={row.progress}
-              max={100}
-              className="w-full accent-primary"
-            />
-          )}
-          {row.error && (
-            <p className="text-amber-300">
-              {t(`panelUpdates.installErrors.${row.error}`, {
-                defaultValue: t("panelUpdates.installErrors.UPDATE_FAILED"),
+      {query.data?.operations
+        .filter((row) => historyOnly || row.id !== deployment?.id)
+        .map((row) => (
+          <article
+            key={row.id}
+            className="space-y-2 rounded-xl border border-border-subtle p-4 text-sm"
+          >
+            <div className="flex flex-wrap justify-between gap-3">
+              <strong>
+                {t(`panelUpdates.installer.operations.${row.operation}`)} ·{" "}
+                {row.version}
+              </strong>
+              <span
+                className={
+                  row.status === "SUCCEEDED"
+                    ? "text-emerald-400"
+                    : row.status === "FAILED" || row.status === "UNKNOWN"
+                      ? "text-rose-400"
+                      : "text-primary"
+                }
+              >
+                {t(`panelUpdates.installer.status.${row.status}`)}
+              </span>
+            </div>
+            <p className="text-text-secondary">
+              {new Date(row.createdAt).toLocaleString(i18n.resolvedLanguage)} ·{" "}
+              {t(`panelUpdates.installer.phases.${row.phase}`, {
+                defaultValue: row.phase,
               })}
             </p>
-          )}
-          {row.backupId && (
-            <p className="text-text-secondary">
-              {t("panelUpdates.installer.safetyBackup")}:{" "}
-              <code>{row.backupId}</code> ·{" "}
-              <Link
-                to="/admin/settings/system/backups"
-                className="text-primary underline"
-              >
-                {t("panelUpdates.installer.openBackups")}
-              </Link>
-            </p>
-          )}
-          {!historyOnly && row.plan && row.plan.version === version && (
-            <>
-              <p>
-                {t("panelUpdates.installer.planSummary", {
-                  from: row.plan.previousVersion,
-                  to: row.plan.version,
-                  count: row.plan.pendingMigrations.length,
+            {row.status === "RUNNING" && (
+              <progress
+                value={row.progress}
+                max={100}
+                className="w-full accent-primary"
+              />
+            )}
+            {row.error && (
+              <p className="text-amber-300">
+                {t(`panelUpdates.installErrors.${row.error}`, {
+                  defaultValue: t("panelUpdates.installErrors.UPDATE_FAILED"),
                 })}
               </p>
-              <button
-                type="button"
-                className="rounded-xl border border-primary/40 px-4 py-2 text-primary disabled:opacity-40"
-                disabled={
-                  !canInstall ||
-                  active ||
-                  busy ||
-                  row.plan.expiresAt < Date.now()
-                }
-                onClick={() => {
-                  setSelected(row.plan);
-                  setMigrations(false);
-                  setPreview(false);
-                  setPassword("");
-                }}
-              >
-                {t("panelUpdates.installer.review")}
-              </button>
-            </>
-          )}
-        </article>
-      ))}
+            )}
+            {row.backupId && (
+              <p className="text-text-secondary">
+                {t("panelUpdates.installer.safetyBackup")}:{" "}
+                <code>{row.backupId}</code> ·{" "}
+                <Link
+                  to="/admin/settings/system/backups"
+                  className="text-primary underline"
+                >
+                  {t("panelUpdates.installer.openBackups")}
+                </Link>
+              </p>
+            )}
+            {!historyOnly && row.plan && row.plan.version === version && (
+              <>
+                <p>
+                  {t("panelUpdates.installer.planSummary", {
+                    from: row.plan.previousVersion,
+                    to: row.plan.version,
+                    count: row.plan.pendingMigrations.length,
+                  })}
+                </p>
+                <button
+                  type="button"
+                  className="rounded-xl border border-primary/40 px-4 py-2 text-primary disabled:opacity-40"
+                  disabled={
+                    !canInstall ||
+                    active ||
+                    busy ||
+                    row.plan.expiresAt < Date.now()
+                  }
+                  onClick={() => {
+                    setSelected(row.plan);
+                    setMigrations(false);
+                    setPreview(false);
+                    setPassword("");
+                  }}
+                >
+                  {t("panelUpdates.installer.review")}
+                </button>
+              </>
+            )}
+          </article>
+        ))}
       {query.data?.operations.length === 0 && (
         <p className="text-sm text-text-secondary">
           {t("panelUpdates.installer.empty")}
@@ -280,15 +294,40 @@ export function PanelUpdateInstaller({
                 (selected.version.includes("-") && !preview)
               }
               onClick={() =>
-                void run(() =>
-                  panelUpdatesApi.install({
-                    planId: selected.id,
-                    planHash: selected.planHash,
-                    confirmationPassword: password,
-                    approveMigrations: migrations,
-                    approvePrerelease: preview,
-                  }),
-                )
+                void run(async () => {
+                  await prepareRecoveryPage();
+                  try {
+                    return await panelUpdatesApi.install({
+                      planId: selected.id,
+                      planHash: selected.planHash,
+                      confirmationPassword: password,
+                      approveMigrations: migrations,
+                      approvePrerelease: preview,
+                    });
+                  } catch (cause) {
+                    // A lost POST response is ambiguous. Reconcile by GET; never replay installation.
+                    if (temporaryDisconnect(cause)) {
+                      query.track?.({
+                        id: crypto.randomUUID(),
+                        operation: "INSTALL",
+                        version: selected.version,
+                        previousVersion: selected.previousVersion,
+                        status: "UNKNOWN",
+                        phase: "RECONNECTING",
+                        progress: 0,
+                        error: null,
+                        plan: null,
+                        createdAt: new Date().toISOString(),
+                        finishedAt: null,
+                      });
+                      setSelected(null);
+                      setPassword("");
+                      void query.refetch();
+                      return;
+                    }
+                    throw cause;
+                  }
+                })
               }
             >
               {t("panelUpdates.installer.install")}

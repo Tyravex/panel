@@ -21,10 +21,11 @@ export interface PanelReleaseStatus {
   installation: "development" | "release";
   policy?: import("./settings").PanelUpdateSettings;
   eligibility?: "AVAILABLE" | "CURRENT" | "IGNORED" | "PINNED" | "DEVELOPMENT";
-  executor?: import('./installation').PanelUpdateExecutorStatus;
+  executor?: import("./installation").PanelUpdateExecutorStatus;
 }
 export * from "./settings";
-export * from './installation';
+export * from "./installation";
+export * from "./progress";
 
 export interface PanelUpdateCheckHistory {
   id: string;

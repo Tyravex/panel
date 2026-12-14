@@ -1,5 +1,57 @@
 {
   "panelUpdates": {
+    "deployment": {
+      "title": "Centrum aktualizacji panelu",
+      "pipeline": "Przebieg aktualizacji",
+      "count": "Ukończono {{count}} z {{total}} etapów",
+      "realProgress": "Postęp wynika z ukończonych etapów wdrożenia, a nie z upływu czasu.",
+      "done": "Gotowe",
+      "running": "W trakcie",
+      "pending": "Oczekuje",
+      "noMigrations": "Brak wymaganych migracji bazy danych",
+      "verified": "Docelowa wersja i commit przeszły kontrolę API panelu, bazy danych oraz pamięci podręcznej.",
+      "reconnecting": "Oczekiwanie na ponowne połączenie z panelem. Chwilowa niedostępność podczas restartu jest normalna. Zapisany wynik zostanie sprawdzony automatycznie; instalacja nie będzie zlecona ponownie.",
+      "recovery": "Trwa odzyskiwanie lub wymagana jest kontrola operatora. Baza danych nie jest cofana automatycznie. Zachowaj kopię bezpieczeństwa.",
+      "failed": "Aktualizacja nie została ukończona. Przed kolejną próbą sprawdź zapisany wynik i kopię bezpieczeństwa.",
+      "independent": "Aktualizację wykonuje niezależny proces na hoście. Możesz odświeżyć tę stronę; operacja będzie kontynuowana.",
+      "logs": "Szczegóły techniczne i zdarzenia na żywo",
+      "safeLogs": "Zweryfikowane zdarzenia etapów odświeżają się automatycznie. Nie zawierają surowego wyjścia poleceń ani sekretów; szczegółowe logi pozostają na hoście.",
+      "operation": "Identyfikator operacji",
+      "openPanel": "Przejdź do panelu",
+      "operatorGuide": "Lista kontrolna operatora",
+      "offlineHelp": "To publiczny widok odzyskiwania połączenia. Po powrocie API panel otworzy się ponownie i sprawdzi uwierzytelniony wynik instalacji przed pokazaniem sukcesu.",
+      "lastKnown": "Ostatni zapisany etap",
+      "levels": {
+        "info": "INFO",
+        "success": "OK",
+        "warning": "UWAGA",
+        "error": "BŁĄD"
+      },
+      "stages": {
+        "download": "Pobieranie paczki",
+        "verify": "Weryfikacja integralności i podpisu",
+        "backup": "Tworzenie i sprawdzanie kopii bezpieczeństwa",
+        "install": "Przygotowanie nowego wydania",
+        "migrate": "Aktualizacja bazy danych",
+        "restart": "Restart usług panelu",
+        "health": "Kontrola poprawności działania"
+      },
+      "phases": {
+        "DOWNLOADING": "Pobieranie aktualizacji",
+        "VERIFYING": "Weryfikowanie pakietu",
+        "BACKUP": "Tworzenie kopii bezpieczeństwa",
+        "INSTALLING": "Instalowanie nowej wersji",
+        "MIGRATING": "Aktualizowanie bazy danych",
+        "RESTARTING": "Ponowne uruchamianie panelu",
+        "RECONNECTING": "Oczekiwanie na połączenie",
+        "HEALTH_CHECK": "Sprawdzanie poprawności działania",
+        "COMPLETED": "Aktualizacja zakończona pomyślnie",
+        "ROLLING_BACK": "Przywracanie poprzedniej wersji",
+        "ROLLED_BACK": "Przywrócono poprzednią wersję",
+        "RECOVERY_REQUIRED": "Wymagane odzyskiwanie przez operatora",
+        "FAILED": "Aktualizacja nie powiodła się"
+      }
+    },
     "title": "Aktualizacje panelu",
     "available": "Dostępna nowa wersja panelu",
     "description": "Kanał wydań, sprawdzanie wersji, zasady aktualizacji i historia.",
@@ -103,6 +155,9 @@
     "ignoredExamples": "Przykład wpisu",
     "ignoredExamplesHelp": "Wpisuj pełne wersje bez prefiksu v, oddzielone przecinkami. To przykłady formatu, a nie lista dostępnych wydań. Puste pole niczego nie pomija. Usunięcie wersji z listy przywraca informację o aktualizacji; nie odinstalowuje ani nie obniża wersji panelu. Wersje beta i RC można pomijać w kanale testowym.",
     "executor": {
+      "EXECUTOR_WAITING_DOCKER": "Wykonawca działa i oczekuje na Docker. Uruchom Docker na hoście wdrożenia; gotowość zostanie sprawdzona ponownie automatycznie.",
+      "EXECUTOR_STORAGE_UNAVAILABLE": "Wykonawca nie ma dostępu do prywatnej kolejki. Sprawdź uprawnienia do katalogu dla właściciela wdrożenia.",
+      "EXECUTOR_NODE_UNSUPPORTED": "Wykonawca na hoście wymaga Node.js 22 lub nowszego.",
       "READY": "Wykonawca aktualizacji na hoście jest połączony. Pobieranie i instalacja są dostępne zgodnie z Twoimi uprawnieniami.",
       "EXECUTOR_NOT_CONFIGURED": "Zarejestruj wykonawcę aktualizacji na hoście i przypisz zaufany klucz publiczny wydań. Następnie uruchom ponownie panel z wygenerowaną konfiguracją połączenia.",
       "EXECUTOR_OFFLINE": "Wykonawca aktualizacji jest rozłączony. Uruchom go na hoście wdrożenia; wyniki sprawdzania wersji pozostają dostępne.",
@@ -111,6 +166,18 @@
       "DEVELOPMENT": "To kompilacja deweloperska. Instalator nie nadpisuje workspace Git; użyj osobnego wdrożenia z taga."
     },
     "noPermission": "Wymagane dodatkowe uprawnienie",
+    "hostHelp": {
+      "title": "Konfiguracja i diagnostyka wykonawcy",
+      "description": "Wykonawca działa osobno na hoście wdrożenia. Uruchomienie kontenerów panelu nie uruchamia tego procesu na hoście.",
+      "windows": "Windows: zarejestruj zadanie Harmonogramu na koncie właściciela wdrożenia. Uruchamia się w tle po zalogowaniu i oczekuje na Docker Desktop.",
+      "linux": "Linux: zainstaluj usługę systemd z uprawnieniami administratora. Startuje wraz z systemem i jest ponawiana po awarii.",
+      "commands": "Polecenia wykonaj na hoście wdrożenia z rzeczywistymi ścieżkami bezwzględnymi. Instalacja kopiuje prywatny, niezależny runtime; zadanie nie przechowuje hasła.",
+      "safety": "Autostart nie zatwierdza aktualizacji. Nadal obowiązują zapisane zasady, okna konserwacyjne, kopie i ręczne zatwierdzenia. Istniejący wykonawca nie zostanie zatrzymany ani uruchomiony ponownie jako druga instancja.",
+      "documentation": "Otwórz instrukcję administratora",
+      "lastContact": "Ostatni zweryfikowany kontakt",
+      "retryAt": "Następne sprawdzenie zależności",
+      "managed": "Ten wykonawca jest nadzorowany przez autostart na hoście."
+    },
     "installer": {
       "title": "Instalator aktualizacji panelu",
       "history": "Historia instalacji",
@@ -152,6 +219,7 @@
         "SUCCEEDED": "Aktualizacja zakończona",
         "FAILED": "Operacja nieudana",
         "ROLLED_BACK": "Przywrócono poprzednią aplikację",
+        "ROLLING_BACK": "Przywracanie poprzedniego wydania",
         "RECOVERY_REQUIRED": "Wymagane odzyskiwanie przez operatora"
       },
       "safetyBackup": "Kopia bezpieczeństwa",

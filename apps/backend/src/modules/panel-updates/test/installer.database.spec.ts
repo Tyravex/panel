@@ -75,4 +75,45 @@ describe('Installer receipts and migration constraints', () => {
       (await db.systemTask.findUniqueOrThrow({ where: { id } })).status,
     ).toBe('PENDING');
   });
+  it('retains verified progress after repository recreation and rejects replay of an approved plan', async () => {
+    const repository = new PanelInstallationRepository(db),
+      dedupe = `test-update:${randomUUID()}`;
+    const row = await repository.enqueue(
+      'INSTALL',
+      '1.0.2',
+      {},
+      undefined,
+      dedupe,
+    );
+    ids.push(row.id);
+    await db.systemTask.update({
+      where: { id: row.id },
+      data: {
+        status: 'UPDATE_DONE',
+        finishedAt: new Date(),
+        result: {
+          phase: 'SUCCEEDED',
+          progress: 100,
+          events: [{ phase: 'HEALTHCHECK', at: Date.now(), level: 'success' }],
+          outcome: {
+            version: '1.0.2',
+            commit: 'a'.repeat(40),
+            healthVerified: true,
+          },
+        },
+      },
+    });
+    const saved = (await new PanelInstallationRepository(db).list()).find(
+      (item) => item.id === row.id,
+    );
+    expect(saved).toMatchObject({
+      status: 'SUCCEEDED',
+      healthVerified: true,
+      verifiedCommit: 'a'.repeat(40),
+      completedStages: expect.arrayContaining(['health', 'restart']),
+    });
+    await expect(
+      repository.enqueue('INSTALL', '1.0.2', {}, undefined, dedupe),
+    ).rejects.toThrow('UPDATE_ALREADY_REQUESTED');
+  });
 });

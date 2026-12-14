@@ -11,6 +11,7 @@ import type {
   PanelUpdatePlan,
 } from '@shared/types';
 import { PrismaService } from '@/prisma/prisma.service';
+import { updatePresentation } from './update-presentation';
 const active = ['UPDATE_PENDING', 'UPDATE_RUNNING', 'UPDATE_UNKNOWN'];
 export function updateView(row: SystemTask): PanelUpdateInstallation {
   const data = (row.payload ?? {}) as Record<string, unknown>,
@@ -38,6 +39,7 @@ export function updateView(row: SystemTask): PanelUpdateInstallation {
     plan: (result.plan as PanelUpdatePlan) ?? null,
     createdAt: row.createdAt.toISOString(),
     finishedAt: row.finishedAt?.toISOString() ?? null,
+    ...updatePresentation(result, String(data.version ?? '')),
   };
 }
 @Injectable()

@@ -21,6 +21,7 @@ function argumentsFor(args) {
         "--acknowledge-job": "job",
         "--failed-version": "failedVersion",
         "--failed-operation": "failedOperation",
+        "--source-root": "sourceRoot",
       };
     if (flag === "--apply-config" || flag === "--once") {
       if (options[flag]) throw Error("UPDATER_ARGUMENTS_INVALID");
@@ -35,6 +36,50 @@ function argumentsFor(args) {
 }
 async function main(args) {
   const { command, options } = argumentsFor(args);
+  if (command === "diagnose" && options.file) {
+    console.log(
+      JSON.stringify(
+        await require("./autostart/index.cjs").diagnose(options.file),
+      ),
+    );
+    return;
+  }
+  if (command === "install-autostart" && options.file) {
+    console.log(
+      JSON.stringify(
+        require("./autostart/index.cjs").install(
+          options.file,
+          options.sourceRoot,
+        ),
+      ),
+    );
+    return;
+  }
+  if (command === "upgrade-autostart" && options.file) {
+    console.log(
+      JSON.stringify(
+        await require("./autostart/index.cjs").upgrade(
+          options.file,
+          options.sourceRoot,
+        ),
+      ),
+    );
+    return;
+  }
+  const lifecycle = /^(start|stop|status|remove)-autostart$/.exec(
+    command || "",
+  );
+  if (lifecycle && options.file) {
+    console.log(
+      JSON.stringify(
+        await require("./autostart/index.cjs").manage(
+          options.file,
+          lifecycle[1],
+        ),
+      ),
+    );
+    return;
+  }
   if (command === "configure") {
     if (options.controlPort) options.controlPort = Number(options.controlPort);
     console.log(
@@ -141,6 +186,14 @@ async function main(args) {
       singleton.close();
     }
   }
+  const { readiness, backoff } = require("./autostart/readiness.cjs");
+  const { logEvent } = require("./autostart/logs.cjs");
+  config.runtimeStatus = {
+    reason: null,
+    managed: process.env.TYRAVEX_UPDATER_MANAGED === "1",
+  };
+  let nextProbe = 0,
+    failures = 0;
   let stopped = false,
     busy = false;
   const timer = setInterval(() => heartbeat(config, busy), 5000);
@@ -152,12 +205,28 @@ async function main(args) {
   process.once("SIGTERM", stop);
   try {
     do {
-      busy = true;
-      await tick(config);
-      busy = false;
+      if (require("./autostart/shutdown.cjs").requested(config)) break;
+      if (Date.now() >= nextProbe) {
+        const reason = await readiness(config);
+        if (reason !== config.runtimeStatus.reason)
+          logEvent(config, reason || "EXECUTOR_READY");
+        config.runtimeStatus.reason = reason;
+        failures = reason ? failures + 1 : 0;
+        nextProbe = Date.now() + (reason ? backoff(failures) : 10000);
+        config.runtimeStatus.retryAt = reason ? nextProbe : undefined;
+      }
+      if (!config.runtimeStatus.reason) {
+        busy = true;
+        await tick(config);
+        busy = false;
+      } else heartbeat(config, false);
       if (!options["--once"] && !stopped)
         await new Promise((resolve) => setTimeout(resolve, 2000));
-    } while (!options["--once"] && !stopped);
+    } while (
+      !options["--once"] &&
+      !stopped &&
+      !require("./autostart/shutdown.cjs").requested(config)
+    );
   } finally {
     clearInterval(timer);
     singleton.close();

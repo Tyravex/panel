@@ -23,6 +23,7 @@ const phases = [
   "FAILED",
   "ROLLED_BACK",
   "RECOVERY_REQUIRED",
+  "ROLLING_BACK",
 ];
 function safePath(value) {
   if (typeof value !== "string" || !path.isAbsolute(value))

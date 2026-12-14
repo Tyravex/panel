@@ -1,3 +1,4 @@
+import type { PanelUpdateProgress } from "./progress";
 export interface PanelUpdateExecutorStatus {
   available: boolean;
   reason:
@@ -6,9 +7,15 @@ export interface PanelUpdateExecutorStatus {
     | "EXECUTOR_OFFLINE"
     | "EXECUTOR_INVALID"
     | "UPDATE_RECOVERY_REQUIRED"
+    | "EXECUTOR_WAITING_DOCKER"
+    | "EXECUTOR_STORAGE_UNAVAILABLE"
+    | "EXECUTOR_NODE_UNSUPPORTED"
     | "DEVELOPMENT";
   mode?: "docker" | "native";
   busy?: boolean;
+  lastContact?: string;
+  managed?: boolean;
+  retryAt?: string;
 }
 export interface PanelUpdatePlan {
   id: string;
@@ -23,7 +30,7 @@ export interface PanelUpdatePlan {
   expiresAt: number;
 }
 export type PanelUpdateOperation = "PLAN" | "DOWNLOAD" | "INSTALL";
-export interface PanelUpdateInstallation {
+export interface PanelUpdateInstallation extends PanelUpdateProgress {
   id: string;
   operation: PanelUpdateOperation;
   version: string;

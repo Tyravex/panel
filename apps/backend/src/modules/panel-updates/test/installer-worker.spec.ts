@@ -68,7 +68,15 @@ describe('Installer dispatch and recovery', () => {
       }),
     };
     const lock = { clear: jest.fn() },
-      operations = { plan: jest.fn(), enqueue: jest.fn() };
+      operations = {
+        plan: jest
+          .fn()
+          .mockResolvedValue({
+            previousVersion: '1.0.0',
+            pendingMigrations: [],
+          }),
+        enqueue: jest.fn(),
+      };
     const worker = new PanelInstallationWorker(
       db as never,
       host as never,
@@ -133,5 +141,50 @@ describe('Installer dispatch and recovery', () => {
         data: { status: 'UPDATE_UNKNOWN', errorCode: 'UPDATE_OUTCOME_UNKNOWN' },
       }),
     );
+  });
+  it('persists new host events even when the phase is unchanged', async () => {
+    const f = fixture();
+    f.task.findFirst.mockResolvedValue({
+      ...f.row,
+      status: 'UPDATE_RUNNING',
+      result: { phase: 'PREPARING', hostRevision: 1 },
+    } as never);
+    f.host.state.mockReturnValue({
+      version: '1.0.1',
+      operation: 'INSTALL',
+      phase: 'PREPARING',
+      progress: 42,
+      revision: 2,
+      updatedAt: Date.now(),
+      completedStages: ['download', 'verify', 'backup'],
+      events: [{ phase: 'PREPARING', at: Date.now(), level: 'info' }],
+    } as never);
+    await f.worker.tick();
+    await f.worker.onModuleDestroy();
+    expect(f.task.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          result: expect.objectContaining({
+            hostRevision: 2,
+            completedStages: ['download', 'verify', 'backup'],
+          }),
+        }),
+      }),
+    );
+    expect(f.host.send).not.toHaveBeenCalled();
+  });
+  it('does not finalize success without exact health confirmation', async () => {
+    const f = fixture();
+    f.task.findFirst.mockResolvedValue({ ...f.row, status: 'UPDATE_RUNNING' });
+    f.host.state.mockReturnValue({
+      version: '1.0.1',
+      operation: 'INSTALL',
+      phase: 'SUCCEEDED',
+      progress: 100,
+      result: { version: 'wrong', commit: 'a'.repeat(40) },
+    } as never);
+    await f.worker.tick();
+    await f.worker.onModuleDestroy();
+    expect(f.task.updateMany).not.toHaveBeenCalled();
   });
 });

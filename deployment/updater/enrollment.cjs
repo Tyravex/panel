@@ -36,9 +36,12 @@ function enroll({
   for (let p = directory; p !== path.dirname(p); p = path.dirname(p))
     if (fs.existsSync(path.join(p, ".git")))
       throw Error("UPDATE_DEVELOPMENT_WORKSPACE_PROTECTED");
+  const keyBytes = fs.readFileSync(publicKeyFile, "utf8");
   if (
-    crypto.createPublicKey(fs.readFileSync(publicKeyFile)).asymmetricKeyType !==
-    "ed25519"
+    Buffer.byteLength(keyBytes) > 4096 ||
+    !keyBytes.trim().startsWith("-----BEGIN PUBLIC KEY-----") ||
+    keyBytes.includes("PRIVATE KEY") ||
+    crypto.createPublicKey(keyBytes).asymmetricKeyType !== "ed25519"
   )
     throw Error("UPDATE_SIGNATURE_INVALID");
   createRequire(path.join(runtimeRoot, "apps/backend/package.json")).resolve(

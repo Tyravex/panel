@@ -4,12 +4,36 @@ const fs = require("node:fs");
 const path = require("node:path");
 const net = require("node:net");
 const http = require("node:http");
-const { fixture } = require("./fixtures.cjs");
+const { fixture, root } = require("./fixtures.cjs");
 const { enroll } = require("../enrollment.cjs");
 const { configuration } = require("../configuration.cjs");
 const { main } = require("../cli.cjs");
 const { message, writeJSON, seal } = require("../protocol.cjs");
 const { tick, heartbeat } = require("../runner.cjs");
+
+test("a private signing key cannot be enrolled or copied as the public trust root", async (t) => {
+  const f = await fixture(t),
+    keyFile = path.join(f.config.directory, "private.pem");
+  fs.writeFileSync(
+    keyFile,
+    f.keys.privateKey.export({ type: "pkcs8", format: "pem" }),
+    { mode: 0o600 },
+  );
+  const directory = path.join(f.config.directory, "fresh");
+  fs.mkdirSync(directory);
+  assert.throws(
+    () =>
+      enroll({
+        directory,
+        publicKeyFile: keyFile,
+        runtimeRoot: root,
+        currentVersion: "1.0.0",
+        currentCommit: "a".repeat(40),
+      }),
+    /UPDATE_SIGNATURE_INVALID/,
+  );
+  assert.equal(fs.existsSync(path.join(directory, ".panel-updater")), false);
+});
 
 test("enrolls native and Docker hosts without replacing operator data or an existing registration", async (t) => {
   const f = await fixture(t);

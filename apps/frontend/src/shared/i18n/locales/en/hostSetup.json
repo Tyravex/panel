@@ -212,6 +212,17 @@
     "code_EXTERNAL_PROXY_TLS_AND_FORWARDING_REQUIRE_OPERATOR_CONFIGURATION": "You must configure DNS and your own TLS reverse proxy to forward requests to this loopback HTTP port. The installer does not change your external proxy.",
     "code_DNS_FIREWALL_AND_CERTIFICATE_ISSUANCE_REQUIRE_TARGET_HOST_VALIDATION": "Public DNS, firewall access and certificate issuance still require validation on the target host.",
     "code_LOCAL_URL_PORT_MISMATCH": "For a local HTTP address, its URL port must match the panel loopback HTTP port. Review the address or change the port in Advanced mode.",
-    "code_PNPM_DOWNLOAD_PENDING": "The pinned package manager is not cached yet. The installer will prepare it through Corepack before installing the locked dependencies."
+    "code_PNPM_DOWNLOAD_PENDING": "The pinned package manager is not cached yet. The installer will prepare it through Corepack before installing the locked dependencies.",
+    "updaterAutostart": "Enable host update executor autostart",
+    "updaterAutostartHelp": "Requires a tagged release, installed host Node.js dependencies and an independently verified Ed25519 public key file. Windows starts hidden after login under your account; Linux registration requires root. Registration never authorizes an update.",
+    "updaterPublicKeyFile": "Trusted release public key file (absolute host path)",
+    "check_updater": "Host update executor prerequisites",
+    "action_REGISTER_UPDATER_AUTOSTART": "Register host executor autostart and its private standalone runtime.",
+    "phase_CONFIGURING_UPDATER": "Registering host executor autostart",
+    "code_CONFIGURATION_INVALID_UPDATER": "Check the autostart option and the absolute path to the existing public key file.",
+    "code_AUTOSTART_PREREQUISITES_REQUIRED": "Autostart requires a verified Ed25519 public key, host dependencies, a supported platform and Linux administrator privileges.",
+    "code_AUTOSTART_TAGGED_DEPLOYMENT_REQUIRED": "Executor enrollment requires a healthy versioned panel distribution, not a development build.",
+    "code_AUTOSTART_TASK_COMMAND_FAILED": "Windows task registration failed. The panel may already be installed. Keep its files, check Task Scheduler permissions under the same account and follow the host executor instructions; do not repeat installation into the existing database.",
+    "code_AUTOSTART_SYSTEMD_COMMAND_FAILED": "The systemd operation failed. Keep the installation files and check the service on the host. Do not repeat installation into the existing database."
   }
 }

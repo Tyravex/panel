@@ -212,6 +212,17 @@
     "code_EXTERNAL_PROXY_TLS_AND_FORWARDING_REQUIRE_OPERATOR_CONFIGURATION": "Skonfiguruj DNS i własne reverse proxy z TLS, przekazujące ruch do tego portu HTTP na interfejsie loopback. Instalator nie zmienia zewnętrznego proxy.",
     "code_DNS_FIREWALL_AND_CERTIFICATE_ISSUANCE_REQUIRE_TARGET_HOST_VALIDATION": "Publiczny DNS, dostęp przez zaporę i wydanie certyfikatu nadal wymagają sprawdzenia na docelowym hoście.",
     "code_LOCAL_URL_PORT_MISMATCH": "Dla lokalnego adresu HTTP port w adresie URL musi odpowiadać portowi HTTP panelu na interfejsie loopback. Sprawdź adres lub zmień port w trybie zaawansowanym.",
-    "code_PNPM_DOWNLOAD_PENDING": "Ustalona wersja menedżera pakietów nie jest jeszcze dostępna w pamięci podręcznej. Instalator przygotuje ją przez Corepack przed instalacją ustalonych zależności."
+    "code_PNPM_DOWNLOAD_PENDING": "Ustalona wersja menedżera pakietów nie jest jeszcze dostępna w pamięci podręcznej. Instalator przygotuje ją przez Corepack przed instalacją ustalonych zależności.",
+    "updaterAutostart": "Włącz autostart wykonawcy aktualizacji na hoście",
+    "updaterAutostartHelp": "Wymaga wydania z wersją, zainstalowanych zależności Node.js na hoście oraz niezależnie zweryfikowanego pliku klucza publicznego Ed25519. Windows startuje w tle po zalogowaniu na Twoim koncie; rejestracja w Linuxie wymaga root. Rejestracja nie zatwierdza aktualizacji.",
+    "updaterPublicKeyFile": "Zaufany klucz publiczny wydania (bezwzględna ścieżka na hoście)",
+    "check_updater": "Wymagania wykonawcy aktualizacji",
+    "action_REGISTER_UPDATER_AUTOSTART": "Zarejestruj autostart wykonawcy i jego prywatny, niezależny runtime.",
+    "phase_CONFIGURING_UPDATER": "Rejestracja autostartu wykonawcy",
+    "code_CONFIGURATION_INVALID_UPDATER": "Sprawdź opcję autostartu i bezwzględną ścieżkę do istniejącego pliku klucza publicznego.",
+    "code_AUTOSTART_PREREQUISITES_REQUIRED": "Autostart wymaga zweryfikowanego klucza publicznego Ed25519, zależności na hoście, obsługiwanego systemu oraz uprawnień administratora w Linuxie.",
+    "code_AUTOSTART_TAGGED_DEPLOYMENT_REQUIRED": "Rejestracja wykonawcy wymaga zdrowego panelu z wersją wydania, zamiast kompilacji deweloperskiej.",
+    "code_AUTOSTART_TASK_COMMAND_FAILED": "Nie udało się zarejestrować zadania Windows. Panel może być już zainstalowany. Zachowaj pliki, sprawdź uprawnienia Harmonogramu na tym samym koncie i skorzystaj z instrukcji wykonawcy; nie powtarzaj instalacji w istniejącej bazie.",
+    "code_AUTOSTART_SYSTEMD_COMMAND_FAILED": "Operacja systemd nie powiodła się. Zachowaj pliki instalacji i sprawdź usługę na hoście. Nie powtarzaj instalacji w istniejącej bazie."
   }
 }

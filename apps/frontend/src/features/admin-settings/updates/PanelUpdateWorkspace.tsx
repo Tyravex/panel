@@ -1,10 +1,15 @@
 import { useSearchParams } from "react-router-dom";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/app/store/auth.store";
 import { ConfigurationEditor } from "../system/components/ConfigurationEditor";
 import { PanelUpdates } from "./PanelUpdates";
 import { PanelUpdateConfiguredFields } from "./components/PanelUpdateConfiguredFields";
 import { PanelUpdateHistory } from "./components/PanelUpdateHistory";
+import { usePanelInstaller } from "./hooks/usePanelInstaller";
+import { isActiveInstallation } from "./model/deployment-state";
+import { prepareRecoveryPage } from "./model/offline-recovery";
+import { PanelDeploymentCenter } from "./components/PanelDeploymentCenter";
 
 export function PanelUpdateWorkspace() {
   const { t } = useTranslation(),
@@ -15,6 +20,53 @@ export function PanelUpdateWorkspace() {
   const tab = ["panel", "history", "settings"].includes(search.get("tab") ?? "")
     ? search.get("tab")!
     : "panel";
+  const installer = usePanelInstaller();
+  const active = installer.data?.operations.find(isActiveInstallation);
+  const focused =
+    installer.data?.operations.find(
+      (row) =>
+        row.operation === "INSTALL" && row.id === search.get("operation"),
+    ) ?? active;
+  useEffect(() => {
+    void prepareRecoveryPage();
+  }, []);
+  useEffect(() => {
+    if (active && tab === "panel" && search.get("operation") !== active.id) {
+      const next = new URLSearchParams(search);
+      next.set("operation", active.id);
+      setSearch(next, { replace: true });
+    }
+  }, [active, tab, search, setSearch]);
+  if (focused && tab === "panel")
+    return (
+      <div className="mx-auto max-w-2xl space-y-4">
+        {installer.isError && !installer.reconnecting && (
+          <p role="alert" className="text-sm text-rose-400">
+            {t("common.error")}
+          </p>
+        )}
+        <PanelDeploymentCenter
+          row={focused}
+          reconnecting={installer.reconnecting}
+        />
+        <button
+          type="button"
+          className="text-sm text-text-secondary hover:text-primary"
+          onClick={() =>
+            setSearch({
+              tab:
+                focused.status === "RUNNING" ||
+                focused.status === "PENDING" ||
+                focused.status === "UNKNOWN"
+                  ? "history"
+                  : "panel",
+            })
+          }
+        >
+          {t("common.back")}
+        </button>
+      </div>
+    );
   return (
     <div className="space-y-5">
       <header>

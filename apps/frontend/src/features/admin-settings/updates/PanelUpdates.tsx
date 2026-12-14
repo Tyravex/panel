@@ -6,6 +6,11 @@ import { useState } from "react";
 import { usePanelReleases } from "./hooks/usePanelUpdates";
 import { panelUpdatesApi } from "./api/panelUpdates.api";
 import { PanelUpdateInstaller } from "./components/PanelUpdateInstaller";
+import { usePanelInstaller } from "./hooks/usePanelInstaller";
+import {
+  isActiveInstallation,
+  temporaryDisconnect,
+} from "./model/deployment-state";
 
 export function PanelUpdates({ compact = false }: { compact?: boolean }) {
   const { t, i18n } = useTranslation();
@@ -15,6 +20,11 @@ export function PanelUpdates({ compact = false }: { compact?: boolean }) {
   const read = !!user?.permissions?.includes("settings:read");
   const manage = !!user?.permissions?.includes("settings:manage");
   const query = usePanelReleases(user?.id, session, read);
+  const installer = usePanelInstaller();
+  const reconnecting =
+    installer.reconnecting ||
+    (installer.data?.operations.some(isActiveInstallation) &&
+      temporaryDisconnect(query.error));
   const data = query.data;
   if (!read || (compact && !data?.updateAvailable)) return null;
   return (
@@ -100,12 +110,7 @@ export function PanelUpdates({ compact = false }: { compact?: boolean }) {
             {t(`panelUpdates.eligibility.${data.eligibility}`)}
           </p>
         )}
-      {!compact && data?.executor && !data.executor.available && (
-        <p className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm text-amber-300">
-          {t(`panelUpdates.executor.${data.executor.reason}`)}
-        </p>
-      )}
-      {(query.isError || checkFailed) && (
+      {(query.isError || checkFailed) && !reconnecting && (
         <p role="alert" className="text-sm text-red-300">
           {t("common.error")}
         </p>
@@ -148,18 +153,23 @@ export function PanelUpdates({ compact = false }: { compact?: boolean }) {
               </a>
             </details>
           )}
-          <ol className="list-inside list-decimal space-y-2 text-sm text-text-secondary">
-            {[
-              "verify",
-              "backup",
-              "maintenance",
-              "stage",
-              "migrate",
-              "health",
-            ].map((step) => (
-              <li key={step}>{t(`panelUpdates.steps.${step}`)}</li>
-            ))}
-          </ol>
+          <details className="rounded-xl border border-border-subtle p-4">
+            <summary className="cursor-pointer text-sm font-medium">
+              {t("panelUpdates.deployment.operatorGuide")}
+            </summary>
+            <ol className="mt-3 list-inside list-decimal space-y-2 text-sm text-text-secondary">
+              {[
+                "verify",
+                "backup",
+                "maintenance",
+                "stage",
+                "migrate",
+                "health",
+              ].map((step) => (
+                <li key={step}>{t(`panelUpdates.steps.${step}`)}</li>
+              ))}
+            </ol>
+          </details>
         </>
       )}
       {!compact && (

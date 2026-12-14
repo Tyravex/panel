@@ -10,7 +10,7 @@ const hosts = new Set([
   "objects.githubusercontent.com",
 ]);
 
-async function fetchBytes(url, maximum, request = fetch) {
+async function fetchBytes(url, maximum, request = fetch, onProgress) {
   for (let attempt = 0; attempt < 4; attempt++) {
     const target = new URL(url);
     if (
@@ -44,6 +44,7 @@ async function fetchBytes(url, maximum, request = fetch) {
     const reader = response.body.getReader(),
       chunks = [];
     let bytes = 0;
+    let reportedAt = 0;
     try {
       for (;;) {
         const part = await reader.read();
@@ -54,10 +55,15 @@ async function fetchBytes(url, maximum, request = fetch) {
           throw Error("UPDATE_SIZE_LIMIT");
         }
         chunks.push(part.value);
+        if (onProgress && Date.now() - reportedAt >= 500) {
+          reportedAt = Date.now();
+          onProgress(bytes, maximum);
+        }
       }
     } finally {
       reader.releaseLock();
     }
+    onProgress?.(bytes, maximum);
     return Buffer.concat(chunks);
   }
   throw Error("UPDATE_DOWNLOAD_REDIRECT_LIMIT");
@@ -96,6 +102,8 @@ async function download(config, version, phase, options = {}) {
     base + "panel-update.zip",
     manifest.bytes,
     options.request,
+    (bytesReceived, bytesTotal) =>
+      phase("DOWNLOADING", { bytesReceived, bytesTotal }),
   );
   if (archive.length !== manifest.bytes || hash(archive) !== manifest.sha256)
     throw Error("UPDATE_CHECKSUM_INVALID");

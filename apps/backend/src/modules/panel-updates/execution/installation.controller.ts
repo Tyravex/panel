@@ -109,10 +109,13 @@ export class PanelInstallationController {
       {
         planId: plan.id,
         planHash: plan.planHash,
+        previousVersion: plan.previousVersion,
+        pendingMigrations: plan.pendingMigrations.length,
         approveMigrations: body.approveMigrations,
         automatic: false,
       },
       request.user,
+      `panel-update:install:${plan.id}:${plan.planHash}`,
     );
   }
 }

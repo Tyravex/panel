@@ -1,5 +1,57 @@
 {
   "panelUpdates": {
+    "deployment": {
+      "title": "Panel deployment center",
+      "pipeline": "Update progress",
+      "count": "{{count}} of {{total}} completed",
+      "realProgress": "Progress reflects completed deployment stages, not elapsed time.",
+      "done": "Done",
+      "running": "In progress",
+      "pending": "Waiting",
+      "noMigrations": "No database migrations required",
+      "verified": "The target version and commit passed panel API, database and cache health checks.",
+      "reconnecting": "Waiting for the panel to reconnect. Temporary unavailability during a restart is expected. The saved operation will be checked automatically; installation will not be sent again.",
+      "recovery": "Recovery is in progress or requires operator review. Database rollback is never attempted automatically. Keep the safety backup.",
+      "failed": "The update did not complete. Review the saved outcome and safety backup before another attempt.",
+      "independent": "An independent host worker performs the update. You can refresh this page; the operation continues.",
+      "logs": "Technical details and live events",
+      "safeLogs": "Verified stage events refresh automatically. Raw host command output and secrets are excluded; detailed private logs remain on the host.",
+      "operation": "Operation ID",
+      "openPanel": "Go to the panel",
+      "operatorGuide": "Operator checklist",
+      "offlineHelp": "This is the public recovery view. After the API returns, the panel will reopen and verify the authenticated installation receipt before showing success.",
+      "lastKnown": "Last saved stage",
+      "levels": {
+        "info": "INFO",
+        "success": "OK",
+        "warning": "WARN",
+        "error": "ERROR"
+      },
+      "stages": {
+        "download": "Download package",
+        "verify": "Verify integrity and signature",
+        "backup": "Create and verify safety backup",
+        "install": "Prepare new release",
+        "migrate": "Update database",
+        "restart": "Restart panel services",
+        "health": "Verify deployment health"
+      },
+      "phases": {
+        "DOWNLOADING": "Downloading update",
+        "VERIFYING": "Verifying package",
+        "BACKUP": "Creating safety backup",
+        "INSTALLING": "Installing new release",
+        "MIGRATING": "Updating database",
+        "RESTARTING": "Restarting panel",
+        "RECONNECTING": "Waiting for connection",
+        "HEALTH_CHECK": "Checking deployment health",
+        "COMPLETED": "Update completed successfully",
+        "ROLLING_BACK": "Restoring previous release",
+        "ROLLED_BACK": "Previous release restored",
+        "RECOVERY_REQUIRED": "Operator recovery required",
+        "FAILED": "Update failed"
+      }
+    },
     "title": "Panel updates",
     "available": "A new panel release is available",
     "description": "Release channel, version checks, update policy and history.",
@@ -103,6 +155,9 @@
     "ignoredExamples": "Example input",
     "ignoredExamplesHelp": "Enter full versions without the v prefix, separated by commas. These demonstrate the format, not a list of available releases. An empty field ignores nothing. Removing a version restores its update notice; it does not uninstall or downgrade the panel. Beta and RC versions can be ignored in the testing channel.",
     "executor": {
+      "EXECUTOR_WAITING_DOCKER": "The executor is running and waiting for Docker. Start Docker on the deployment host; readiness is checked again automatically.",
+      "EXECUTOR_STORAGE_UNAVAILABLE": "The executor cannot access its private queue. Check directory access for the deployment owner.",
+      "EXECUTOR_NODE_UNSUPPORTED": "The host executor requires Node.js 22 or newer.",
       "READY": "The host update executor is connected. Download and installation are available according to your permissions.",
       "EXECUTOR_NOT_CONFIGURED": "Register the host update executor and pin the trusted release public key. Then restart the panel with the generated connection configuration.",
       "EXECUTOR_OFFLINE": "The host update executor is offline. Start it on the deployment host; check results remain available.",
@@ -111,6 +166,18 @@
       "DEVELOPMENT": "This is a development build. The installer does not overwrite Git workspaces; use a separate tagged deployment."
     },
     "noPermission": "Additional permission required",
+    "hostHelp": {
+      "title": "Host executor setup and diagnostics",
+      "description": "The executor runs separately on the deployment host. Starting the panel containers does not start this host process.",
+      "windows": "Windows: register the provided Task Scheduler integration under the deployment owner's account. It starts hidden after that user logs in and waits for Docker Desktop.",
+      "linux": "Linux: install the provided systemd service with administrator privileges. It starts at host boot and restarts after failures.",
+      "commands": "Run these operator commands on the deployment host with the actual absolute paths. Installation copies a private, independent runtime; no password is stored in the task.",
+      "safety": "Autostart does not authorize an update. Saved policies, maintenance windows, backups and manual approvals still apply. An existing executor is not stopped or duplicated.",
+      "documentation": "Open operator instructions",
+      "lastContact": "Last verified contact",
+      "retryAt": "Next dependency check",
+      "managed": "This executor is supervised by host autostart."
+    },
     "installer": {
       "title": "Install panel updates",
       "history": "Installation history",
@@ -152,6 +219,7 @@
         "SUCCEEDED": "Update completed",
         "FAILED": "Operation failed",
         "ROLLED_BACK": "Previous application restored",
+        "ROLLING_BACK": "Restoring previous release",
         "RECOVERY_REQUIRED": "Operator recovery required"
       },
       "safetyBackup": "Safety backup",

@@ -22,6 +22,7 @@ describe('Panel installer HTTP approval boundary', () => {
     id: randomUUID(),
     planHash: 'a'.repeat(64),
     version: '1.0.1',
+    previousVersion: '1.0.0',
     pendingMigrations: ['20261213030000_panel_update_installer'],
   };
   const channel = { status: jest.fn().mockReturnValue({ available: true }) };
@@ -141,6 +142,7 @@ describe('Panel installer HTTP approval boundary', () => {
         automatic: false,
       }),
       expect.any(Object),
+      `panel-update:install:${plan.id}:${plan.planHash}`,
     );
   });
   it('refuses pre-release targets on stable policy and an unavailable host', async () => {

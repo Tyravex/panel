@@ -16,6 +16,7 @@ import { updateSnapshot, assertUpdateIdle } from './update-preflight';
 import { PanelInstallationRepository } from './installation.repository';
 import { PanelReleasesService } from '../panel-releases.service';
 import { PANEL_BUILD } from '../panel-build';
+import { updateEvents, updatePresentation } from './update-presentation';
 
 const active = ['UPDATE_PENDING', 'UPDATE_RUNNING', 'UPDATE_UNKNOWN'];
 const terminal = new Set([
@@ -130,6 +131,7 @@ export class PanelInstallationWorker implements OnModuleInit, OnModuleDestroy {
       operation = data.operation as PanelUpdateOperation,
       version = String(data.version);
     let sending = false;
+    let presentation: Record<string, unknown> = {};
     const heartbeat = setInterval(() => {
       void this.prisma.systemTask
         .updateMany({
@@ -158,18 +160,36 @@ export class PanelInstallationWorker implements OnModuleInit, OnModuleDestroy {
         ...(snapshot ? { snapshot } : {}),
       };
       if (operation === 'INSTALL') {
-        await this.operations.plan(String(data.planId), String(data.planHash));
+        const plan = await this.operations.plan(
+          String(data.planId),
+          String(data.planHash),
+        );
+        presentation = {
+          previousVersion: plan.previousVersion,
+          pendingMigrations: plan.pendingMigrations.length,
+          completedStages: ['download', 'verify'],
+          events: [{ phase: 'BACKUP', at: Date.now(), level: 'info' }],
+        };
         await new Promise((resolve) => setTimeout(resolve, 1200));
         await assertUpdateIdle(this.prisma);
-        request.backup = await this.backup(row);
+        request.backup = await this.backup(row, presentation);
+        presentation = {
+          ...presentation,
+          completedStages: ['download', 'verify', 'backup'],
+          events: [
+            ...updateEvents(presentation.events),
+            { phase: 'BACKUP', at: Date.now(), level: 'success' },
+          ],
+        };
       }
       if (this.stopped) throw Error('UPDATE_INTERRUPTED');
       await this.prisma.systemTask.update({
         where: { id: row.id },
         data: {
           result: json({
+            ...presentation,
             phase: 'DISPATCHING',
-            progress: operation === 'INSTALL' ? 45 : 0,
+            progress: operation === 'INSTALL' ? Math.floor((3 / 7) * 100) : 0,
           }),
         },
       });
@@ -197,7 +217,10 @@ export class PanelInstallationWorker implements OnModuleInit, OnModuleDestroy {
       clearInterval(heartbeat);
     }
   }
-  private async backup(row: SystemTask) {
+  private async backup(
+    row: SystemTask,
+    presentation: Record<string, unknown> = {},
+  ) {
     if (!(await this.backups.readiness()).ready)
       throw Error('BACKUP_CONFIGURATION_REQUIRED');
     const policy = (await this.configuration.read('backups')).value;
@@ -238,7 +261,9 @@ export class PanelInstallationWorker implements OnModuleInit, OnModuleDestroy {
     try {
       await this.prisma.systemTask.update({
         where: { id: row.id },
-        data: { result: { phase: 'BACKUP', progress: 35 } },
+        data: {
+          result: json({ ...presentation, phase: 'BACKUP', progress: 28 }),
+        },
       });
       const backup = await this.backups.create(
         backupId,
@@ -281,9 +306,54 @@ export class PanelInstallationWorker implements OnModuleInit, OnModuleDestroy {
       throw Error('UPDATER_MESSAGE_INVALID');
     const done = terminal.has(state.phase),
       success = ['PLANNED', 'DOWNLOADED', 'SUCCEEDED'].includes(state.phase);
+    const old = (row.result ?? {}) as Record<string, unknown>;
+    const publicState = updatePresentation(
+      { ...state, outcome: state.result },
+      String(state.version),
+    );
+    if (
+      state.operation === 'INSTALL' &&
+      state.phase === 'SUCCEEDED' &&
+      !publicState.healthVerified
+    )
+      throw Error('UPDATE_HEALTH_PROOF_REQUIRED');
+    const eventMap = new Map(
+      [...updateEvents(old.events), ...updateEvents(state.events)].map(
+        (event) => [`${event.at}:${event.phase}:${event.level}`, event],
+      ),
+    );
+    const completedStages = [
+      ...new Set([
+        ...(updatePresentation(old, String(state.version)).completedStages ??
+          []),
+        ...(publicState.completedStages ?? []),
+      ]),
+    ];
     const result = {
+      ...publicState,
+      previousVersion:
+        publicState.previousVersion ??
+        old.previousVersion ??
+        (row.payload as Record<string, unknown>).previousVersion,
+      pendingMigrations:
+        publicState.pendingMigrations ??
+        old.pendingMigrations ??
+        (row.payload as Record<string, unknown>).pendingMigrations,
+      events: [...eventMap.values()].sort((a, b) => a.at - b.at).slice(-80),
+      completedStages,
+      updatedAt: state.updatedAt,
+      hostRevision: state.revision ?? 0,
       phase: state.phase,
-      progress: state.progress,
+      progress:
+        state.operation === 'INSTALL' && !publicState.healthVerified
+          ? Math.min(
+              99,
+              Math.max(
+                Number(old.progress ?? 0),
+                Math.floor((completedStages.length / 7) * 100),
+              ),
+            )
+          : state.progress,
       ...(state.phase === 'PLANNED'
         ? { plan: state.result }
         : { outcome: state.result ?? null }),
@@ -298,7 +368,8 @@ export class PanelInstallationWorker implements OnModuleInit, OnModuleDestroy {
           : 'UPDATE_RUNNING';
     if (
       (row.result as Record<string, unknown> | null)?.phase === state.phase &&
-      row.status === status
+      row.status === status &&
+      Number(state.revision ?? 0) <= Number(old.hostRevision ?? 0)
     )
       return;
     await this.prisma.$transaction(async (tx) => {

@@ -58,9 +58,38 @@ export class PanelUpdateHostChannel {
         data.updatedAt > Date.now() + 30000 ||
         Date.now() - data.updatedAt > 20000
       )
-        return { available: false, reason: 'EXECUTOR_OFFLINE' };
+        return {
+          available: false,
+          reason: 'EXECUTOR_OFFLINE',
+          ...(typeof data.updatedAt === 'number' &&
+          Number.isFinite(data.updatedAt) &&
+          data.updatedAt > 0 &&
+          data.updatedAt <= Date.now()
+            ? { lastContact: new Date(data.updatedAt).toISOString() }
+            : {}),
+        };
+      const details = {
+        lastContact: new Date(data.updatedAt).toISOString(),
+        managed: data.managed === true,
+        ...(typeof data.retryAt === 'number' &&
+        Number.isFinite(data.retryAt) &&
+        data.retryAt > Date.now() &&
+        data.retryAt < Date.now() + 120000
+          ? { retryAt: new Date(data.retryAt).toISOString() }
+          : {}),
+      };
       if (data.reason === 'UPDATE_RECOVERY_REQUIRED')
-        return { available: false, reason: 'UPDATE_RECOVERY_REQUIRED' };
+        return {
+          available: false,
+          reason: 'UPDATE_RECOVERY_REQUIRED',
+          ...details,
+        };
+      if (
+        data.reason === 'EXECUTOR_WAITING_DOCKER' ||
+        data.reason === 'EXECUTOR_STORAGE_UNAVAILABLE' ||
+        data.reason === 'EXECUTOR_NODE_UNSUPPORTED'
+      )
+        return { available: false, reason: data.reason, ...details };
       if (
         data.ready !== true ||
         !['docker', 'native'].includes(String(data.mode))
@@ -71,6 +100,7 @@ export class PanelUpdateHostChannel {
         reason: 'READY',
         mode: data.mode as 'docker' | 'native',
         busy: data.busy === true,
+        ...details,
       };
     } catch {
       return { available: false, reason: 'EXECUTOR_INVALID' };

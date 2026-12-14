@@ -56,14 +56,7 @@ async function prepare(config, release, manifest, run, logFile) {
 async function stop(config, state, run, logFile) {
   await run(
     "docker",
-    [
-      ...compose(config, state.overlay),
-      "stop",
-      "--timeout",
-      "45",
-      "backend",
-      "frontend",
-    ],
+    [...compose(config, state.overlay), "stop", "--timeout", "45", "backend"],
     { cwd: config.directory, logFile },
   );
 }

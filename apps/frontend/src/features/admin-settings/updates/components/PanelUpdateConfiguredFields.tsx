@@ -2,6 +2,7 @@ import type { ConfigurationFieldRenderer } from "../../system/components/Configu
 import { useAuthStore } from "@/app/store/auth.store";
 import { usePanelReleases } from "../hooks/usePanelUpdates";
 import { PanelUpdateSettingsFields } from "./PanelUpdateSettingsFields";
+import { PanelExecutorHelp } from "./PanelExecutorHelp";
 
 export const PanelUpdateConfiguredFields: ConfigurationFieldRenderer = (
   props,
@@ -14,15 +15,18 @@ export const PanelUpdateConfiguredFields: ConfigurationFieldRenderer = (
     !!user?.permissions?.includes("settings:read"),
   );
   return (
-    <PanelUpdateSettingsFields
-      {...props}
-      executorAvailable={query.data?.executor?.available === true}
-      executorReason={query.data?.executor?.reason}
-      canDownload={user?.permissions?.includes("system:manage") === true}
-      canInstall={
-        user?.permissions?.includes("system:manage") === true &&
-        user?.permissions?.includes("backup:create") === true
-      }
-    />
+    <>
+      <PanelUpdateSettingsFields
+        {...props}
+        executorAvailable={query.data?.executor?.available === true}
+        executorReason={query.data?.executor?.reason}
+        canDownload={user?.permissions?.includes("system:manage") === true}
+        canInstall={
+          user?.permissions?.includes("system:manage") === true &&
+          user?.permissions?.includes("backup:create") === true
+        }
+      />
+      <PanelExecutorHelp status={query.data?.executor} />
+    </>
   );
 };
