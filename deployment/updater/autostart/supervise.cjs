@@ -35,7 +35,8 @@ async function supervise(file) {
   };
   const stop = () => {
     stopping = true;
-    require("./shutdown.cjs").request(config);
+    // An adopting supervisor must never stop a worker owned by another process.
+    if (child) require("./shutdown.cjs").request(config);
   };
   process.once("SIGINT", stop);
   process.once("SIGTERM", stop);

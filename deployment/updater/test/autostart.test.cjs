@@ -269,7 +269,15 @@ test(
           .includes("EXISTING_EXECUTOR_ACTIVE"),
       );
       assert.equal(activeHeartbeat(f.config).pid, worker.pid);
+      const adoptedSupervisorClosed = new Promise((resolve) =>
+        second.once("close", resolve),
+      );
       second.kill("SIGTERM");
+      await adoptedSupervisorClosed;
+      assert.equal(
+        require("../autostart/shutdown.cjs").requested(f.config),
+        false,
+      );
       second = undefined;
       process.kill(worker.pid, "SIGTERM");
       const old = worker.pid;

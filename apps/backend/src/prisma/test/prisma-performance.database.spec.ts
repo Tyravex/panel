@@ -11,7 +11,8 @@ describe('Real PostgreSQL pool and query measurements', () => {
     if (process.env.DATABASE_URL !== url)
       throw new Error('A disposable test database is required.');
     process.env.DATABASE_POOL_MAX = '1';
-    process.env.DATABASE_POOL_CONNECTION_TIMEOUT_MS = '100';
+    // A real connection must tolerate shared CI runner startup latency.
+    process.env.DATABASE_POOL_CONNECTION_TIMEOUT_MS = '5000';
     prisma = new PrismaService();
     await prisma.onModuleInit();
   });
@@ -47,27 +48,45 @@ describe('Real PostgreSQL pool and query measurements', () => {
     const ready = new Promise<void>((resolve) => {
       acquired = resolve;
     });
-    const occupied = prisma.$transaction(async (tx) => {
-      acquired();
-      await tx.$queryRaw`SELECT 1 AS value FROM pg_sleep(0.35)`;
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
     });
-    await ready;
-    const blocked = prisma.$queryRaw`SELECT 2 AS value`.then(
-      () => null,
-      (error) => error as unknown,
+    const occupied = prisma.$transaction(
+      async (tx) => {
+        await tx.$queryRaw`SELECT 1 AS value`;
+        acquired();
+        // Hold the real pool slot until the waiting caller reaches its timeout.
+        await held;
+      },
+      { timeout: 15000 },
     );
-    await new Promise((resolve) => setTimeout(resolve, 25));
-    expect(prisma.getPerformanceSnapshot().pool).toMatchObject({
-      total: 1,
-      idle: 0,
-      waiting: 1,
-    });
-    expect(await blocked).toBeInstanceOf(Error);
-    await occupied;
+    try {
+      await Promise.race([ready, occupied]);
+      const blocked = prisma.$queryRaw`SELECT 2 AS value`.then(
+        () => null,
+        (error) => error as unknown,
+      );
+      const deadline = Date.now() + 2000;
+      while (
+        prisma.getPerformanceSnapshot().pool.waiting !== 1 &&
+        Date.now() < deadline
+      )
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      expect(prisma.getPerformanceSnapshot().pool).toMatchObject({
+        total: 1,
+        idle: 0,
+        waiting: 1,
+      });
+      expect(await blocked).toBeInstanceOf(Error);
+    } finally {
+      release();
+      await occupied;
+    }
     expect(prisma.getPerformanceSnapshot().pool).toMatchObject({
       total: 1,
       idle: 1,
       waiting: 0,
     });
-  });
+  }, 20000);
 });
