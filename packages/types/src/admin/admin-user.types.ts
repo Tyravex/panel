@@ -6,6 +6,8 @@ export type AdminUser = {
   firstName: string | null;
   lastName: string | null;
   isActive: boolean;
+  // Absent when connected to a backend predating the 2FA status field.
+  twoFactorEnabled?: boolean;
   language: string;
   createdAt: string;
   roles: Array<{

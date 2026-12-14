@@ -5,6 +5,7 @@ import { PluginBoundary } from "@/features/plugins/sdk/PluginBoundary";
 import type { ActivePluginUserListExtension } from "@/features/plugins/sdk/frontend-plugin";
 import { Avatar } from "@/shared/ui/Avatar";
 import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
+import { UserTwoFactorStatus } from "./UserTwoFactorStatus";
 
 type Props = {
   search: string;
@@ -115,6 +116,9 @@ export const AdminUsersTable = ({
                 <th scope="col" className="px-4 py-4">
                   {t("adminUsers.status")}
                 </th>
+                <th scope="col" className="px-4 py-4 text-center">
+                  {t("adminUsers.twoFactor")}
+                </th>
                 <th scope="col" className="px-4 py-4">
                   {t("adminUsers.roles")}
                 </th>
@@ -175,6 +179,10 @@ export const AdminUsersTable = ({
                             : "adminUsers.disabled",
                         )}
                       </span>
+                    </td>
+
+                    <td className="px-4 py-4 text-center">
+                      <UserTwoFactorStatus enabled={user.twoFactorEnabled} />
                     </td>
 
                     <td className="px-4 py-4">

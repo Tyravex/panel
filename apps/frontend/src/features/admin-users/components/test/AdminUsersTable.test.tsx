@@ -72,6 +72,32 @@ describe('AdminUsersTable navigation', () => {
     expect(props.onEdit).not.toHaveBeenCalled();
   });
 
+  it.each([
+    [true, 'adminUsers.twoFactorEnabled', 'text-emerald-400'],
+    [false, 'adminUsers.twoFactorDisabled', 'text-red-400'],
+    [undefined, 'adminUsers.twoFactorUnknown', 'text-text-secondary'],
+  ])('displays the 2FA status %s with an accessible label and tooltip', (enabled, label, color) => {
+    const props = createProps();
+    props.data!.items[0].twoFactorEnabled = enabled;
+    render(<AdminUsersTable {...props} />);
+
+    expect(screen.getByRole('columnheader', { name: 'adminUsers.twoFactor' })).toBeTruthy();
+    const icon = screen.getByRole('img', { name: label });
+    expect(icon.title).toBe(label);
+    expect(icon.classList.contains(color)).toBe(true);
+  });
+
+  it('updates the 2FA indicator after refreshed account data', () => {
+    const props = createProps();
+    const user = { ...props.data!.items[0], twoFactorEnabled: false };
+    const { rerender } = render(<AdminUsersTable {...props} data={{ ...props.data!, items: [user] }} />);
+    expect(screen.getByRole('img', { name: 'adminUsers.twoFactorDisabled' })).toBeTruthy();
+
+    rerender(<AdminUsersTable {...props} data={{ ...props.data!, items: [{ ...user, twoFactorEnabled: true }] }} />);
+    expect(screen.getByRole('img', { name: 'adminUsers.twoFactorEnabled' })).toBeTruthy();
+    expect(screen.queryByRole('img', { name: 'adminUsers.twoFactorDisabled' })).toBeNull();
+  });
+
   it('updates the photo when the user avatar changes and restores initials when removed', () => {
     const props = createProps();
     const user = props.data!.items[0];

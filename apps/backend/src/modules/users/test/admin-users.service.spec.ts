@@ -1,5 +1,6 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { AdminUsersService } from '../admin-users.service';
+import type { PluginUsersPageInput } from '../../plugins/sdk/backend-plugin';
 
 describe('AdminUsersService', () => {
   const prisma = {
@@ -29,6 +30,49 @@ describe('AdminUsersService', () => {
   it('rejects invalid pages', async () => {
     await expect(service.list('0')).rejects.toBeInstanceOf(BadRequestException);
     await expect(service.list('abc')).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it.each([
+    ['enabled', { enabledAt: new Date('2026-12-14T10:00:00Z') }, true],
+    ['not configured', null, false],
+    ['pending or disabled', { enabledAt: null }, false],
+  ])('exposes only the activation flag for %s 2FA', async (_label, mfa, enabled) => {
+    const user = { id: 1, username: 'tester', mfa };
+    prisma.user.findMany.mockReturnValue(Promise.resolve([user]));
+    prisma.$transaction.mockResolvedValue([1, [user]]);
+    prisma.user.findUnique.mockResolvedValue(user);
+
+    const result = await service.list();
+    expect(result.items[0]).toEqual({ id: 1, username: 'tester', twoFactorEnabled: enabled });
+    expect(await service.get(1)).toEqual(result.items[0]);
+    expect(prisma.user.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        select: expect.objectContaining({ mfa: { select: { enabledAt: true } } }),
+      }),
+    );
+  });
+
+  it('preserves the activation flag and plugin fields when a plugin loads the user page', async () => {
+    const user = { id: 1, username: 'tester', mfa: { enabledAt: new Date() } };
+    prisma.user.findMany.mockResolvedValue([user]);
+    const plugins = {
+      usersPage: jest.fn(async ({ loadUsers }: PluginUsersPageInput<{ id: number }>) => ({
+        items: (await loadUsers(prisma as never, [1])).map((account) => ({
+          ...account,
+          lastLoginAt: '2026-12-14T10:00:00Z',
+        })),
+        total: 1,
+        metadata: { userLastSeenEnabled: true },
+      })),
+    };
+    const withPlugin = new AdminUsersService(prisma as never, plugins as never);
+    const result = await withPlugin.list();
+    expect(result).toMatchObject({
+      userLastSeenEnabled: true,
+      items: [{ id: 1, twoFactorEnabled: true, lastLoginAt: '2026-12-14T10:00:00Z' }],
+    });
+    expect(result.items[0]).not.toHaveProperty('mfa');
+    expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 
   it('rejects oversized search', async () => {

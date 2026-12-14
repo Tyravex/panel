@@ -22,11 +22,19 @@ const safeUserSelect = {
   isActive: true,
   createdAt: true,
   updatedAt: true,
+  mfa: { select: { enabledAt: true } },
   roles: {
     select: { assignedAt: true, role: { select: { id: true, name: true } } },
   },
   _count: { select: { services: true } },
 } as const;
+
+function presentUser<T extends { mfa?: { enabledAt: Date | null } | null }>(
+  user: T,
+) {
+  const { mfa, ...fields } = user;
+  return { ...fields, twoFactorEnabled: !!mfa?.enabledAt };
+}
 
 const usernamePattern = /^[A-Za-z0-9_-]{3,32}$/;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -96,11 +104,13 @@ export class AdminUsersService {
       search,
       status: rawStatus,
       permissions,
-      loadUsers: (tx, ids) =>
-        tx.user.findMany({
-          where: { id: { in: ids } },
-          select: safeUserSelect,
-        }),
+      loadUsers: async (tx, ids) =>
+        (
+          await tx.user.findMany({
+            where: { id: { in: ids } },
+            select: safeUserSelect,
+          })
+        ).map(presentUser),
     });
     if (result)
       return {
@@ -121,7 +131,13 @@ export class AdminUsersService {
         take: limit,
       }),
     ]);
-    return { items, total, page, limit, pages: Math.ceil(total / limit) };
+    return {
+      items: items.map(presentUser),
+      total,
+      page,
+      limit,
+      pages: Math.ceil(total / limit),
+    };
   }
 
   async get(id: number, permissions: readonly string[] = []) {
@@ -131,7 +147,8 @@ export class AdminUsersService {
     });
     if (!user) throw new NotFoundException('User not found');
     const fields = await this.plugins?.userDetail(id, permissions);
-    return fields ? { ...user, ...fields } : user;
+    const account = presentUser(user);
+    return fields ? { ...fields, ...account } : account;
   }
 
   async getServices(id: number) {
@@ -247,7 +264,7 @@ export class AdminUsersService {
             },
           });
         }
-        return user;
+        return presentUser(user);
       }),
     );
   }
@@ -306,7 +323,7 @@ export class AdminUsersService {
             },
           });
         }
-        return user;
+        return presentUser(user);
       }),
     );
   }
@@ -364,7 +381,7 @@ export class AdminUsersService {
           },
         });
       }
-      return user;
+      return presentUser(user);
     });
   }
 }
