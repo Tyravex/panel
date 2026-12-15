@@ -103,20 +103,20 @@ export const DashboardPage = () => {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PendingServiceInvitations />
-      <section className="relative overflow-hidden rounded-3xl border border-border-subtle bg-surface p-6 sm:p-8">
-        <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary">
+      <section className="relative overflow-hidden rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6 lg:p-5">
+        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
           <ShieldCheck size={14} aria-hidden="true" />
           {panelName}
         </div>
-        <h1 className="text-2xl font-bold text-text-primary sm:text-3xl">
+        <h1 className="text-2xl font-bold text-text-primary">
           {t("dashboard.welcome", { username: user?.username || "User" })}
         </h1>
-        <p className="mt-3 text-sm text-text-secondary">
+        <p className="mt-2 text-sm text-text-secondary">
           {t("dashboard.services.description")}
         </p>
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-4 flex flex-wrap gap-2">
           <Link
             to="/profile"
             className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white"
@@ -167,14 +167,14 @@ export const DashboardPage = () => {
                   setActiveCategory(category.id);
                   setPage(1);
                 }}
-                className={`flex min-h-28 flex-col items-start justify-between gap-3 rounded-2xl border p-4 text-left transition-colors ${
+                className={`flex min-h-24 flex-col items-start justify-between gap-2 rounded-xl border p-3 text-left transition-colors lg:min-h-20 ${
                   selected
                     ? "border-primary/50 bg-primary/10 text-text-primary"
                     : "border-border-subtle bg-surface text-text-secondary hover:border-primary/30"
                 }`}
               >
                 <div className="flex w-full items-center justify-between gap-2">
-                  <Icon size={23} aria-hidden="true" />
+                  <Icon size={20} aria-hidden="true" />
                   <span
                     className="rounded-full border border-border-subtle px-2.5 py-0.5 text-xs font-semibold"
                     aria-label={`${t("dashboard.services.count")}: ${category.count}`}

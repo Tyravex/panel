@@ -41,7 +41,7 @@ export const Navbar = ({
 
   return (
     <header className="sticky top-0 z-30 border-b border-border-subtle bg-surface/95 backdrop-blur-xl">
-      <div className="flex min-h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:min-h-14 lg:px-6">
+      <div className="flex min-h-[var(--panel-navbar-height)] items-center justify-between gap-3 px-[var(--panel-page-gutter)]">
         <div className="flex min-w-0 items-center gap-3">
           {/* Mobile navigation trigger */}
           <button
@@ -78,7 +78,7 @@ export const Navbar = ({
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <PrivacyModeToggle />
           <NotificationsDropdown />
           <ProfileDropdown />

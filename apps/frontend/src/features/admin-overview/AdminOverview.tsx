@@ -60,12 +60,12 @@ export function AdminOverview() {
       ]
     : [];
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6">
+    <div className="mx-auto w-full max-w-7xl space-y-5 py-1">
       <div>
         <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
           {panelName}
         </p>
-        <h1 className="text-3xl font-bold">{t("appearance.overview.title")}</h1>
+        <h1 className="text-2xl font-bold">{t("appearance.overview.title")}</h1>
         <p className="mt-2 text-text-secondary">
           {t("appearance.overview.description")}
         </p>

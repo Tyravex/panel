@@ -19,7 +19,7 @@ export const SurfaceCard = ({
     <div
       className={[
         "rounded-2xl border border-border-subtle",
-        "p-5 shadow-sm transition-colors",
+        "p-4 shadow-sm transition-colors sm:p-5 lg:p-4",
         variants[variant],
         className,
       ].join(" ")}

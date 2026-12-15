@@ -6,7 +6,7 @@ export const Footer = () => {
   const { panelName } = usePanelBranding();
 
   return (
-    <footer className="w-full shrink-0 border-t border-border-subtle bg-surface/50 px-4 py-5 sm:px-6 lg:px-8">
+    <footer className="w-full shrink-0 border-t border-border-subtle bg-surface/50 px-[var(--panel-page-gutter)] py-4 lg:py-3">
       <div className="mx-auto flex w-full max-w-[1600px] flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
         <div className="flex min-w-0 max-w-full items-center gap-2">
           <BrandMark decorative className="size-7" />

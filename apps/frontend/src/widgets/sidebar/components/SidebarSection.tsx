@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { SidebarSection as Section } from "../config/navigation";
 import { SidebarNavItem } from "./SidebarNavItem";
 import { navigationStyles } from "@/shared/ui/navigation/styles";
+import { SidebarGroups } from "./SidebarGroups";
 
 type Props = {
   section: Section;
@@ -30,18 +31,13 @@ export function SidebarSection({ section, open, onToggle, onNavigate }: Props) {
         {open ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
       </button>
       {open && (
-        <div
-          id={`sidebar-${section.id}`}
-          className="mt-1 flex flex-col gap-1 pl-1"
-        >
-          {section.items.map((item) => (
-            <SidebarNavItem
-              key={item.path ?? item.label}
-              item={item}
-              onNavigate={onNavigate}
-            />
-          ))}
-        </div>
+        <SidebarGroups items={section.items}>
+          <div id={`sidebar-${section.id}`} className="ml-3 mt-1 flex flex-col gap-1 border-l border-border-subtle/50 pl-1">
+            {section.items.map((item) => (
+              <SidebarNavItem key={item.path ?? item.label} item={item} onNavigate={onNavigate} />
+            ))}
+          </div>
+        </SidebarGroups>
       )}
     </section>
   );

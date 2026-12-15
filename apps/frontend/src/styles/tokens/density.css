@@ -1,0 +1,33 @@
+/* Keep browser zoom and the root rem size intact. Desktop density is expressed through design tokens. */
+:root {
+  --panel-sidebar-width: 14.5rem;
+  --panel-navbar-height: 4rem;
+  --panel-page-gutter: 1rem;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --panel-page-gutter: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) and (pointer: fine) {
+  :root {
+    --spacing: 0.225rem;
+    --text-sm: 0.8125rem;
+    --text-base: 0.875rem;
+    --text-lg: 1rem;
+    --text-xl: 1.125rem;
+    --text-2xl: 1.375rem;
+    --text-3xl: 1.625rem;
+    --radius-xl: 0.625rem;
+    --radius-2xl: 0.875rem;
+    --radius-3xl: 1.125rem;
+    --panel-sidebar-width: 13.5rem;
+    --panel-navbar-height: 3.25rem;
+  }
+
+  body {
+    font-size: var(--text-sm);
+  }
+}

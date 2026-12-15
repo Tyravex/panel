@@ -1,5 +1,5 @@
-
 @import "tailwindcss";
+@import "./tokens/density.css";
 
 @theme {
   --color-background: #0b0d14;

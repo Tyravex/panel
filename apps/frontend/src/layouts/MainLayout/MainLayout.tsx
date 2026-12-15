@@ -97,7 +97,7 @@ export const MainLayout = () => {
 
           <main
             id="main-content"
-            className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8"
+            className="w-full flex-1 px-[var(--panel-page-gutter)] py-5 lg:py-4"
           >
             <div
               className={`mx-auto w-full ${/^\/services\/[^/]+\/?$/.test(location.pathname) ? "" : "max-w-[1600px]"}`}

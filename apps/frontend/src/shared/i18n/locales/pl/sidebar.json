@@ -3,6 +3,10 @@
     "administration": "Administracja",
     "administrationNavigation": "Nawigacja administracyjna",
     "adminPanel": "Panel administratora",
+    "collapse": "Zwiń menu do ikon",
+    "expand": "Rozwiń menu boczne",
+    "extensionLinks": "Skróty dodatków",
+    "extensionLinksHelp": "Tutaj pojawią się odnośniki udostępnione przez włączone dodatki.",
     "comingLater": "Funkcja dostępna na późniejszym etapie rozwoju",
     "mainNavigation": "Nawigacja główna",
     "sections": {

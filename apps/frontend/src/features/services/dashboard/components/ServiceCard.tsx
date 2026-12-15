@@ -79,7 +79,7 @@ export function ServiceCard({
           aria-label={t("dashboard.cards.open", { name: service.name })}
           className="absolute inset-0 z-0 rounded-2xl focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
         ></Link>
-        <header className="pointer-events-none relative h-[228px] shrink-0 overflow-hidden border-b border-white/5 bg-gradient-to-br from-primary/20 via-slate-900 to-slate-950 px-5 pb-5 pt-4">
+        <header className="pointer-events-none relative h-[208px] shrink-0 overflow-hidden border-b border-white/5 bg-gradient-to-br from-primary/20 via-slate-900 to-slate-950 px-4 pb-4 pt-3 lg:h-[184px]">
           <Icon
             size={76}
             aria-hidden="true"

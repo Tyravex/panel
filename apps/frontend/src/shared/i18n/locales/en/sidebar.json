@@ -4,6 +4,10 @@
     "administrationNavigation": "Administration navigation",
     "adminPanel": "Admin panel",
     "comingLater": "Coming in a later development stage",
+    "collapse": "Collapse sidebar to icons",
+    "expand": "Expand sidebar",
+    "extensionLinks": "Extension shortcuts",
+    "extensionLinksHelp": "Enabled extensions with navigation links appear here.",
     "mainNavigation": "Main navigation",
     "sections": {
       "eggs": "Eggs System",

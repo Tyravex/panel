@@ -1,7 +1,60 @@
-.mc-input { border:1px solid var(--color-border-subtle); border-radius:.75rem; background:var(--color-background); padding:.65rem .85rem; color:var(--color-text-primary); outline:none; }
-.mc-input:focus-visible { border-color:var(--color-primary); box-shadow:0 0 0 2px color-mix(in srgb,var(--color-primary) 20%,transparent); }
-.mc-button,.mc-primary { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; border:1px solid var(--color-border-subtle); border-radius:.75rem; padding:.6rem .85rem; font-size:.875rem; cursor:pointer; }
-.mc-button:hover { border-color:var(--color-primary); }
-.mc-primary { background:var(--color-primary); color:white; border-color:var(--color-primary); font-weight:600; }
-.mc-button:disabled,.mc-primary:disabled,.mc-input:disabled { opacity:.4; cursor:not-allowed; }
-.mc-button:focus-visible,.mc-primary:focus-visible { outline:2px solid var(--color-primary); outline-offset:3px; }
+.mc-input {
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 0.75rem;
+  background: var(--color-background);
+  padding: 0.65rem 0.85rem;
+  color: var(--color-text-primary);
+  outline: none;
+}
+.mc-input:focus-visible {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px
+    color-mix(in srgb, var(--color-primary) 20%, transparent);
+}
+.mc-button,
+.mc-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.mc-button:hover {
+  border-color: var(--color-primary);
+}
+.mc-primary {
+  background: var(--color-primary);
+  color: white;
+  border-color: var(--color-primary);
+  font-weight: 600;
+}
+.mc-button:disabled,
+.mc-primary:disabled,
+.mc-input:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.mc-button:focus-visible,
+.mc-primary:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+@media (min-width: 1024px) and (pointer: fine) {
+  .mc-input {
+    min-height: 32px;
+    padding: 0.4rem 0.65rem;
+    border-radius: 0.625rem;
+    font-size: 0.8125rem;
+  }
+  .mc-button,
+  .mc-primary {
+    min-height: 32px;
+    padding: 0.4rem 0.65rem;
+    border-radius: 0.625rem;
+    font-size: 0.8125rem;
+  }
+}

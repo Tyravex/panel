@@ -345,6 +345,67 @@
 .tyravex-setup [hidden] {
   display: none !important;
 }
+@media (min-width: 1024px) and (pointer: fine) {
+  .tyravex-setup {
+    font-size: 13px;
+  }
+  .setup-shell:not(.setup-embedded) {
+    padding: 20px 24px 24px;
+  }
+  .setup-topbar {
+    margin-bottom: 28px;
+  }
+  .setup-container {
+    max-width: 832px;
+  }
+  .setup-heading {
+    margin-bottom: 18px;
+  }
+  .setup-heading h1 {
+    font-size: 26px;
+  }
+  .setup-body {
+    gap: 18px;
+  }
+  .setup-card {
+    padding: 20px;
+    border-radius: 14px;
+  }
+  .setup-card > h2,
+  .setup-card-title {
+    margin-bottom: 16px;
+    font-size: 17px;
+  }
+  .setup-fieldset {
+    gap: 16px;
+  }
+  .setup-field {
+    min-height: 36px;
+    margin-top: 6px;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .setup-button {
+    min-height: 36px;
+    padding: 8px 12px;
+  }
+  .setup-actions {
+    margin-top: 20px;
+    padding-top: 16px;
+  }
+  .setup-step {
+    gap: 8px;
+    padding: 10px;
+  }
+  .setup-step-index {
+    width: 22px;
+    height: 22px;
+  }
+  .setup-language-trigger {
+    min-height: 36px;
+    padding: 6px 10px;
+  }
+}
 @media (max-width: 640px) {
   .setup-shell {
     padding: 20px 16px 28px;

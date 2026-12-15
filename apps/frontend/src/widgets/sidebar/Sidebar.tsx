@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { PanelLeftClose } from "lucide-react";
 import { BrandMark } from "@/shared/ui/brand/BrandMark";
 import { usePanelBranding } from "@/shared/branding/branding";
 import { PluginSidebarSlots } from "@/features/plugins/sdk/slots";
@@ -14,6 +15,9 @@ import { PanelSwitcher } from "./components/PanelSwitcher";
 import { FavoriteServices } from "./components/FavoriteServices";
 import { useSidebarSections } from "./hooks/useSidebarSections";
 import { filterSidebarItems } from "./lib/filterSidebarItems";
+import { SidebarRail } from "./components/SidebarRail";
+import { useSidebarPreference } from "./hooks/useSidebarPreference";
+import "./sidebar.css";
 
 interface SidebarProps {
   mobile?: boolean;
@@ -25,19 +29,43 @@ export function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
   const { panelName, shortName, logoUrl } = usePanelBranding();
   const { pathname } = useLocation();
   const user = useAuthStore((state) => state.user);
+  const { collapsed, setCollapsed } = useSidebarPreference(user?.id);
+  const toggleButtonRef = useRef<HTMLButtonElement>(null);
+  const restoreToggleFocus = useRef(false);
+  const changeCollapsed = (value: boolean) => {
+    restoreToggleFocus.current = true;
+    setCollapsed(value);
+  };
+  useEffect(() => {
+    if (restoreToggleFocus.current) {
+      restoreToggleFocus.current = false;
+      toggleButtonRef.current?.focus();
+    }
+  }, [collapsed]);
   const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
   const sections = useMemo(
     () => (isAdmin ? [...adminSections, accountSection] : [accountSection]),
     [isAdmin],
   );
-  const { expanded, toggle } = useSidebarSections(sections);
-
   const filtered: Section[] = sections
     .map((section) => ({
       ...section,
       items: filterSidebarItems(section.items, user),
     }))
     .filter((section) => section.items.length > 0);
+  const { expanded, toggle } = useSidebarSections(filtered);
+
+  if (collapsed && !mobile) {
+    return (
+      <SidebarRail
+        sections={filtered}
+        isAdmin={isAdmin}
+        onExpand={() => changeCollapsed(false)}
+        expandButtonRef={toggleButtonRef}
+        onNavigate={onNavigate}
+      />
+    );
+  }
 
   return (
     <aside
@@ -45,29 +73,43 @@ export function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
         "shrink-0 flex-col overflow-hidden border-r border-border-subtle bg-surface px-3 py-4 lg:py-3",
         mobile
           ? "flex h-full w-full"
-          : "sticky top-0 hidden h-dvh w-[232px] lg:flex",
+          : "sticky top-0 hidden h-dvh w-[var(--panel-sidebar-width)] lg:flex",
       ].join(" ")}
     >
-      <NavLink
-        to={isAdmin ? "/admin" : "/dashboard"}
-        onClick={onNavigate}
-        className="flex shrink-0 items-center gap-3 px-3 pb-4 lg:gap-2.5 lg:pb-3"
-        title={panelName}
-      >
-        {logoUrl ? (
-          <BrandMark className="h-10 max-w-full lg:h-8" variant="detailed" />
-        ) : (
-          <>
-            <BrandMark decorative className="size-10 lg:size-8" />
-            <span
-              className="truncate text-xl font-bold tracking-tight lg:text-lg"
-              title={panelName}
-            >
-              {shortName || panelName}
-            </span>
-          </>
+      <div className="flex shrink-0 items-center gap-1 pb-4 lg:pb-3">
+        <NavLink
+          to={isAdmin ? "/admin" : "/dashboard"}
+          onClick={onNavigate}
+          className="flex min-w-0 flex-1 items-center gap-3 px-3 lg:gap-2.5 lg:px-2"
+          title={panelName}
+        >
+          {logoUrl ? (
+            <BrandMark className="h-10 max-w-full lg:h-8" variant="detailed" />
+          ) : (
+            <>
+              <BrandMark decorative className="size-10 lg:size-8" />
+              <span
+                className="truncate text-xl font-bold tracking-tight lg:text-lg"
+                title={panelName}
+              >
+                {shortName || panelName}
+              </span>
+            </>
+          )}
+        </NavLink>
+        {!mobile && (
+          <button
+            ref={toggleButtonRef}
+            type="button"
+            title={t("sidebar.collapse")}
+            aria-label={t("sidebar.collapse")}
+            onClick={() => changeCollapsed(true)}
+            className="hidden size-8 shrink-0 items-center justify-center rounded-lg text-text-secondary hover:bg-white/5 hover:text-text-primary focus-visible:outline focus-visible:outline-primary lg:flex"
+          >
+            <PanelLeftClose size={16} aria-hidden="true" />
+          </button>
         )}
-      </NavLink>
+      </div>
 
       <nav
         aria-label={
@@ -75,7 +117,7 @@ export function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
             ? t("sidebar.administrationNavigation")
             : t("sidebar.mainNavigation")
         }
-        className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain pb-4 lg:space-y-1.5 lg:pb-3"
+        className="sidebar-scroll min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain pb-4 lg:space-y-1.5 lg:pb-3"
       >
         <p className="px-3 text-xs font-semibold uppercase tracking-wider text-text-secondary lg:text-[11px]">
           {isAdmin ? t("sidebar.administration") : t("sidebar.userPanel")}
@@ -112,7 +154,7 @@ export function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
 
       <nav
         aria-label={t("profile.workspace.navigationLabel")}
-        className="max-h-[45dvh] shrink-0 overflow-y-auto overscroll-contain pb-2"
+        className="sidebar-scroll max-h-[45dvh] shrink-0 overflow-y-auto overscroll-contain pb-2"
       >
         <SidebarSection
           section={accountSection}
