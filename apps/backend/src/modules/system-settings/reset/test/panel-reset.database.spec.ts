@@ -150,6 +150,45 @@ describe('panel reset with real isolated PostgreSQL, Redis and encrypted backups
     });
     return { plan, receipt };
   }
+  async function seedAccountCredentials() {
+    for (const userId of [owner, other]) {
+      await fixture.client.query(
+        `INSERT INTO "AccountApiKey" ("id","userId","label","prefix","secretHash","scopes","serviceIds","expiresAt") VALUES ($1,$2,'reset fixture','test_reset',$3,ARRAY['services:read'],ARRAY['reset-fixture-service'],now()+INTERVAL '1 day')`,
+        [randomUUID(), userId, randomBytes(32).toString('hex')],
+      );
+      await fixture.client.query(
+        `INSERT INTO "AccountSshKey" ("id","userId","label","publicKey","fingerprint") VALUES ($1,$2,'reset fixture','ssh-ed25519 reset-fixture-only',$3)`,
+        [randomUUID(), userId, `reset-fixture-${userId}`],
+      );
+      await fixture.client.query(
+        `INSERT INTO "AccountEmailChange" ("id","userId","oldEmail","newEmail","securityFingerprint","tokenHash","expiresAt") VALUES ($1,$2,$3,$4,$5,$6,now()+INTERVAL '1 hour')`,
+        [
+          randomUUID(),
+          userId,
+          `old-${userId}@example.test`,
+          `new-${userId}@example.test`,
+          randomBytes(32).toString('hex'),
+          randomBytes(32).toString('hex'),
+        ],
+      );
+    }
+  }
+  async function credentialOwners() {
+    const api = await db.$queryRaw<
+      { userId: number }[]
+    >`SELECT "userId" FROM "AccountApiKey" ORDER BY "userId"`;
+    const ssh = await db.$queryRaw<
+      { userId: number }[]
+    >`SELECT "userId" FROM "AccountSshKey" ORDER BY "userId"`;
+    const email = await db.$queryRaw<
+      { userId: number }[]
+    >`SELECT "userId" FROM "AccountEmailChange" ORDER BY "userId"`;
+    return {
+      api: api.map((row) => row.userId),
+      ssh: ssh.map((row) => row.userId),
+      email: email.map((row) => row.userId),
+    };
+  }
   it('rejects non-Owners, wrong passwords, stale plans and replay', async () => {
     await expect(
       resets.preview(other, { mode: 'full', keep: [] }),
@@ -220,6 +259,7 @@ describe('panel reset with real isolated PostgreSQL, Redis and encrypted backups
     expect(row.lastCounter).not.toBeNull();
   }, 60000);
   it('resets selectively, preserving the Owner and checked data, with a verified real backup', async () => {
+    await seedAccountCredentials();
     await db.session.create({
       data: { userId: owner, expiresAt: new Date(Date.now() + 3600000) },
     });
@@ -235,6 +275,17 @@ describe('panel reset with real isolated PostgreSQL, Redis and encrypted backups
     const progress = await resetProgress(db, plan.id, receipt.receipt);
     expect(progress.status).toBe('RESET_DONE');
     expect(await db.user.count()).toBe(1);
+    expect(await credentialOwners()).toEqual({
+      api: [owner],
+      ssh: [owner],
+      email: [],
+    });
+    expect(
+      plan.tables.find((table) => table.name === 'AccountApiKey')?.ownerOnly,
+    ).toBe(true);
+    expect(
+      plan.tables.find((table) => table.name === 'AccountSshKey')?.ownerOnly,
+    ).toBe(true);
     expect(await db.user.findUnique({ where: { id: owner } })).not.toBeNull();
     expect(await db.session.count()).toBe(0);
     expect(await db.systemConfiguration.count()).toBe(0);
@@ -253,6 +304,7 @@ describe('panel reset with real isolated PostgreSQL, Redis and encrypted backups
     await expect(resetProgress(db, plan.id, 'A'.repeat(43))).rejects.toThrow();
   }, 120000);
   it('fully resets its own database, rotates setup once and permits a new first Owner', async () => {
+    await seedAccountCredentials();
     const original = prepareSetupToken({
       file: process.env.TYRAVEX_SETUP_TOKEN_FILE,
     });
@@ -263,6 +315,7 @@ describe('panel reset with real isolated PostgreSQL, Redis and encrypted backups
       'RESET_DB_DONE',
     );
     expect(await db.user.count()).toBe(0);
+    expect(await credentialOwners()).toEqual({ api: [], ssh: [], email: [] });
     expect(await db.role.count()).toBe(0);
     expect(await isFreshInstallation(db)).toBe(true);
     expect(await prepareResetSetup(db)).toBe(true);
@@ -298,6 +351,22 @@ describe('panel reset with real isolated PostgreSQL, Redis and encrypted backups
     });
     expect(await db.user.count()).toBe(2);
   }, 60000);
+  it('keeps both accounts and their credentials when selected, while invalidating email confirmations', async () => {
+    await seedAccountCredentials();
+    const { plan, receipt } = await accept('selective', ['accounts']);
+    await fixture.client.end();
+    await executeOfflineReset(db, plan.id, backups);
+    expect((await resetProgress(db, plan.id, receipt.receipt)).status).toBe(
+      'RESET_DONE',
+    );
+    const users = [owner, other].sort((a, b) => a - b);
+    expect(await credentialOwners()).toEqual({
+      api: users,
+      ssh: users,
+      email: [],
+    });
+    expect(await db.user.count()).toBe(2);
+  }, 120000);
   it('does not delete data when the emergency backup cannot be created', async () => {
     const { plan } = await accept('full');
     await fixture.client.end();
@@ -315,6 +384,7 @@ describe('panel reset with real isolated PostgreSQL, Redis and encrypted backups
     expect(await db.panelInstallation.count()).toBe(1);
   }, 60000);
   it('rolls back earlier deletions after a database failure and keeps the emergency archive', async () => {
+    await seedAccountCredentials();
     await fixture.client.query(
       `CREATE FUNCTION public.reset_test_failure() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'isolated rollback test'; END $$; CREATE TRIGGER reset_test_failure BEFORE DELETE ON "ServiceCategory" FOR EACH STATEMENT EXECUTE FUNCTION public.reset_test_failure()`,
     );
@@ -332,6 +402,12 @@ describe('panel reset with real isolated PostgreSQL, Redis and encrypted backups
       errorCode: 'RESET_FAILED_SAFELY',
     });
     expect(await db.user.count()).toBe(2);
+    const users = [owner, other].sort((a, b) => a - b);
+    expect(await credentialOwners()).toEqual({
+      api: users,
+      ssh: users,
+      email: users,
+    });
     expect(await db.systemConfiguration.count()).toBe(1);
     expect(await db.panelInstallation.count()).toBe(1);
     expect(

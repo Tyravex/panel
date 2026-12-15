@@ -116,7 +116,15 @@ export async function resetInventory(
       ));
   if (selection.mode === 'selective' && !keepOtherAccounts)
     tables
-      .filter((table) => ['User', 'UserRole', 'UserMfa'].includes(table.name))
+      .filter((table) =>
+        [
+          'User',
+          'UserRole',
+          'UserMfa',
+          'AccountApiKey',
+          'AccountSshKey',
+        ].includes(table.name),
+      )
       .forEach((table) => {
         table.ownerOnly = true;
       });
@@ -140,6 +148,7 @@ export async function resetInventory(
             ![
               'Session',
               'AuthenticationChallenge',
+              'AccountEmailChange',
               'AdminAuditLog',
               'Notification',
             ].includes(t.name),

@@ -76,6 +76,22 @@ describe('panel reset policies', () => {
     ).toThrow('RESET_CYCLIC_SCHEMA');
     expect(RESET_KNOWN_TABLES.has('ExternalCustomerTable')).toBe(false);
   });
+  it('preserves account keys selectively but always invalidates pending email confirmations', () => {
+    const retained = retainedTables('selective', ['accounts'], []);
+    expect(retained.has('AccountApiKey')).toBe(true);
+    expect(retained.has('AccountSshKey')).toBe(true);
+    expect(retained.has('AccountEmailChange')).toBe(false);
+    expect(RESET_KNOWN_TABLES.has('AccountEmailChange')).toBe(true);
+    expect(
+      deletionOrder(
+        ['User', 'AccountApiKey', 'AccountSshKey'],
+        [
+          { child: 'AccountApiKey', parent: 'User' },
+          { child: 'AccountSshKey', parent: 'User' },
+        ],
+      ),
+    ).toEqual(['AccountApiKey', 'AccountSshKey', 'User']);
+  });
   it('signals each accepted HTTP operation once even when both finish and close fire', async () => {
     const first = waitForPanelReset();
     signalPanelReset('first');
