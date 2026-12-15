@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "@/shared/api/client";
-import { getApiErrorMessage } from "@/shared/lib/getApiErrorMessage";
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import { colorKeys, type PanelTheme } from "./theme";
 import { ThemePreview } from "./ThemePreview";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 export function ThemeEditor({
   theme,
   clone,

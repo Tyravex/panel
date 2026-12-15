@@ -1,4 +1,5 @@
 import { DomainsModule } from '@/modules/domains/domains.module';
+import { AccountModule } from '@/modules/account/account.module';
 import { PanelUpdatesModule } from '@/modules/panel-updates/panel-updates.module';
 import { NodeNetworkModule } from '@/modules/node-network/node-network.module';
 import { ServiceSchedulesModule } from '@/modules/service-schedules/service-schedules.module';
@@ -63,6 +64,7 @@ import { AdminAuditModule } from '@/modules/audit/admin-audit.module';
     // Authentication and users
     AuthModule,
     UsersModule,
+    AccountModule,
 
     // Infrastructure
     NodesModule,

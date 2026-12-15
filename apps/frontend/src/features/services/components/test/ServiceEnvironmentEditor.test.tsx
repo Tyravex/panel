@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, screen, fireEvent, waitFor } from "@testing-library/react";
-import { renderWithUnsavedChanges } from "@/shared/lib/test/renderWithUnsavedChanges";
+import { renderWithUnsavedChanges } from "@/app/test/renderWithUnsavedChanges";
 import { ServiceEnvironmentEditor } from "../ServiceEnvironmentEditor";
 import type { AdminService } from "../../api/adminServicesApi";
 

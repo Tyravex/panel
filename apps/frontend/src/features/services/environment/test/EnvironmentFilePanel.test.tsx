@@ -7,7 +7,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { renderWithUnsavedChanges } from "@/shared/lib/test/renderWithUnsavedChanges";
+import { renderWithUnsavedChanges } from "@/app/test/renderWithUnsavedChanges";
 import { usePrivacyMode } from "@/shared/privacy/model/privacyMode.store";
 import { EnvironmentFilePanel } from "../components/EnvironmentFilePanel";
 vi.mock("react-i18next", () => ({

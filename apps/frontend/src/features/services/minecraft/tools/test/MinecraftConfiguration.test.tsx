@@ -10,7 +10,7 @@ import {
   act,
 } from "@testing-library/react";
 import type { MinecraftConfigurationView, MinecraftPropertyField } from "@shared/types";
-import { renderWithUnsavedChanges } from "@/shared/lib/test/renderWithUnsavedChanges";
+import { renderWithUnsavedChanges } from "@/app/test/renderWithUnsavedChanges";
 import { MinecraftConfiguration } from "../configuration/MinecraftConfiguration";
 
 const mock = vi.hoisted(() => ({

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, screen } from '@testing-library/react';
-import { renderWithUnsavedChanges } from '@/shared/lib/test/renderWithUnsavedChanges';
+import { renderWithUnsavedChanges } from '@/app/test/renderWithUnsavedChanges';
 import { AdminServicesPage } from '../AdminServicesPage';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));

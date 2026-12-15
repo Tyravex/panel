@@ -20,7 +20,7 @@ vi.mock("@/features/node-network/network.api", () => ({
 vi.mock("@/features/domains/api/domainsApi", () => ({
   domainsApi: { endpoint: vi.fn().mockResolvedValue({}) },
 }));
-vi.mock("@/shared/lib/useUnsavedChanges", () => ({
+vi.mock("@/shared/lib/unsaved-changes/useUnsavedChanges", () => ({
   useUnsavedChanges: () => ({
     markSaved: vi.fn(),
     requestAction: (work: () => void) => work(),

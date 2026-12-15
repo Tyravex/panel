@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from "react";
-import { Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import axios from "axios";
@@ -7,8 +7,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { api } from "@/shared/api/client";
 import { useAuthStore } from "@/app/store/auth.store";
 import { useUser } from "@/shared/store/user";
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import { usePrivateValue } from "@/shared/privacy/model/privacyMode.store";
+
+import { FormSection } from "@/shared/ui/form/FormSection";
+import { formStyles } from "@/shared/ui/form/styles";
 
 export function PasswordChangeForm() {
   const { t } = useTranslation();
@@ -89,77 +92,77 @@ export function PasswordChangeForm() {
     }
   }
   return (
-    <form
-      onSubmit={submit}
-      className="space-y-6 rounded-2xl border border-border-subtle bg-surface p-5 sm:p-7"
+    <FormSection
+      id="password"
+      title={t("profile.password.title")}
+      description={t("profile.password.description")}
     >
-      <div className="flex items-start gap-4">
-        <span className="rounded-2xl bg-primary/15 p-3 text-primary">
-          <ShieldCheck size={24} />
-        </span>
-        <div>
-          <h2 className="text-xl font-semibold">
-            {t("profile.password.title")}
-          </h2>
-          <p className="mt-1 text-sm text-text-secondary">
-            {t("profile.password.description")}
-          </p>
-        </div>
-      </div>
-      <fieldset disabled={busy} className="max-w-xl space-y-5">
-        {(["currentPassword", "newPassword", "confirmation"] as const).map(
-          (key) => (
-            <label key={key} className="block space-y-2 text-sm font-medium">
-              <span>{t(`profile.password.${key}`)}</span>
-              <input
-                required
-                autoComplete={
-                  key === "currentPassword"
-                    ? "current-password"
-                    : "new-password"
-                }
-                type={canReveal ? "text" : "password"}
-                minLength={key === "currentPassword" ? 1 : 12}
-                maxLength={128}
-                value={values[key]}
-                onChange={(event) => {
-                  setValues({ ...values, [key]: event.target.value });
-                  setError("");
-                }}
-                className="w-full rounded-xl border border-border-subtle bg-background p-3 outline-none focus:border-primary"
-              />
-            </label>
-          ),
-        )}
-        <button
-          type="button"
-          aria-pressed={canReveal}
-          disabled={privateSecrets}
-          title={privateSecrets ? t("Navbar.Privacy.revealBlocked") : undefined}
-          onClick={() => setVisible(!visible)}
-          className="flex items-center gap-2 text-sm text-text-secondary hover:text-primary disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {canReveal ? <EyeOff size={17} /> : <Eye size={17} />}{" "}
-          {t(canReveal ? "profile.password.hide" : "profile.password.show")}
-        </button>
+      <form onSubmit={submit} className="space-y-4">
+        <fieldset disabled={busy} className="grid gap-4 sm:grid-cols-2">
+          {(["currentPassword", "newPassword", "confirmation"] as const).map(
+            (key) => (
+              <label
+                key={key}
+                className="block min-w-0 space-y-2 text-sm font-medium"
+              >
+                <span>{t("profile.password." + key)}</span>
+                <input
+                  required
+                  autoComplete={
+                    key === "currentPassword"
+                      ? "current-password"
+                      : "new-password"
+                  }
+                  type={canReveal ? "text" : "password"}
+                  minLength={key === "currentPassword" ? 1 : 12}
+                  maxLength={128}
+                  value={values[key]}
+                  onChange={(event) => {
+                    setValues({ ...values, [key]: event.target.value });
+                    setError("");
+                  }}
+                  className={formStyles.input}
+                />
+              </label>
+            ),
+          )}
+          <div className="flex flex-col items-start justify-end gap-2">
+            <p className="text-xs leading-5 text-text-secondary">
+              {t("profile.password.requirements")}
+            </p>
+            <button
+              type="button"
+              aria-pressed={canReveal}
+              disabled={privateSecrets}
+              title={
+                privateSecrets ? t("Navbar.Privacy.revealBlocked") : undefined
+              }
+              onClick={() => setVisible(!visible)}
+              className="inline-flex min-h-10 items-center gap-2 rounded-lg text-sm text-text-secondary hover:text-primary disabled:opacity-40"
+            >
+              {canReveal ? (
+                <EyeOff size={16} aria-hidden="true" />
+              ) : (
+                <Eye size={16} aria-hidden="true" />
+              )}
+              {t(canReveal ? "profile.password.hide" : "profile.password.show")}
+            </button>
+          </div>
+        </fieldset>
         <p className="text-xs leading-5 text-text-secondary">
-          {t("profile.password.requirements")}
+          {t("profile.password.sessionNotice")}
         </p>
-      </fieldset>
-      <p className="rounded-xl border border-status-warning/25 bg-status-warning/10 p-4 text-sm text-text-primary">
-        {t("profile.password.sessionNotice")}
-      </p>
-      {error && (
-        <p role="alert" className="text-sm text-status-danger">
-          {t(`profile.password.errors.${error}`)}
-        </p>
-      )}
-      <button
-        disabled={busy}
-        className="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-background disabled:opacity-50"
-      >
-        {t(busy ? "profile.saving" : "profile.password.submit")}
-      </button>
-    </form>
+        {error && (
+          <p role="alert" className="text-sm text-status-danger">
+            {t("profile.password.errors." + error)}
+          </p>
+        )}
+        <div className={formStyles.actions}>
+          <button disabled={busy} className={formStyles.primary}>
+            {t(busy ? "profile.saving" : "profile.password.submit")}
+          </button>
+        </div>
+      </form>
+    </FormSection>
   );
 }

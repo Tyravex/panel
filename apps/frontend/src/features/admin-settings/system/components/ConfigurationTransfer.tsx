@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Modal } from "@/shared/ui/Modal";
+import { Modal } from "@/shared/ui/dialog/Modal";
 import { upgradeConfiguration, type ConfigurationSection } from "@shared/types";
 import { configurationApi } from "../api/configuration.api";
 export function ConfigurationTransfer({

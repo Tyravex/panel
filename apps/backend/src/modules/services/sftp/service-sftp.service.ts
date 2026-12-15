@@ -3,11 +3,13 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { ServiceSftpCredential } from '@shared/types';
 import { PrismaService } from '@/prisma/prisma.service';
+import { AccountCredentialStore } from '@/modules/account/credentials/account-credential.store';
 import { NodesService } from '@/modules/nodes/nodes.service';
 import { AgentWebSocketLifecycle } from '@/modules/nodes/transport/websocket/agent-websocket.lifecycle';
 import { ServiceAccessService } from '../access/service-access.service';
@@ -48,6 +50,7 @@ export class ServiceSftpService {
     private readonly access: ServiceAccessService,
     private readonly nodes: NodesService,
     private readonly agent: AgentWebSocketLifecycle,
+    @Optional() private readonly accountKeys?: AccountCredentialStore,
   ) {}
   async available() {
     const r = await this.prisma.$queryRaw<
@@ -210,13 +213,21 @@ export class ServiceSftpService {
       throw new ForbiddenException();
     if (!input || typeof input !== 'object' || Array.isArray(input))
       throw new BadRequestException('SERVICE_SFTP_INVALID');
-    const v = input as { id: string; password: string; leaseId: string };
+    const v = input as {
+      id: string;
+      password?: string;
+      publicKey?: string;
+      leaseId: string;
+    };
+    const keyAuthentication = typeof v.publicKey === 'string';
     if (
-      Object.keys(v).sort().join(',') !== 'id,leaseId,password' ||
+      Object.keys(v).sort().join(',') !==
+        (keyAuthentication ? 'id,leaseId,publicKey' : 'id,leaseId,password') ||
       !/^[a-f0-9-]{36}$/.test(v.id) ||
       !/^[a-f0-9-]{36}$/.test(v.leaseId) ||
-      typeof v.password !== 'string' ||
-      v.password.length !== 43
+      (keyAuthentication
+        ? !v.publicKey || v.publicKey.length > 4096
+        : typeof v.password !== 'string' || v.password.length !== 43)
     )
       throw new ForbiddenException();
     if (
@@ -240,7 +251,9 @@ export class ServiceSftpService {
         !row ||
         row.revokedAt ||
         row.expiresAt.getTime() <= Date.now() ||
-        !sftpSecretMatches(v.id, v.password, row.secretHash)
+        !(keyAuthentication
+          ? await this.accountKeys?.matchesSshKey(row.userId, v.publicKey!, tx)
+          : sftpSecretMatches(v.id, v.password!, row.secretHash))
       )
         throw new ForbiddenException();
       const service = await tx.service.findFirst({

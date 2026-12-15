@@ -2,7 +2,7 @@ import { useContext, type ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import { useServiceDetails } from "../../hooks/useServiceDetails";
 import { ServiceWorkspaceHeader } from "../components/ServiceWorkspaceHeader";
 import { ServiceWorkspaceNavigation } from "../components/ServiceWorkspaceNavigation";

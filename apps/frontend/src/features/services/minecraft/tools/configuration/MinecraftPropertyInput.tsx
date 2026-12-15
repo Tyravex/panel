@@ -1,7 +1,7 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import type { MinecraftPropertyField } from "@shared/types";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 
 export function MinecraftPropertyInput({
   field,

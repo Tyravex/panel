@@ -2,7 +2,7 @@ import { useAuthStore } from "@/app/store/auth.store";
 import { eggsApi } from "@/features/eggs/api/eggsApi";
 import { EggRepositoryCatalog } from "@/features/eggs/components/EggRepositoryCatalog";
 import { useEggRepository } from "@/features/eggs/hooks/useEggRepository";
-import { getApiErrorMessage as roleErrorMessage } from "@/shared/lib/getApiErrorMessage";
+import { getApiErrorMessage as roleErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 import { useConfirmation } from "@/shared/ui/dialog/useConfirmation";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

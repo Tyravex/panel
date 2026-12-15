@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { eggsApi } from '../api/eggsApi';
-import { getApiErrorMessage } from '@/shared/lib/getApiErrorMessage';
+import { getApiErrorMessage } from '@/shared/lib/errors/getApiErrorMessage';
 
 export const EggVersionHistory = ({ eggId }: { eggId: string }) => {
   const { t } = useTranslation(); const [rows, setRows] = useState<Awaited<ReturnType<typeof eggsApi.versions>>>([]); const [error, setError] = useState('');

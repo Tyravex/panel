@@ -7,8 +7,8 @@ import { useAuthStore } from '@/app/store/auth.store';
 import { adminRolesApi, type RolePermission } from '@/features/admin-roles/api/adminRolesApi';
 import { AdminRoleForm } from '@/features/admin-roles/components/AdminRoleForm';
 import { roleErrorMessage } from '@/features/admin-roles/lib/roleErrorMessage';
-import { SurfaceCard } from '@/shared/ui/SurfaceCard';
-import { useUnsavedChanges } from '@/shared/lib/useUnsavedChanges';
+import { SurfaceCard } from '@/shared/ui/surface/SurfaceCard';
+import { useUnsavedChanges } from '@/shared/lib/unsaved-changes/useUnsavedChanges';
 
 export const AdminRoleCreatePage = () => {
   const { t } = useTranslation();

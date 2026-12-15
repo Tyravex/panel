@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { EggRepository } from "@shared/types";
 import { eggsApi } from '../api/eggsApi';
-import { getApiErrorMessage } from '@/shared/lib/getApiErrorMessage';
+import { getApiErrorMessage } from '@/shared/lib/errors/getApiErrorMessage';
 import { EggRepositoryCatalog } from '../components/EggRepositoryCatalog';
-import { Modal } from '@/shared/ui/Modal';
+import { Modal } from '@/shared/ui/dialog/Modal';
 
 export const EggCatalogBrowser = ({ onImported }: { onImported?: () => void }) => {
   const { t } = useTranslation();

@@ -1,3 +1,4 @@
+import { formStyles } from "@/shared/ui/form/styles";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAvailableThemes } from "./useAvailableThemes";
 import { useTranslation } from "react-i18next";
@@ -24,8 +25,8 @@ export function ThemeSelector() {
     },
   });
   return (
-    <section className="space-y-4 rounded-2xl border border-border-subtle bg-surface p-5">
-      <h2 className="text-xl font-semibold">{t("appearance.themes")}</h2>
+    <section className={formStyles.section}>
+      <h2 className="text-base font-semibold">{t("appearance.themes")}</h2>
       <p className="text-sm text-text-secondary">
         {t("appearance.chooseDescription")}
       </p>

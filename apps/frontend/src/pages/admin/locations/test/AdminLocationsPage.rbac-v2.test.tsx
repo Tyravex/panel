@@ -1,4 +1,4 @@
-import { renderWithUnsavedChanges } from '@/shared/lib/test/renderWithUnsavedChanges';
+import { renderWithUnsavedChanges } from '@/app/test/renderWithUnsavedChanges';
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, screen } from '@testing-library/react';
@@ -13,7 +13,7 @@ vi.mock('react-i18next', () => ({
 }));
 vi.mock('@/features/locations/api/locationsApi', () => ({ locationsApi: { list: mocks.locations } }));
 vi.mock('@/features/regions/api/regionsApi', () => ({ regionsApi: { list: mocks.regions } }));
-vi.mock('@/shared/ui/ConfirmDialog', () => ({ ConfirmDialog: () => null }));
+vi.mock('@/shared/ui/dialog/ConfirmDialog', () => ({ ConfirmDialog: () => null }));
 afterEach(cleanup);
 beforeEach(() => {
     vi.clearAllMocks();

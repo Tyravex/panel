@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useUser } from '@/shared/store/user';
-import { reloadPluginLanguageResources } from '@/shared/i18n/availableLanguages';
+import { reloadPluginLanguageResources } from '@/shared/i18n/model/availableLanguages';
 
 export function usePluginUpdated(refresh: () => void) {
   const syncLanguage = useUser(state => state.syncActiveLanguage);

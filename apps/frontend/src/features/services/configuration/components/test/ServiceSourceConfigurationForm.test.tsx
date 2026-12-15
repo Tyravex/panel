@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
-import { renderWithUnsavedChanges } from '@/shared/lib/test/renderWithUnsavedChanges';
+import { renderWithUnsavedChanges } from '@/app/test/renderWithUnsavedChanges';
 import { ServiceSourceConfigurationForm } from '../ServiceSourceConfigurationForm';
 import type { OwnerServiceConfiguration } from '../../api/serviceConfigurationApi';
 const mocks = vi.hoisted(() => ({ update: vi.fn(), eggs: vi.fn(), t: (key: string) => key }));

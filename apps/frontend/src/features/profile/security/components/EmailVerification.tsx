@@ -1,67 +1,96 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "@/shared/api/client";
+import { useAuthStore } from "@/app/store/auth.store";
+import { useAccountEmail } from "../hooks/useAccountEmail";
 import { SecurityCard, securityInput, securityButton } from "./SecurityCard";
-export function EmailVerification({ sessionKey }: { sessionKey: string }) {
-  const { t } = useTranslation(),
-    [password, setPassword] = useState(""),
+export function EmailVerification({
+  sessionKey,
+  embedded = false,
+}: {
+  sessionKey: string;
+  embedded?: boolean;
+}) {
+  const { t } = useTranslation();
+  const query = useAccountEmail(sessionKey);
+  const [password, setPassword] = useState(""),
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState("");
-  const query = useQuery({
-    queryKey: ["account-email", sessionKey],
-    queryFn: ({ signal }) =>
-      api
-        .get<{ verified: boolean }>("/user/security/email", { signal })
-        .then((result) => result.data),
-    retry: false,
-    gcTime: 0,
-  });
-  const send = async () => {
-    setBusy(true);
-    try {
-      await api.post("/user/security/email", {
-        confirmationPassword: password,
-      });
-      setMessage("emailQueued");
-      setPassword("");
-    } catch {
-      setMessage("emailUnavailable");
-    } finally {
-      setBusy(false);
-    }
-  };
+  const ready = query.data?.mailReady && query.data.publicUrlReady;
   return (
-    <SecurityCard title={t("profile.security.emailTitle")}>
-      {query.isError ? (
-        <p role="alert">{t("profile.security.error")}</p>
-      ) : query.data?.verified ? (
-        <p className="text-status-success">
-          {t("profile.security.emailVerified")}
+    <SecurityCard title={t("profile.security.emailTitle")} embedded={embedded}>
+      {query.isPending ? (
+        <p role="status" className="text-sm text-text-secondary">
+          {t("common.loading")}
         </p>
+      ) : query.isError ? (
+        <p role="alert">{t("profile.security.error")}</p>
       ) : (
         <>
-          <p className="text-sm text-text-secondary">
-            {t("profile.security.emailHelp")}
-          </p>
-          <label className="block space-y-2 text-sm">
-            {t("profile.security.password")}
-            <input
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              className={securityInput}
-            />
-          </label>
-          <button
-            className={securityButton}
-            type="button"
-            disabled={busy || !password || !query.data}
-            onClick={() => void send()}
+          <span
+            className={`inline-flex rounded-lg border px-2.5 py-1 text-xs font-medium ${query.data.verified ? "border-status-success/25 bg-status-success/10 text-status-success" : "border-status-warning/25 bg-status-warning/10 text-status-warning"}`}
           >
-            {t("profile.security.verifyEmail")}
-          </button>
+            {t(
+              query.data.verified
+                ? "profile.security.emailVerified"
+                : "profile.account.emailUnverified",
+            )}
+          </span>
+          {!query.data.mailReady && (
+            <p className="rounded-xl border border-status-warning/25 bg-status-warning/5 p-3 text-sm text-status-warning">
+              {t("profile.account.mailNotReady")}
+            </p>
+          )}
+          {query.data.mailReady && !query.data.publicUrlReady && (
+            <p className="text-sm text-status-warning">
+              {t("profile.account.publicUrlNotReady")}
+            </p>
+          )}
+          {!query.data.verified && ready && (
+            <form
+              className="space-y-3"
+              onSubmit={async (event) => {
+                event.preventDefault();
+                if (busy || !ready) return;
+                const state = useAuthStore.getState();
+                if (`${state.user?.id}:${state.sessionVersion}` !== sessionKey)
+                  return;
+                setBusy(true);
+                try {
+                  await api.post("/user/security/email", {
+                    confirmationPassword: password,
+                  });
+                  setMessage("emailQueued");
+                  setPassword("");
+                } catch {
+                  setMessage("emailUnavailable");
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              <p className="text-sm text-text-secondary">
+                {t("profile.security.emailHelp")}
+              </p>
+              <label className="block max-w-xl space-y-2 text-sm">
+                <span>{t("profile.security.password")}</span>
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  maxLength={128}
+                  required
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  className={securityInput}
+                />
+              </label>
+              <div className="flex justify-end">
+                <button className={securityButton} disabled={busy || !password}>
+                  {t("profile.security.verifyEmail")}
+                </button>
+              </div>
+            </form>
+          )}
         </>
       )}
       {message && (

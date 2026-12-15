@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 export function PolicyToggle({
   field,
   checked,

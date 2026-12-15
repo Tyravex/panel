@@ -22,7 +22,7 @@ vi.mock("../../api/avatar.api", () => ({
   uploadAvatar: mocks.upload,
   removeAvatar: mocks.remove,
 }));
-vi.mock("@/shared/lib/useUnsavedChanges", () => ({
+vi.mock("@/shared/lib/unsaved-changes/useUnsavedChanges", () => ({
   useUnsavedChanges: () => ({ markSaved: mocks.markSaved }),
 }));
 vi.mock("@/shared/store/user", () => ({

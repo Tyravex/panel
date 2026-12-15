@@ -1,4 +1,4 @@
-import { BrandMark } from "@/shared/ui/BrandMark";
+import { BrandMark } from "@/shared/ui/brand/BrandMark";
 import { usePanelBranding } from '@/shared/branding/branding';
 
 export const TyravexLogo = () => {

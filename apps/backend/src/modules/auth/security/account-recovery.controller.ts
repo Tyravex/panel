@@ -9,7 +9,7 @@ import {
 } from '@nestjs/common';
 import { AccountRecoveryService } from './account-recovery.service';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
-import { PrismaService } from '@/prisma/prisma.service';
+import { EmailChangeService } from './email-change/email-change.service';
 
 @Controller('auth')
 export class AccountRecoveryController {
@@ -46,16 +46,12 @@ export class AccountRecoveryController {
 export class EmailVerificationController {
   constructor(
     private readonly recovery: AccountRecoveryService,
-    private readonly prisma: PrismaService,
+    private readonly emailChange: EmailChangeService,
   ) {}
   @Get()
   @Header('Cache-Control', 'no-store')
   async status(@Req() request: { user: { id: number } }) {
-    const user = await this.prisma.user.findUniqueOrThrow({
-      where: { id: request.user.id },
-      select: { emailVerifiedAt: true },
-    });
-    return { verified: !!user.emailVerifiedAt };
+    return this.emailChange.status(request.user.id);
   }
   @Post()
   request(

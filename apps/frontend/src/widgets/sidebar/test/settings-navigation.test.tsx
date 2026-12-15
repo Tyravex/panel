@@ -4,7 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { adminSections } from "../config/navigation";
 import { SidebarNavItem } from "../components/SidebarNavItem";
-import { matchesPermissions } from "@/shared/lib/permissions";
+import { matchesPermissions } from "@/shared/lib/permissions/matchesPermissions";
 import { diagnosticsSettingsPath } from "@/features/admin-settings/config/settingsNavigation";
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),

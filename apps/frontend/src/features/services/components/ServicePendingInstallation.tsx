@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
+import { ConfirmDialog } from '@/shared/ui/dialog/ConfirmDialog';
 import { adminServicesApi, type AdminServiceJob } from '../api/adminServicesApi';
 import { getServiceErrorMessage } from '../lib/serviceForm';
 

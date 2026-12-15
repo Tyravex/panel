@@ -1,19 +1,29 @@
 import type { ReactNode } from "react";
-export const securityInput =
-  "w-full rounded-xl border border-border-subtle bg-background p-3 text-sm";
-export const securityButton =
-  "rounded-xl border border-border-subtle bg-primary/10 px-4 py-2.5 text-sm font-semibold text-primary disabled:opacity-40";
+import { FormSection } from "@/shared/ui/form/FormSection";
+import { formStyles } from "@/shared/ui/form/styles";
+export const securityInput = formStyles.input;
+export const securityButton = formStyles.secondary;
 export function SecurityCard({
   title,
   children,
+  embedded = false,
+  aside,
 }: {
   title: string;
   children: ReactNode;
+  embedded?: boolean;
+  aside?: ReactNode;
 }) {
+  if (embedded)
+    return (
+      <div className="space-y-3 border-t border-border-subtle/70 pt-4">
+        <h3 className="text-sm font-medium">{title}</h3>
+        {children}
+      </div>
+    );
   return (
-    <section className="space-y-5 rounded-2xl border border-border-subtle bg-surface p-5 sm:p-7">
-      <h2 className="text-xl font-semibold">{title}</h2>
+    <FormSection title={title} aside={aside}>
       {children}
-    </section>
+    </FormSection>
   );
 }

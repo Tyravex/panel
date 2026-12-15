@@ -2,8 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { AdminEgg } from "@shared/types";
-import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
-import { getApiErrorMessage } from "@/shared/lib/getApiErrorMessage";
+import { ConfirmDialog } from "@/shared/ui/dialog/ConfirmDialog";
+import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 import { eggsApi } from "../api/eggsApi";
 
 export function EggDeleteAction({ egg }: { egg: AdminEgg }) {

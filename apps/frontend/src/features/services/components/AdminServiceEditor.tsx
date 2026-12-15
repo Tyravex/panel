@@ -6,7 +6,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/app/store/auth.store";
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import { nodesApi, type NodeRecord } from "@/features/nodes/api/nodesApi";
 import {
   adminServicesApi,

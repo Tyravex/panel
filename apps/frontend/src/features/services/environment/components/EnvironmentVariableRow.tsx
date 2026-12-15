@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Eye, EyeOff, RotateCcw, Trash2, ArrowDownToLine } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 import { usePrivateValue } from "@/shared/privacy/model/privacyMode.store";
 import type { EnvironmentVariable } from "../types";
 

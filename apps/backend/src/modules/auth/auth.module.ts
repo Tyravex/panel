@@ -1,4 +1,10 @@
 import { PluginRuntimeModule } from '@/modules/plugins/sdk/plugin-runtime.module';
+import { CredentialCoreModule } from '@/modules/account/credentials/credential-core.module';
+import { EmailChangeService } from './security/email-change/email-change.service';
+import {
+  EmailChangeController,
+  EmailChangeConfirmationController,
+} from './security/email-change/email-change.controller';
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -32,6 +38,7 @@ import {
 
 @Module({
   imports: [
+    CredentialCoreModule,
     PluginRuntimeModule,
 
     ConfigurationCoreModule,
@@ -47,6 +54,8 @@ import {
     }),
   ],
   controllers: [
+    EmailChangeController,
+    EmailChangeConfirmationController,
     AuthController,
     RegistrationSettingsController,
     SessionIdleController,
@@ -57,6 +66,7 @@ import {
     EmailVerificationController,
   ],
   providers: [
+    EmailChangeService,
     AccountRecoveryService,
     MfaService,
     SessionSecurityService,

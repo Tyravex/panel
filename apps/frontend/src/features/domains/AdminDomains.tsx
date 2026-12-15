@@ -13,7 +13,7 @@ import { DomainEggRulesPanel } from "./components/DomainEggRulesPanel";
 import { DomainProvidersPanel } from "./components/DomainProvidersPanel";
 import { AdminDomainDiagnostics } from "./components/AdminDomainDiagnostics";
 import { AdminDomainAssignments } from "./components/AdminDomainAssignments";
-import { Modal } from "@/shared/ui/Modal";
+import { Modal } from "@/shared/ui/dialog/Modal";
 
 export function AdminDomains({ embedded = false }: { embedded?: boolean }) {
   const { t } = useTranslation();

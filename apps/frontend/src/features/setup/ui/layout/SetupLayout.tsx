@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BrandMark } from "@/shared/ui/BrandMark";
+import { BrandMark } from "@/shared/ui/brand/BrandMark";
 import { FooterContent } from "@/shared/ui/footer";
 import "./setup-layout.css";
 

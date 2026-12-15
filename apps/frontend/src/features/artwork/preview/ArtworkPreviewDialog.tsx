@@ -1,4 +1,4 @@
-import { Modal } from "@/shared/ui/Modal";
+import { Modal } from "@/shared/ui/dialog/Modal";
 import { useTranslation } from "react-i18next";
 import type { ArtworkAsset, ArtworkChoice, ArtworkLibrary } from "@shared/types";
 import { artworkUrl } from "../artwork.api";

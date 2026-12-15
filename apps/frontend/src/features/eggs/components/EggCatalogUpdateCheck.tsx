@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { eggsApi } from '../api/eggsApi';
-import { getApiErrorMessage } from '@/shared/lib/getApiErrorMessage';
+import { getApiErrorMessage } from '@/shared/lib/errors/getApiErrorMessage';
 
 export const EggCatalogUpdateCheck = ({ onChecked }: { onChecked: () => void }) => {
   const { t } = useTranslation(); const [busy, setBusy] = useState(false); const [error, setError] = useState('');

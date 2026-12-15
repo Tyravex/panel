@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/app/store/auth.store';
-import { getApiErrorMessage } from '@/shared/lib/getApiErrorMessage';
+import { getApiErrorMessage } from '@/shared/lib/errors/getApiErrorMessage';
 import type { useOwnerInstallationReadiness } from '../hooks/useOwnerInstallationReadiness';
 
 export const OwnerInstallationReadiness = ({ serviceId, query, configurationPage = false }: {

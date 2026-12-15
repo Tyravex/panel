@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
+import { ConfirmDialog } from '@/shared/ui/dialog/ConfirmDialog';
 import type { RoleChanges } from '../lib/roleChanges';
 import { RolePermissionDetails } from './RolePermissionDetails';
 

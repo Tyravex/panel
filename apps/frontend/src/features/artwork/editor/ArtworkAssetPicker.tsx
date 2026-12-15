@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ImagePlus, X, Upload } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ArtworkAsset } from "@shared/types";
-import { Modal } from "@/shared/ui/Modal";
+import { Modal } from "@/shared/ui/dialog/Modal";
 import { artworkUrl } from "../artwork.api";
 import { ArtworkUpload } from "../ArtworkUpload";
 export function ArtworkAssetPicker({

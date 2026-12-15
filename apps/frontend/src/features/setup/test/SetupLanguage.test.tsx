@@ -11,7 +11,7 @@ import { createInstance } from "i18next";
 import { I18nextProvider, initReactI18next } from "react-i18next";
 import en from "@/shared/i18n/locales/en/setup.json";
 import pl from "@/shared/i18n/locales/pl/setup.json";
-import { LANGUAGE_STORAGE_KEY } from "@/shared/i18n/languageStorage";
+import { LANGUAGE_STORAGE_KEY } from "@/shared/i18n/model/languageStorage";
 import { api } from "@/shared/api/client";
 import { SetupPage } from "../ui/SetupPage";
 import { SetupBoundary } from "../ui/SetupBoundary";

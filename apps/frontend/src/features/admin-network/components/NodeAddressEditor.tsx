@@ -7,8 +7,8 @@ import { NodeDomainEndpointForm } from "@/features/domains/components/NodeDomain
 import { networkApi } from "@/features/node-network/network.api";
 import { networkError } from "@/features/node-network/networkError";
 import { domainsApi } from "@/features/domains/api/domainsApi";
-import { Modal } from "@/shared/ui/Modal";
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { Modal } from "@/shared/ui/dialog/Modal";
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import {
   addressKinds,
   parseAddressFilter,

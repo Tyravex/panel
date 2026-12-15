@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Modal } from "@/shared/ui/Modal";
+import { Modal } from "@/shared/ui/dialog/Modal";
 import { systemOperationsApi } from "../api/operations.api";
 import type { SystemTaskSummary } from "@shared/types";
 export function SystemOperationsPanel({

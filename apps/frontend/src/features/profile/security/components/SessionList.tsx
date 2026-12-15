@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { accountSecurityApi } from "../api/account-security.api";
+import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 import { SecurityCard, securityInput, securityButton } from "./SecurityCard";
 export function SessionList({ sessionKey }: { sessionKey: string }) {
   const { t, i18n } = useTranslation();
@@ -33,7 +34,7 @@ export function SessionList({ sessionKey }: { sessionKey: string }) {
       <p className="text-sm text-text-secondary">
         {t("profile.security.sessionsHelp")}
       </p>
-      <label className="block space-y-2 text-sm">
+      <label className="block max-w-xl space-y-2 text-sm">
         {t("profile.security.password")}
         <input
           type="password"
@@ -61,7 +62,7 @@ export function SessionList({ sessionKey }: { sessionKey: string }) {
                 {session.userAgent || t("profile.security.unknownDevice")}
               </p>
               <p className="text-xs text-text-secondary">
-                {session.ipAddress || "—"} ·{" "}
+                <PrivateValue value={session.ipAddress} /> ·{" "}
                 {new Date(session.lastActivityAt).toLocaleString(i18n.language)}
               </p>
               {session.current && (

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "@/shared/api/client";
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import { ArtworkPreview } from "./ArtworkPreview";
 import type { ServiceArtwork } from "./artwork.api";
 import { useServicePermission } from "@/features/services/access/ServiceAccessContext";

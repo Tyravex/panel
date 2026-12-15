@@ -14,7 +14,7 @@ vi.mock("../api/setup.api", () => ({
   finishSetup: mocks.finish,
   setupStatus: vi.fn(),
 }));
-vi.mock("@/shared/ui/TimezoneSelect", () => ({
+vi.mock("@/shared/ui/timezone-select/TimezoneSelect", () => ({
   TimezoneSelect: ({
     value,
     onChange,

@@ -1,7 +1,7 @@
-import { TimezoneSelect } from "@/shared/ui/TimezoneSelect";
+import { TimezoneSelect } from "@/shared/ui/timezone-select/TimezoneSelect";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import {
   schedulesApi,
   type ServiceSchedule,

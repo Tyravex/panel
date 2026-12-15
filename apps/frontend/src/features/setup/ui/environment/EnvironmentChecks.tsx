@@ -1,6 +1,6 @@
 import { CheckCircle2, CircleAlert } from "lucide-react";
 import type { SetupChecks, SetupInput } from "@shared/types";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 import { useSetupTranslation } from "../../model/useSetupTranslation";
 import { downloadSetupReport } from "../../model/setupReport";
 

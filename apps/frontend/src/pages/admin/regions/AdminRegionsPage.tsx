@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Globe2, Pencil, Plus, RefreshCw, Trash2, X } from 'lucide-react';
 import type { RegionRecord } from "@shared/types";
 import { regionsApi } from '@/features/regions/api/regionsApi';
-import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
-import { useUnsavedChanges } from '@/shared/lib/useUnsavedChanges';
+import { ConfirmDialog } from '@/shared/ui/dialog/ConfirmDialog';
+import { useUnsavedChanges } from '@/shared/lib/unsaved-changes/useUnsavedChanges';
 
 type RegionForm = {
   name: string;

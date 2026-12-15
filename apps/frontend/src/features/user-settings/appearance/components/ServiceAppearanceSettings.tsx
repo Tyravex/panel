@@ -1,3 +1,4 @@
+import { formStyles } from "@/shared/ui/form/styles";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -5,7 +6,7 @@ import {
   defaultWorkspacePreferences,
   type WorkspacePreferences,
 } from "@/features/services/workspace/preferences/useWorkspacePreferences";
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 
 const preferenceLabels = {
   showResources: "services.workspace.appearance.showResources",
@@ -40,7 +41,7 @@ export function ServiceAppearanceSettings() {
   return (
     <form
       id="service-appearance"
-      className="scroll-mt-6 space-y-5 rounded-2xl border border-border-subtle bg-surface p-5"
+      className={formStyles.section}
       onSubmit={(event) => {
         event.preventDefault();
         if (busy) return;
@@ -58,7 +59,7 @@ export function ServiceAppearanceSettings() {
           .finally(() => setBusy(false));
       }}
     >
-      <h2 className="text-xl font-semibold">{tr("title")}</h2>
+      <h2 className="text-base font-semibold">{tr("title")}</h2>
       <p className="text-sm text-text-secondary">{tr("description")}</p>
       {(error || source.syncError) && (
         <p role="alert" className="text-red-300">
@@ -74,7 +75,7 @@ export function ServiceAppearanceSettings() {
         <label className="block space-y-2">
           <span>{t("services.workspace.appearance.navigation")}</span>
           <select
-            className="w-full rounded-xl border border-border-subtle bg-surface p-3"
+            className={formStyles.input}
             value={draft.navigation}
             onChange={(event) =>
               change({ navigation: event.target.value as "side" | "top" })
@@ -102,9 +103,7 @@ export function ServiceAppearanceSettings() {
             key={key}
             className="flex items-center justify-between gap-3 text-sm"
           >
-            <span>
-              {t(preferenceLabels[key])}
-            </span>
+            <span>{t(preferenceLabels[key])}</span>
             <input
               type="checkbox"
               checked={draft[key]}
@@ -119,7 +118,7 @@ export function ServiceAppearanceSettings() {
             onChange={(event) =>
               change({ fontSize: Number(event.target.value) as 12 | 14 | 16 })
             }
-            className="w-full rounded-xl border border-border-subtle bg-surface p-3"
+            className={formStyles.input}
           >
             {[12, 14, 16].map((size) => (
               <option key={size} value={size}>
@@ -128,8 +127,8 @@ export function ServiceAppearanceSettings() {
             ))}
           </select>
         </label>
-        <div className="flex flex-wrap gap-3">
-          <button className="rounded-xl bg-primary px-4 py-2 text-white">
+        <div className="flex flex-wrap justify-end gap-3">
+          <button className={formStyles.primary}>
             {busy ? t("common.loading") : t("common.save")}
           </button>
           <button

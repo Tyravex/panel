@@ -1,5 +1,5 @@
 import { Menu } from "lucide-react";
-import { BrandMark } from "@/shared/ui/BrandMark";
+import { BrandMark } from "@/shared/ui/brand/BrandMark";
 import { usePanelBranding } from "@/shared/branding/branding";
 import { useTranslation } from "react-i18next";
 import type { RefObject } from "react";
@@ -8,6 +8,7 @@ import { useLocation } from "react-router-dom";
 import { NotificationsDropdown } from "./NotificationsDropdown";
 import { ProfileDropdown } from "./ProfileDropdown";
 import { PrivacyModeToggle } from "./PrivacyModeToggle";
+import { accountNavigation } from "@/features/navigation/config/accountNavigation";
 
 interface NavbarProps {
   onOpenMobileMenu: () => void;
@@ -23,19 +24,24 @@ export const Navbar = ({
   const { t } = useTranslation();
   const { panelName, shortName } = usePanelBranding();
   const { pathname } = useLocation();
-  const title = pathname.startsWith("/profile")
-    ? "profile.title"
-    : pathname.startsWith("/settings")
-      ? "navigation.settings"
-      : pathname.startsWith("/admin")
-        ? "navigation.adminPanel"
-        : pathname.startsWith("/services/")
-          ? "navigation.services"
-          : "navigation.overview";
+  const accountTitle = accountNavigation.find(
+    (item) => item.path === pathname,
+  )?.labelKey;
+  const title =
+    accountTitle ??
+    (pathname.startsWith("/profile")
+      ? "profile.title"
+      : pathname.startsWith("/settings")
+        ? "navigation.settings"
+        : pathname.startsWith("/admin")
+          ? "navigation.adminPanel"
+          : pathname.startsWith("/services/")
+            ? "navigation.services"
+            : "navigation.overview");
 
   return (
     <header className="sticky top-0 z-30 border-b border-border-subtle bg-surface/95 backdrop-blur-xl">
-      <div className="flex min-h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="flex min-h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:min-h-14 lg:px-6">
         <div className="flex min-w-0 items-center gap-3">
           {/* Mobile navigation trigger */}
           <button

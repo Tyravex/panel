@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { AdminNetworkNode, NodeAddressView } from "@shared/types";
 import { NodeAddressEntries } from "../addresses/NodeAddressEntries";
 import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 import {
   addressKinds,
   addressHelpKeys,

@@ -21,6 +21,7 @@ import {
 import { usePluginUpdated } from "@/features/plugins/updates/usePluginUpdated";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
+import { PluginDiscoveryCards } from "@/features/plugins/sdk/PluginDiscoveryCards";
 import { usePluginManagementTranslation } from "@/features/plugins/i18n/pluginManagement";
 
 export const AdminPluginsPage = () => {
@@ -184,6 +185,8 @@ export const AdminPluginsPage = () => {
       </section>
 
       <section className="space-y-5">
+        <PluginDiscoveryCards />
+
         <PluginCatalogSummary />
         <PluginCategoryTabs
           activeCategory={category}

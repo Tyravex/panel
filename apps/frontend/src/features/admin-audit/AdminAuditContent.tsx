@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ClipboardList, Download, RefreshCw } from "lucide-react";
-import { SurfaceCard } from "@/shared/ui/SurfaceCard";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { SurfaceCard } from "@/shared/ui/surface/SurfaceCard";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 import { useAdminAudit } from "./hooks/useAdminAudit";
 import { AuditFilters } from "./components/AuditFilters";
 import { AuditEntries } from "./components/AuditEntries";

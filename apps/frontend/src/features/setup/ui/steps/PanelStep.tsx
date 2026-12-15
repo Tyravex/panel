@@ -1,9 +1,9 @@
-import { TimezoneSelect } from "@/shared/ui/TimezoneSelect";
+import { TimezoneSelect } from "@/shared/ui/timezone-select/TimezoneSelect";
 import type { useSetupWizard } from "../../model/useSetupWizard";
 import { useSetupTranslation } from "../../model/useSetupTranslation";
 import { setupField } from "../setupStyles";
 import { SetupField } from "../fields/SetupField";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 export function PanelStep({
   wizard,
 }: {

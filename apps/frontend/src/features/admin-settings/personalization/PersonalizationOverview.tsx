@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, Paintbrush, Palette, UserRound } from "lucide-react";
 import { usePanelBranding } from "@/shared/branding/branding";
-import { BrandMark } from "@/shared/ui/BrandMark";
+import { BrandMark } from "@/shared/ui/brand/BrandMark";
 import {
   brandingSettingsPath,
   themeSettingsPath,

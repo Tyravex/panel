@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import * as bcrypt from 'bcryptjs';
 import { PrismaService } from '@/prisma/prisma.service';
@@ -11,6 +11,7 @@ import { securityKey } from './secret-vault';
 import { SensitiveActionsService } from './sensitive-actions.service';
 import { MfaService } from './mfa.service';
 import { tokenHash } from './totp';
+import { EmailChangeService } from './email-change/email-change.service';
 
 @Injectable()
 export class AccountRecoveryService {
@@ -20,6 +21,7 @@ export class AccountRecoveryService {
     private readonly mail: PanelMailService,
     private readonly sensitive: SensitiveActionsService,
     private readonly mfa: MfaService,
+    @Optional() private readonly emailChange?: EmailChangeService,
   ) {}
   async requestReset(email: unknown) {
     // Every syntactically valid address follows the same queued path, even if no account exists.
@@ -67,6 +69,10 @@ export class AccountRecoveryService {
     kind: 'ACCOUNT_RECOVERY' | 'EMAIL_VERIFY',
     payload: Record<string, unknown>,
   ) {
+    if (kind === 'EMAIL_VERIFY' && typeof payload.changeId === 'string') {
+      if (!this.emailChange) throw new Error('EMAIL_CHANGE_HANDLER_REQUIRED');
+      return this.emailChange.deliver(payload);
+    }
     if (typeof payload.email !== 'string') throw new Error('INVALID_MAIL_TASK');
     const user = await this.prisma.user.findFirst({
       where: {

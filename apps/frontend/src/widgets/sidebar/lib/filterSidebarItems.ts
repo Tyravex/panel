@@ -1,4 +1,4 @@
-import { matchesPermissions } from "@/shared/lib/permissions";
+import { matchesPermissions } from "@/shared/lib/permissions/matchesPermissions";
 import type { SidebarItem } from "../config/navigation";
 
 type SidebarUser =

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getAdminUserServices } from '@/features/admin-users/api/admin-users.api';
 import type { AdminUserService } from '@/features/admin-users/api/admin-users.api';
-import { SurfaceCard } from '@/shared/ui/SurfaceCard';
+import { SurfaceCard } from '@/shared/ui/surface/SurfaceCard';
 
 type Props = {
   userId: number;

@@ -1,4 +1,4 @@
-import { BrandMark } from "@/shared/ui/BrandMark";
+import { BrandMark } from "@/shared/ui/brand/BrandMark";
 import { FooterContent } from "@/shared/ui/footer";
 import { usePanelBranding } from "@/shared/branding/branding";
 

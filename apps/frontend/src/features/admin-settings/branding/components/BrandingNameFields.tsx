@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { RotateCcw } from "lucide-react";
 import { DEFAULT_PANEL_NAME } from "@shared/types";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 interface Props {
   name: string;
   shortName: string;

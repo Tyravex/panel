@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { AdminNetworkNode, NodeAddressView } from "@shared/types";
 import { NodeAddressManager } from "../addresses/NodeAddressManager";
 import { networkError } from "@/features/node-network/networkError";
-import { ListPagination } from "@/shared/ui/ListPagination";
+import { ListPagination } from "@/shared/ui/pagination/ListPagination";
 import {
   useNetworkFilters,
   useNetworkIdentity,

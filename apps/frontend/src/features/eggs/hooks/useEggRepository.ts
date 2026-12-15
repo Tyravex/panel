@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { EggRepository } from "@shared/types";
 import { eggsApi } from '../api/eggsApi';
-import { getApiErrorMessage as roleErrorMessage } from '@/shared/lib/getApiErrorMessage';
+import { getApiErrorMessage as roleErrorMessage } from '@/shared/lib/errors/getApiErrorMessage';
 
 export const useEggRepository = (id?: string) => {
   const [repository, setRepository] = useState<EggRepository | null>(null); const [error, setError] = useState(''); const [loading, setLoading] = useState(true); const [revision, setRevision] = useState(0);

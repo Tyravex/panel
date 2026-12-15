@@ -18,7 +18,7 @@ vi.mock("react-i18next", () => ({
 vi.mock("../network.api", () => ({
   networkApi: { configure: vi.fn().mockResolvedValue({ saved: true }) },
 }));
-vi.mock("@/shared/lib/useUnsavedChanges", () => ({
+vi.mock("@/shared/lib/unsaved-changes/useUnsavedChanges", () => ({
   useUnsavedChanges: () => ({ markSaved: vi.fn() }),
 }));
 afterEach(() => {

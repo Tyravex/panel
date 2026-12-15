@@ -9,13 +9,15 @@ import { ServiceSoftwareChangePage } from "@/pages/services/ServiceSoftwareChang
 import { ServiceDomainsPage } from "@/pages/services/ServiceDomainsPage";
 import { ServiceFileEditorPage } from "@/pages/services/ServiceFileEditorPage";
 import { ServiceEnvironmentPage } from "@/pages/services/ServiceEnvironmentPage";
-import type { RouteObject } from "react-router-dom";
+import { Navigate, type RouteObject } from "react-router-dom";
 import { ServiceConfigurationPage } from "@/pages/services/ServiceConfigurationPage";
 import { DashboardPage } from "@/pages/dashboard/DashboardPage";
 import { ProfilePage } from "@/pages/profile/ProfilePage";
+import { AccountSessionsPage } from "@/pages/profile/AccountSessionsPage";
+import { AccountCredentialsPage } from "@/pages/profile/AccountCredentialsPage";
+import { AccountActivityPage } from "@/pages/profile/AccountActivityPage";
 import { SettingsPage } from "@/pages/settings";
 import { ServiceDetailsPage } from "@/pages/dashboard/ServiceDetailsPage";
-import { EggTagsPage } from "@/pages/settings/EggTagsPage";
 import { NotificationsPage } from "@/pages/notifications/NotificationsPage";
 import { ServiceRouteAccess } from "@/features/services/access/ServiceRouteAccess";
 import type { ServiceSection } from "@/features/services/workspace/service-workspace.types";
@@ -70,9 +72,28 @@ const routes: RouteObject[] = [
   { path: "/", element: <DashboardPage /> },
   { path: "/dashboard", element: <DashboardPage /> },
   { path: "/profile", element: <ProfilePage /> },
+  { path: "/profile/sessions", element: <AccountSessionsPage /> },
+  { path: "/profile/activity", element: <AccountActivityPage /> },
+  { path: "/profile/api-keys", element: <AccountCredentialsPage kind="api" /> },
+  { path: "/profile/ssh-keys", element: <AccountCredentialsPage kind="ssh" /> },
   { path: "/settings", element: <SettingsPage /> },
+  {
+    path: "/settings/preferences",
+    element: <SettingsPage section="preferences" />,
+  },
+  {
+    path: "/settings/notifications",
+    element: <SettingsPage section="notifications" />,
+  },
+  {
+    path: "/settings/appearance",
+    element: <SettingsPage section="appearance" />,
+  },
   { path: "/notifications", element: <NotificationsPage /> },
-  { path: "/settings/egg-tags", element: <EggTagsPage /> },
+  {
+    path: "/settings/egg-tags",
+    element: <Navigate to="/settings/preferences" replace />,
+  },
   { path: "/services/:id", element: <ServiceDetailsPage /> },
   { path: "/services/:id/files/edit", element: <ServiceFileEditorPage /> },
   {

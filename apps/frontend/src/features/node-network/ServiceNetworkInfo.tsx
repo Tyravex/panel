@@ -4,7 +4,7 @@ import { useServiceNetwork } from "./hooks/useServiceNetwork";
 import { networkError } from "./networkError";
 import { ServicePortTable } from "./components/ServicePortTable";
 import { ServiceNetworkForm } from "./components/ServiceNetworkForm";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 
 export function ServiceNetworkInfo({
   serviceId,

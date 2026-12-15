@@ -54,16 +54,16 @@ it("translates the account menu and built-in role into Polish and opens security
   expect(screen.getByText("Właściciel")).toBeTruthy();
   fireEvent.click(trigger);
   expect(screen.getByRole("dialog", { name: "Menu konta" })).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Bezpieczeństwo" }));
-  expect(screen.getByText("/profile?tab=security")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Sesje" }));
+  expect(screen.getByText("/profile/sessions")).toBeTruthy();
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 it("uses English account labels and restores focus when dismissed", async () => {
   await mount("en");
   const trigger = screen.getByRole("button", { name: "Account menu" });
   fireEvent.click(trigger);
-  expect(screen.getByRole("button", { name: "Account details" })).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Profile picture" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "My account" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Appearance" })).toBeTruthy();
   fireEvent.keyDown(document, { key: "Escape" });
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(document.activeElement).toBe(trigger);

@@ -9,7 +9,7 @@ import {
   PANEL_BRANDING_QUERY_KEY,
   usePanelBranding,
 } from "@/shared/branding/branding";
-import { BrandMark } from "@/shared/ui/BrandMark";
+import { BrandMark } from "@/shared/ui/brand/BrandMark";
 import { FooterContent } from "@/shared/ui/footer";
 
 const mocks = vi.hoisted(() => ({ get: vi.fn() }));

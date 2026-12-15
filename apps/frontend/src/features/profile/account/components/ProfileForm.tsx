@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useProfile } from "../hooks/useProfile";
-import { PrivateField } from "@/shared/privacy/ui/PrivateValue";
+import { FormSection } from "@/shared/ui/form/FormSection";
+import { formStyles } from "@/shared/ui/form/styles";
 
 export const ProfileForm = () => {
   const { t } = useTranslation();
@@ -18,115 +19,61 @@ export const ProfileForm = () => {
   } = useProfile();
 
   return (
-    <div className="rounded-2xl border border-border-subtle bg-surface p-5 sm:p-7">
-      <div className="mb-6">
-        <h2 className="text-xl font-semibold">{t("profile.accountDetails")}</h2>
-        <p className="mt-1 text-sm text-text-secondary">
-          {t("profile.readOnlyHint")}
-        </p>
-      </div>
-
-      <div className="mb-6 grid gap-4 sm:grid-cols-2">
-        <div>
-          <label
-            htmlFor="profile-username"
-            className="mb-2 block text-sm font-medium"
-          >
-            {t("profile.username")}
-          </label>
-          <input
-            id="profile-username"
-            value={user?.username ?? ""}
-            readOnly
-            className="w-full rounded-xl border border-border-subtle bg-surface p-3 text-text-secondary outline-none"
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="profile-email"
-            className="mb-2 block text-sm font-medium"
-          >
-            {t("profile.email")}
-          </label>
-          <PrivateField kind="email">
-            <input
-              id="profile-email"
-              value={user?.email ?? ""}
-              readOnly
-              className="w-full rounded-xl border border-border-subtle bg-surface p-3 text-text-secondary outline-none"
-            />
-          </PrivateField>
-        </div>
-      </div>
-
-      <form onSubmit={submit} className="space-y-5">
-        <fieldset disabled={isSaving} className="space-y-5">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="profile-first-name"
-                className="mb-2 block text-sm font-medium"
-              >
-                {t("profile.firstName")}
-              </label>
+    <FormSection
+      title={t("profile.workspace.personalDetails")}
+      description={t("profile.optionalNamesHint")}
+    >
+      <form onSubmit={submit} className="space-y-4">
+        <fieldset disabled={isSaving} className="grid gap-4 sm:grid-cols-2">
+          {(["firstName", "lastName"] as const).map((key) => (
+            <label
+              key={key}
+              className="block min-w-0 space-y-2 text-sm font-medium"
+            >
+              <span>{t("profile." + key)}</span>
               <input
-                id="profile-first-name"
                 type="text"
-                autoComplete="given-name"
+                autoComplete={
+                  key === "firstName" ? "given-name" : "family-name"
+                }
                 maxLength={80}
-                value={firstName}
-                onChange={(event) => setFirstName(event.target.value)}
-                placeholder={t("profile.firstNamePlaceholder")}
-                className="w-full rounded-xl border border-border-subtle bg-background p-3 outline-none focus:border-primary"
+                value={key === "firstName" ? firstName : lastName}
+                onChange={(event) =>
+                  (key === "firstName" ? setFirstName : setLastName)(
+                    event.target.value,
+                  )
+                }
+                placeholder={t("profile." + key + "Placeholder")}
+                className={formStyles.input}
               />
-            </div>
-
-            <div>
-              <label
-                htmlFor="profile-last-name"
-                className="mb-2 block text-sm font-medium"
-              >
-                {t("profile.lastName")}
-              </label>
-              <input
-                id="profile-last-name"
-                type="text"
-                autoComplete="family-name"
-                maxLength={80}
-                value={lastName}
-                onChange={(event) => setLastName(event.target.value)}
-                placeholder={t("profile.lastNamePlaceholder")}
-                className="w-full rounded-xl border border-border-subtle bg-background p-3 outline-none focus:border-primary"
-              />
-            </div>
-          </div>
-
-          <p className="text-sm text-text-secondary">
-            {t("profile.optionalNamesHint")}
+            </label>
+          ))}
+        </fieldset>
+        {error && (
+          <p role="alert" className="text-sm text-status-danger">
+            {error}
           </p>
-
-          {error && (
-            <p role="alert" className="text-sm text-status-danger">
-              {error}
-            </p>
-          )}
-
-          {success && (
-            <p role="status" className="text-sm text-status-success">
-              {success}
-            </p>
-          )}
-
+        )}
+        {success && (
+          <p role="status" className="text-sm text-status-success">
+            {success}
+          </p>
+        )}
+        <div className={formStyles.actions}>
           <button
             type="submit"
-            disabled={isSaving || !user}
-            className="rounded-xl bg-primary px-6 py-3 font-semibold text-background transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={
+              isSaving ||
+              !user ||
+              (firstName === (user.firstName ?? "") &&
+                lastName === (user.lastName ?? ""))
+            }
+            className={formStyles.primary}
           >
-            {isSaving ? t("profile.saving") : t("profile.save")}
+            {t(isSaving ? "profile.saving" : "profile.save")}
           </button>
-        </fieldset>
+        </div>
       </form>
-    </div>
+    </FormSection>
   );
 };

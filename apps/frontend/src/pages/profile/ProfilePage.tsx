@@ -1,70 +1,41 @@
-import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { useEffect } from "react";
+import { Navigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/app/store/auth.store";
-import { Avatar } from "@/shared/ui/Avatar";
-import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { AccountPageLayout } from "@/layouts/account/AccountPageLayout";
 import { ProfileForm } from "@/features/profile/account/components/ProfileForm";
-import { AccountSecurityPanel } from "@/features/profile/security/components/AccountSecurityPanel";
+import { AccountIdentity } from "@/features/profile/account/components/AccountIdentity";
 import { AvatarSettings } from "@/features/profile/avatar/components/AvatarSettings";
-import { ProfileNavigation } from "@/features/profile/components/ProfileNavigation";
-import {
-  getProfileTab,
-  profileSettingsRedirect,
-} from "@/features/profile/config/profileTabs";
+import { PasswordChangeForm } from "@/features/profile/security/components/PasswordChangeForm";
+import { MfaSettings } from "@/features/profile/security/components/MfaSettings";
+import { profileSettingsRedirect } from "@/features/profile/config/profileRedirects";
 
 export const ProfilePage = () => {
-  const { t } = useTranslation(),
-    location = useLocation(),
-    navigate = useNavigate();
-  const user = useAuthStore((state) => state.user);
-  const tab = getProfileTab(location.search, location.hash),
-    redirect = profileSettingsRedirect(location.search, location.hash);
-  const guard = useUnsavedChanges(false);
+  const { t } = useTranslation();
+  const location = useLocation();
+  const id = useAuthStore((state) => state.user?.id);
+  const version = useAuthStore((state) => state.sessionVersion);
+  const sessionKey = `${id}:${version}`;
+  const redirect = profileSettingsRedirect(location.search, location.hash);
+  useEffect(() => {
+    if (!location.hash) return;
+    document
+      .getElementById(location.hash.slice(1))
+      ?.scrollIntoView?.({ block: "start" });
+  }, [location.hash]);
   if (redirect) return <Navigate to={redirect} replace />;
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6">
-      <header className="space-y-4 rounded-2xl border border-border-subtle bg-gradient-to-r from-primary/10 via-surface to-surface p-5 sm:p-7">
-        <p className="text-xs font-semibold uppercase tracking-widest text-primary">
-          {t("profile.title")}
-        </p>
-        <div className="flex items-center gap-4">
-          <Avatar
-            src={user?.avatar}
-            name={user?.username ?? "U"}
-            className="size-16 text-xl"
-          />
-          <div className="min-w-0">
-            <h1 className="truncate text-2xl font-bold">{user?.username}</h1>
-            <p className="truncate text-sm text-text-secondary">
-              <PrivateValue kind="email" value={user?.email} />
-            </p>
-          </div>
-        </div>
-        <p className="text-sm text-text-secondary">
-          {t("profile.description")}
-        </p>
-        <Link to="/settings" className="inline-block text-sm text-primary">
-          {t("userSettings.title")}
-        </Link>
-      </header>
-      <ProfileNavigation
-        active={tab}
-        onSelect={(next) =>
-          guard.requestAction(() =>
-            navigate(next === "account" ? "/profile" : `/profile?tab=${next}`),
-          )
-        }
-      />
-      <div key={`${user?.id}-${tab}`}>
-        {tab === "account" ? (
-          <ProfileForm />
-        ) : tab === "security" ? (
-          <AccountSecurityPanel />
-        ) : (
-          <AvatarSettings />
-        )}
+    <AccountPageLayout
+      title={t("profile.workspace.account")}
+      description={t("profile.workspace.accountDescription")}
+    >
+      <div key={sessionKey} className="space-y-4 lg:space-y-5">
+        <AvatarSettings />
+        <ProfileForm />
+        <AccountIdentity sessionKey={sessionKey} />
+        <PasswordChangeForm />
+        <MfaSettings sessionKey={sessionKey} />
       </div>
-    </div>
+    </AccountPageLayout>
   );
 };

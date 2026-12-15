@@ -9,7 +9,7 @@ import {
   within,
 } from "@testing-library/react";
 import { usePrivacyMode } from "@/shared/privacy/model/privacyMode.store";
-import { renderWithUnsavedChanges } from "@/shared/lib/test/renderWithUnsavedChanges";
+import { renderWithUnsavedChanges } from "@/app/test/renderWithUnsavedChanges";
 import { ServiceEnvironmentForm } from "../ServiceEnvironmentForm";
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({

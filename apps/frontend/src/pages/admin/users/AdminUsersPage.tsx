@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
+import { ConfirmDialog } from "@/shared/ui/dialog/ConfirmDialog";
 import { useAdminUsers } from "@/features/admin-users/hooks/useAdminUsers";
 import { AdminUsersTable } from "@/features/admin-users/components/AdminUsersTable";
 

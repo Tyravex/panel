@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
+import { ConfirmDialog } from '@/shared/ui/dialog/ConfirmDialog';
 
 export const UnsavedRoleChangesDialog = ({ open, onDiscard, onStay }: {
   open: boolean; onDiscard: () => void; onStay: () => void;

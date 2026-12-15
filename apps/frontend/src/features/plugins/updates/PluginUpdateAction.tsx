@@ -3,8 +3,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { resolvePluginPresentation, type PluginUpdatePreview } from "@shared/types";
 import { useAuthStore } from "@/app/store/auth.store";
-import { Modal } from "@/shared/ui/Modal";
-import { getApiErrorMessage } from "@/shared/lib/getApiErrorMessage";
+import { Modal } from "@/shared/ui/dialog/Modal";
+import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 import { pluginsApi, type PluginRecord } from "../api/pluginsApi";
 import { PluginCatalogUpdate } from "./catalog/PluginCatalogUpdate";
 

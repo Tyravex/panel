@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { DEFAULT_PANEL_UPDATE_SETTINGS } from "@shared/types";
-import { renderWithUnsavedChanges } from "@/shared/lib/test/renderWithUnsavedChanges";
+import { renderWithUnsavedChanges } from "@/app/test/renderWithUnsavedChanges";
 import { ConfigurationEditor } from "@/features/admin-settings/system/components/ConfigurationEditor";
 import { configurationApi } from "@/features/admin-settings/system/api/configuration.api";
 import { PanelUpdateSettingsFields } from "../components/PanelUpdateSettingsFields";

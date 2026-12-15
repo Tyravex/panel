@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 import { BrandingImagePicker } from "./BrandingImagePicker";
 interface Props {
   choice: File | null | undefined;

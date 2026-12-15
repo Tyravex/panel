@@ -2,9 +2,12 @@
 
 ## Pages and routes
 
-- `/profile`: account details, profile image and password. `pages/profile` composes modules; it does not own preferences or upload transport.
-- `/settings`: notification preferences, panel/service appearance, inactivity timeout and Egg tags. Navigation configuration belongs to `features/user-settings/config`.
-- Legacy `/profile?tab=appearance` and `/profile#service-appearance` links redirect to `/settings?tab=appearance`. Existing account/security endpoints remain compatible.
+- `/profile`: one page containing profile image, personal details, sign-in identity, email verification and confirmed email changes, password and 2FA. `pages/profile` composes modules; it does not own preferences or upload transport.
+- `/profile/sessions`: active devices and session revocation.
+- `/settings/preferences`, `/settings/notifications` and `/settings/appearance`: dedicated preference pages using the same account layout.
+- `/profile/activity`, `/profile/api-keys` and `/profile/ssh-keys`: account activity and credential management. Former `/settings/egg-tags` bookmarks redirect to preferences; user-owned Eggs are not exposed.
+- Account navigation lives at the bottom of the main sidebar. `features/navigation/config/accountNavigation.ts` supplies destinations and labels to the sidebar and navbar. Pages do not render a second tab menu.
+- Legacy `/profile?tab=appearance` and `/profile#service-appearance` links redirect to `/settings/appearance`; security and avatar bookmarks target anchors on `/profile`. Legacy `/settings?tab=...` links resolve to the matching dedicated page. Existing account/security endpoints remain compatible.
 
 ## Frontend ownership
 
@@ -12,18 +15,22 @@
 features/profile/
   account/{api,components,hooks}/
   avatar/{api,components}/
-  security/components/
-  components/ProfileNavigation.tsx
-  config/profileTabs.ts
+  security/{api,hooks,components}/
+  credentials/{api,hooks,components,config,lib}/
+  activity/{api,components}/
+  config/profileRedirects.ts
 features/user-settings/
   appearance/components/
   session/components/
-  components/SettingsNavigation.tsx
-  config/settingsTabs.ts
+  config/settingsRedirects.ts
+features/navigation/config/accountNavigation.ts
+layouts/account/AccountPageLayout.tsx
+shared/ui/form/               # Reusable form cards and compact controls
 features/notifications/
   api/                       # History and preference transport
   components/                # Reusable preference and notification UI
-shared/ui/Avatar.tsx          # Image/fallback presentation only
+shared/ui/avatar/Avatar.tsx   # Image/fallback presentation only
+shared/session/{api,model}/  # Current account state and preference transport
 packages/types/src/account/  # Cross-application wire contracts
 ```
 

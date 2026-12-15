@@ -3,7 +3,7 @@ import type { Dispatch, FormEvent, SetStateAction } from "react";
 import type { AdminUser, UsersResponse } from "@shared/types";
 import { PluginBoundary } from "@/features/plugins/sdk/PluginBoundary";
 import type { ActivePluginUserListExtension } from "@/features/plugins/sdk/frontend-plugin";
-import { Avatar } from "@/shared/ui/Avatar";
+import { Avatar } from "@/shared/ui/avatar/Avatar";
 import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 import { UserTwoFactorStatus } from "./UserTwoFactorStatus";
 

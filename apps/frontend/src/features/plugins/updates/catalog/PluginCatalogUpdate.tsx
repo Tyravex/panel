@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { PluginCatalogUpdatePreview } from "@shared/types";
-import { getApiErrorMessage } from '@/shared/lib/getApiErrorMessage';
+import { getApiErrorMessage } from '@/shared/lib/errors/getApiErrorMessage';
 import { pluginsApi } from '../../api/pluginsApi';
 import { usePluginCatalogUpdates } from './usePluginCatalogUpdates';
 

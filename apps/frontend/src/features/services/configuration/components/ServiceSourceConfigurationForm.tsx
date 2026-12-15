@@ -1,8 +1,8 @@
 import { ProjectSourcePicker } from "../../files/ProjectSourcePicker";
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
-import { getApiErrorMessage } from "@/shared/lib/getApiErrorMessage";
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
+import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 import { workspaceError } from "../../workspace/lib/workspaceError";
 import { ServiceProfilePicker } from "../../profiles/ServiceProfilePicker";
 import { profileProject } from "../../profiles/profileSelection";

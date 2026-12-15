@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { NodePortPoolInput, NodeAddressView } from "@shared/types";
 import { ServiceAddressSelect } from "./ServiceAddressSelect";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 export function PortPoolForm({
   busy,
   onSave,

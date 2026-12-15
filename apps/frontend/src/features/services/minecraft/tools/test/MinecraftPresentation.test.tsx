@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useState } from "react";
 import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
-import { renderWithUnsavedChanges } from "@/shared/lib/test/renderWithUnsavedChanges";
+import { renderWithUnsavedChanges } from "@/app/test/renderWithUnsavedChanges";
 import { MinecraftPresentation } from "../presentation/MinecraftPresentation";
 const mocks = vi.hoisted(() => ({
   write: vi.fn(),

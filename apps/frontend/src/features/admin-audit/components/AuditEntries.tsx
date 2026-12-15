@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Avatar } from "@/shared/ui/Avatar";
+import { Avatar } from "@/shared/ui/avatar/Avatar";
 import { auditModule, type AuditEntry } from "@shared/types";
 import { actorName, targetName, targetLink } from "../lib/auditPresentation";
 import { AuditActionBadge } from "./AuditActionBadge";

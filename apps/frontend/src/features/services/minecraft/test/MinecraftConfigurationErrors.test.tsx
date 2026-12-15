@@ -27,7 +27,7 @@ vi.mock("react-i18next", () => ({
 vi.mock("@/shared/api/client", () => ({
   api: { get: mock.get, patch: mock.patch },
 }));
-vi.mock("@/shared/lib/useUnsavedChanges", () => ({
+vi.mock("@/shared/lib/unsaved-changes/useUnsavedChanges", () => ({
   useUnsavedChanges: () => ({ markSaved: vi.fn() }),
 }));
 

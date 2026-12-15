@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import type { ServiceNetworkView } from "@shared/types";
 import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 
 export function ServicePortTable({ data }: { data: ServiceNetworkView }) {
   const { t } = useTranslation();

@@ -354,6 +354,8 @@ export class MfaService {
     userId: number,
     code: unknown,
   ) {
+    // Share the replay lock with login, recovery-code regeneration and other sensitive actions.
+    await tx.$queryRaw`SELECT pg_advisory_xact_lock(847202, ${userId})::text`;
     const row = await tx.userMfa.findUnique({ where: { userId } });
     if (!row?.enabledAt) return true;
     if (typeof code !== 'string' || code.length > 128) return false;

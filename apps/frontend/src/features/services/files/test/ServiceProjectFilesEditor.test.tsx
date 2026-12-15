@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
-import { renderWithUnsavedChanges } from '@/shared/lib/test/renderWithUnsavedChanges';
+import { renderWithUnsavedChanges } from '@/app/test/renderWithUnsavedChanges';
 import { ServiceProjectFilesEditor } from '../ServiceProjectFilesEditor';
 const mocks = vi.hoisted(() => ({ get: vi.fn(), upload: vi.fn(), remove: vi.fn(), t: (key: string) => key }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: mocks.t }) }));

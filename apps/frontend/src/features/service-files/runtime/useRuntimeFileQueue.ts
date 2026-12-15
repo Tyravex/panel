@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/app/store/auth.store";
 import { workspaceError } from "@/features/services/workspace/lib/workspaceError";
-import { getApiErrorMessage } from "@/shared/lib/getApiErrorMessage";
+import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 import { invalidateBotIdentityQueries } from "@/features/services/identity/hooks/botIdentityQueryPolicy";
 import type { UploadTransfer } from "../types/file-transfer.types";
 export interface RuntimeFileTask {

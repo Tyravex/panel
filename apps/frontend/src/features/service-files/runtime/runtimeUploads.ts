@@ -5,7 +5,7 @@ import {
 import type { RuntimeFileTask } from "./useRuntimeFileQueue";
 import { joinPath, getParent } from "../utils/files/paths";
 import { relativeUploadPath } from "./runtimeFiles";
-import { getApiErrorMessage } from "@/shared/lib/getApiErrorMessage";
+import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 import { useAuthStore } from "@/app/store/auth.store";
 export function runtimeUploadTasks(
   serviceId: string,

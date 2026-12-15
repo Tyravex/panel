@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/app/store/auth.store";
 import { ServicePendingInstallation } from "@/features/services/components/ServicePendingInstallation";
 import { ServiceLifecycleActions } from "@/features/services/components/ServiceLifecycleActions";
-import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
+import { ConfirmDialog } from "@/shared/ui/dialog/ConfirmDialog";
 import { AdminServiceHeader } from "@/features/services/components/AdminServiceHeader";
 import { ServiceStatus } from "@/features/services/components/ServiceStatus";
 import { ServiceInstallationReadiness } from "@/features/services/components/ServiceInstallationReadiness";

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/app/store/auth.store';
 import { EggRepositoryCatalog } from '../components/EggRepositoryCatalog';
-import { Modal } from '@/shared/ui/Modal';
+import { Modal } from '@/shared/ui/dialog/Modal';
 
 export const EggUpdateAction = ({ repositoryId, eggKey, currentVersion }: { repositoryId: string; eggKey: string; currentVersion: string }) => {
   const { t } = useTranslation();

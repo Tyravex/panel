@@ -18,8 +18,7 @@ export function useSidebarSections(sections: SidebarSection[]) {
         choice?.pathname === pathname
           ? choice.open
           : active ||
-            (choice?.open ??
-              ["management", "account", "favorites"].includes(section.id));
+            (choice?.open ?? ["management", "favorites"].includes(section.id));
       return [section.id, open];
     }),
   );

@@ -4,7 +4,7 @@ import {
   workspaceCommand,
   type FileContent,
 } from "../../workspace/api/workspaceApi";
-import { getApiErrorMessage } from "@/shared/lib/getApiErrorMessage";
+import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 import type { EnvironmentFileApi } from "../types";
 
 export function environmentFileApi(admin = false): EnvironmentFileApi {

@@ -1,6 +1,7 @@
+import { formStyles } from "@/shared/ui/form/styles";
 import { useAuthStore } from "@/app/store/auth.store";
-import { getApiErrorMessage } from "@/shared/lib/getApiErrorMessage";
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import { useConfirmation } from "@/shared/ui/dialog/useConfirmation";
 import { EGG_TAG_COLORS, type EggTag, type EggTagColor } from "@shared/types";
 import { useEffect, useState, type FormEvent } from "react";
@@ -101,10 +102,10 @@ export const EggTagManager = () => {
         <p className="text-sm text-text-secondary">{t("eggs.tagsNote")}</p>
         {error && <p role="alert">{error}</p>}
         <form
-          className="space-y-4 rounded-2xl border border-border-subtle bg-surface p-6"
+          className={formStyles.section}
           onSubmit={(event) => void create(event)}
         >
-          <h2 className="text-xl font-semibold">
+          <h2 className="text-base font-semibold">
             {t(editing ? "eggs.editTag" : "eggs.createTag")}
           </h2>
           <fieldset
@@ -116,7 +117,7 @@ export const EggTagManager = () => {
               <input
                 required
                 maxLength={40}
-                className="w-full rounded-xl border border-border-subtle bg-background p-3"
+                className={formStyles.input}
                 value={name}
                 onChange={(event) => setName(event.target.value)}
               />
@@ -147,10 +148,7 @@ export const EggTagManager = () => {
                 {t("eggs.sharedTag")}
               </label>
             )}
-            <button
-              className="rounded-xl bg-primary px-5 py-3 text-white disabled:opacity-40"
-              disabled={!name.trim()}
-            >
+            <button className={formStyles.primary} disabled={!name.trim()}>
               {t("common.save")}
             </button>
             {editing && (

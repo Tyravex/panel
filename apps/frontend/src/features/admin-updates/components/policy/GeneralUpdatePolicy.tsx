@@ -1,7 +1,7 @@
 import { Radio, RefreshCw } from "lucide-react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 import { UpdateSurface, updateControl } from "../UpdateSurface";
 import { PolicyToggle } from "./PolicyToggle";
 import { UpdatePolicySummary } from "./UpdatePolicySummary";

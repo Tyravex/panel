@@ -5,7 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import type { NodeNetworkView } from "@shared/types";
 import { NodeConnectionForm } from "../components/NodeConnectionForm";
 import { PortPools } from "../components/PortPools";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));

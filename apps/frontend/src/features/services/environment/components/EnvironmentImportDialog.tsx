@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { FileUp } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Modal } from "@/shared/ui/Modal";
+import { Modal } from "@/shared/ui/dialog/Modal";
 import { parseEnvironmentFile } from "../parseEnvironmentFile";
 import { environmentKeyEditable } from "../environmentKeys";
 import type { EnvironmentDraft } from "../lib/environmentDraft";

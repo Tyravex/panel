@@ -1,9 +1,10 @@
+import { formStyles } from "@/shared/ui/form/styles";
 import { useState } from "react";
-import { Clock3 } from "lucide-react";
+
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/app/store/auth.store";
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import {
   loadSessionIdle,
   saveSessionIdle,
@@ -33,7 +34,7 @@ export function SessionTimeoutSettings() {
   const guard = useUnsavedChanges(dirty);
   return (
     <form
-      className="space-y-5 rounded-2xl border border-border-subtle bg-surface p-5 sm:p-7"
+      className={formStyles.section}
       onSubmit={(event) => {
         event.preventDefault();
         if (busy || !dirty) return;
@@ -58,11 +59,8 @@ export function SessionTimeoutSettings() {
       }}
     >
       <div className="flex items-start gap-4">
-        <span className="rounded-2xl bg-primary/15 p-3 text-primary">
-          <Clock3 size={24} />
-        </span>
         <div>
-          <h2 className="text-xl font-semibold">{t("profile.idle.title")}</h2>
+          <h2 className="text-base font-semibold">{t("profile.idle.title")}</h2>
           <p className="mt-1 text-sm text-text-secondary">
             {t("profile.idle.description")}
           </p>
@@ -84,7 +82,7 @@ export function SessionTimeoutSettings() {
               );
               setSaved(false);
             }}
-            className="w-full rounded-xl border border-border-subtle bg-background p-3"
+            className={formStyles.input}
           >
             <option value="off">{t("profile.idle.off")}</option>
             {[15, 30, 60, 240].map((minutes) => (
@@ -129,7 +127,7 @@ export function SessionTimeoutSettings() {
       )}
       <button
         disabled={!dirty || busy}
-        className="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-background disabled:opacity-50"
+        className={`${formStyles.primary} ml-auto flex`}
       >
         {t(busy ? "profile.saving" : "profile.save")}
       </button>

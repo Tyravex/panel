@@ -1,6 +1,6 @@
 import type { useSetupWizard } from "../../model/useSetupWizard";
 import { useSetupTranslation } from "../../model/useSetupTranslation";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 export function PreferencesStep({
   wizard,
 }: {

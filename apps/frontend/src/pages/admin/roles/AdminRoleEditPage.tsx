@@ -7,10 +7,10 @@ import { useAuthStore } from '@/app/store/auth.store';
 import { adminRolesApi, type AdminRole, type RolePermission, type RoleInput } from '@/features/admin-roles/api/adminRolesApi';
 import { AdminRoleForm } from '@/features/admin-roles/components/AdminRoleForm';
 import { roleErrorMessage } from '@/features/admin-roles/lib/roleErrorMessage';
-import { SurfaceCard } from '@/shared/ui/SurfaceCard';
+import { SurfaceCard } from '@/shared/ui/surface/SurfaceCard';
 import { RoleChangeSummary } from '@/features/admin-roles/components/RoleChangeSummary';
 import { getRoleChanges, type RoleChanges } from '@/features/admin-roles/lib/roleChanges';
-import { useUnsavedChanges } from '@/shared/lib/useUnsavedChanges';
+import { useUnsavedChanges } from '@/shared/lib/unsaved-changes/useUnsavedChanges';
 import { PluginRoleBadgesSlot as PluginRoleBadges } from '@/features/plugins/sdk/slots';
 
 export const AdminRoleEditPage = () => {

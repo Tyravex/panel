@@ -47,10 +47,6 @@ export const LanguageSwitcher = () => {
 
     try {
       await updateLanguage(code);
-
-      if (mountedRef.current) {
-        // The shared selector restores focus after a choice.
-      }
     } catch {
       if (mountedRef.current) {
         setHasError(true);

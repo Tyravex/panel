@@ -28,7 +28,7 @@ vi.mock("@/shared/api/client", () => ({
     delete: vi.fn(),
   },
 }));
-vi.mock("@/shared/lib/useUnsavedChanges", () => ({
+vi.mock("@/shared/lib/unsaved-changes/useUnsavedChanges", () => ({
   useUnsavedChanges: () => ({
     markSaved: vi.fn(),
     requestAction: (work: () => void) => work(),

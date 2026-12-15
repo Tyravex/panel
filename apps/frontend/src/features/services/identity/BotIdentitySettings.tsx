@@ -5,7 +5,7 @@ import { isApplicationEnvironmentKey } from "@shared/types";
 import { useAuthStore } from "@/app/store/auth.store";
 import { useBotAvatar } from "./hooks/useBotIdentity";
 import { useBotIdentitySelection } from "./model/botIdentitySelection.store";
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import { useServicePermission } from "../access/ServiceAccessContext";
 
 export function BotIdentitySettings({ id }: { id: string }) {

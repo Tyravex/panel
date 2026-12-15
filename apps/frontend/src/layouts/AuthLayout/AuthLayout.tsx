@@ -1,6 +1,6 @@
 import { Outlet } from "react-router-dom";
 import { MaintenanceBanner } from "@/features/admin-settings/system/components/MaintenanceBanner";
-import { BrandMark } from "@/shared/ui/BrandMark";
+import { BrandMark } from "@/shared/ui/brand/BrandMark";
 import { FooterContent } from "@/shared/ui/footer";
 import { usePanelBranding } from "@/shared/branding/branding";
 import { brandingAssetUrl } from "@/shared/branding/branding.api";

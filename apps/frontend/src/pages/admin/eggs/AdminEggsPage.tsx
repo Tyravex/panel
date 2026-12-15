@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/app/store/auth.store';
 import { eggsApi, type EggPage } from '@/features/eggs/api/eggsApi';
 import { EggsNavigation } from '@/features/eggs/components/EggsNavigation';
-import { getApiErrorMessage as roleErrorMessage } from '@/shared/lib/getApiErrorMessage';
+import { getApiErrorMessage as roleErrorMessage } from '@/shared/lib/errors/getApiErrorMessage';
 import type { EggTag } from "@shared/types";
 import { AdminEggsTable } from '@/features/eggs/components/AdminEggsTable';
 import { EggCatalogUpdateCheck } from '@/features/eggs/components/EggCatalogUpdateCheck';

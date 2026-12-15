@@ -11,7 +11,7 @@ import type { SoftwareAction, SoftwareChangePreview as Preview } from "@shared/t
 import { useServiceSoftware } from "@/features/services/software/hooks/useServiceSoftware";
 import { softwareApi } from "@/features/services/software/api/softwareApi";
 import { SoftwareChangePreview } from "@/features/services/software/components/SoftwareChangePreview";
-import { getApiErrorMessage } from "@/shared/lib/getApiErrorMessage";
+import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 import { softwareError } from "@/features/services/software/lib/softwareError";
 import { SoftwareOperationProgress } from "@/features/services/software/components/SoftwareOperationProgress";
 import { SoftwareRecoveryPanel } from "@/features/services/software/components/SoftwareRecoveryPanel";

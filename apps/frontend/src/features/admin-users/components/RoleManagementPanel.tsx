@@ -5,8 +5,8 @@ import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/app/store/auth.store";
 import { toast } from "sonner";
 import { api } from "@/shared/api/client";
-import { SurfaceCard } from "@/shared/ui/SurfaceCard";
-import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
+import { SurfaceCard } from "@/shared/ui/surface/SurfaceCard";
+import { ConfirmDialog } from "@/shared/ui/dialog/ConfirmDialog";
 
 type Permission = {
   id: string;

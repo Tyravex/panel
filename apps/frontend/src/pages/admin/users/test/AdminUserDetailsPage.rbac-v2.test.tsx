@@ -54,7 +54,7 @@ vi.mock('@/features/admin-users/components/AdminUsersBackLink', () => ({
   AdminUsersBackLink: () => <div />,
 }));
 
-vi.mock('@/shared/ui/SurfaceCard', () => ({
+vi.mock('@/shared/ui/surface/SurfaceCard', () => ({
   SurfaceCard: ({ children }: { children: React.ReactNode }) => (
     <div>{children}</div>
   ),

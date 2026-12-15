@@ -3,7 +3,7 @@ import type { Dispatch, FormEvent, SetStateAction } from 'react';
 import type { AdminUserFormValues } from "@shared/types";
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
-import { renderWithUnsavedChanges } from '@/shared/lib/test/renderWithUnsavedChanges';
+import { renderWithUnsavedChanges } from '@/app/test/renderWithUnsavedChanges';
 import { AdminUserEditPage } from '../AdminUserEditPage';
 
 const mocks = vi.hoisted(() => ({ update: vi.fn(), navigate: vi.fn() }));

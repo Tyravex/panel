@@ -5,8 +5,8 @@ import { useTranslation } from "react-i18next";
 import { NodeNetworkPanel } from "@/features/node-network/NodeNetworkPanel";
 import { networkError } from "@/features/node-network/networkError";
 import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
-import { Modal } from "@/shared/ui/Modal";
-import { ListPagination } from "@/shared/ui/ListPagination";
+import { Modal } from "@/shared/ui/dialog/Modal";
+import { ListPagination } from "@/shared/ui/pagination/ListPagination";
 import {
   useNetworkFilters,
   useNetworkIdentity,

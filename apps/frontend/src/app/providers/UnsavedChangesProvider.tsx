@@ -1,8 +1,8 @@
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { useBeforeUnload, useBlocker } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { UnsavedChangesContext } from '@/shared/lib/unsavedChangesContext';
-import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
+import { UnsavedChangesContext } from '@/shared/lib/unsaved-changes/unsavedChangesContext';
+import { ConfirmDialog } from '@/shared/ui/dialog/ConfirmDialog';
 
 /** One blocker coordinates all forms, including pages with multiple editors. */
 export const UnsavedChangesProvider = ({ children }: { children: ReactNode }) => {

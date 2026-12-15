@@ -1,6 +1,6 @@
 import { getFrontendPlugins } from "@/features/plugins/sdk/registry";
 import i18n from 'i18next';
-import { getApiErrorMessage } from '@/shared/lib/getApiErrorMessage';
+import { getApiErrorMessage } from '@/shared/lib/errors/getApiErrorMessage';
 
 export function roleErrorMessage(error: unknown) {
   const message = getApiErrorMessage(error);

@@ -4,7 +4,7 @@ import { useAuthStore } from "@/app/store/auth.store";
 import {
   matchesPermissions,
   type PermissionMatch,
-} from "@/shared/lib/permissions";
+} from "@/shared/lib/permissions/matchesPermissions";
 
 interface AdminPermissionRouteProps {
   permission: string | readonly string[];

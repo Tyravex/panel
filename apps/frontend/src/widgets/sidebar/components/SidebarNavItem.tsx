@@ -2,6 +2,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { SidebarItem } from "../config/navigation";
 import { SidebarNavGroup } from "./SidebarNavGroup";
+import { navigationStyles } from '@/shared/ui/navigation/styles';
 
 type Props = { item: SidebarItem; onNavigate?: () => void; nested?: boolean };
 export function SidebarNavItem({ item, onNavigate, nested = false }: Props) {
@@ -16,7 +17,7 @@ export function SidebarNavItem({ item, onNavigate, nested = false }: Props) {
       `navigation.${item.label.toLowerCase().replace(/\W+/g, "")}`,
     { defaultValue: item.label },
   );
-  const base = `flex items-center gap-3 text-sm font-medium transition-colors ${nested ? "rounded-lg px-3 py-2" : "rounded-xl px-4 py-2.5"}`;
+  const base = `${nested ? navigationStyles.nestedItem : navigationStyles.item} font-medium`;
   if (item.children?.length)
     return (
       <SidebarNavGroup item={item} onNavigate={onNavigate}>
@@ -37,7 +38,7 @@ export function SidebarNavItem({ item, onNavigate, nested = false }: Props) {
         title={t("sidebar.comingLater")}
         className={`${base} cursor-not-allowed text-text-secondary opacity-50`}
       >
-        <Icon size={17} aria-hidden="true" />
+        <Icon size={18} className={navigationStyles.icon} aria-hidden="true" />
         <span>{label}</span>
         <span className="ml-auto text-[10px]">{t("sidebar.soon")}</span>
       </div>
@@ -54,7 +55,7 @@ export function SidebarNavItem({ item, onNavigate, nested = false }: Props) {
       }
       aria-current={excluded ? false : undefined}
     >
-      <Icon size={17} aria-hidden="true" />
+      <Icon size={18} className={navigationStyles.icon} aria-hidden="true" />
       <span>{label}</span>
     </NavLink>
   );

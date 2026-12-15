@@ -10,7 +10,7 @@ import {
 import { AdminUserForm } from '@/features/admin-users/components/AdminUserForm';
 import { AdminUsersBackLink } from '@/features/admin-users/components/AdminUsersBackLink';
 import type { AdminUserFormValues } from "@shared/types";
-import { useUnsavedChanges } from '@/shared/lib/useUnsavedChanges';
+import { useUnsavedChanges } from '@/shared/lib/unsaved-changes/useUnsavedChanges';
 
 export const AdminUserEditPage = () => {
   const { t } = useTranslation();

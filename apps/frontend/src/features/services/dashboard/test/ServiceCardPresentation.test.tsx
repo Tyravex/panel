@@ -6,7 +6,7 @@ import {
   QueryClientProvider,
   useQuery,
 } from "@tanstack/react-query";
-import { renderWithUnsavedChanges } from "@/shared/lib/test/renderWithUnsavedChanges";
+import { renderWithUnsavedChanges } from "@/app/test/renderWithUnsavedChanges";
 import { useAuthStore } from "@/app/store/auth.store";
 import type { User } from "@/entities/User";
 import type { ServiceSummary, ServiceCardMetrics } from "@shared/types";

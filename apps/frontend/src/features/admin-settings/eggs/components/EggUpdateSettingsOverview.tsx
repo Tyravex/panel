@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Eye, Package, Pencil, Power } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/app/store/auth.store";
-import { Modal } from "@/shared/ui/Modal";
+import { Modal } from "@/shared/ui/dialog/Modal";
 import { SettingsSummaryCard } from "../../components/SettingsSummaryCard";
 import { eggUpdateSettingsPath } from "../../config/settingsNavigation";
 import { eggUpdateSettingsApi } from "../api/eggUpdateSettings.api";

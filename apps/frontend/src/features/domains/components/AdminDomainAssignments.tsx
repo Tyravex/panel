@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/app/store/auth.store";
 import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
-import { ListPagination } from "@/shared/ui/ListPagination";
+import { ListPagination } from "@/shared/ui/pagination/ListPagination";
 import { domainsApi } from "../api/domainsApi";
 import { domainError } from "../lib/domainError";
 

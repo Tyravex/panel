@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
-import { ImagePlus, UploadCloud, FileImage, Check } from "lucide-react";
+import { ImagePlus, UploadCloud } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Avatar } from "@/shared/ui/Avatar";
+import { Avatar } from "@/shared/ui/avatar/Avatar";
 
 export function AvatarFilePicker({
   file,
@@ -26,41 +26,45 @@ export function AvatarFilePicker({
   const size = file
     ? new Intl.NumberFormat(i18n?.resolvedLanguage ?? "en", {
         maximumFractionDigits: 1,
-      }).format(file.size / (file.size < 1024 * 1024 ? 1024 : 1024 * 1024))
+      }).format(file.size / 1024)
     : "";
   return (
-    <div className="grid items-stretch gap-5 sm:grid-cols-[176px_minmax(0,1fr)]">
-      <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-border-subtle bg-background/50 p-5">
-        <div className="relative rounded-3xl border border-primary/20 bg-primary/5 p-2 shadow-sm">
-          {preview ? (
-            <img
-              src={preview}
-              alt={tr("preview")}
-              className="size-28 rounded-2xl object-cover sm:size-32"
-            />
-          ) : (
-            <Avatar
-              src={avatar}
-              name={username}
-              className="size-28 text-3xl sm:size-32"
-            />
-          )}
-          <span
-            aria-hidden="true"
-            className="absolute -bottom-1 -right-1 rounded-xl border border-border-subtle bg-surface p-2 text-primary"
-          >
-            <ImagePlus size={17} />
-          </span>
-        </div>
+    <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+      <div className="flex shrink-0 flex-col items-center gap-2">
+        {preview ? (
+          <img
+            src={preview}
+            alt={tr("preview")}
+            className="size-20 rounded-2xl object-cover"
+          />
+        ) : (
+          <Avatar src={avatar} name={username} className="size-20 text-2xl" />
+        )}
         <span
-          className={`text-center text-xs font-medium ${file ? "text-amber-300" : "text-text-secondary"}`}
+          className={`text-xs ${file ? "text-status-warning" : "text-text-secondary"}`}
         >
           {tr(file ? "pending" : "current")}
         </span>
       </div>
-      <div
+      <input
+        ref={input}
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        aria-label={tr("choose")}
+        disabled={busy}
+        className="hidden"
+        onChange={(event) => {
+          const files = Array.from(event.target.files ?? []);
+          event.target.value = "";
+          if (files.length) onSelect(files);
+        }}
+      />
+      <button
         data-testid="avatar-dropzone"
+        type="button"
+        disabled={busy}
         aria-busy={busy}
+        onClick={() => input.current?.click()}
         onDragEnter={(event) => {
           event.preventDefault();
           if (
@@ -86,69 +90,34 @@ export function AvatarFilePicker({
           setDragging(false);
           if (!busy) onSelect(Array.from(event.dataTransfer.files));
         }}
-        className={`flex min-w-0 flex-col justify-center rounded-2xl border-2 border-dashed p-5 transition-colors sm:p-6 ${dragging && !busy ? "border-primary bg-primary/10" : "border-border-subtle bg-background/20"} ${busy ? "opacity-60" : "hover:border-primary/40"}`}
+        className={`flex min-h-24 w-full min-w-0 items-center gap-3 rounded-xl border border-dashed px-4 py-3 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:opacity-40 sm:max-w-2xl ${dragging ? "border-primary bg-primary/10" : "border-border-subtle bg-background/30 hover:border-primary/50"}`}
       >
-        <div className="mb-4 flex size-11 items-center justify-center rounded-xl border border-primary/20 bg-primary/10 text-primary">
-          <UploadCloud size={22} aria-hidden="true" />
-        </div>
-        <p className="font-semibold text-text-primary">
-          {tr(dragging ? "dropHere" : "dropTitle")}
-        </p>
-        <p className="mt-1 text-sm leading-6 text-text-secondary">
-          {tr("dropDescription")}
-        </p>
-        <input
-          ref={input}
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          aria-label={tr("choose")}
-          disabled={busy}
-          className="hidden"
-          onChange={(event) => {
-            const files = Array.from(event.target.files ?? []);
-            event.target.value = "";
-            if (files.length) onSelect(files);
-          }}
-        />
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => input.current?.click()}
-          className="mt-4 inline-flex items-center justify-center gap-2 self-start rounded-xl border border-primary/25 bg-primary/10 px-4 py-2.5 text-sm font-semibold text-primary transition hover:bg-primary/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <ImagePlus size={17} aria-hidden="true" />
-          {tr(file ? "chooseAnother" : "choose")}
-        </button>
-        {file ? (
-          <div
-            aria-live="polite"
-            className="mt-4 flex min-w-0 items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 p-3"
-          >
-            <FileImage
-              size={19}
-              aria-hidden="true"
-              className="shrink-0 text-primary"
-            />
-            <div className="min-w-0 flex-1">
-              <p title={file.name} className="truncate text-sm font-medium">
-                {file.name}
-              </p>
-              <p className="mt-0.5 text-xs text-text-secondary">
-                {size} {file.size < 1024 * 1024 ? "KiB" : "MiB"}
-              </p>
-            </div>
-            <Check
-              size={16}
-              aria-hidden="true"
-              className="shrink-0 text-primary"
-            />
-          </div>
-        ) : (
-          <p className="mt-4 text-xs text-text-secondary">
-            PNG · JPEG · WebP · {tr("maxSize")}
-          </p>
-        )}
-      </div>
+        <span className="rounded-xl bg-primary/10 p-2.5 text-primary">
+          {dragging ? (
+            <UploadCloud size={20} aria-hidden="true" />
+          ) : (
+            <ImagePlus size={20} aria-hidden="true" />
+          )}
+        </span>
+        <span className="min-w-0 space-y-1">
+          <span className="block text-sm font-semibold">
+            {tr(dragging ? "dropHere" : file ? "chooseAnother" : "choose")}
+          </span>
+          <span className="block text-xs leading-5 text-text-secondary">
+            {tr("dropDescription")}
+          </span>
+          {file ? (
+            <span className="block break-all text-xs text-text-secondary">
+              <span className="block">{file.name}</span>
+              <span>{size} KiB</span>
+            </span>
+          ) : (
+            <span className="block text-xs text-text-secondary">
+              PNG · JPEG · WebP · {tr("maxSize")}
+            </span>
+          )}
+        </span>
+      </button>
     </div>
   );
 }

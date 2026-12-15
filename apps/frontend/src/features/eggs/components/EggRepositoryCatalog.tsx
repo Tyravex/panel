@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { EggRepositoryDefinition, EggRepositoryPreview } from "@shared/types";
 import { eggsApi } from "../api/eggsApi";
-import { getApiErrorMessage } from "@/shared/lib/getApiErrorMessage";
+import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 import { useAuthStore } from "@/app/store/auth.store";
 import { isNewerEggVersion } from "../catalog/egg-version";
 import {

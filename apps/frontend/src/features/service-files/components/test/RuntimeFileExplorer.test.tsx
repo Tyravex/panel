@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { ServiceAccessContext } from "@/features/services/access/ServiceAccessContext";
-import { renderWithUnsavedChanges } from "@/shared/lib/test/renderWithUnsavedChanges";
+import { renderWithUnsavedChanges } from "@/app/test/renderWithUnsavedChanges";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   cleanup,

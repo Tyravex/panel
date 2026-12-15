@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { renderWithUnsavedChanges } from "@/shared/lib/test/renderWithUnsavedChanges";
+import { renderWithUnsavedChanges } from "@/app/test/renderWithUnsavedChanges";
 import { usePrivacyMode } from "@/shared/privacy/model/privacyMode.store";
 import {
   act,

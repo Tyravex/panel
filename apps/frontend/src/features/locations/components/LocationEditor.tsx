@@ -1,4 +1,4 @@
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 import {
   Listbox,
   ListboxButton,

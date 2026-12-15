@@ -1,5 +1,5 @@
 import { api } from "@/shared/api/client";
-import { installSessionRecovery } from "@/shared/api/sessionRecovery";
+import { installSessionRecovery } from "@/shared/api/auth/sessionRecovery";
 import { useAuthStore } from "@/app/store/auth.store";
 import { expireSession } from "../model/expireSession";
 

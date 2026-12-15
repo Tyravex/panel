@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/app/store/auth.store";
 import { useUser } from "@/shared/store/user";
 import { updateProfileApi } from "../api/profile.api";
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 
 export const useProfile = () => {
   const { t } = useTranslation();

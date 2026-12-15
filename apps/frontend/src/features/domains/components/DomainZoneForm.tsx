@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { DomainZone, DomainZoneInput } from "@shared/types";
 import { PrivateField } from "@/shared/privacy/ui/PrivateValue";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 
 export function DomainZoneForm({
   zone,

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { AdminEgg } from "@shared/types";
-import { getApiErrorMessage as roleErrorMessage } from '@/shared/lib/getApiErrorMessage';
+import { getApiErrorMessage as roleErrorMessage } from '@/shared/lib/errors/getApiErrorMessage';
 import { eggsApi } from '../api/eggsApi';
 
 export const useAdminEgg = (id?: string) => {

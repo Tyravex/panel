@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { OfficialEggSettings } from "@shared/types";
 import { useAuthStore } from "@/app/store/auth.store";
-import { getApiErrorMessage } from "@/shared/lib/getApiErrorMessage";
+import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 import { eggUpdateSettingsApi } from "../api/eggUpdateSettings.api";
 import { SettingsStatusBadge } from "../../components/SettingsStatusBadge";
 

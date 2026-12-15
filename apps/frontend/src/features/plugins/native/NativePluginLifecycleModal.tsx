@@ -5,7 +5,7 @@ import { resolvePluginPresentation } from "@shared/types";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/app/store/auth.store";
-import { Modal } from "@/shared/ui/Modal";
+import { Modal } from "@/shared/ui/dialog/Modal";
 import type { PluginRecord } from "../api/pluginsApi";
 import { usePluginManagementTranslation } from "../i18n/pluginManagement";
 import { nativePluginsApi } from "./nativePlugins";

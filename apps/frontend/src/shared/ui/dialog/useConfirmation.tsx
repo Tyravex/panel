@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ConfirmDialog } from "../ConfirmDialog";
+import { ConfirmDialog } from "./ConfirmDialog";
 
 /** A dismissed or unmounted confirmation never authorizes an operation. */
 export function useConfirmation() {

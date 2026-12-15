@@ -8,7 +8,7 @@ import { AdminRolesFilters } from '@/features/admin-roles/components/AdminRolesF
 import { AdminRolesTable } from '@/features/admin-roles/components/AdminRolesTable';
 import { groupRolePermissions, isCatalogPermission, permissionTranslationKey } from '@/features/admin-roles/lib/groupRolePermissions';
 import { roleErrorMessage as messageOf } from '@/features/admin-roles/lib/roleErrorMessage';
-import { ConfirmDialog } from '@/shared/ui/ConfirmDialog';
+import { ConfirmDialog } from '@/shared/ui/dialog/ConfirmDialog';
 
 export const AdminRolesPage = () => {
   const { t } = useTranslation();

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { adminServicesApi, type AdminService } from '../api/adminServicesApi';
-import { getApiErrorMessage } from '@/shared/lib/getApiErrorMessage';
+import { getApiErrorMessage } from '@/shared/lib/errors/getApiErrorMessage';
 
 export const useAdminService = (id?: string) => {
   const [service, setService] = useState<AdminService | null>(null);

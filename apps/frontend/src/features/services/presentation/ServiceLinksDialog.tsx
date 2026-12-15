@@ -2,11 +2,11 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { serviceWebLinks, type ServicePresentationResult, type ServiceWebLinkKind, type ServiceSummary } from "@shared/types";
-import { Modal } from "@/shared/ui/Modal";
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { Modal } from "@/shared/ui/dialog/Modal";
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import { useAuthStore } from "@/app/store/auth.store";
 import { PrivateField } from "@/shared/privacy/ui/PrivateValue";
-import { getApiErrorMessage } from "@/shared/lib/getApiErrorMessage";
+import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 import { servicePresentationApi } from "./api/servicePresentation.api";
 
 export function ServiceLinksDialog({

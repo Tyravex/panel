@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
-import { renderWithUnsavedChanges } from '@/shared/lib/test/renderWithUnsavedChanges';
+import { renderWithUnsavedChanges } from '@/app/test/renderWithUnsavedChanges';
 import { EggManifestEditor } from '../EggManifestEditor';
 
 const mocks = vi.hoisted(() => ({ validate: vi.fn(), importEgg: vi.fn(), navigate: vi.fn(), translate: (key: string) => key }));

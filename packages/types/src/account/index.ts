@@ -6,6 +6,16 @@ export type {
   NotificationRecord,
   NotificationHistoryResponse,
 } from "./account.types";
+export { ACCOUNT_API_SCOPES } from "./credentials.types";
+export type {
+  AccountApiScope,
+  AccountApiKey,
+  AccountSshKey,
+  AccountCredentialList,
+  AccountEmailStatus,
+  AccountActivityRecord,
+  AccountActivityPage,
+} from "./credentials.types";
 export type {
   MfaChallenge,
   MfaStatus,

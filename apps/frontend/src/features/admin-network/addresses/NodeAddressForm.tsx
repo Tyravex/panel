@@ -1,7 +1,7 @@
 import { useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { NodeAddressInput, NodeAddressView } from "@shared/types";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 import { PrivateField } from "@/shared/privacy/ui/PrivateValue";
 
 export function NodeAddressForm({

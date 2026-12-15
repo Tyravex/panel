@@ -1,4 +1,9 @@
-import { FolderKanban, LayoutDashboard, LayoutGrid, UsersRound } from "lucide-react";
+import {
+  FolderKanban,
+  LayoutDashboard,
+  LayoutGrid,
+  UsersRound,
+} from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export type UserNavigationItem = {

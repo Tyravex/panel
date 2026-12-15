@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { EggTag } from "@shared/types";
-import { useUnsavedChanges } from '@/shared/lib/useUnsavedChanges';
-import { getApiErrorMessage } from '@/shared/lib/getApiErrorMessage';
+import { useUnsavedChanges } from '@/shared/lib/unsaved-changes/useUnsavedChanges';
+import { getApiErrorMessage } from '@/shared/lib/errors/getApiErrorMessage';
 import { eggsApi } from '../api/eggsApi';
 import { EggTagBadge } from './EggTagBadge';
 

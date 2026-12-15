@@ -15,7 +15,7 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 
-vi.mock('@/shared/ui/SurfaceCard', () => ({
+vi.mock('@/shared/ui/surface/SurfaceCard', () => ({
   SurfaceCard: ({ children }: { children: ReactNode }) => (
     <div>{children}</div>
   ),

@@ -3,7 +3,7 @@ import { Download } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ArtworkLibrary } from "@shared/types";
 import { api } from "@/shared/api/client";
-import { getApiErrorMessage } from "@/shared/lib/getApiErrorMessage";
+import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 
 export function pendingArtworkEggs(library: ArtworkLibrary) {
   return library.eggs.filter((egg) =>

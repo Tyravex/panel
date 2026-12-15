@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
-import { ListPagination } from "@/shared/ui/ListPagination";
+import { ListPagination } from "@/shared/ui/pagination/ListPagination";
 import { useNodeServices } from "./useNodeServices";
 
 export function NodeServices({ nodeId }: { nodeId: string }) {

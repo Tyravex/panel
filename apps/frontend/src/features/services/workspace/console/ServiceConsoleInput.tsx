@@ -9,7 +9,7 @@ import { usePrivateValue } from "@/shared/privacy/model/privacyMode.store";
 import type { ServiceConsoleAvailability, ServiceConsoleResult } from "@shared/types";
 import { workspaceCommand } from "../api/workspaceApi";
 import { workspaceError } from "../lib/workspaceError";
-import { getApiErrorMessage } from "@/shared/lib/getApiErrorMessage";
+import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 import { rememberCommand, type ConsoleEntry } from "./consoleTranscript";
 
 export function ServiceConsoleInput({

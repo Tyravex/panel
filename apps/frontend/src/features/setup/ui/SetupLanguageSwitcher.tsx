@@ -1,5 +1,5 @@
 import { LanguageSelect } from "@/shared/ui/LanguageSelect";
-import { LANGUAGE_STORAGE_KEY } from "@/shared/i18n/languageStorage";
+import { LANGUAGE_STORAGE_KEY } from "@/shared/i18n/model/languageStorage";
 import { useSetupTranslation } from "../model/useSetupTranslation";
 
 const languages = [

@@ -1,4 +1,4 @@
-import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
+import { ConfirmDialog } from "@/shared/ui/dialog/ConfirmDialog";
 import type { RegionRecord } from "@shared/types";
 import { MapPin, Pencil, Plus, RefreshCw, Trash2, X } from "lucide-react";
 import { LocationEditor } from "./LocationEditor";

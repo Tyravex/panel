@@ -1,6 +1,6 @@
 import type { FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { SurfaceCard } from "@/shared/ui/SurfaceCard";
+import { SurfaceCard } from "@/shared/ui/surface/SurfaceCard";
 import { PrivateField } from "@/shared/privacy/ui/PrivateValue";
 import type { AdminUserFormValues } from "../api/admin-users.api";
 

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { api } from "@/shared/api/client";
 import { useAuthStore } from "@/app/store/auth.store";
-import { getApiErrorMessage } from "@/shared/lib/getApiErrorMessage";
+import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 import { ArtworkPreview } from "../ArtworkPreview";
 import type { ArtworkChoice } from "@shared/types";
 export function EggArtworkPanel({ eggId }: { eggId: string }) {

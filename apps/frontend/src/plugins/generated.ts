@@ -2,5 +2,6 @@
 import type { FrontendPluginDefinition } from '../features/plugins/sdk/frontend-plugin';
 import { frontendPlugin as plugin0 } from './support-center/entry';
 import { frontendPlugin as plugin1 } from './user-last-seen/entry';
+import { frontendPlugin as plugin2 } from './discord-notifications/entry';
 
-export const frontendPlugins: readonly FrontendPluginDefinition[] = [plugin0, plugin1];
+export const frontendPlugins: readonly FrontendPluginDefinition[] = [plugin0, plugin1, plugin2];

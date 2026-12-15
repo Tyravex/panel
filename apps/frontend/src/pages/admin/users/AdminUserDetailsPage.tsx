@@ -5,7 +5,7 @@ import { useAuthStore } from "@/app/store/auth.store";
 import { getAdminUser } from "@/features/admin-users/api/admin-users.api";
 import { AdminUserServices } from "@/features/admin-users/components/AdminUserServices";
 import { AdminUsersBackLink } from "@/features/admin-users/components/AdminUsersBackLink";
-import { SurfaceCard } from "@/shared/ui/SurfaceCard";
+import { SurfaceCard } from "@/shared/ui/surface/SurfaceCard";
 import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 import type { AdminUser } from "@shared/types";
 import { getFrontendPlugins } from "@/features/plugins/sdk/registry";

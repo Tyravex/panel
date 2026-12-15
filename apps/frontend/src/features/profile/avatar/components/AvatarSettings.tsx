@@ -4,7 +4,9 @@ import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/app/store/auth.store";
 import { useUser } from "@/shared/store/user";
 import { AvatarFilePicker } from "./AvatarFilePicker";
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { FormSection } from "@/shared/ui/form/FormSection";
+import { formStyles } from "@/shared/ui/form/styles";
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import { uploadAvatar, removeAvatar } from "../api/avatar.api";
 export function AvatarSettings() {
   const { t } = useTranslation(),
@@ -70,11 +72,11 @@ export function AvatarSettings() {
     }
   };
   return (
-    <section className="space-y-4 rounded-2xl border border-border-subtle bg-surface p-5 sm:p-7">
-      <h2 className="text-xl font-semibold">{tr("title")}</h2>
-      <p className="max-w-2xl text-sm leading-6 text-text-secondary">
-        {tr("description")}
-      </p>
+    <FormSection
+      id="avatar"
+      title={tr("title")}
+      description={tr("description")}
+    >
       <AvatarFilePicker
         file={file}
         preview={preview}
@@ -83,11 +85,11 @@ export function AvatarSettings() {
         busy={busy}
         onSelect={select}
       />
-      <div className="flex flex-col gap-3 border-t border-border-subtle pt-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-wrap items-center justify-end gap-2 pt-2">
         <div className="flex flex-wrap gap-3">
           <button
             type="button"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            className={formStyles.primary}
             disabled={busy || !file}
             onClick={() => void apply()}
           >
@@ -142,6 +144,6 @@ export function AvatarSettings() {
           {tr("saved")}
         </p>
       )}
-    </section>
+    </FormSection>
   );
 }

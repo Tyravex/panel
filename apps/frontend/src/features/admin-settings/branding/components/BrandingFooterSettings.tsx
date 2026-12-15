@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { panelFooterLinkKinds, type PanelFooterLink, type PanelFooterLinkKind } from "@shared/types";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 import { RotateCcw } from "lucide-react";
 export function BrandingFooterSettings({
   links,

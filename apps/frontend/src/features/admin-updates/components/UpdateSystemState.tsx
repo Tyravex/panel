@@ -7,7 +7,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { UpdateFact, UpdateSurface, updateButton } from "./UpdateSurface";
 import { PanelExecutorHelp } from "./PanelExecutorHelp";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 export function UpdateSystemState({
   data,
   executor,

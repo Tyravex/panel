@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 import { PrivateField } from "@/shared/privacy/ui/PrivateValue";
 export function NodeConnectionForm({
   host,

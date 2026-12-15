@@ -5,10 +5,10 @@ import { useTranslation } from "react-i18next";
 import { Eye, Trash2 } from "lucide-react";
 import type { ArtworkAsset, ArtworkLibrary } from "@shared/types";
 import { api } from "@/shared/api/client";
-import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
+import { ConfirmDialog } from "@/shared/ui/dialog/ConfirmDialog";
 import { artworkUrl } from "../artwork.api";
 import { targetDetails } from "../assignments/artworkTargets";
-import { getApiErrorMessage } from "@/shared/lib/getApiErrorMessage";
+import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 export function ArtworkAssets({
   library,
   search,

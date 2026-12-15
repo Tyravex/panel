@@ -2,7 +2,7 @@ import { SETUP_LOGIN_PATH } from "./setupNavigation";
 import { useEffect, useRef, useState } from "react";
 import type { SetupChecks, SetupInput } from "@shared/types";
 import { finishSetup, setupChecks, setupStatus } from "../api/setup.api";
-import { getSavedLanguage } from "@/shared/i18n/languageStorage";
+import { getSavedLanguage } from "@/shared/i18n/model/languageStorage";
 import { setupRequestFailure } from "./setupRequestFailure";
 import { useSetupCooldown } from "./useSetupCooldown";
 export function useSetupWizard() {

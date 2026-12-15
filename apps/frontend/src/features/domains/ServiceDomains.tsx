@@ -5,7 +5,7 @@ import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Plus, RefreshCw } from "lucide-react";
 import { useAuthStore } from "@/app/store/auth.store";
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import { domainsApi } from "./api/domainsApi";
 import { domainError } from "./lib/domainError";
 import { AddDomainForm } from "./components/AddDomainForm";
@@ -13,7 +13,7 @@ import { ServiceDomainCard } from "./components/ServiceDomainCard";
 import { ServiceDomainsTable } from "./components/ServiceDomainsTable";
 import { ServiceConnectionHeader } from "./components/ServiceConnectionHeader";
 import { DomainDiagnostics } from "./components/DomainDiagnostics";
-import { Modal } from "@/shared/ui/Modal";
+import { Modal } from "@/shared/ui/dialog/Modal";
 import { ServiceNetworkInfo } from "@/features/node-network/ServiceNetworkInfo";
 import { useServiceNetwork } from "@/features/node-network/hooks/useServiceNetwork";
 

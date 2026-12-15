@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { ServiceNetworkView } from "@shared/types";
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import { networkApi } from "../network.api";
 import { networkError } from "../networkError";
 import { PrivateField } from "@/shared/privacy/ui/PrivateValue";

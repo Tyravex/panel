@@ -1,4 +1,4 @@
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import { isSensitiveFile } from "@/shared/privacy/lib/sensitiveFile";
 import { usePrivateValue } from "@/shared/privacy/model/privacyMode.store";
 import { PrivateFileNotice } from "@/shared/privacy/ui/PrivateFileNotice";

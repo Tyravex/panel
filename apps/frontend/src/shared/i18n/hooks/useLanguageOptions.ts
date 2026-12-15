@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   fallbackLanguage,
   getAvailableLanguageOptions,
-} from "../availableLanguages";
+} from "../model/availableLanguages";
 
 const fallbackOption = { ...fallbackLanguage, enabled: true };
 

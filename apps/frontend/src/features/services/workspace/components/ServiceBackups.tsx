@@ -2,7 +2,7 @@ import {
   serviceDate,
   serviceNumber,
 } from "@/features/services/lib/serviceFormatting";
-import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
+import { ConfirmDialog } from "@/shared/ui/dialog/ConfirmDialog";
 import { useServicePermission } from "../../access/ServiceAccessContext";
 import { useAuthStore } from "@/app/store/auth.store";
 import { useState } from "react";

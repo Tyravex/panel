@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { adminServicesApi } from '../api/adminServicesApi';
-import { getApiErrorMessage } from '@/shared/lib/getApiErrorMessage';
+import { getApiErrorMessage } from '@/shared/lib/errors/getApiErrorMessage';
 
 export const ServiceInstallationReadiness = ({ serviceId, onReady }: { serviceId: string; onReady?: (ready: boolean) => void }) => {
   const { t } = useTranslation();

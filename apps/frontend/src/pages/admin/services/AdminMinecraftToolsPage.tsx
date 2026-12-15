@@ -2,7 +2,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AdminServiceHeader } from "@/features/services/components/AdminServiceHeader";
 import { MinecraftToolsPanel } from "@/features/services/minecraft/tools/MinecraftToolsPanel";
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 export function AdminMinecraftToolsPage() {
   const { id = "" } = useParams(),
     [params, setParams] = useSearchParams(),

@@ -2,5 +2,6 @@
 import type { BackendPluginEntry } from '../modules/plugins/sdk/backend-plugin';
 import { backendPlugin as plugin0 } from './support-center/entry';
 import { backendPlugin as plugin1 } from './user-last-seen/entry';
+import { backendPlugin as plugin2 } from './discord-notifications/entry';
 
-export const backendPlugins: readonly BackendPluginEntry[] = [plugin0, plugin1];
+export const backendPlugins: readonly BackendPluginEntry[] = [plugin0, plugin1, plugin2];

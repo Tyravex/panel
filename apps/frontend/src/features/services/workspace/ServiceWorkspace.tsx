@@ -24,7 +24,7 @@ import { useRuntimeFreshness } from "./hooks/useRuntimeFreshness";
 import { type ReactNode } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import { ServiceInstallationCenter } from "../installation/components/ServiceInstallationCenter";
 import { ServiceInstallationFailure } from "../installation/components/ServiceInstallationFailure";
 import type {

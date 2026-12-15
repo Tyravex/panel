@@ -1,5 +1,6 @@
 import { FunctionalPluginInstallerService } from '../functional-plugin-installer.service';
 import { supportCenterManifest as manifest } from '@/plugins/support-center/manifest';
+import { NATIVE_PLUGIN_DEFINITIONS } from '../native-plugin-registry';
 
 describe('local functional plugin installation', () => {
   let tx: any;
@@ -43,14 +44,13 @@ describe('local functional plugin installation', () => {
     installer = new FunctionalPluginInstallerService(prisma);
   });
   it('listing local plugins does not create schemas or register permissions', async () => {
-    expect(await installer.localCatalog()).toMatchObject([
-      { source: 'BUNDLED', installed: null },
-      {
-        manifest: { id: 'tyravex.user-last-seen' },
+    expect(await installer.localCatalog()).toMatchObject(
+      NATIVE_PLUGIN_DEFINITIONS.map(({ manifest }) => ({
+        manifest: { id: manifest.id },
         source: 'BUNDLED',
         installed: null,
-      },
-    ]);
+      })),
+    );
     expect(prisma.$transaction).not.toHaveBeenCalled();
     expect(tx.$executeRawUnsafe).not.toHaveBeenCalled();
   });

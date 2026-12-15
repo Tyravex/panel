@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { useAuthStore } from "@/app/store/auth.store";
 import { getFrontendPlugins, PLUGINS_CHANGED_EVENT } from "@/features/plugins/sdk/registry";
 import type { ActivePluginUserListExtension, PluginQueryState } from "@/features/plugins/sdk/frontend-plugin";
-import { getApiErrorMessage } from "@/shared/lib/getApiErrorMessage";
+import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 import { getAdminUsers, updateAdminUserStatus, type AdminUser, type UsersResponse, } from "../api/admin-users.api";
 const definitions = getFrontendPlugins().flatMap(plugin => plugin.userList ? [plugin.userList] : []);
 export const useAdminUsers = () => {

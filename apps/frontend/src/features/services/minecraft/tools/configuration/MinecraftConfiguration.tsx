@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { MinecraftConfigurationView } from "@shared/types";
 import { useAuthStore } from "@/app/store/auth.store";
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import { useMinecraftRead } from "../hooks/useMinecraftTools";
 import { useMinecraftAction } from "../hooks/useMinecraftAction";
 import { MinecraftActionFeedback } from "../components/MinecraftActionFeedback";

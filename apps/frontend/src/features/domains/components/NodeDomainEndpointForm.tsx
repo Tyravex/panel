@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 import { useTranslation } from "react-i18next";
 import type { NodeDomainEndpointInput } from "@shared/types";
 import { PrivateField } from "@/shared/privacy/ui/PrivateValue";

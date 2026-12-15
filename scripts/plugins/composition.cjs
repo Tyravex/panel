@@ -8,6 +8,7 @@ const lockPath = 'plugins/native-source.lock.json';
 const reviewed = Object.freeze([
   { id: 'tyravex.support-center', key: 'support-center' },
   { id: 'tyravex.user-last-seen', key: 'user-last-seen' },
+  { id: 'tyravex.discord-notifications', key: 'discord-notifications' },
 ]);
 // Text source hashes are portable across Git LF/CRLF checkout settings.
 const hash = (value) => crypto.createHash('sha256').update(value.toString().replace(/\r\n/g, '\n')).digest('hex');

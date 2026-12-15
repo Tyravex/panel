@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { nodesApi } from '@/features/nodes/api/nodesApi';
-import { getApiErrorMessage } from '@/shared/lib/getApiErrorMessage';
+import { getApiErrorMessage } from '@/shared/lib/errors/getApiErrorMessage';
 
 export const ServiceNodeCapabilities = ({ nodeId }: { nodeId: string }) => {
   const { t } = useTranslation();

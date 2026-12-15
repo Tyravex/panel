@@ -21,7 +21,7 @@ import { NodeTokenDialog } from '@/features/nodes/components/NodeTokenDialog';
 import { regionsApi } from '@/features/regions/api/regionsApi';
 import { locationsApi } from '@/features/locations/api/locationsApi';
 import type { RegionRecord, LocationRecord } from "@shared/types";
-import { useUnsavedChanges } from '@/shared/lib/useUnsavedChanges';
+import { useUnsavedChanges } from '@/shared/lib/unsaved-changes/useUnsavedChanges';
 
 const getError = (reason: unknown): string => {
     if (typeof reason === 'object' && reason !== null && 'response' in reason) {

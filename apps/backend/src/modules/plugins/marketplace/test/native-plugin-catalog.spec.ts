@@ -1,5 +1,5 @@
 import { supportCenterManifest } from '@/plugins/support-center/manifest';
-import { userLastSeenManifest } from '@/plugins/user-last-seen/manifest';
+import { NATIVE_PLUGIN_DEFINITIONS } from '../../functional/native-plugin-registry';
 import { NativePluginCatalogService } from '../native/native-plugin-catalog.service';
 import {
   parseNativePluginCatalog,
@@ -49,17 +49,12 @@ describe('official native catalog', () => {
     const result = await new NativePluginCatalogService().getCatalog();
     expect(result).toMatchObject({
       status: 'AVAILABLE',
-      plugins: [
-        {
-          publishedVersion: '9.0.0',
-          compiledVersion: supportCenterManifest.version,
-        },
-        {
-          id: 'tyravex.user-last-seen',
-          publishedVersion: null,
-          compiledVersion: userLastSeenManifest.version,
-        },
-      ],
+      plugins: NATIVE_PLUGIN_DEFINITIONS.map(({ manifest }) => ({
+        id: manifest.id,
+        publishedVersion:
+          manifest.id === supportCenterManifest.id ? '9.0.0' : null,
+        compiledVersion: manifest.version,
+      })),
     });
     expect(result.plugins[0]).not.toHaveProperty('downloadUrl');
     expect(result.plugins[0]).not.toHaveProperty('installed');
@@ -85,17 +80,11 @@ describe('official native catalog', () => {
     const result = await service.getCatalog();
     expect(result).toMatchObject({
       status: 'UNAVAILABLE',
-      plugins: [
-        {
-          publishedVersion: null,
-          compiledVersion: supportCenterManifest.version,
-        },
-        {
-          id: 'tyravex.user-last-seen',
-          publishedVersion: null,
-          compiledVersion: userLastSeenManifest.version,
-        },
-      ],
+      plugins: NATIVE_PLUGIN_DEFINITIONS.map(({ manifest }) => ({
+        id: manifest.id,
+        publishedVersion: null,
+        compiledVersion: manifest.version,
+      })),
     });
   });
   it('keeps unknown native plugins unavailable for installation in this panel', async () => {

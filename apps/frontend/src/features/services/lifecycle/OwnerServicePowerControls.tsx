@@ -5,7 +5,7 @@ import { ServicePowerButtons } from "./components/ServicePowerButtons";
 import { servicePowerState } from "./lib/servicePowerState";
 import { useOwnerInstallationReadiness } from "../installation/hooks/useOwnerInstallationReadiness";
 import { workspaceError } from "../workspace/lib/workspaceError";
-import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
+import { ConfirmDialog } from "@/shared/ui/dialog/ConfirmDialog";
 import {
   reconcileServicePower,
   requestServicePower,

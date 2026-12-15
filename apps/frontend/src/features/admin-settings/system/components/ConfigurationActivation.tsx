@@ -4,7 +4,7 @@ import { Power } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { ConfigurationPreview, ConfigurationRecord } from "@shared/types";
-import { Modal } from "@/shared/ui/Modal";
+import { Modal } from "@/shared/ui/dialog/Modal";
 import { configurationApi } from "../api/configuration.api";
 import { configurationActivation } from "../lib/configurationActivation";
 import { configurationKey } from "../hooks/useConfiguration";

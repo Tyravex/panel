@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 import { useSetupTranslation } from "../../model/useSetupTranslation";
 
 export function SetupField({

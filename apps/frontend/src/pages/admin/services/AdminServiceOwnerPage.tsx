@@ -6,7 +6,7 @@ import { AdminServiceHeader } from "@/features/services/components/AdminServiceH
 import { ServiceOwnerPicker } from "@/features/services/components/ServiceOwnerPicker";
 import { useAdminService } from "@/features/services/hooks/useAdminService";
 import { getServiceErrorMessage } from "@/features/services/lib/serviceForm";
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import { useConfirmation } from "@/shared/ui/dialog/useConfirmation";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

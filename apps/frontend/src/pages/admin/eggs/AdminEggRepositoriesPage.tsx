@@ -5,7 +5,7 @@ import type { EggRepository } from "@shared/types";
 import { useAuthStore } from '@/app/store/auth.store';
 import { eggsApi } from '@/features/eggs/api/eggsApi';
 import { EggsNavigation } from '@/features/eggs/components/EggsNavigation';
-import { getApiErrorMessage as roleErrorMessage } from '@/shared/lib/getApiErrorMessage';
+import { getApiErrorMessage as roleErrorMessage } from '@/shared/lib/errors/getApiErrorMessage';
 
 export const AdminEggRepositoriesPage = () => {
   const { t } = useTranslation(); const canManage = useAuthStore((state) => !!state.user?.permissions?.includes('egg-repository:manage'));

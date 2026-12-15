@@ -28,7 +28,7 @@ import { ServiceLinksSettings } from "@/features/services/presentation/ServiceLi
 import { useActiveServiceInstallJob } from "@/features/services/hooks/useActiveServiceInstallJob";
 import { useOwnerInstallationReadiness } from "@/features/services/installation/hooks/useOwnerInstallationReadiness";
 import { OwnerInstallationReadiness } from "@/features/services/installation/components/OwnerInstallationReadiness";
-import { getApiErrorMessage } from "@/shared/lib/getApiErrorMessage";
+import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 
 const GeneralServiceConfigurationPage = () => {
   const { id = "" } = useParams(),

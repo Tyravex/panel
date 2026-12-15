@@ -1,3 +1,4 @@
+import { accountNavigation } from "@/features/navigation/config/accountNavigation";
 import {
   Activity,
   Blocks,
@@ -30,7 +31,7 @@ import {
   ADMIN_SETTINGS_READ_PERMISSIONS,
   diagnosticsSettingsPath,
 } from "@/features/admin-settings/config/settingsNavigation";
-import type { PermissionMatch } from "@/shared/lib/permissions";
+import type { PermissionMatch } from "@/shared/lib/permissions/matchesPermissions";
 import { networkSidebarItems } from "./networkNavigation";
 import { geographySidebarItems } from "./geographyNavigation";
 import { updateSidebarItems } from "./updateNavigation";
@@ -233,8 +234,5 @@ export const accountSection: SidebarSection = {
   id: "account",
   label: "Account",
   icon: UserRound,
-  items: [
-    { path: "/profile", label: "Profile", icon: UserRound },
-    { path: "/settings", label: "Settings", icon: Settings },
-  ],
+  items: [...accountNavigation],
 };

@@ -1,8 +1,1 @@
-import type { UserDTO } from "@shared/types";
-export interface User extends Omit<UserDTO, 'avatar' | 'language' | 'createdAt' | 'updatedAt'> {
-  avatar: string | null;
-  language: string;
-
-  createdAt: string;
-  updatedAt?: string;
-}
+export type { SessionUser as User } from "@/shared/session/model/types";

@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { FileCode2, Variable } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 import { useEnvironmentDraft } from "./hooks/useEnvironmentDraft";
 import { EnvironmentVariablesPanel } from "./components/EnvironmentVariablesPanel";
 import { EnvironmentFilePanel } from "./components/EnvironmentFilePanel";

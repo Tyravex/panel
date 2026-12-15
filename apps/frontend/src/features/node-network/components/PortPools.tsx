@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { NodeNetworkView, NetworkProtocol, NodePortState } from "@shared/types";
 import { PortPoolEntries } from "./PortPoolEntries";
 import { networkBindingsConflict } from "@shared/types";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 import { usePrivateValue } from "@/shared/privacy/model/privacyMode.store";
 export function PortPools({

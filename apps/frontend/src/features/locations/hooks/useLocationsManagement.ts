@@ -1,5 +1,5 @@
 import { locationsApi } from "@/features/locations/api/locationsApi";
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import type {
   CreateLocationRequest,
   LocationRecord,

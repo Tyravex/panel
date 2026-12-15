@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/app/store/auth.store';
 import { adminServicesApi, type AdminService } from '@/features/services/api/adminServicesApi';
 import { AdminServicesListTable } from '@/features/services/components/AdminServicesListTable';
-import { getApiErrorMessage } from '@/shared/lib/getApiErrorMessage';
+import { getApiErrorMessage } from '@/shared/lib/errors/getApiErrorMessage';
 
 export const AdminServicesPage = () => {
   const { t } = useTranslation();

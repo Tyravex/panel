@@ -21,7 +21,7 @@ vi.mock("@/app/store/auth.store", () => ({
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/shared/lib/useUnsavedChanges", () => ({
+vi.mock("@/shared/lib/unsaved-changes/useUnsavedChanges", () => ({
   useUnsavedChanges: () => ({
     markSaved: vi.fn(),
     requestAction: (action: () => void) => action(),

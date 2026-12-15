@@ -10,7 +10,7 @@ import { AdminSettingsLayout } from "@/features/admin-settings/components/AdminS
 import { personalizationPath } from "@/features/admin-settings/config/settingsNavigation";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 export function AdminThemesPage() {
   const permissions = useAuthStore((state) => state.user?.permissions) ?? [];
 

@@ -20,7 +20,7 @@ import { regionsApi } from "@/features/regions/api/regionsApi";
 import { locationsApi } from "@/features/locations/api/locationsApi";
 import type { RegionRecord, LocationRecord } from "@shared/types";
 import { useAuthStore } from "@/app/store/auth.store";
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 
 type NodeTab =
   | "overview"

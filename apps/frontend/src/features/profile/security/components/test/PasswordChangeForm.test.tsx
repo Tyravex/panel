@@ -34,7 +34,7 @@ vi.mock("@/app/store/auth.store", () => ({
 vi.mock("@/shared/store/user", () => ({
   useUser: { getState: () => ({ setUser: mocks.setUser }) },
 }));
-vi.mock("@/shared/lib/useUnsavedChanges", () => ({
+vi.mock("@/shared/lib/unsaved-changes/useUnsavedChanges", () => ({
   useUnsavedChanges: () => ({ markSaved: mocks.markSaved }),
 }));
 afterEach(cleanup);

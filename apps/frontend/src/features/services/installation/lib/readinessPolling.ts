@@ -1,5 +1,5 @@
 import { isAxiosError } from "axios";
-import { getApiErrorMessage } from "@/shared/lib/getApiErrorMessage";
+import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 
 export function readinessPollInterval(
   data: { startBlockers?: readonly string[] } | undefined,

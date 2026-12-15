@@ -11,7 +11,7 @@ import { setupButton } from "./setupStyles";
 import {
   getSavedLanguage,
   LANGUAGE_STORAGE_KEY,
-} from "@/shared/i18n/languageStorage";
+} from "@/shared/i18n/model/languageStorage";
 export function SetupBoundary({ children }: { children: ReactNode }) {
   const { t, i18n } = useSetupTranslation();
   const [status, setStatus] = useState<SetupStatus | null>(null);

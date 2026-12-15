@@ -4,8 +4,8 @@ import { useTranslation } from "react-i18next";
 import { Trash2 } from "lucide-react";
 import type { ArtworkChoice } from "@shared/types";
 import { api } from "@/shared/api/client";
-import { ConfirmDialog } from "@/shared/ui/ConfirmDialog";
-import { getApiErrorMessage } from "@/shared/lib/getApiErrorMessage";
+import { ConfirmDialog } from "@/shared/ui/dialog/ConfirmDialog";
+import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 import { sourceTarget } from "./artworkTargets";
 
 export function ArtworkChoiceRemoval({ choice }: { choice: ArtworkChoice }) {

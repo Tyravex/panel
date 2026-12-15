@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useId } from "react";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 import type { ResourcePreset } from "@shared/types";
 import { ResourcePresetsEditor } from "./ResourcePresetsEditor";
 import { SettingsStatusBadge } from "../../components/SettingsStatusBadge";

@@ -14,6 +14,26 @@ export type SystemTaskKind =
 @Injectable()
 export class SystemTaskRepository {
   constructor(private readonly prisma: PrismaService) {}
+  /** Queue account verification atomically with the account change it belongs to. */
+  enqueueAccountMail(
+    tx: Prisma.TransactionClient,
+    payload: Record<string, unknown>,
+    actorId: number,
+  ) {
+    const id = randomUUID();
+    return tx.systemTask.create({
+      data: {
+        id,
+        kind: 'EMAIL_VERIFY',
+        actorId,
+        encryptedPayload: encryptSecuritySecret(
+          JSON.stringify(payload),
+          `system-task:${id}`,
+        ),
+      },
+      select: { id: true, status: true },
+    });
+  }
   async enqueue(
     kind: SystemTaskKind,
     payload: Record<string, unknown>,

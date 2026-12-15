@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { AUDIT_ACTIONS, AUDIT_MODULE_TARGETS, type AuditFilters as Filters } from "@shared/types";
 import { dateBoundary, localDate } from "../lib/auditPresentation";
-import { SurfaceCard } from "@/shared/ui/SurfaceCard";
+import { SurfaceCard } from "@/shared/ui/surface/SurfaceCard";
 
 const control =
   "w-full rounded-xl border border-border-subtle bg-background px-3 py-2.5 text-sm";

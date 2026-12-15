@@ -2,9 +2,9 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { EggRepository } from "@shared/types";
-import { useUnsavedChanges } from '@/shared/lib/useUnsavedChanges';
+import { useUnsavedChanges } from '@/shared/lib/unsaved-changes/useUnsavedChanges';
 import { eggsApi } from '../api/eggsApi';
-import { getApiErrorMessage as roleErrorMessage } from '@/shared/lib/getApiErrorMessage';
+import { getApiErrorMessage as roleErrorMessage } from '@/shared/lib/errors/getApiErrorMessage';
 
 export const EggRepositoryForm = ({ repository }: { repository?: EggRepository }) => {
   const { t } = useTranslation(); const navigate = useNavigate(); const [name, setName] = useState(repository?.name ?? ''); const [url, setUrl] = useState('');

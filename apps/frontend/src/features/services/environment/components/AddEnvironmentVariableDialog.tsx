@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { isApplicationEnvironmentKey } from "@shared/types";
-import { Modal } from "@/shared/ui/Modal";
-import { useUnsavedChanges } from "@/shared/lib/useUnsavedChanges";
+import { Modal } from "@/shared/ui/dialog/Modal";
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import type { EnvironmentDraft } from "../lib/environmentDraft";
 
 export function AddEnvironmentVariableDialog({

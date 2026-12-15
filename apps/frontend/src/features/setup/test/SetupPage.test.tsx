@@ -13,7 +13,7 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({
         t: (key: string) => (en as Record<string, unknown>)[key] ?? key,
         i18n: { resolvedLanguage: 'en', changeLanguage: vi.fn() },
     }) }));
-vi.mock('@/shared/ui/TimezoneSelect', () => ({ TimezoneSelect: ({ value, onChange }: {
+vi.mock('@/shared/ui/timezone-select/TimezoneSelect', () => ({ TimezoneSelect: ({ value, onChange }: {
         value: string;
         onChange: (value: string) => void;
     }) => <select aria-label="Time zone" value={value} onChange={event => onChange(event.target.value)}><option>UTC</option><option>Europe/Warsaw</option></select> }));

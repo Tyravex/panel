@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { isAxiosError } from "axios";
 import type { PanelUpdatePlan, PanelUpdateInstallation } from "@shared/types";
 import { useAuthStore } from "@/app/store/auth.store";
-import { Modal } from "@/shared/ui/Modal";
+import { Modal } from "@/shared/ui/dialog/Modal";
 import { panelUpdatesApi } from "../api/panelUpdates.api";
 import { usePanelInstaller } from "../hooks/usePanelInstaller";
 import { PanelExecutorHelp } from "./PanelExecutorHelp";

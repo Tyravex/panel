@@ -11,6 +11,7 @@ import { ServiceIdentityIcon } from "@/features/services/identity/ServiceIdentit
 import { useServiceCardsArtwork } from "@/features/artwork/hooks/useServiceCardsArtwork";
 import { useServiceCardMetrics } from "@/features/services/dashboard/hooks/useServiceCardMetrics";
 import { hasServicePermission } from "@/features/services/workspace/navigation/sectionPermission";
+import { navigationStyles } from '@/shared/ui/navigation/styles';
 
 const empty: string[] = [];
 export function FavoriteServices({ onNavigate }: { onNavigate?: () => void }) {
@@ -48,7 +49,7 @@ export function FavoriteServices({ onNavigate }: { onNavigate?: () => void }) {
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider text-text-secondary hover:bg-white/5"
+        className={navigationStyles.sectionTrigger}
       >
         <Star size={14} aria-hidden="true" />
         <span className="flex-1">{t("sidebar.favorites.title")}</span>
@@ -84,7 +85,7 @@ export function FavoriteServices({ onNavigate }: { onNavigate?: () => void }) {
                 to={`/services/${encodeURIComponent(service.id)}`}
                 onClick={onNavigate}
                 className={({ isActive }) =>
-                  `flex items-center gap-2 rounded-xl px-3 py-2 text-sm ${isActive ? "bg-primary/15 text-primary" : "text-text-secondary hover:bg-white/5 hover:text-text-primary"}`
+                  `${navigationStyles.favoriteItem} ${isActive ? "bg-primary/15 text-primary" : "text-text-secondary hover:bg-white/5 hover:text-text-primary"}`
                 }
               >
                 <ServiceIdentityIcon
@@ -110,7 +111,7 @@ export function FavoriteServices({ onNavigate }: { onNavigate?: () => void }) {
                         )?.minecraft?.icon
                       : undefined
                   }
-                  className="size-8 rounded-lg bg-primary/10"
+                  className="size-8 rounded-lg bg-primary/10 lg:size-6"
                   iconSize={17}
                 />
                 <span className="min-w-0 flex-1 truncate">{service.name}</span>

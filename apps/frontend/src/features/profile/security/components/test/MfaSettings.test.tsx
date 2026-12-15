@@ -50,6 +50,9 @@ it("hides the setup secret, authenticator link and recovery codes, preserving th
       <MfaSettings sessionKey="fixture-session" />
     </QueryClientProvider>,
   );
+  fireEvent.click(
+    await screen.findByRole("button", { name: "profile.workspace.manageMfa" }),
+  );
   const password = await screen.findByLabelText("profile.security.password");
   fireEvent.change(password, { target: { value: "fixture-password" } });
   fireEvent.click(

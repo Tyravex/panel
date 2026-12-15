@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => ({
   save: vi.fn(),
   sync: vi.fn(),
 }));
-vi.mock("@/shared/i18n/availableLanguages", () => ({
+vi.mock("@/shared/i18n/model/availableLanguages", () => ({
   fallbackLanguage: { code: "en", name: "English" },
   getAvailableLanguageOptions: mocks.load,
 }));

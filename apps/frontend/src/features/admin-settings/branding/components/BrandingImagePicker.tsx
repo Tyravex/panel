@@ -1,6 +1,6 @@
 import { ImagePlus, RotateCcw, Upload } from "lucide-react";
 import { useId, useRef } from "react";
-import { InfoTip } from "@/shared/ui/InfoTip";
+import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 import { useTranslation } from "react-i18next";
 import type { PanelBrandingAssetKind } from "@shared/types";
 

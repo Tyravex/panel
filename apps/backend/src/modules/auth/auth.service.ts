@@ -144,6 +144,24 @@ export class AuthService {
     // Login is complete only after both tokens and the session are ready.
     // Optional analytics must not turn a successful authentication into a failure.
     await this.plugins?.loginSuccess(user.id, new Date());
+    await Promise.resolve(
+      this.prisma.adminAuditLog?.create({
+        data: {
+          actorId: user.id,
+          action: 'ACCOUNT_LOGIN',
+          targetType: 'USER',
+          targetId: String(user.id),
+          metadata: {
+            ...(context?.ipAddress
+              ? { ipAddress: context.ipAddress.slice(0, 64) }
+              : {}),
+            ...(context?.userAgent
+              ? { userAgent: context.userAgent.slice(0, 256) }
+              : {}),
+          },
+        },
+      }),
+    ).catch(() => undefined);
     return { access_token, refresh_token, user };
   }
 

@@ -2,7 +2,7 @@ import { resolvePluginPresentation } from "@shared/types";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import type { SetupOnboardingCatalogItem } from "@shared/types";
-import { Modal } from "@/shared/ui/Modal";
+import { Modal } from "@/shared/ui/dialog/Modal";
 import type { useSetupOnboarding } from "../../model/useSetupOnboarding";
 import { useSetupTranslation } from "../../model/useSetupTranslation";
 import { setupButton } from "../setupStyles";

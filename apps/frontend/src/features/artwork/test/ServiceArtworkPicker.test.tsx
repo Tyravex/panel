@@ -20,7 +20,7 @@ vi.mock("@/app/store/auth.store", () => ({
   useAuthStore: (select: (state: unknown) => unknown) =>
     select({ user: { id: 42 }, sessionVersion: 0 }),
 }));
-vi.mock("@/shared/lib/useUnsavedChanges", () => ({
+vi.mock("@/shared/lib/unsaved-changes/useUnsavedChanges", () => ({
   useUnsavedChanges: () => ({ markSaved: vi.fn() }),
 }));
 afterEach(() => {

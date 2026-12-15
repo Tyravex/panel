@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { cleanup, screen } from "@testing-library/react";
-import { renderWithUnsavedChanges } from "@/shared/lib/test/renderWithUnsavedChanges";
+import { renderWithUnsavedChanges } from "@/app/test/renderWithUnsavedChanges";
 import { MinecraftPlayers } from "../players/MinecraftPlayers";
 import { MinecraftWorlds } from "../worlds/MinecraftWorlds";
 import { MinecraftDiagnostics } from "../diagnostics/MinecraftDiagnostics";
