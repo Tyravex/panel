@@ -2,8 +2,10 @@
 
 Tyravex is an open-source hosting control panel for game servers, Discord/Telegram bots and containerized applications. This checkout is a development snapshot, not an announced production-ready 1.0.0 release.
 
-The next candidate, `v1.0.0-rc.1`, is being prepared for controlled testing.
-See the [candidate scope, build procedure and acceptance gates](docs/releases/v1.0.0-rc.1.md).
+The latest reviewed candidate is `v1.0.0-rc.5`; newer commits include account
+credentials, Discord notifications and compact navigation. Stable `v1.0.0`
+remains subject to the [release acceptance gates](docs/releases/v1.0.0-readiness.md).
+See the [draft release notes](docs/releases/v1.0.0.md) for scope and upgrade requirements.
 
 ## Repositories
 

@@ -2,13 +2,18 @@
 
 ## Supported Versions
 
-Tyravex is currently in early development and has not reached a stable production release.
+Tyravex is preparing its first stable release. The current reviewed versions are
+release candidates; no stable production release is declared by this policy.
 
 | Version | Security Support |
 |---|---|
 | Development builds | Best effort |
 | Release candidates | Best effort; controlled testing only |
 | Stable releases | Not yet available |
+
+After stable 1.0.0 is accepted and published, security fixes are intended for the
+latest patch of the 1.0.x line. Older patches must be upgraded before reproducing
+an issue. This planned policy is not a support SLA or an announcement of release.
 
 Development builds are not recommended for production use.
 
@@ -18,12 +23,18 @@ Development builds are not recommended for production use.
 
 Use GitHub's private vulnerability reporting feature, if enabled for this repository:
 
+Private vulnerability reporting was enabled and confirmed through GitHub's API
+on 2026-12-16. No synthetic report was submitted as part of that verification.
+
 1. Open the Tyravex panel repository.
 2. Select the **Security** tab.
 3. Choose **Report a vulnerability**.
 4. Provide a clear description and reproduction steps.
 
-If private vulnerability reporting is not yet enabled, please wait for the maintainers to publish an approved private reporting channel. Do not publish exploit details publicly.
+If the private reporting action is unavailable, do not place exploit details in
+a public issue. Maintainers must enable and test private reporting, or publish
+another approved private contact, before accepting the stable release. The
+[release checklist](docs/releases/v1.0.0-readiness.md) records this operator gate.
 
 ## What to Include
 
@@ -54,4 +65,7 @@ Contributors should:
 
 ## Production Use
 
-Tyravex is not currently considered production-ready. Deploy development versions only in controlled environments where the associated risks are understood.
+Release candidates and development sources are for controlled testing. Stable
+acceptance requires target-host installation/upgrade checks, verified restoration,
+matching agent/helpers and the supported workload matrix. A successful CI run
+does not certify a particular deployment or an untested third-party Egg.
