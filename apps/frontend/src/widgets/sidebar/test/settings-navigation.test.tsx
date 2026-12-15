@@ -11,11 +11,12 @@ vi.mock("react-i18next", () => ({
 }));
 afterEach(cleanup);
 const items = adminSections.find((section) => section.id === "system")!.items;
-it("keeps only settings, diagnostics and audit in the System section", () => {
+it("keeps updates last in the System section, after audit", () => {
   expect(items.map((item) => item.path)).toEqual([
     "/admin/settings",
     diagnosticsSettingsPath,
     "/admin/audit",
+    "/admin/updates",
   ]);
   const settings = items[0];
   expect(settings.permissionMatch).toBe("any");

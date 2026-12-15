@@ -11,6 +11,7 @@ import { rolesRoutes } from './routes/admin/roles.routes';
 import { infrastructureRoutes } from './routes/admin/infrastructure.routes';
 import { pluginsRoutes } from './routes/admin/plugins.routes';
 import { systemRoutes } from './routes/admin/system.routes';
+import { updatesRoutes } from './routes/admin/updates.routes';
 import { servicesRoutes } from './routes/admin/services.routes';
 import { eggsRoutes } from './routes/admin/eggs.routes';
 import { getFrontendPlugins } from "@/features/plugins/sdk/registry";
@@ -26,7 +27,7 @@ export const appRoutes: RouteObject[] = [
       ...accountRoutes,
       { path: '/admin', element: <AdminOverview /> },
       ...usersRoutes, ...rolesRoutes, ...infrastructureRoutes, ...pluginsRoutes,
-      ...systemRoutes, ...servicesRoutes, ...eggsRoutes, ...getFrontendPlugins().flatMap(plugin => plugin.routes?.() ?? []),
+      ...systemRoutes, ...updatesRoutes, ...servicesRoutes, ...eggsRoutes, ...getFrontendPlugins().flatMap(plugin => plugin.routes?.() ?? []),
     ]
   },
 ];

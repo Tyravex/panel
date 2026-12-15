@@ -1,16 +1,49 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { usePanelUpdateHistory } from "../hooks/usePanelUpdates";
-import { ConfigurationHistory } from "../../system/components/ConfigurationHistory";
-import { PanelUpdateInstaller } from "./PanelUpdateInstaller";
+import { ConfigurationHistory } from "@/features/admin-settings/system/components/ConfigurationHistory";
+import { UpdateOperationHistory } from "./history/UpdateOperationHistory";
 
 export function PanelUpdateHistory({ sessionKey }: { sessionKey: string }) {
+  const { t } = useTranslation();
+  const [tab, setTab] = useState("deployments");
+  return (
+    <div className="space-y-5">
+      <nav
+        className="flex flex-wrap gap-2"
+        aria-label={t("panelUpdates.workspace.tabs.history")}
+      >
+        {["deployments", "checks", "configuration"].map((item) => (
+          <button
+            key={item}
+            type="button"
+            aria-pressed={tab === item}
+            className={`rounded-xl border px-4 py-2 text-sm ${tab === item ? "border-primary/40 bg-primary/10 text-primary" : "border-border-subtle text-text-secondary"}`}
+            onClick={() => setTab(item)}
+          >
+            {t(`panelUpdates.workspace.history.tabs.${item}`)}
+          </button>
+        ))}
+      </nav>
+      {tab === "deployments" && <UpdateOperationHistory />}
+      {tab === "checks" && <UpdateCheckHistory sessionKey={sessionKey} />}{" "}
+      {tab === "configuration" && (
+        <ConfigurationHistory
+          section="updates"
+          sessionKey={sessionKey}
+          canManage={false}
+          onRestore={() => undefined}
+        />
+      )}
+    </div>
+  );
+}
+function UpdateCheckHistory({ sessionKey }: { sessionKey: string }) {
   const { t, i18n } = useTranslation(),
     [page, setPage] = useState(1);
   const query = usePanelUpdateHistory(sessionKey, page);
   return (
     <div className="space-y-5">
-      <PanelUpdateInstaller historyOnly />
       <section className="space-y-4 rounded-2xl border border-border-subtle bg-surface p-5">
         <h2 className="text-lg font-semibold">
           {t("panelUpdates.checkHistory")}
@@ -76,12 +109,6 @@ export function PanelUpdateHistory({ sessionKey }: { sessionKey: string }) {
           </button>
         </div>
       </section>
-      <ConfigurationHistory
-        section="updates"
-        sessionKey={sessionKey}
-        canManage={false}
-        onRestore={() => undefined}
-      />
     </div>
   );
 }

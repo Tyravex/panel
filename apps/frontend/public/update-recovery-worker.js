@@ -52,7 +52,7 @@ self.addEventListener("fetch", (event) => {
   }
   if (
     event.request.mode !== "navigate" ||
-    url.pathname !== "/admin/settings/system/updates"
+    !['/admin/updates', '/admin/settings/system/updates'].includes(url.pathname)
   )
     return;
   event.respondWith(

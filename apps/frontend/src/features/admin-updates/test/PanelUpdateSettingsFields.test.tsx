@@ -35,6 +35,36 @@ function show(initial: Partial<PanelUpdateSettings> = {}, disabled = false) {
   }
   render(<Form />);
 }
+it("renders independent general and advanced forms without exposing the other field group", () => {
+  const props = {
+    value: structuredClone(DEFAULT_PANEL_UPDATE_SETTINGS) as unknown as Record<
+      string,
+      unknown
+    >,
+    disabled: false,
+    onChange: vi.fn(),
+  };
+  const view = render(<PanelUpdateSettingsFields {...props} view="general" />);
+  expect(
+    screen.queryByRole("textbox", {
+      name: "panelUpdates.fields.pinnedVersion",
+    }),
+  ).toBeNull();
+  expect(
+    screen.getByRole("checkbox", {
+      name: "panelUpdates.fields.automaticChecks",
+    }),
+  ).toBeTruthy();
+  view.rerender(<PanelUpdateSettingsFields {...props} view="advanced" />);
+  expect(
+    screen.queryByRole("checkbox", {
+      name: "panelUpdates.fields.automaticChecks",
+    }),
+  ).toBeNull();
+  expect(
+    screen.getByRole("textbox", { name: "panelUpdates.fields.pinnedVersion" }),
+  ).toBeTruthy();
+});
 const draft = () => JSON.parse(screen.getByTestId("draft").textContent ?? "{}");
 it("keeps installation and downloads disabled while allowing automatic checks to be turned off", () => {
   show();
@@ -64,9 +94,8 @@ it("clears preview pins and ignored previews when switching back to stable", () 
     pinnedVersion: "1.1.0-rc.2",
     ignoredVersions: ["1.0.0-beta.1", "1.0.9"],
   });
-  fireEvent.change(
-    screen.getByRole("combobox", { name: "panelUpdates.fields.channel" }),
-    { target: { value: "stable" } },
+  fireEvent.click(
+    screen.getByRole("radio", { name: "panelUpdates.channels.stable" }),
   );
   expect(draft()).toMatchObject({
     channel: "stable",
@@ -86,8 +115,8 @@ it("lets an administrator type more than one ignored version without losing the 
 });
 it("disables the whole form for a reader", () => {
   show({}, true);
-  const field = screen.getByRole("combobox", {
-    name: "panelUpdates.fields.channel",
+  const field = screen.getByRole("radio", {
+    name: "panelUpdates.channels.stable",
   });
-  expect(field.closest("fieldset")?.disabled).toBe(true);
+  expect((field as HTMLInputElement).disabled).toBe(true);
 });

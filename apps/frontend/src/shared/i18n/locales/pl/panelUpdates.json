@@ -1,5 +1,91 @@
 {
   "panelUpdates": {
+    "workspace": {
+      "sidebar": "Aktualizacje",
+      "breadcrumb": "System / Aktualizacje panelu",
+      "description": "Zarządzaj wydaniami, wdrożeniami i polityką aktualizacji panelu Tyravex.",
+      "tabs": {
+        "overview": "Przegląd",
+        "history": "Historia wdrożeń",
+        "settings": "Ustawienia ogólne",
+        "advanced": "Ustawienia zaawansowane"
+      },
+      "states": {
+        "current": "Panel jest aktualny",
+        "available": "Dostępne jest nowe wydanie",
+        "checking": "Sprawdzanie aktualizacji",
+        "unavailable": "Nie można potwierdzić najnowszej wersji",
+        "development": "Instalacja deweloperska",
+        "unchecked": "Sprawdź dostępne wydania",
+        "restricted": "Obowiązuje polityka wydań"
+      },
+      "stateHelp": {
+        "current": "Ostatnie pomyślne sprawdzenie potwierdza najnowsze wydanie w wybranym kanale.",
+        "available": "Zapoznaj się z wydaniem i przygotuj zweryfikowany plan przed instalacją.",
+        "checking": "Trwa sprawdzanie oficjalnych wydań. Działający panel pozostaje dostępny.",
+        "unavailable": "Poprzedni wynik może być nieaktualny. Ponów sprawdzenie, aby potwierdzić dostępność.",
+        "development": "Instalacja automatyczna jest zablokowana, aby chronić lokalne pliki projektu.",
+        "unchecked": "Brak potwierdzonego wyniku. Uruchom sprawdzanie wersji.",
+        "restricted": "Najnowsze wydanie różni się od zainstalowanego lub zostało wykluczone przez politykę. Sprawdź kanał, przypiętą wersję i pomijane wydania."
+      },
+      "lastDeployment": "Ostatnie wdrożenie",
+      "duration": "Czas trwania",
+      "deploymentDetails": "Szczegóły wdrożenia",
+      "releaseNotes": "Informacje o wydaniu",
+      "prerelease": "Wydanie testowe",
+      "systemState": "Stan systemu aktualizacji",
+      "executor": "Wykonawca na hoście",
+      "executorConnected": "Połączony",
+      "executorUnavailable": "Niedostępny",
+      "safety": "Odzyskiwanie i zabezpieczenia",
+      "policySummary": "Podsumowanie konfiguracji",
+      "draftSummary": "Podgląd wartości formularza. Zmiany zaczną obowiązywać po potwierdzeniu i zapisaniu.",
+      "window": "Okno instalacji",
+      "schedule": "Harmonogram automatycznej instalacji",
+      "versionRules": "Zaawansowane reguły wersji",
+      "channelHelp": {
+        "stable": "Oficjalne wydania stabilne do środowisk produkcyjnych.",
+        "testing": "Wersje beta i wydania kandydujące do środowiska testowego."
+      },
+      "schedulePreview": "Podgląd harmonogramu tygodniowego",
+      "scheduleHelp": "Paski pokazują ustawione okno instalacji w wybranej strefie czasowej. Okno nocne przechodzi na następny dzień. Nie przewidują aktualizacji ani czasu jej trwania.",
+      "scheduleInactive": "Instalacja automatyczna jest wyłączona; harmonogram pozostaje zapisany.",
+      "safeguardsHelp": "Te zabezpieczenia są częścią instalatora. Ich dostępność jest sprawdzana względem rzeczywistego wdrożenia i zatwierdzonego planu aktualizacji.",
+      "safeguards": {
+        "signature": "Przyjmowane są tylko oficjalne paczki ze sprawdzonym podpisem i sumą kontrolną.",
+        "lock": "Blokada wdrożenia zapobiega równoczesnym operacjom aktualizacji.",
+        "backup": "Przed instalacją wymagana jest zweryfikowana kopia bezpieczeństwa.",
+        "health": "Sukces wymaga potwierdzenia docelowej wersji oraz poprawnego działania API, bazy i pamięci podręcznej.",
+        "rollback": "Przywrócenie aplikacji jest podejmowane tylko wtedy, gdy jest bezpieczne; zmiany bazy nie są automatycznie cofane."
+      },
+      "backupSettings": "Kopie zapasowe panelu",
+      "alertSettings": "Alerty systemowe",
+      "history": {
+        "tabs": {
+          "deployments": "Wdrożenia",
+          "checks": "Sprawdzanie wersji",
+          "configuration": "Audyt konfiguracji"
+        },
+        "stats": {
+          "total": "Instalacje",
+          "verified": "Zweryfikowane wdrożenia",
+          "failed": "Nieudane instalacje",
+          "average": "Średni czas udanej instalacji"
+        },
+        "bounded": "Operacje i statystyki obejmują ostatnie 30 wpisów zwróconych przez instalator, przed filtrowaniem. Nie jest to podsumowanie całej historii.",
+        "search": "Szukaj wersji, operacji lub ID",
+        "status": "Status operacji",
+        "period": "Zakres czasu",
+        "allStatuses": "Wszystkie statusy",
+        "allDates": "Wszystkie wczytane daty",
+        "lastDays": "Ostatnie {{count}} dni",
+        "noMatches": "Brak operacji pasujących do wybranych filtrów.",
+        "created": "Zlecono",
+        "finished": "Zakończono",
+        "migrations": "Migracje w planie",
+        "openDeployment": "Otwórz wdrożenie"
+      }
+    },
     "deployment": {
       "title": "Centrum aktualizacji panelu",
       "pipeline": "Przebieg aktualizacji",

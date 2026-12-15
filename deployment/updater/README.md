@@ -233,7 +233,7 @@ node --test deployment/updater/test/*.test.cjs scripts/release/test/*.test.cjs
 $env:TYRAVEX_TEST_UPDATER_DOCKER='1'
 node --test deployment/updater/test/docker.integration.cjs
 $env:TYRAVEX_TEST_UPDATE_BROWSER='1'
-node --test apps/frontend/src/features/admin-settings/updates/test/offline-recovery.browser.cjs
+node --test apps/frontend/src/features/admin-updates/test/offline-recovery.browser.cjs
 pnpm --filter backend test:database:temporary
 ```
 

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { PanelUpdates } from "../admin-settings/updates/PanelUpdates";
+import { PanelUpdates } from "../admin-updates/PanelUpdates";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";

@@ -56,7 +56,7 @@ it("focuses the active operation and retains the same view until verified comple
     </MemoryRouter>
   );
   const view = render(tree());
-  await screen.findByText('?operation=active-operation');
+  await screen.findByText("?operation=active-operation");
   expect(screen.queryByText("normal-updates")).toBeNull();
   state.status = "SUCCEEDED";
   state.verified = true;

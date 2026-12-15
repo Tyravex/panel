@@ -15,9 +15,11 @@ import { prepareRecoveryPage } from "../model/offline-recovery";
 export function PanelUpdateInstaller({
   version,
   historyOnly = false,
+  workflowOnly = false,
 }: {
   version?: string;
   historyOnly?: boolean;
+  workflowOnly?: boolean;
 }) {
   const { t, i18n } = useTranslation(),
     user = useAuthStore((state) => state.user);
@@ -74,7 +76,7 @@ export function PanelUpdateInstaller({
           {t("common.error")}
         </p>
       )}
-      {deployment && !historyOnly && (
+      {deployment && !historyOnly && !workflowOnly && (
         <PanelDeploymentCenter
           row={deployment}
           reconnecting={query.reconnecting}
@@ -82,7 +84,7 @@ export function PanelUpdateInstaller({
       )}
       {!historyOnly && query.data && (
         <>
-          <PanelExecutorHelp status={query.data.executor} />
+          {!workflowOnly && <PanelExecutorHelp status={query.data.executor} />}
           <p className="text-sm text-text-secondary">
             {t("panelUpdates.installer.packageHelp")}
           </p>
@@ -126,7 +128,11 @@ export function PanelUpdateInstaller({
         </p>
       )}
       {query.data?.operations
-        .filter((row) => historyOnly || row.id !== deployment?.id)
+        .filter((row) =>
+          workflowOnly
+            ? row.operation !== "INSTALL" && row.version === version
+            : historyOnly || row.id !== deployment?.id,
+        )
         .map((row) => (
           <article
             key={row.id}

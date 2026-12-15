@@ -23,6 +23,7 @@ import {
   Library,
   GitBranch,
   Database,
+  RefreshCw,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -32,6 +33,8 @@ import {
 import type { PermissionMatch } from "@/shared/lib/permissions";
 import { networkSidebarItems } from "./networkNavigation";
 import { geographySidebarItems } from "./geographyNavigation";
+import { updateSidebarItems } from "./updateNavigation";
+import { panelUpdatesPath } from "@/features/admin-updates/config/navigation";
 
 export type SidebarItem = {
   path?: string;
@@ -203,6 +206,14 @@ export const adminSections: SidebarSection[] = [
         label: "Audit Logs",
         icon: ClipboardList,
         permission: "audit:read",
+      },
+      {
+        path: panelUpdatesPath,
+        label: "Panel updates",
+        labelKey: "panelUpdates.workspace.sidebar",
+        icon: RefreshCw,
+        permission: "settings:read",
+        children: updateSidebarItems,
       },
     ],
   },

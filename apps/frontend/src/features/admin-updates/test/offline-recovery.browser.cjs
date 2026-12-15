@@ -20,7 +20,7 @@ test(
     const profile = fs.mkdtempSync(
       path.join(os.tmpdir(), "tyravex-update-browser-"),
     );
-    const dist = path.resolve(__dirname, "../../../../../dist");
+    const dist = path.resolve(__dirname, "../../../../dist");
     const files = [
       "/update-recovery.html",
       "/update-recovery-worker.js",
@@ -152,7 +152,7 @@ test(
       return result.result.value;
     };
     await send("Page.navigate", {
-      url: base + "/admin/settings/system/updates",
+      url: base + "/admin/updates",
     });
     await wait(() => evaluate('!!document.querySelector("#panel")'));
     await evaluate(
@@ -182,7 +182,7 @@ test(
       cached.some((name) => name.startsWith("/api/")),
       false,
     );
-    assert.equal(cached.includes("/admin/settings/system/updates"), false);
+    assert.equal(cached.includes("/admin/updates"), false);
     healthy = true;
     await wait(() => evaluate('!!document.querySelector("#panel")'));
     await send("Browser.close").catch(() => undefined);

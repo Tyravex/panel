@@ -4,10 +4,11 @@ import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { DEFAULT_PANEL_UPDATE_SETTINGS } from "@shared/types";
 import { renderWithUnsavedChanges } from "@/shared/lib/test/renderWithUnsavedChanges";
-import { ConfigurationEditor } from "../../system/components/ConfigurationEditor";
-import { configurationApi } from "../../system/api/configuration.api";
+import { ConfigurationEditor } from "@/features/admin-settings/system/components/ConfigurationEditor";
+import { configurationApi } from "@/features/admin-settings/system/api/configuration.api";
 import { PanelUpdateSettingsFields } from "../components/PanelUpdateSettingsFields";
-vi.mock("../../system/api/configuration.api", () => ({
+import { generalUpdateFields } from "../config/navigation";
+vi.mock("@/features/admin-settings/system/api/configuration.api", () => ({
   configurationApi: {
     read: vi.fn(),
     preview: vi.fn(),
@@ -46,7 +47,7 @@ afterEach(() => {
   cleanup();
   vi.resetAllMocks();
 });
-function show(permissions: string[]) {
+function show(permissions: string[], scoped = false) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -56,6 +57,7 @@ function show(permissions: string[]) {
         section="updates"
         sessionKey="user:7"
         permissions={permissions}
+        fields={scoped ? generalUpdateFields : undefined}
         renderFields={PanelUpdateSettingsFields}
         showHistory={false}
       />
@@ -97,6 +99,43 @@ it("previews an update policy and requires password confirmation before saving",
       expect.objectContaining({ automaticChecks: false }),
       3,
       "confirmation-only",
+    ),
+  );
+});
+it("resets only general fields and preserves the advanced installation window and version rules", async () => {
+  vi.mocked(configurationApi.read).mockResolvedValue({
+    ...record,
+    value: {
+      ...record.value,
+      automaticChecks: false,
+      pinnedVersion: "1.0.5",
+      ignoredVersions: ["1.0.4"],
+      windowStart: "23:00",
+      windowEnd: "01:00",
+      updateDays: [0],
+    },
+  });
+  show(["settings:read", "settings:manage"], true);
+  fireEvent.click(
+    await screen.findByRole("button", {
+      name: "adminSettings.configuration.defaults",
+    }),
+  );
+  fireEvent.click(
+    screen.getByRole("button", { name: "adminSettings.configuration.preview" }),
+  );
+  await waitFor(() =>
+    expect(configurationApi.preview).toHaveBeenCalledWith(
+      "updates",
+      expect.objectContaining({
+        automaticChecks: true,
+        pinnedVersion: "1.0.5",
+        ignoredVersions: ["1.0.4"],
+        windowStart: "23:00",
+        windowEnd: "01:00",
+        updateDays: [0],
+      }),
+      3,
     ),
   );
 });

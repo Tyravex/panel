@@ -1,5 +1,91 @@
 {
   "panelUpdates": {
+    "workspace": {
+      "sidebar": "Updates",
+      "breadcrumb": "System / Panel updates",
+      "description": "Manage releases, deployments and the update policy for your Tyravex panel.",
+      "tabs": {
+        "overview": "Overview",
+        "history": "Deployment history",
+        "settings": "General settings",
+        "advanced": "Advanced settings"
+      },
+      "states": {
+        "current": "Your panel is up to date",
+        "available": "A new release is available",
+        "checking": "Checking for updates",
+        "unavailable": "Unable to confirm the latest version",
+        "development": "Development installation",
+        "unchecked": "Check for available releases",
+        "restricted": "Release policy applies"
+      },
+      "stateHelp": {
+        "current": "The last successful check confirms this is the latest release in your selected channel.",
+        "available": "Review the release and prepare a verified update plan before installation.",
+        "checking": "Checking official releases. Your running panel remains available.",
+        "unavailable": "The previous result may be outdated. Retry the check to confirm availability.",
+        "development": "Automatic installation is blocked to protect local development files.",
+        "unchecked": "No confirmed result is available yet. Run a version check.",
+        "restricted": "The latest release differs from the installed version or is excluded by your policy. Review the channel, pinned version and ignored releases."
+      },
+      "lastDeployment": "Latest deployment",
+      "duration": "Duration",
+      "deploymentDetails": "Deployment details",
+      "releaseNotes": "Release information",
+      "prerelease": "Prerelease",
+      "systemState": "Update system status",
+      "executor": "Host executor",
+      "executorConnected": "Connected",
+      "executorUnavailable": "Unavailable",
+      "safety": "Recovery and safeguards",
+      "policySummary": "Configuration summary",
+      "draftSummary": "Preview of the form values. Changes take effect after confirmation and saving.",
+      "window": "Installation window",
+      "schedule": "Automatic installation schedule",
+      "versionRules": "Advanced version rules",
+      "channelHelp": {
+        "stable": "Official stable releases for production environments.",
+        "testing": "Includes beta and release candidates for test environments."
+      },
+      "schedulePreview": "Weekly schedule preview",
+      "scheduleHelp": "Bars show the configured installation window in the selected time zone. An overnight window continues into the next day. They do not predict an update or its duration.",
+      "scheduleInactive": "Automatic installation is off; the schedule is saved for later.",
+      "safeguardsHelp": "These safeguards are built into the installer. Their availability is checked against the actual deployment and approved update plan.",
+      "safeguards": {
+        "signature": "Only official packages with verified signatures and checksums are accepted.",
+        "lock": "A deployment lock prevents concurrent update operations.",
+        "backup": "A verified safety backup is required before installation.",
+        "health": "Success requires confirmation of the target version, API, database and cache health.",
+        "rollback": "Application rollback is attempted only when safe; database changes are never reversed automatically."
+      },
+      "backupSettings": "Panel backups",
+      "alertSettings": "System alerts",
+      "history": {
+        "tabs": {
+          "deployments": "Deployments",
+          "checks": "Version checks",
+          "configuration": "Configuration audit"
+        },
+        "stats": {
+          "total": "Installations",
+          "verified": "Verified deployments",
+          "failed": "Failed installations",
+          "average": "Average successful duration"
+        },
+        "bounded": "Operations and statistics cover the latest 30 records returned by the installer, before filtering. This is not a full historical total.",
+        "search": "Search version, operation or ID",
+        "status": "Operation status",
+        "period": "Time period",
+        "allStatuses": "All statuses",
+        "allDates": "All loaded dates",
+        "lastDays": "Last {{count}} days",
+        "noMatches": "No operations match the selected filters.",
+        "created": "Requested at",
+        "finished": "Finished at",
+        "migrations": "Migrations in the plan",
+        "openDeployment": "Open deployment"
+      }
+    },
     "deployment": {
       "title": "Panel deployment center",
       "pipeline": "Update progress",

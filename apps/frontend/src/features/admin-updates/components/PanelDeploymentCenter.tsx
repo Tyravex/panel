@@ -22,9 +22,11 @@ import {
 export function PanelDeploymentCenter({
   row,
   reconnecting = false,
+  compact = false,
 }: {
   row: PanelUpdateInstallation;
   reconnecting?: boolean;
+  compact?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const phase = deploymentPhase(row, reconnecting),
@@ -59,51 +61,53 @@ export function PanelDeploymentCenter({
           )}
         </span>
       </header>
-      <div className="space-y-3 text-center" role="status" aria-live="polite">
-        <div className={`relative mx-auto h-28 w-28 ${color}`}>
-          <svg
-            viewBox="0 0 120 120"
-            className="h-full w-full -rotate-90"
-            aria-hidden="true"
-          >
-            <circle
-              cx="60"
-              cy="60"
-              r="52"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="5"
-              opacity=".15"
-            />
-            <circle
-              cx="60"
-              cy="60"
-              r="52"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="5"
-              strokeLinecap="round"
-              strokeDasharray="326.73"
-              strokeDashoffset={326.73 * (1 - progress / 100)}
-            />
-          </svg>
-          <span className="absolute inset-0 flex items-center justify-center text-2xl font-bold">
-            {success ? <Check size={42} /> : `${progress}%`}
-          </span>
+      {!compact && (
+        <div className="space-y-3 text-center" role="status" aria-live="polite">
+          <div className={`relative mx-auto h-28 w-28 ${color}`}>
+            <svg
+              viewBox="0 0 120 120"
+              className="h-full w-full -rotate-90"
+              aria-hidden="true"
+            >
+              <circle
+                cx="60"
+                cy="60"
+                r="52"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="5"
+                opacity=".15"
+              />
+              <circle
+                cx="60"
+                cy="60"
+                r="52"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="5"
+                strokeLinecap="round"
+                strokeDasharray="326.73"
+                strokeDashoffset={326.73 * (1 - progress / 100)}
+              />
+            </svg>
+            <span className="absolute inset-0 flex items-center justify-center text-2xl font-bold">
+              {success ? <Check size={42} /> : `${progress}%`}
+            </span>
+          </div>
+          <h4 className="text-xl font-semibold">
+            {t(`panelUpdates.deployment.phases.${phase}`, {
+              defaultValue: t("panelUpdates.deployment.phases.INSTALLING"),
+            })}
+          </h4>
+          <p className="break-words font-mono text-sm text-text-secondary">
+            {row.previousVersion ? `${row.previousVersion} → ` : ""}
+            {row.version}
+          </p>
+          <p className="text-xs text-text-secondary">
+            {t("panelUpdates.deployment.realProgress")}
+          </p>
         </div>
-        <h4 className="text-xl font-semibold">
-          {t(`panelUpdates.deployment.phases.${phase}`, {
-            defaultValue: t("panelUpdates.deployment.phases.INSTALLING"),
-          })}
-        </h4>
-        <p className="break-words font-mono text-sm text-text-secondary">
-          {row.previousVersion ? `${row.previousVersion} → ` : ""}
-          {row.version}
-        </p>
-        <p className="text-xs text-text-secondary">
-          {t("panelUpdates.deployment.realProgress")}
-        </p>
-      </div>
+      )}
       <section className="space-y-3 rounded-xl border border-border-subtle p-3 sm:p-4">
         <div className="flex flex-wrap justify-between gap-2 text-sm">
           <strong>{t("panelUpdates.deployment.pipeline")}</strong>
@@ -247,7 +251,7 @@ export function PanelDeploymentCenter({
           </p>
         )}
       </details>
-      {success && (
+      {success && !compact && (
         <Link
           to="/admin"
           className="block rounded-xl bg-primary px-4 py-3 text-center text-sm font-semibold text-white"

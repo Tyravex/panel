@@ -2,7 +2,6 @@ import { AdminSetupOnboardingPage } from "@/pages/admin/setup/AdminSetupOnboardi
 import { AdminPanelResetPage } from "@/pages/admin/settings/system/AdminPanelResetPage";
 import { panelResetPath } from "@/features/admin-settings/reset/ResetEntry";
 import type { RouteObject } from "react-router-dom";
-import { AdminPanelUpdatesPage } from "@/pages/admin/settings/system/AdminPanelUpdatesPage";
 import { Navigate } from "react-router-dom";
 import { AdminDomainsPage } from "@/pages/admin/domains/AdminDomainsPage";
 import { adminRoute } from "../../routeFactory";
@@ -38,11 +37,6 @@ export const systemRoutes: RouteObject[] = [
     "/admin/setup/onboarding",
     "settings:read",
     <AdminSetupOnboardingPage />,
-  ),
-  adminRoute(
-    "/admin/settings/system/updates",
-    "settings:read",
-    <AdminPanelUpdatesPage />,
   ),
   ...(
     [
