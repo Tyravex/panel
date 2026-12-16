@@ -33,6 +33,8 @@ inventory request also left cards labelled as still checking availability.
   bump. Those assertions now explicitly include 0.2.1 and all supported installed
   predecessors; both suites / 19 tests passed on rerun. Main CI checks the complete
   backend suite on the final source.
+- The isolated database lifecycle check compares the stored installation version
+  with the plugin-owned manifest, replacing a stale host-side 0.2.0 expectation.
 - Shared contract tests: 13 passed. Composition tests: 13 passed. Native source
   synchronization tests: 60 passed.
 - German checks: translation comparison passed, 17 validation cases, 18 manifest

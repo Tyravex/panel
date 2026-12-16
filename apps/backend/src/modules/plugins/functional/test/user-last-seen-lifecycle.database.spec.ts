@@ -125,7 +125,7 @@ describe('User Last Seen native lifecycle on isolated PostgreSQL', () => {
       status: 'INSTALLED',
       type: 'INTEGRATION',
       storagePath: `native/${id}`,
-      version: '0.2.0',
+      version: userLastSeenDefinition.manifest.version,
     });
     expect(await ready()).toBe(true);
     const owner = await db.role.findUniqueOrThrow({
