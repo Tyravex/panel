@@ -98,6 +98,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
+      # Public CI images must not inherit registry credentials from the runner.
+      DOCKER_CONFIG: ${{ runner.temp }}/tyravex-public-docker
       # Validation/generation do not connect to this inert URL.
       DATABASE_URL: postgresql://schema_validation:unused@127.0.0.1:1/schema_validation
 
@@ -157,6 +159,8 @@ jobs:
     name: First Installation Images and Setup
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      DOCKER_CONFIG: ${{ runner.temp }}/tyravex-public-docker
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -182,6 +186,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
+      DOCKER_CONFIG: ${{ runner.temp }}/tyravex-public-docker
       DATABASE_URL: postgresql://schema_validation:unused@127.0.0.1:1/schema_validation
     steps:
       - name: Checkout repository
