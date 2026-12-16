@@ -23,7 +23,8 @@ export function SetupPage() {
   const { t } = useSetupTranslation();
   const wizard = useSetupWizard();
   const { setInput, busy, step } = wizard;
-  const steps = t("steps", { returnObjects: true }) as string[];
+  // Numeric translation keys work with both legacy built-in arrays and object-only plugin resources.
+  const steps = screens.map((_, index) => t(`steps.${index}`));
   const Screen = screens[step];
   return (
     <SetupLayout

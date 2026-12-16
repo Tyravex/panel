@@ -9,7 +9,8 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
+import type { PluginCompatibility, PluginCompatibilityResult } from "@shared/types";
+import { MarketplaceCompatibility } from "./MarketplaceCompatibility";
 import { usePluginManagementTranslation } from "../i18n/pluginManagement";
 import {
   marketplaceTones,
@@ -53,7 +54,7 @@ export function MarketplacePluginCard({
   version: string | null;
   official: boolean;
   state: MarketplaceState;
-  compatibility: { compatible: boolean; legacy: boolean; description: string };
+  compatibility: { result: PluginCompatibilityResult; declaration?: PluginCompatibility };
   details: ReactNode;
   children: ReactNode;
   note?: ReactNode;
@@ -103,24 +104,7 @@ export function MarketplacePluginCard({
         <p className="break-words text-xs leading-5 text-text-secondary">
           {description || cardT("marketplaceNoDescription")}
         </p>
-        <div className="flex items-center gap-1.5 text-[11px] text-text-secondary">
-          <span
-            className={`size-1.5 rounded-full ${compatibility.legacy ? "bg-status-warning" : compatibility.compatible ? "bg-status-success" : "bg-status-danger"}`}
-            aria-hidden="true"
-          />
-          <span>
-            {cardT(
-              compatibility.legacy
-                ? "marketplaceCompatibilityUnknown"
-                : compatibility.compatible
-                  ? "marketplaceCompatible"
-                  : "marketplaceIncompatible",
-            )}
-          </span>
-          <InfoTip label={cardT("marketplaceCompatibilityInfo")}>
-            {compatibility.description}
-          </InfoTip>
-        </div>
+        <MarketplaceCompatibility {...compatibility} />
         {note && (
           <p className="text-xs leading-5 text-status-warning">{note}</p>
         )}

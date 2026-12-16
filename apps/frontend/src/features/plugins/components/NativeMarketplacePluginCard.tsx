@@ -41,11 +41,10 @@ export function NativeMarketplacePluginCard({
   const installed = host?.installed;
   const availableVersion =
     host?.manifest.version ?? plugin.compiledVersion ?? null;
-  const frontendCompatibility = pluginCompatibility(
-    host?.manifest.compatibility ??
+  const declaration = host?.manifest.compatibility ??
       definition?.manifest.compatibility ??
-      plugin.compatibility,
-  );
+      plugin.compatibility;
+  const frontendCompatibility = pluginCompatibility(declaration);
   const compatibility =
     host?.compatibilityStatus?.compatible === false
       ? host.compatibilityStatus
@@ -69,6 +68,7 @@ export function NativeMarketplacePluginCard({
     host.manifest.version === definition.manifest.version;
   const state = marketplaceState({
     known: inventory.canRead && inventory.native.isSuccess,
+    verificationFailed: inventory.native.isError,
     available,
     compatible: compatibility.compatible,
     version: availableVersion,
@@ -96,15 +96,8 @@ export function NativeMarketplacePluginCard({
         official
         state={state}
         compatibility={{
-          compatible: compatibility.compatible,
-          legacy: compatibility.code === "LEGACY",
-          description: t(
-            compatibility.code === "LEGACY"
-              ? "compatibilityLegacy"
-              : compatibility.compatible
-                ? "compatibilitySupported"
-                : "compatibilityUnsupported",
-          ),
+          result: compatibility,
+          declaration,
         }}
         note={
           inventory.native.isError
@@ -199,7 +192,8 @@ export function NativeMarketplacePluginCard({
               {t("preview")}
             </button>
           ) : null)}
-        {!installed && state !== "available" && state !== "update" && (
+        {inventory.native.isError && <button type="button" className={marketplaceButton} onClick={() => void inventory.native.refetch()}>{t("marketplaceRetry")}</button>}
+        {!installed && state !== "available" && state !== "update" && state !== "verification_failed" && (
           <span className="text-[11px] text-text-secondary">
             {t(
               state === "unknown"

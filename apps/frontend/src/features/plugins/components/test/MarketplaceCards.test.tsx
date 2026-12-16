@@ -27,6 +27,7 @@ import { NativeMarketplacePluginCard } from "../NativeMarketplacePluginCard";
 import { registerPluginManagementResources } from "../../i18n/pluginManagement";
 import { pluginsApi } from "../../api/pluginsApi";
 import { PackageMarketplacePluginCard } from "../PackageMarketplacePluginCard";
+vi.mock("@/shared/config/panel-build", () => ({ PANEL_BUILD: { version: "1.4.0" } }));
 
 vi.mock("../../sdk/registry", () => ({
   getBundledFrontendPlugin: vi.fn(),
@@ -252,7 +253,31 @@ it("shares a single inventory request across all cards and never claims installa
     ).toHaveLength(2),
   );
   expect(nativePluginsApi.catalog).toHaveBeenCalledTimes(1);
+  expect(screen.getAllByRole("status").map(item => item.textContent)).toEqual(["Verification failed", "Verification failed"]);
+  expect(screen.queryByText("Checking availability")).toBeNull();
+  expect(screen.getAllByRole("button", { name: "Retry verification" })).toHaveLength(2);
   expect(screen.queryByRole("button", { name: "Install" })).toBeNull();
+});
+
+it("explains concrete manifest requirements without repeating the compatibility label", async () => {
+  await show();
+  expect(await screen.findByText("Compatible with this panel version")).toBeTruthy();
+  fireEvent.focus(screen.getByRole("button", { name: "Plugin compatibility" }));
+  const tip = screen.getByRole("tooltip");
+  expect(tip.textContent).toContain("Your panel version: 1.4.0");
+  expect(tip.textContent).toContain("No minimum release specified");
+  expect(tip.textContent).toContain("Required plugin API: 1");
+  expect(tip.textContent).toContain("Package contents are validated separately");
+  expect(tip.textContent).not.toContain("Compatible with this panel.");
+});
+
+it("shows undeclared requirements instead of inventing compatibility", async () => {
+  vi.mocked(nativePluginsApi.catalog).mockResolvedValue([{ ...host(), manifest: { ...manifest, compatibility: undefined } }]);
+  vi.mocked(getBundledFrontendPlugin).mockReturnValue({ manifest: { ...manifest, compatibility: undefined }, translations: {} } as never);
+  await show({ ...plugin, compatibility: undefined });
+  expect(await screen.findByText("Compatibility not declared")).toBeTruthy();
+  fireEvent.focus(screen.getByRole("button", { name: "Plugin compatibility" }));
+  expect(screen.getByRole("tooltip").textContent).toContain("Minimum panel version: Not declared");
 });
 it("shows installed versions and removes install actions for read-only administrators", async () => {
   useAuthStore.setState({

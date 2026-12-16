@@ -37,6 +37,7 @@ export function PackageMarketplacePluginCard({
   const compatibility = pluginCompatibility(plugin.compatibility);
   const state = marketplaceState({
     known: inventory.canRead && inventory.packages.isSuccess,
+    verificationFailed: inventory.packages.isError,
     available: true,
     compatible: compatibility.compatible,
     installed,
@@ -64,15 +65,8 @@ export function PackageMarketplacePluginCard({
         official={official}
         state={state}
         compatibility={{
-          compatible: compatibility.compatible,
-          legacy: compatibility.code === "LEGACY",
-          description: t(
-            compatibility.code === "LEGACY"
-              ? "compatibilityLegacy"
-              : compatibility.compatible
-                ? "compatibilitySupported"
-                : "compatibilityUnsupported",
-          ),
+          result: compatibility,
+          declaration: plugin.compatibility,
         }}
         note={
           inventory.packages.isError
@@ -98,6 +92,7 @@ export function PackageMarketplacePluginCard({
           </>
         }
       >
+        {inventory.packages.isError && <button type="button" className={marketplaceButton} onClick={() => void inventory.packages.refetch()}>{t("marketplaceRetry")}</button>}
         {installed ? (
           <Link
             className={marketplaceButton}

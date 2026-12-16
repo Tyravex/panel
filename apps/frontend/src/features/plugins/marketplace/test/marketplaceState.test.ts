@@ -9,6 +9,7 @@ describe("marketplace availability", () => {
     version: "0.4.0",
   };
   it("does not claim availability before the host inventory is verified", () => {
+    expect(marketplaceState({ ...ready, known: false, verificationFailed: true })).toBe("verification_failed");
     expect(marketplaceState({ ...ready, known: false })).toBe("unknown");
     expect(marketplaceState({ ...ready, available: false })).toBe(
       "unavailable",

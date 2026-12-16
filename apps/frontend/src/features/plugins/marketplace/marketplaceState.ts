@@ -10,6 +10,7 @@ export type MarketplaceState =
   | "failed"
   | "unavailable"
   | "unknown"
+  | "verification_failed"
   | "incompatible";
 export type PublicationState = "published" | "unpublished" | "unverified";
 
@@ -23,11 +24,13 @@ export function publicationState(
 /** An optional plugin-owned card is not evidence that native code is available in both applications. */
 export function marketplaceState(input: {
   known: boolean;
+  verificationFailed?: boolean;
   available: boolean;
   compatible: boolean;
   version?: string | null;
   installed?: { status: PluginStatus; version: string } | null;
 }): MarketplaceState {
+  if (input.verificationFailed) return "verification_failed";
   if (!input.known) return "unknown";
   const installed = input.installed;
   if (
@@ -57,5 +60,6 @@ export const marketplaceTones: Record<
   failed: "danger",
   unavailable: "warning",
   unknown: "neutral",
+  verification_failed: "warning",
   incompatible: "danger",
 };
