@@ -65,6 +65,7 @@ export class OwnershipReadCoordinator {
       if (this.active.get(nodeId) === task) this.active.delete(nodeId);
     });
     this.active.set(nodeId, task);
+    // Aborting a caller stops its wait, not the database query; release the slot only in task.finally().
     return wait(task, context.signal);
   }
 }

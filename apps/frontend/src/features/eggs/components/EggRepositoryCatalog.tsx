@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import type { EggRepositoryDefinition, EggRepositoryPreview } from "@shared/types";
+import type {
+  EggRepositoryDefinition,
+  EggRepositoryPreview,
+} from "@shared/types";
 import { eggsApi } from "../api/eggsApi";
 import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 import { useAuthStore } from "@/app/store/auth.store";
@@ -100,7 +103,12 @@ export const EggRepositoryCatalog = ({
       changed = true;
       setPreview(null);
       setSelected([]);
-      setNotice(t("eggs.syncResult", result));
+      setNotice(
+        t("eggs.syncResult", {
+          imported: result.imported,
+          skipped: result.skipped,
+        }),
+      );
       onImported?.();
       const existing = await eggsApi.repositoryEggs(repositoryId);
       setDefinitions(existing);

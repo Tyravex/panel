@@ -3,6 +3,7 @@ export type {
   NodeRecord,
   NodeCredentials,
   UpdateNodeRequest,
+  NodeAgentCapabilities,
 } from "./node.types";
 export type {
   NodeAssignedService,

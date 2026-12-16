@@ -1,4 +1,4 @@
-import type { DemoEntry } from "../../types/files.types";
+import type { ExplorerEntry } from "../../types/files.types";
 import { getParent } from "./paths";
 
 export type ExplorerScope = "current" | "recursive" | "all";
@@ -74,7 +74,7 @@ const text = new Set([
   "toml",
   "env",
 ]);
-export const entryType = (entry: DemoEntry): ExplorerType => {
+export const entryType = (entry: ExplorerEntry): ExplorerType => {
   if (entry.kind === "folder") return "folder";
   const extension = entry.name.includes(".")
     ? entry.name.split(".").pop()!.toLowerCase()
@@ -109,9 +109,9 @@ const collator = new Intl.Collator(undefined, {
   sensitivity: "base",
 });
 export const filterExplorerEntries = (
-  entries: readonly DemoEntry[],
+  entries: readonly ExplorerEntry[],
   options: ExplorerOptions,
-): DemoEntry[] => {
+): ExplorerEntry[] => {
   const query = options.query.trim().toLocaleLowerCase();
   return entries
     .filter((entry) => {

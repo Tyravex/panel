@@ -12,23 +12,46 @@ packages/types/src/
   auth/              Authentication requests, responses and JWT payloads
   domains/           Service addresses and domains
   eggs/              Definitions, catalog and management
+  languages/         Public language discovery responses
   locations/         Infrastructure locations
   marketplace/       Plugin repositories and updates
   network/           Port allocation contracts
   nodes/             Node records, credentials and updates
   plugins/           Native plugin manifests and managed roles
-  rbac/              Core permission catalog
+  rbac/              Core permission catalog and role request/response contracts
   regions/           Infrastructure regions
   services/          Installation and provisioning contracts
+    configuration/   Owner configuration and project source choices
+    installation/    Job summaries and power actions
+    schedules/       Schedule drafts and public execution history
+    workspace/       File, project manifest, runtime and backup responses
     minecraft/       Minecraft versions and configuration
     steam/           Steam installation contracts
-  support-center/    Support contracts and native manifest
   users/             Public account DTO
+  themes/            Theme records, selectable themes and color token contract
 ```
 
 The installation contract previously at `packages/types/src/service-install-contract.types.ts` now lives in `packages/types/src/services/service-install-contract.types.ts`. Its exported names and runtime capabilities remain available through the public package entry point. Public-export tests load the compiled package to catch missing runtime exports independently of TypeScript declarations.
 
 `NodeRecord`, `NodeCredentials` and `UpdateNodeRequest` have one definition under `nodes`; the frontend API re-exports these shared contracts. UI-only upload progress remains in the frontend's `features/service-files/types/file-transfer.types.ts` rather than becoming a backend contract.
+
+API request/response definitions for roles, installed plugins, language discovery,
+account credentials, administrator services and service workspaces live in their
+shared domains. Existing frontend API modules re-export these types to preserve
+plugin and feature import paths. Backend validators retain their decorators and
+implement shared request interfaces; validation and authorization stay server-side.
+
+Shared wire timestamps default to strings. Contracts used before HTTP serialization
+may explicitly use a timestamp type parameter such as `PluginRecord<Date>` or
+`OverviewData<Date>`. Schedule calculation retains its internal `Date` input by
+deriving it from the shared schedule draft. Prisma records, transport sessions,
+React props, browser upload progress and plugin-owned contracts are not moved into
+this package.
+
+Theme color keys and token shapes are shared by the backend validator and the
+frontend renderer; CSS variable mapping and theme previews remain frontend code.
+Language selectors reuse the language-discovery contract rather than defining a
+second copy of each option. Account preference writes also have a shared input.
 
 ## Node administration
 
@@ -36,18 +59,31 @@ The node page coordinates permissions, queries, grouping and user actions. `feat
 
 ## File workspaces
 
-`features/service-files` owns the implementation used by services and legacy server pages:
+`features/service-files` owns the live service file explorer:
 
 ```text
 components/          Explorer views and reusable visual controls
-hooks/               Demo explorer model, filesystem, uploads and selection
+hooks/               Shared keyboard shortcuts and selection
 runtime/             Live explorer model, command queue and runtime file operations
 types/               UI transfer and explorer contracts
-utils/files/         Paths, validation, archives and drop handling
-demo/                Demo fixtures and presentation constants
+utils/files/         Paths, filtering, validation and drop handling
 ```
 
-`RuntimeFileExplorer` renders live state supplied by `useRuntimeFileExplorer`. `ServerFilesPanel` renders the demo state supplied by `useDemoFileExplorer`; filesystem history and uploads remain separate hooks. The compatibility files in `features/servers` explicitly re-export existing values and types. They do not own a second implementation.
+`RuntimeFileExplorer` renders live state supplied by `useRuntimeFileExplorer`.
+Runtime transfers, progress, history and uploads remain in their owning hooks.
+`ExplorerEntry` is defined in `types/files.types.ts`; live controls do not depend
+on demo fixtures. The retired demo explorer and unused `features/servers`
+compatibility exports have been removed.
+
+## Code comments
+
+Use English comments to explain invariants, trust boundaries, concurrency rules
+and recovery decisions that are not obvious from names. Keep them beside the
+owning function or branch; update them when behavior changes. Public contracts
+should document wire formats and semantics such as explicit deletion versus an
+unchanged secret. Avoid restating straightforward code or including credentials,
+tokens and real customer data in examples. Plugin-owned implementation comments
+belong in the canonical plugin source, not generated application mirrors.
 
 ## Tests and verification
 

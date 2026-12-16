@@ -16,6 +16,7 @@ import {
   type ServiceCommandContext,
 } from './service-command-diagnostics';
 
+/** Dispatch durable jobs to connected agents, then project acknowledged outcomes back into panel state. */
 @Injectable()
 export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
   private timer?: NodeJS.Timeout;
@@ -43,6 +44,7 @@ export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
     this.busy = true;
     this.context = { stage: 'load-outcomes' };
     try {
+      // Settle previous commands before looking for work that may depend on their completion.
       await this.projectOutcomes();
       this.context = { stage: 'load-jobs' };
       await this.dispatch();
@@ -75,6 +77,7 @@ export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
       orderBy: { createdAt: 'asc' },
       take: 10,
     });
+    // Avoid flooding one node: also check persisted in-flight commands from earlier ticks.
     const dispatchedNodes = new Set<string>();
     for (const job of jobs) {
       this.context = {
@@ -328,6 +331,7 @@ export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
       await this.prisma.$transaction(async (tx) => {
         if (command.operation === 'service.install')
           await tx.$queryRaw`SELECT "id" FROM "Service" WHERE "id" = ${command.serviceId} FOR UPDATE`;
+        // A missing acknowledgement does not prove failure; keep the job reserved for reconciliation.
         if (command.status === 'UNKNOWN') {
           await tx.job.updateMany({
             where: {

@@ -94,6 +94,7 @@ export const SERVICE_PERMISSION_DEPENDENCIES: Partial<
 export function withServicePermissionDependencies(
   input: readonly ServicePermission[],
 ): ServicePermission[] {
+  // Set iteration visits newly added dependencies too, so chained read prerequisites are included.
   const permissions = new Set<ServicePermission>(["service:view", ...input]);
   for (const permission of permissions)
     for (const dependency of SERVICE_PERMISSION_DEPENDENCIES[permission] ?? [])

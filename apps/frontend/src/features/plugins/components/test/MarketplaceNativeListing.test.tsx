@@ -23,6 +23,11 @@ vi.mock("../NativeMarketplacePluginCard", () => ({
     <article>{plugin.name}</article>
   ),
 }));
+vi.mock("../PackageMarketplacePluginCard", () => ({
+  PackageMarketplacePluginCard: ({ plugin }: { plugin: { name: string } }) => (
+    <article>{plugin.name}</article>
+  ),
+}));
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();

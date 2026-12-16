@@ -2,14 +2,15 @@ import { BadRequestException, ConflictException, Injectable, NotFoundException, 
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { PluginRoleManagementService } from './plugin-roles/plugin-role-management.service';
+import type { RoleInput as RoleMutationInput, RolePermission } from '@shared/types';
 
-type RoleInput = { name?: string; permissionIds?: string[] };
+type RoleInput = Partial<RoleMutationInput>;
 
 @Injectable()
 export class RbacService {
     constructor(private readonly prisma: PrismaService, @Optional() private readonly pluginRoles?: PluginRoleManagementService) { }
 
-    async listPermissions() {
+    async listPermissions(): Promise<RolePermission[]> {
         return this.prisma.permission.findMany({ where: { name: { not: 'egg:approve' } }, select: { id: true, name: true }, orderBy: { name: 'asc' } });
     }
 

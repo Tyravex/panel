@@ -111,6 +111,7 @@ export function resolveServiceArtwork<T extends ArtworkChoice>(
   const defaultChoice = defaults[0] ?? choices[0] ?? null;
   const selected =
     choices.find((choice) => choice.id === selectedChoiceId) ?? defaultChoice;
+  // Resolve banner and icon independently; an icon-only choice should still inherit a usable banner.
   const layers = selected ? [selected, ...defaults, ...choices] : [];
   const compose = (base: T | null) =>
     base
@@ -158,6 +159,7 @@ export function artworkMatchesTargets(
         Array.isArray(expected) &&
         Array.isArray(actual) &&
         actual.length === expected.length &&
+        // Match repository, Egg and optional profile across versions; version ordering is handled separately.
         actual[0] === expected[0] &&
         actual[1] === expected[1] &&
         actual[3] === expected[3]

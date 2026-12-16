@@ -1,4 +1,5 @@
 export type {
+  UserPreferencesUpdate,
   UpdateProfileInput,
   ProfileResponse,
   AvatarResponse,
@@ -26,3 +27,5 @@ export type {
   ServiceAppearancePreferences,
   SessionIdlePolicy,
 } from "./account.types";
+
+export type { CredentialInput, ServiceChoice } from "./credentials.types";

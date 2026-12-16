@@ -1,6 +1,7 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 import { ServiceUnavailableException } from '@nestjs/common';
 
+// This dedicated key must survive redeployment and be included in protected configuration backups.
 function encryptionKey(): Buffer {
   const raw = process.env.SERVICE_ENVIRONMENT_KEY;
   if (!raw || !/^[a-fA-F0-9]{64}$/.test(raw)) throw new ServiceUnavailableException('Configure SERVICE_ENVIRONMENT_KEY with a dedicated 32-byte hexadecimal encryption key');
@@ -28,6 +29,7 @@ export function decryptServiceEnvironment(serviceId: string, envelope: string | 
     if (typeof values !== 'object' || values === null || Array.isArray(values) || Object.values(values).some((value) => typeof value !== 'string')) throw new Error();
     return values as Record<string, string>;
   } catch {
+    // Do not turn unreadable ciphertext into empty settings: that would silently discard configured secrets.
     throw new ServiceUnavailableException('Service environment is unavailable; verify the encryption key');
   }
 }

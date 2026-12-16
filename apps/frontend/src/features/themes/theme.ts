@@ -1,37 +1,8 @@
 import type { CSSProperties } from "react";
-export const colorKeys = [
-  "background",
-  "surface",
-  "surfaceElevated",
-  "border",
-  "primary",
-  "accent",
-  "textPrimary",
-  "textSecondary",
-  "success",
-  "warning",
-  "danger",
-] as const;
-export type ThemeTokens = Record<(typeof colorKeys)[number], string> & {
-  radius: number;
-};
-export interface PanelTheme {
-  id: string;
-  key: string;
-  name: string;
-  description?: string;
-  source: string;
-  tokens: ThemeTokens;
-  isEnabled: boolean;
-  userSelectable: boolean;
-  version: number;
-}
-export interface AvailableThemes {
-  themes: PanelTheme[];
-  selectedThemeId: string | null;
-  effective: PanelTheme;
-  defaultTheme: PanelTheme;
-}
+import { THEME_COLOR_KEYS as colorKeys } from "@shared/types";
+import type { ThemeTokens } from "@shared/types";
+export { THEME_COLOR_KEYS as colorKeys } from "@shared/types";
+export type { ThemeTokens, PanelTheme, AvailableThemes } from "@shared/types";
 const variables = [
   "background",
   "surface",

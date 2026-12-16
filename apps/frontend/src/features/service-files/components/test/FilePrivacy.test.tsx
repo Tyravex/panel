@@ -10,7 +10,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { DemoEntry } from "../../types/files.types";
+import type { ExplorerEntry } from "../../types/files.types";
 import { ServiceFileEditor } from "../ServiceFileEditor";
 import { FilesPreview } from "../files/FilesPreview";
 
@@ -39,7 +39,7 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
-const entry: DemoEntry = {
+const entry: ExplorerEntry = {
   path: "/.env",
   name: ".env",
   kind: "file",

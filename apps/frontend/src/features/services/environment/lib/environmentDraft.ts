@@ -1,6 +1,7 @@
 import type { EnvironmentFormMetadata, EnvironmentVariable } from "../types";
 import { environmentKeyEditable } from "../environmentKeys";
 
+// An absent key leaves its saved secret unchanged; null explicitly requests deletion.
 export type EnvironmentDraft = Record<string, string | null>;
 export function environmentVariables(
   metadata: EnvironmentFormMetadata | null,
@@ -8,6 +9,7 @@ export function environmentVariables(
   custom: string[],
 ) {
   const base = metadata?.variables ?? fallback;
+  // Saved secrets may have names but no returned values; include file-only and newly added variables too.
   const names = new Set([
     ...base.map((v) => v.name),
     ...custom,

@@ -17,8 +17,11 @@ export function NativePluginLifecycleModal({
   onClose,
   onChanged,
 }: {
-  plugin: PluginRecord;
-  action: "uninstall" | "upgrade";
+  plugin: Pick<
+    PluginRecord,
+    "id" | "version" | "name" | "description" | "presentation"
+  > & { status?: PluginRecord["status"] };
+  action: "install" | "uninstall" | "upgrade";
   onClose: () => void;
   onChanged: () => void;
 }) {
@@ -46,8 +49,11 @@ export function NativePluginLifecycleModal({
     plugin.presentation,
     plugin,
   );
-  const compatible = pluginCompatibility(getBundledFrontendPlugin(plugin.id)?.manifest.compatibility).compatible;
+  const compatible = pluginCompatibility(
+    getBundledFrontendPlugin(plugin.id)?.manifest.compatibility,
+  ).compatible;
   const canAct =
+    (action !== "install" || !!getBundledFrontendPlugin(plugin.id)) &&
     (action === "uninstall" || compatible) &&
     !!actor?.permissions.includes("plugin:read") &&
     !!actor.permissions.includes(
@@ -62,9 +68,12 @@ export function NativePluginLifecycleModal({
     try {
       if (action === "uninstall")
         await nativePluginsApi.uninstall(plugin.id, confirmation, deleteData);
+      else if (action === "install")
+        await nativePluginsApi.install(plugin.id, confirmation);
       else await nativePluginsApi.upgrade(plugin.id, confirmation);
       if (requestScope !== currentScope.current) return;
       await client.invalidateQueries({ queryKey: ["local-plugins"] });
+      await client.invalidateQueries({ queryKey: ["installed-plugins"] });
 
       onChanged();
       await refreshNativePluginAccess(plugin.id).catch((reason) =>
@@ -86,7 +95,7 @@ export function NativePluginLifecycleModal({
       title={
         action === "uninstall"
           ? t("adminPlugins.uninstall.title")
-          : nativeT("upgrade")
+          : nativeT(action === "install" ? "marketplaceInstall" : "upgrade")
       }
       description={presentation.name}
     >
@@ -94,7 +103,9 @@ export function NativePluginLifecycleModal({
         <p className="text-sm text-text-secondary">
           {action === "uninstall"
             ? nativeT("preserveData")
-            : nativeT("upgradeHelp")}
+            : nativeT(
+                action === "install" ? "marketplaceInstallHelp" : "upgradeHelp",
+              )}
         </p>
         {disabled && (
           <p role="note" className="text-rose-300">

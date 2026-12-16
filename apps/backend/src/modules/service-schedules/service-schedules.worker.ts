@@ -26,6 +26,7 @@ import {
 } from './schedule-time';
 
 const active = ['PENDING', 'DISPATCHING', 'QUEUED', 'RUNNING'] as const;
+/** Advance persisted schedule phases; scheduler ticks coordinate work rather than replaying uncertain effects. */
 @Injectable()
 export class ServiceSchedulesWorker implements OnModuleInit, OnModuleDestroy {
   private readonly id = randomUUID();
@@ -106,6 +107,7 @@ export class ServiceSchedulesWorker implements OnModuleInit, OnModuleDestroy {
       this.busy = false;
     }
   }
+  // Lock the service before its schedule so concurrent claimers cannot start conflicting work.
   private async claim(id: string, serviceId: string) {
     await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "Service" WHERE "id" = ${serviceId} FOR UPDATE`;

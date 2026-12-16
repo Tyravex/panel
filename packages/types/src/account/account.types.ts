@@ -1,3 +1,7 @@
+export interface UserPreferencesUpdate {
+  language: string;
+}
+
 export interface UpdateProfileInput {
   firstName: string | null;
   lastName: string | null;

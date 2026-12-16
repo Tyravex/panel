@@ -1,7 +1,6 @@
-import type { DemoEntry } from "../../types/files.types";
+import type { ExplorerEntry } from "../../types/files.types";
 
 export const MAX_TEXT_EDITOR_BYTES = 10 * 1024 * 1024;
-export const MAX_DEMO_FILE_BYTES = 100 * 1024 * 1024;
 
 const EDITABLE_EXTENSIONS = new Set([
   "txt",
@@ -34,7 +33,7 @@ const EDITABLE_EXTENSIONS = new Set([
   "env",
 ]);
 
-export const isEditableFile = (entry: DemoEntry): boolean => {
+export const isEditableFile = (entry: ExplorerEntry): boolean => {
   if (entry.kind !== "file") return false;
 
   const name = entry.name.toLowerCase();

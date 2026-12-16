@@ -29,6 +29,7 @@ export function registerFunctionalPluginResources(
         throw new Error("Invalid plugin translation");
     }
   }
+  // Validate every language before registering any bundle to avoid a partially applied translation set.
   for (const language of manifest.translations.languages) {
     instance.addResourceBundle(
       language,

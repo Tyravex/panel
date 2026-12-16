@@ -1,74 +1,21 @@
-import type { ProjectSourceType } from "../files/ProjectSourcePicker";
-import { api } from "@/shared/api/client";
-import type { AdminEgg, EggManifest, ServiceInstallFailureCode } from "@shared/types";
-
-export interface AdminService {
-  id: string;
-  name: string;
-  userId: number | null;
-  user: { id: number; username: string } | null;
-  category: { key: string; name: string };
-  nodeId: string | null;
-  memoryMb: number | null;
-  cpuPercent: number | null;
-  diskMb: number | null;
-  installStatus: string;
-  createdAt: string;
-  updatedAt: string;
-  eggId: string | null;
-  egg: AdminEgg | null;
-  dockerImage: string | null;
-  eggConfiguration?: {
-    sourceType?: ProjectSourceType;
-    profileId: string | null;
-    runtimeVersion: string | null;
-    projectRepositoryUrl?: string | null;
-    projectRef?: string | null;
-    projectCommit?: string | null;
-    projectSubdirectory?: string | null;
-  } | null;
-}
-
-export interface CreateAdminService {
-  sourceType?: ProjectSourceType;
-  name: string;
-  categoryKey: string;
-  userId?: number | null;
-  nodeId?: string;
-  memoryMb?: number;
-  cpuPercent?: number;
-  diskMb?: number;
-  eggId?: string;
-  profileId?: string;
-  runtimeVersion?: string;
-  projectRepositoryUrl?: string;
-  projectRef?: string;
-  projectSubdirectory?: string;
-}
-
-export type UpdateAdminService = Omit<
+import type {
+  ServiceCompatibility,
+  EggVersionReference,
+  AdminService,
   CreateAdminService,
-  "userId" | "nodeId" | "eggId"
-> & {
-  nodeId?: string | null;
-  eggId?: string | null;
-  expectedUpdatedAt?: string;
-};
-export type ServiceEggOption = {
-  id: string;
-  name: string;
-  version: string;
-  manifest: EggManifest;
-};
-export type AdminServiceJob = {
-  id: string;
-  type: string;
-  status: string;
-  progress: number;
-  createdAt: string;
-  canCancel?: boolean;
-  errorCode?: ServiceInstallFailureCode | null;
-};
+  UpdateAdminService,
+  ServiceEggOption,
+  AdminServiceJob,
+} from "@shared/types";
+export type {
+  AdminService,
+  CreateAdminService,
+  UpdateAdminService,
+  ServiceEggOption,
+  AdminServiceJob,
+} from "@shared/types";
+
+import { api } from "@/shared/api/client";
 
 export const adminServicesApi = {
   async cancelInstallation(id: string, jobId: string): Promise<void> {
@@ -99,19 +46,12 @@ export const adminServicesApi = {
       )
     ).data;
   },
-  async compatibility(id: string): Promise<{
-    ready: boolean;
-    contractVersion: number;
-    blockers: string[];
-    missingVariables: string[];
-  }> {
+  async compatibility(id: string): Promise<ServiceCompatibility> {
     return (
       await api.get(`/admin/services/${encodeURIComponent(id)}/compatibility`)
     ).data;
   },
-  async updates(
-    id: string,
-  ): Promise<{ id: string; name: string; version: string }[]> {
+  async updates(id: string): Promise<EggVersionReference[]> {
     return (
       await api.get(`/admin/services/${encodeURIComponent(id)}/egg-updates`)
     ).data;

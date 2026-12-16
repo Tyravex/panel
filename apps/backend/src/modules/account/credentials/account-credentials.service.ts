@@ -20,6 +20,7 @@ import {
 } from './credential-input';
 import { sshPublicKey } from './ssh-public-key';
 import { userJobServiceScope } from '@/modules/jobs/job-public-projection';
+import type { ServiceChoice } from '@shared/types';
 
 export const scopePermission = (scope: string) =>
   scope === 'services:read'
@@ -36,7 +37,7 @@ export class AccountCredentialsService {
     private readonly mfa: MfaService,
     private readonly access: ServiceAccessService,
   ) {}
-  async serviceChoices(actor: number) {
+  async serviceChoices(actor: number): Promise<ServiceChoice[]> {
     const rows = await this.prisma.service.findMany({
       where: userJobServiceScope(actor),
       select: { id: true, name: true },

@@ -34,6 +34,7 @@ export class SetupService {
       timeZone: 'UTC',
     };
   }
+  /** Commit the initial Owner, RBAC and panel settings together; a failed setup must remain retryable. */
   async complete(body: unknown) {
     const input = setupInput(body);
     if (!(await this.checks.check()).ready)
@@ -41,6 +42,7 @@ export class SetupService {
     const password = await hash(input.owner.password, 12);
     await this.db.$transaction(
       async (tx) => {
+        // The freshness check must run inside the lock: two browsers may submit setup simultaneously.
         await tx.$queryRaw`SELECT pg_advisory_xact_lock(${SETUP_LOCK}::integer, 1)::text`;
         if (!(await isFreshInstallation(tx)))
           throw new ConflictException('SETUP_ALREADY_COMPLETED');

@@ -15,6 +15,7 @@ class ObservablePrismaPg extends PrismaPg {
   }
 }
 
+/** Reuse the injected client: creating one per request would also create a separate database pool. */
 @Injectable()
 export class PrismaService
   extends PrismaClient<Prisma.PrismaClientOptions, 'query'>
@@ -47,6 +48,7 @@ export class PrismaService
     });
   }
 
+  /** Pool waiting time and query duration diagnose different bottlenecks; expose both without SQL data. */
   getPerformanceSnapshot() {
     const pool = this.databaseAdapter.pool;
     return {

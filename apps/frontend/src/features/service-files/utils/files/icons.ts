@@ -1,8 +1,8 @@
 import { File, FileArchive, FileCog, FileImage, Folder } from "lucide-react";
-import type { DemoEntry } from "../../types/files.types";
+import type { ExplorerEntry } from "../../types/files.types";
 
 export const getEntryIcon = (
-  entry: DemoEntry,
+  entry: ExplorerEntry,
   binaryFiles: Record<string, Blob>,
 ) => {
   if (entry.kind === "folder") return Folder;

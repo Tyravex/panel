@@ -35,6 +35,7 @@ export function mapServiceInstallPayload(
     throw new Error('Invalid service installation job');
   }
 
+  // Access metadata is for panel-side revalidation and is never part of the agent protocol.
   const source = job.installConfig;
   const config = isRecord(source)
     ? Object.fromEntries(

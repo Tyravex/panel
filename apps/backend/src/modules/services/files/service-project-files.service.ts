@@ -8,7 +8,7 @@ import {
 import { Prisma } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '@/prisma/prisma.service';
-import type { EggManifest } from '@shared/types';
+import type { EggManifest, ProjectFilesState } from '@shared/types';
 import { buildInstallCatalog } from '@/modules/eggs/catalog/egg-catalog-options';
 import { ProjectFilesStore } from './project-files.store';
 import {
@@ -34,7 +34,7 @@ export class ServiceProjectFilesService {
     administrativePermission:
       | 'service:read:any'
       | 'service:manage:any' = 'service:read:any',
-  ) {
+  ): Promise<ProjectFilesState> {
     await resolveServiceAccess(
       this.prisma,
       actorId,

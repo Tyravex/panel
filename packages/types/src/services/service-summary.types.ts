@@ -1,4 +1,5 @@
 import type { ServiceWebLink } from "./presentation";
+import type { ServiceCategory } from "./service-category.types";
 
 export type ServiceInstallationState =
   | "DRAFT"
@@ -17,7 +18,7 @@ export interface ServiceSummary {
   connectionAddress?: string | null;
   userId: number | null;
   categoryId: string;
-  category: { key: string; name: string };
+  category: ServiceCategory;
   installStatus: ServiceInstallationState;
   /** Basic service type, independent of software configuration permissions. */
   isMinecraft?: boolean;

@@ -1,7 +1,18 @@
 import { api } from "@/shared/api/client";
 
-import type { NodeCredentials, NodeRecord, UpdateNodeRequest, NodeServicesPage } from "@shared/types";
-export type { NodeCredentials, NodeRecord, NodeStatus, UpdateNodeRequest } from "@shared/types";
+import type {
+  NodeAgentCapabilities,
+  NodeCredentials,
+  NodeRecord,
+  UpdateNodeRequest,
+  NodeServicesPage,
+} from "@shared/types";
+export type {
+  NodeCredentials,
+  NodeRecord,
+  NodeStatus,
+  UpdateNodeRequest,
+} from "@shared/types";
 
 export const nodesApi = {
   async services(
@@ -19,7 +30,7 @@ export const nodesApi = {
   async capabilities(
     id: string,
     signal?: AbortSignal,
-  ): Promise<{ connected: boolean; capabilities: string[] }> {
+  ): Promise<NodeAgentCapabilities> {
     return (
       await api.get(`/nodes/${encodeURIComponent(id)}/capabilities`, { signal })
     ).data;

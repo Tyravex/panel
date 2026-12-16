@@ -1,9 +1,14 @@
 import { api } from "@/shared/api/client";
+import type { NativePluginInventoryEntry } from "@shared/types";
 export { isNativePlugin } from "./nativePluginIds";
 
 export const nativePluginsApi = {
-  async catalog() {
-    return (await api.get<{manifest: import("@shared/types").FunctionalPluginManifest;source:"BUNDLED";installed:{status:string;version:string}|null}[]>("/admin/local-plugins")).data;
+  async catalog({ signal }: { signal?: AbortSignal } = {}) {
+    return (
+      await api.get<NativePluginInventoryEntry[]>("/admin/local-plugins", {
+        signal,
+      })
+    ).data;
   },
   async install(id: string, confirmation: string) {
     return (

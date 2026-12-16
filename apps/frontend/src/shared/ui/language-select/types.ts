@@ -1,4 +1,5 @@
-export type LanguageOption = { code: string; name: string; enabled: boolean };
+import type { LanguageOption } from "@shared/types";
+export type { LanguageOption } from "@shared/types";
 export type LanguageSelectAppearance = "default" | "setup" | "profile";
 export type LanguageSelectProps = {
   options: readonly LanguageOption[];

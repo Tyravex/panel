@@ -1,31 +1,9 @@
+export type { ServiceBackup } from "@shared/types";
+export type { RuntimeFile, FileContent } from "@shared/types";
 import { api } from "@/shared/api/client";
 import type { ServiceFileWriteResult } from "@shared/types";
 
 export type { ServiceRuntimeSnapshot as RuntimeStatus } from "@shared/types";
-export interface RuntimeFile {
-  name: string;
-  path: string;
-  kind: "file" | "folder";
-  bytes: number;
-  modified: string;
-  revision: string;
-  symlink: boolean;
-}
-export interface FileContent {
-  contentBase64: string;
-  sha256: string;
-  revision: string;
-}
-export interface ServiceBackup {
-  id: string;
-  createdAt: string;
-  bytes: number;
-  sha256: string;
-  files: number;
-  skipped: number;
-  safety: boolean;
-  scope?: string;
-}
 const base = (id: string, admin = false) =>
   `${admin ? "/admin" : ""}/services/${encodeURIComponent(id)}/workspace`;
 export async function workspaceCommand<T>(

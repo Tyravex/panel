@@ -18,6 +18,7 @@ export async function applyNativePluginMigrations(
     await tx.$executeRawUnsafe(sql);
   const registry = Prisma.raw(`${manifest.database.schema}.migrations`);
   const id = '001_initial';
+  // Applied migrations are immutable: append a migration instead of rewriting an installed schema history.
   const checksum = createHash('sha256')
     .update(initialMigration.join('\n'))
     .digest('hex');

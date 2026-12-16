@@ -1,3 +1,5 @@
+import type { InstalledPluginResult } from '@shared/types';
+export type { InstalledPluginResult } from '@shared/types';
 import { assertPluginHostCompatibility } from '../sdk/plugin-host-compatibility';
 import {
   ConflictException,
@@ -9,7 +11,7 @@ import { lstat, mkdir, rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { PrismaService } from '@/prisma/prisma.service';
-import { copyPluginPresentation, type PluginPresentation } from '@shared/types';
+import { copyPluginPresentation } from '@shared/types';
 
 import {
   discardStagedPluginPackage,
@@ -17,14 +19,6 @@ import {
   type StagedPluginPackage,
 } from '../package/plugin-package-staging';
 import { getPluginStorageRoot } from '../storage/plugin-storage.config';
-
-export interface InstalledPluginResult {
-  id: string;
-  type: 'LANGUAGE' | 'THEME';
-  version: string;
-  status: 'INSTALLED';
-  presentation?: PluginPresentation;
-}
 
 @Injectable()
 export class PluginInstallerService {

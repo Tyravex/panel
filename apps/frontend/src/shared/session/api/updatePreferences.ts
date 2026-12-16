@@ -1,8 +1,7 @@
 import { api } from "@/shared/api/client";
 
-export interface UserPreferencesUpdate {
-  language: string;
-}
+import type { UserPreferencesUpdate } from "@shared/types";
+export type { UserPreferencesUpdate } from "@shared/types";
 
 export const updatePreferences = async (
   data: UserPreferencesUpdate,

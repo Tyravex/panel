@@ -1,7 +1,17 @@
+import type { AdminUserService } from "@shared/types";
+export type { AdminUserService } from "@shared/types";
 import { api } from "@/shared/api/client";
-import type { AdminUser, UsersResponse, AdminUserFormValues } from "@shared/types";
+import type {
+  AdminUser,
+  UsersResponse,
+  AdminUserFormValues,
+} from "@shared/types";
 
-export type { AdminUser, UsersResponse, AdminUserFormValues } from "@shared/types";
+export type {
+  AdminUser,
+  UsersResponse,
+  AdminUserFormValues,
+} from "@shared/types";
 
 export const emptyAdminUserForm = (): AdminUserFormValues => ({
   username: "",
@@ -16,7 +26,9 @@ export const getAdminUsers = async (
   search: string,
   status: string,
   signal: AbortSignal,
-  extensionParams?: Readonly<Record<string, string | number | boolean | undefined>>,
+  extensionParams?: Readonly<
+    Record<string, string | number | boolean | undefined>
+  >,
 ): Promise<UsersResponse> => {
   const { data } = await api.get<UsersResponse>("/admin/users", {
     params: { ...extensionParams, page, search, status },
@@ -58,11 +70,6 @@ export const updateAdminUser = async (
 
 export const updateAdminUserStatus = async (id: number, isActive: boolean) => {
   await api.patch(`/admin/users/${id}/status`, { isActive });
-};
-export type AdminUserService = {
-  id: string;
-  name: string;
-  access: "Owner" | "Member";
 };
 
 export const getAdminUserServices = async (

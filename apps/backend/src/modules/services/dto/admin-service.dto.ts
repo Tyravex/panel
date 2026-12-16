@@ -1,8 +1,25 @@
-import { IsIn, IsInt, IsOptional, IsString, Length, Max, Min } from 'class-validator';
+import {
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Length,
+  Max,
+  Min,
+} from 'class-validator';
 import { CreateServiceDto } from './create-service.dto';
+import { PROJECT_SOURCE_TYPES } from '@shared/types';
+import type {
+  CreateAdminService,
+  UpdateAdminService,
+  ProjectSourceType,
+} from '@shared/types';
 
-export class CreateAdminServiceDto extends CreateServiceDto {
-  @IsOptional() @IsIn(['FILES', 'APPLICATION', 'GIT']) sourceType?: 'FILES' | 'APPLICATION' | 'GIT';
+export class CreateAdminServiceDto
+  extends CreateServiceDto
+  implements CreateAdminService
+{
+  @IsOptional() @IsIn([...PROJECT_SOURCE_TYPES]) sourceType?: ProjectSourceType;
   @IsOptional() @IsString() @Length(1, 255) projectRepositoryUrl?: string;
   @IsOptional() @IsString() @Length(0, 100) projectRef?: string;
   @IsOptional() @IsString() @Length(1, 160) projectSubdirectory?: string;
@@ -11,8 +28,8 @@ export class CreateAdminServiceDto extends CreateServiceDto {
   @IsOptional() @IsString() @Length(0, 20) runtimeVersion?: string;
 }
 
-export class UpdateAdminServiceDto {
-  @IsOptional() @IsIn(['FILES', 'APPLICATION', 'GIT']) sourceType?: 'FILES' | 'APPLICATION' | 'GIT';
+export class UpdateAdminServiceDto implements UpdateAdminService {
+  @IsOptional() @IsIn([...PROJECT_SOURCE_TYPES]) sourceType?: ProjectSourceType;
   @IsOptional() @IsString() @Length(1, 255) projectRepositoryUrl?: string;
   @IsOptional() @IsString() @Length(0, 100) projectRef?: string;
   @IsOptional() @IsString() @Length(1, 160) projectSubdirectory?: string;

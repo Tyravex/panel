@@ -4,6 +4,7 @@ export * from "./minecraft/minecraft-configuration.types";
 export * from "./steam/steam.types";
 export * from "./service-membership.types";
 export * from "./service-summary.types";
+export * from "./service-category.types";
 export * from "./service-dashboard.types";
 export * from "./installation/failure-codes";
 export * from "./workspace/runtime.types";
@@ -19,3 +20,10 @@ export * from "./sftp";
 export * from "./workspace/console.types";
 export * from "./minecraft/minecraft-extensions.types";
 export * from "./databases/service-databases.types";
+
+export * from "./admin-service.types";
+export * from "./configuration/service-configuration.types";
+export * from "./installation/service-job.types";
+export * from "./workspace/backup.types";
+export * from "./workspace/project-files.types";
+export * from "./schedules/schedule.types";

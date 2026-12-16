@@ -28,6 +28,7 @@ const terminal = new Set([
   'RECOVERY_REQUIRED',
 ]);
 const json = (value: unknown) => value as Prisma.InputJsonObject;
+/** Coordinate persisted tasks with the independent host updater, which survives backend replacement. */
 @Injectable()
 export class PanelInstallationWorker implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(PanelInstallationWorker.name);
@@ -78,6 +79,7 @@ export class PanelInstallationWorker implements OnModuleInit, OnModuleDestroy {
       orderBy: { createdAt: 'asc' },
     });
     if (row) {
+      // Reconcile host evidence first after a restart; an expired lease must never replay an install.
       const state = this.channel.state(row.id);
       if (state) await this.reconcile(row, state);
       else if (
@@ -312,6 +314,7 @@ export class PanelInstallationWorker implements OnModuleInit, OnModuleDestroy {
       String(state.version),
     );
     if (
+      // Installation is successful only when the host supplies verified post-restart health evidence.
       state.operation === 'INSTALL' &&
       state.phase === 'SUCCEEDED' &&
       !publicState.healthVerified
@@ -457,6 +460,7 @@ export class PanelInstallationWorker implements OnModuleInit, OnModuleDestroy {
     );
     const plan = (planTask?.result as Record<string, unknown> | undefined)
       ?.plan as PanelUpdatePlan | undefined;
+    // Automatic policy does not grant consent for schema changes; those require a reviewed manual plan.
     if (plan?.pendingMigrations.length) return;
     if (!plan || plan.expiresAt < Date.now()) {
       await this.operations.enqueue(

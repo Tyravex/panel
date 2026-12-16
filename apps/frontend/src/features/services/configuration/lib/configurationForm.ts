@@ -1,4 +1,4 @@
-import type { ProjectSourceType } from '../../files/ProjectSourcePicker';
+import type { ProjectSourceType } from '@shared/types';
 import type { OwnerConfigurationInput, OwnerServiceConfiguration } from '../api/serviceConfigurationApi';
 
 export interface ConfigurationFields { sourceType: ProjectSourceType; eggId: string; projectRepositoryUrl: string; projectRef: string; projectSubdirectory: string; profileId: string; runtimeVersion: string }

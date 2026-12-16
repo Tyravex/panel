@@ -7,6 +7,7 @@ import {
   Optional,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import type { AdminUserService } from '@shared/types';
 import { PrismaService } from '../../prisma/prisma.service';
 import { createUserWithDefaultRole } from '../../rbac/create-user-with-default-role';
 import { PluginRuntimeService } from '@/modules/plugins/sdk/plugin-runtime.service';
@@ -154,7 +155,7 @@ export class AdminUsersService {
     return fields ? { ...fields, ...account } : account;
   }
 
-  async getServices(id: number) {
+  async getServices(id: number): Promise<AdminUserService[]> {
     if (!Number.isSafeInteger(id) || id <= 0) {
       throw new BadRequestException('Invalid user ID');
     }

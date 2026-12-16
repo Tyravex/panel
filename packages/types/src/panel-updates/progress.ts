@@ -13,6 +13,7 @@ export interface PanelUpdateEvent {
   at: number;
   level: "info" | "success" | "warning" | "error";
 }
+/** Report observed stages and counters; elapsed time alone cannot establish progress or success. */
 export interface PanelUpdateProgress {
   previousVersion?: string;
   completedStages?: PanelUpdateStage[];
@@ -21,6 +22,7 @@ export interface PanelUpdateProgress {
   pendingMigrations?: number;
   bytesReceived?: number;
   bytesTotal?: number;
+  /** Set from verified updater evidence, never inferred from reaching the restart phase. */
   healthVerified?: boolean;
   verifiedCommit?: string;
 }

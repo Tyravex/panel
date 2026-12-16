@@ -7,6 +7,7 @@ import { isActiveInstallation } from "./deployment-state";
 export const publicDeploymentKey = "tyravex-update-recovery-v1";
 const lifetime = 24 * 60 * 60 * 1000;
 const key = (actor: number) => `tyravex-update-${actor}-v1`;
+/** Persist only release/progress facts needed to render recovery while the API is unavailable. */
 export function publicSnapshot(row: PanelUpdateInstallation) {
   return {
     id: row.id,
@@ -61,6 +62,7 @@ export function recalledDeployment(
       !Number.isFinite(raw.progress)
     )
       return;
+    // Local storage is an untrusted display hint; only fresh server evidence may confirm completion.
     return {
       id: raw.id,
       version: raw.version,

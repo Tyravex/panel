@@ -1,3 +1,5 @@
+import type { ProjectFilesManifest } from "@shared/types";
+export type { ProjectFile, ProjectFilesManifest } from "@shared/types";
 import { BadRequestException } from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import type { ServiceFilesProject, ServiceInstallCatalog } from '@shared/types';
@@ -5,8 +7,6 @@ import type { ServiceFilesProject, ServiceInstallCatalog } from '@shared/types';
 export const MAX_PROJECT_BYTES = 32 * 1024 * 1024;
 export const MAX_PROJECT_FILE_BYTES = 8 * 1024 * 1024;
 export const MAX_PROJECT_FILES = 512;
-export interface ProjectFile { path: string; size: number; sha256: string }
-export interface ProjectFilesManifest { revision: string; files: ProjectFile[] }
 const hash = /^[a-f0-9]{64}$/;
 
 export function validProjectPath(path: unknown): path is string {

@@ -4,6 +4,10 @@ Status: local/source verification completed as recorded below; target-host and
 24–48-hour acceptance remain pending. No stable release or deployment is claimed.
 The associated source baseline is in the [release gate record](../releases/v1.0.0-readiness.md).
 
+Follow-up: the operator chose **local acceptance only**. Native installation,
+Node.js/Minecraft lifecycle, SMTP/TLS and additional security/database results
+are recorded in the [local acceptance report](local-acceptance-2026-12-16.md).
+
 ## Verified evidence
 
 | Check | Result and boundary |
@@ -69,10 +73,13 @@ published version with different bytes. Check release availability separately.
 
 ## Remaining acceptance
 
-- Record the intended Linux host and every advertised deployment method.
-- Run real workload/provider checks and the target-host restore/upgrade drill.
+- Keep production Linux acceptance deferred under the selected local-only scope;
+  test every advertised deployment method before claiming its production support.
+- Use the local capability matrix to distinguish passed runtime proofs from
+  external-provider and untested workload acceptance.
 - Observe a final accepted candidate for 24–48 hours.
-- Re-run exact-commit CI after preparation edits and review agent release identity
-  and matching helper artifacts before their publication.
+- Exact preparation-source CI is now green for panel `0b3690f`, agent `7175ab6`
+  and handbook `949d6f0`. Review final release identity and matching helper
+  artifacts again before publication if runtime source changes.
 - Tag, sign and publish only the final accepted release. Current local tests do
   not authorize a false claim that these remaining checks have completed.

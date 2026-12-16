@@ -19,3 +19,11 @@ export interface JWTPayload {
   // Server-side session identifier.
   sid?: string;
 }
+
+export interface RegistrationInput {
+  username: string;
+  email: string;
+  password: string;
+  firstName?: string;
+  lastName?: string;
+}

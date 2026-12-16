@@ -17,8 +17,10 @@ import { minecraftInstallProject } from '@/modules/services/minecraft/minecraft-
 import { serviceNetworkSnapshot } from '@/modules/node-network/service-network-snapshot';
 import type { ServiceProjectFilesService } from '@/modules/services/files/service-project-files.service';
 
-export type ServiceLifecycleAction = 'START' | 'STOP' | 'RESTART' | 'KILL';
+import type { ServicePowerAction as ServiceLifecycleAction } from '@shared/types';
+export type { ServicePowerAction as ServiceLifecycleAction } from '@shared/types';
 
+/** Reserve lifecycle work in one transaction so conflicting jobs cannot both pass the idle checks. */
 export function createServiceLifecycleJob(
   prisma: PrismaService,
   userId: number,
@@ -36,6 +38,7 @@ export function createServiceLifecycleJob(
   },
 ) {
   return prisma.$transaction(async (tx) => {
+    // The row lock must cover the idle checks and job creation, not just the configuration read.
     await tx.$queryRaw`SELECT "id" FROM "Service" WHERE "id" = ${serviceId} FOR UPDATE`;
     const service = await tx.service.findUnique({
       where: { id: serviceId },

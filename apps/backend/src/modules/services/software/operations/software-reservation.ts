@@ -12,6 +12,7 @@ export async function assertSoftwareIdle(
     Array<{ ready: boolean }>
   >`SELECT to_regclass('public."ServiceSoftwareOperation"') IS NOT NULL AS ready`;
   if (!ready?.[0]?.ready) return;
+  // Uncertain or partially failed replacements still own the reservation until recovery resolves them.
   const active = await tx.serviceSoftwareOperation.count({
     where: {
       serviceId,

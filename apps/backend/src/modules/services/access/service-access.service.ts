@@ -18,6 +18,7 @@ export async function resolveServiceAccess(
   actorId: number,
   serviceId: string,
   required: string | readonly string[] = 'service:view',
+  // Only callers that already passed administrative guards may bypass membership checks.
   administrative = false,
 ): Promise<ServiceAccessSummary> {
   const service = await db.service.findUnique({
@@ -35,6 +36,7 @@ export async function resolveServiceAccess(
           select: { permissions: true, user: { select: { isActive: true } } },
         })
       : null;
+  // Hide existence from non-members; an existing member missing a specific grant receives 403 below.
   if (!isOwner && !administrative && (!membership || !membership.user.isActive))
     throw new NotFoundException('Service not found');
   const permissions =
@@ -43,6 +45,7 @@ export async function resolveServiceAccess(
       : SERVICE_PERMISSIONS.filter((key) =>
           membership!.permissions.includes(key),
         );
+  // Compound actions require every grant; service:view alone does not unlock other modules.
   const requested = typeof required === 'string' ? [required] : required;
   if (!requested.every((key) => permissions.includes(key as never)))
     throw new ForbiddenException('SERVICE_PERMISSION_REQUIRED');

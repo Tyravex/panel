@@ -1,5 +1,10 @@
 export type NodeStatus = "ONLINE" | "OFFLINE" | "MAINTENANCE";
 
+export interface NodeAgentCapabilities {
+  connected: boolean;
+  capabilities: string[];
+}
+
 export interface NodeRecord {
   id: string;
   name: string;

@@ -12,6 +12,7 @@ import {
 } from './native-plugin-registry';
 import { applyNativePluginMigrations } from './native-plugin-migrations';
 import { newerPluginVersion } from '../updates/plugin-update-version';
+import type { NativePluginInventoryEntry } from '@shared/types';
 import {
   assertPluginHostCompatibility,
   pluginHostCompatibility,
@@ -21,7 +22,7 @@ import {
 export class FunctionalPluginInstallerService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async localCatalog() {
+  async localCatalog(): Promise<NativePluginInventoryEntry[]> {
     return Promise.all(
       NATIVE_PLUGIN_DEFINITIONS.map(async ({ manifest }) => ({
         manifest,

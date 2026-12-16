@@ -1,48 +1,23 @@
+import type {
+  PluginPackageUpdateResult,
+  PluginRecord,
+  PluginInstallResult,
+  PluginUninstallResult,
+} from "@shared/types";
+export type {
+  PluginType,
+  PluginStatus,
+  PluginRecord,
+  PluginInstallResult,
+  PluginUninstallResult,
+} from "@shared/types";
 import { api } from "@/shared/api/client";
-import type { MarketplaceUpdatesResponse, PluginCatalogUpdatePreview, PluginCatalogUpdateInput, PluginUpdatePreview, PluginPresentation } from "@shared/types";
-
-export type PluginType =
-  | "LANGUAGE"
-  | "THEME"
-  | "INTEGRATION"
-  | "BILLING"
-  | "NOTIFICATION"
-  | "OTHER";
-
-export type PluginStatus =
-  | "INSTALLED"
-  | "DISABLED"
-  | "INSTALLING"
-  | "UPDATING"
-  | "UNINSTALLING"
-  | "FAILED";
-
-export interface PluginRecord {
-  name?: string;
-  description?: string;
-  presentation?: PluginPresentation;
-  id: string;
-  type: PluginType;
-  version: string;
-  status: PluginStatus;
-  sourceRepository: string | null;
-  installedAt: string;
-  updatedAt: string;
-}
-
-export interface PluginInstallResult {
-  presentation?: PluginPresentation;
-  id: string;
-  type: "LANGUAGE";
-  version: string;
-  status: "INSTALLED";
-}
-
-export interface PluginUninstallResult {
-  id: string;
-  removed: boolean;
-  cleanupPending: boolean;
-}
+import type {
+  MarketplaceUpdatesResponse,
+  PluginCatalogUpdatePreview,
+  PluginCatalogUpdateInput,
+  PluginUpdatePreview,
+} from "@shared/types";
 
 export const pluginsApi = {
   async catalogUpdates(
@@ -70,12 +45,7 @@ export const pluginsApi = {
   async updateFromCatalog(
     id: string,
     input: PluginCatalogUpdateInput,
-  ): Promise<{
-    id: string;
-    version: string;
-    previousVersion: string;
-    status: string;
-  }> {
+  ): Promise<PluginPackageUpdateResult> {
     return (
       await api.post(
         `/admin/plugins/${encodeURIComponent(id)}/catalog-update`,
@@ -97,12 +67,7 @@ export const pluginsApi = {
     id: string,
     file: File,
     preview: PluginUpdatePreview,
-  ): Promise<{
-    id: string;
-    version: string;
-    previousVersion: string;
-    status: PluginStatus;
-  }> {
+  ): Promise<PluginPackageUpdateResult> {
     return (
       await api.post(`/admin/plugins/${encodeURIComponent(id)}/update`, file, {
         headers: {

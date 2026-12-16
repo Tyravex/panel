@@ -47,3 +47,19 @@ export interface AccountActivityPage {
   items: AccountActivityRecord[];
   hasMore: boolean;
 }
+
+export interface ServiceChoice {
+  id: string;
+  name: string;
+  permissions: string[];
+}
+
+export interface CredentialInput {
+  label: string;
+  confirmationPassword: string;
+  code?: string;
+  publicKey?: string;
+  scopes?: AccountApiScope[];
+  serviceIds?: string[];
+  expiresAt?: string;
+}

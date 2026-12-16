@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 
 import { PrismaService } from '@/prisma/prisma.service';
+import type { PluginRecord } from '@shared/types';
 import { PluginPresentationProvider } from './metadata/plugin-presentation.provider';
 import { MarketplaceRegistryService } from './marketplace/marketplace-registry.service';
 
@@ -32,7 +33,7 @@ export class PluginsService {
    * Returns installed plugins for the administration panel.
    * Internal filesystem paths are never exposed.
    */
-  async listForAdmin() {
+  async listForAdmin(): Promise<PluginRecord<Date>[]> {
     const plugins = await this.prisma.plugin.findMany({
       select: {
         id: true,
@@ -54,7 +55,7 @@ export class PluginsService {
   /**
    * Returns safe metadata for a single plugin.
    */
-  async getForAdmin(id: string) {
+  async getForAdmin(id: string): Promise<PluginRecord<Date>> {
     const plugin = await this.prisma.plugin.findUnique({
       where: {
         id,

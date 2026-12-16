@@ -8,3 +8,5 @@ export type {
   RbacV2Permission,
   RbacV2PermissionGroup,
 } from "./rbac-permissions";
+
+export * from "./role.types";

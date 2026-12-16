@@ -62,3 +62,32 @@ export interface EggServiceUpdateResult {
       | "CONFIGURATION_REQUIRES_REVIEW";
   }[];
 }
+
+export interface EggPage {
+  items: EggCatalogItem[];
+  pagination: {
+    page: number;
+    totalPages: number;
+    total: number;
+    hasNextPage: boolean;
+    hasPreviousPage: boolean;
+  };
+}
+
+export interface EggVersionReference {
+  id: string;
+  name: string;
+  version: string;
+}
+
+export interface EggVersionState {
+  id: string;
+  version: string;
+  approvalStatus: string;
+  isEnabled: boolean;
+}
+
+export interface EggRepositorySyncResult {
+  imported: number;
+  skipped: number;
+}

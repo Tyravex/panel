@@ -35,5 +35,6 @@ export async function serviceNetworkSnapshot(
     service.nodeId,
   );
   if (blockers.length) throw new BadRequestException(blockers[0]);
+  // Bind from administrator-managed reservations, never from client-supplied port values.
   return networkBindings(requirements, primary, reservations, service.nodeId);
 }

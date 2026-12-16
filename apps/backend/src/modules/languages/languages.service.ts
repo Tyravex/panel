@@ -1,12 +1,11 @@
 import { Injectable } from '@nestjs/common';
+import type { Language, LanguageOption } from '@shared/types';
 
 import { PrismaService } from '@/prisma/prisma.service';
 
 @Injectable()
 export class LanguagesService {
-  constructor(
-    private readonly prisma: PrismaService,
-  ) { }
+  constructor(private readonly prisma: PrismaService) {}
 
   /**
    * Returns languages currently available for selection.
@@ -14,7 +13,7 @@ export class LanguagesService {
    * Built-in languages remain independent of plugin status.
    * Plugin languages require an installed, enabled plugin.
    */
-  async findEnabled() {
+  async findEnabled(): Promise<Language[]> {
     return this.prisma.language.findMany({
       where: {
         isEnabled: true,
@@ -52,7 +51,7 @@ export class LanguagesService {
    * This method does not expose plugin storage paths
    * or other internal plugin metadata.
    */
-  async findAvailableOptions() {
+  async findAvailableOptions(): Promise<LanguageOption[]> {
     const languages = await this.prisma.language.findMany({
       where: {
         OR: [
@@ -91,10 +90,9 @@ export class LanguagesService {
     return languages.map((language) => ({
       code: language.code,
       name: language.name,
-      enabled: language.isEnabled && (
-        language.isBuiltIn ||
-        language.plugin?.status === 'INSTALLED'
-      ),
+      enabled:
+        language.isEnabled &&
+        (language.isBuiltIn || language.plugin?.status === 'INSTALLED'),
     }));
   }
 

@@ -11,12 +11,12 @@ import {
 } from "lucide-react";
 import type { RefObject } from "react";
 import { useTranslation } from "react-i18next";
-import type { ContextMenu, DemoEntry } from "../../types/files.types";
+import type { ContextMenu, ExplorerEntry } from "../../types/files.types";
 
 type Props = {
   menuRef: RefObject<HTMLDivElement | null>;
   position: ContextMenu;
-  entry: DemoEntry;
+  entry: ExplorerEntry;
   canEdit: boolean;
   canDownload: boolean;
   onOpen: () => void;

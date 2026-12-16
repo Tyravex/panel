@@ -1,9 +1,9 @@
 import { useState } from "react";
-import type { DemoEntry } from "../types/files.types";
+import type { ExplorerEntry } from "../types/files.types";
 import { isWithin } from "../utils/files/paths";
 
 /** Selection state and range selection for the current file list. */
-export const useFileSelection = (entries: DemoEntry[]) => {
+export const useFileSelection = (entries: ExplorerEntry[]) => {
   const [selectedPaths, setSelectedPaths] = useState<string[]>([]);
   const [selectionAnchor, setSelectionAnchor] = useState<string | null>(null);
 

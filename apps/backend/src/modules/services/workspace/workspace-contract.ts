@@ -1,6 +1,7 @@
 ﻿import { BadRequestException } from '@nestjs/common';
 import { MINECRAFT_TOOL_READS, MINECRAFT_TOOL_WRITES } from '@shared/types';
 import { minecraftToolInput } from '../minecraft/tools/minecraft-tool-input';
+// This classification also controls mutation reservations; new operations must be placed deliberately.
 export const WORKSPACE_READS = [
   ...MINECRAFT_TOOL_READS,
   'files.list',
@@ -48,6 +49,7 @@ export function validateWorkspaceRequest(
       throw new BadRequestException('CONSOLE_INVALID_REQUEST');
     return;
   }
+  // Console input is one application command, not shell access or a multiline script.
   if (operation === 'runtime.input') {
     if (
       !args ||

@@ -34,3 +34,9 @@ export type AdminUserFormValues = {
   firstName: string;
   lastName: string;
 };
+
+export type AdminUserService = {
+  id: string;
+  name: string;
+  access: "Owner" | "Member";
+};

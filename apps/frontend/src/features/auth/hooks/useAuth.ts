@@ -2,10 +2,7 @@ import { loginApi, meApi, mfaVerifyApi } from "../api/auth.api";
 import { useAuthStore } from "@/app/store/auth.store";
 import { useUser } from "@/shared/store/user";
 
-interface LoginCredentials {
-  usernameOrEmail: string;
-  password: string;
-}
+import type { AuthLoginRequest } from "@shared/types";
 
 export const useAuth = () => {
   const hydrate = async (sessionVersion: number) => {
@@ -27,7 +24,7 @@ export const useAuth = () => {
     localStorage.removeItem("access_token");
     return true;
   };
-  const handleLogin = async (data: LoginCredentials) => {
+  const handleLogin = async (data: AuthLoginRequest) => {
     const version = useAuthStore.getState().sessionVersion;
     const response = await loginApi(data);
     if (useAuthStore.getState().sessionVersion !== version) return false;

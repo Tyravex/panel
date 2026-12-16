@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client';
 import type { PrismaService } from '@/prisma/prisma.service';
 import { DEFAULT_CONFIGURATION, upgradeConfiguration } from '@shared/types';
 
+/** Admit the new session and revoke overflow atomically; callers can then invalidate revoked sockets. */
 export async function admitSession(
   prisma: PrismaService,
   data: Prisma.SessionUncheckedCreateInput,
@@ -49,6 +50,7 @@ export async function admitSession(
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       select: { id: true },
     });
+    // Reserve one slot for this login and retain the newest existing sessions up to the configured limit.
     const revokedIds = existing
       .slice(Math.max(0, limit - 1))
       .map((row) => row.id);

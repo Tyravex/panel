@@ -1,25 +1,12 @@
+import type { ServiceChoice, CredentialInput } from "@shared/types";
+export type { ServiceChoice, CredentialInput } from "@shared/types";
 import type {
   AccountApiKey,
-  AccountApiScope,
   AccountCredentialList,
   AccountSshKey,
 } from "@shared/types";
 import { api } from "@/shared/api/client";
 export type CredentialKind = "api" | "ssh";
-export interface ServiceChoice {
-  id: string;
-  name: string;
-  permissions: string[];
-}
-export interface CredentialInput {
-  label: string;
-  confirmationPassword: string;
-  code?: string;
-  publicKey?: string;
-  scopes?: AccountApiScope[];
-  serviceIds?: string[];
-  expiresAt?: string;
-}
 const path = (kind: CredentialKind) =>
   `/user/security/credentials/${kind}-keys`;
 export const credentialsApi = {

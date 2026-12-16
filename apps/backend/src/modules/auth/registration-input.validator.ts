@@ -1,11 +1,6 @@
+import type { RegistrationInput } from "@shared/types";
+export type { RegistrationInput } from "@shared/types";
 import { BadRequestException } from '@nestjs/common';
-export interface RegistrationInput {
-    username: string;
-    email: string;
-    password: string;
-    firstName?: string;
-    lastName?: string;
-}
 
 // Keep validation identical for HTTP and direct service calls.
 export function validateRegistrationInput(input: unknown): RegistrationInput {

@@ -31,6 +31,7 @@ interface Configuration {
   projectCommit: string | null;
   projectSubdirectory: string | null;
 }
+/** Capture a validated installation definition instead of letting dispatch reread a mutable Egg. */
 export function createServiceInstallSnapshotV2(
   service: {
     id: string;
@@ -118,6 +119,7 @@ export function createServiceInstallSnapshotV2(
             },
     diskPolicy: 'MONITORED_STOP',
     ...(!isMinecraft && !isSteam && network?.length ? { network } : {}),
+    // Persist variable declarations only; plaintext values do not belong in the durable job snapshot.
     variables: [
       ...resolveEggVariables(manifest, selection.profileId),
       ...Object.keys(values)

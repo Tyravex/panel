@@ -1,9 +1,6 @@
+import type { DefaultRole } from "@shared/types";
+export type { DefaultRole } from "@shared/types";
 import { api } from "@/shared/api/client";
-
-export type DefaultRole = {
-  id: string;
-  name: string;
-};
 
 export const getDefaultRoleApi = (signal?: AbortSignal) =>
   api.get<DefaultRole>("/admin/rbac/default-role", { signal });

@@ -9,6 +9,7 @@ export const isActiveInstallation = (row?: PanelUpdateInstallation | null) =>
   !!row &&
   row.operation === "INSTALL" &&
   ["PENDING", "RUNNING", "UNKNOWN"].includes(row.status);
+/** Gateway failures during backend replacement mean reconnecting, not a confirmed installation failure. */
 export function temporaryDisconnect(error: unknown) {
   return (
     isAxiosError(error) &&

@@ -1,10 +1,6 @@
+import type { LanguageOption } from "@shared/types";
+export type { LanguageOption } from "@shared/types";
 import { api } from "@/shared/api/client";
-
-export type LanguageOption = {
-  code: string;
-  name: string;
-  enabled: boolean;
-};
 
 export const getLanguageOptions = async (): Promise<LanguageOption[]> => {
   const response = await api.get<LanguageOption[]>(

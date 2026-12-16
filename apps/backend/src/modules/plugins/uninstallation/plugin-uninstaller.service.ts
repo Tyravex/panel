@@ -1,3 +1,5 @@
+import type { UninstalledPluginResult } from "@shared/types";
+export type { UninstalledPluginResult } from "@shared/types";
 import {
     ConflictException,
     Injectable,
@@ -23,12 +25,6 @@ import {
 import { PrismaService } from '@/prisma/prisma.service';
 
 import { getPluginStorageRoot } from '../storage/plugin-storage.config';
-
-export interface UninstalledPluginResult {
-    id: string;
-    removed: true;
-    cleanupPending: boolean;
-}
 
 @Injectable()
 export class PluginUninstallerService {

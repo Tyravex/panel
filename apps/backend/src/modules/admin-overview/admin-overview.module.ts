@@ -7,6 +7,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { PrismaModule } from '@/prisma/prisma.module';
+import type { OverviewData } from '@shared/types';
 import { PrismaService } from '@/prisma/prisma.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 
@@ -14,7 +15,9 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 @UseGuards(JwtAuthGuard)
 export class AdminOverviewController {
   constructor(private readonly prisma: PrismaService) {}
-  @Get() async overview(@Req() req: { user: { permissions?: string[] } }) {
+  @Get() async overview(
+    @Req() req: { user: { permissions?: string[] } },
+  ): Promise<OverviewData<Date>> {
     const can = (key: string) => req.user.permissions?.includes(key) === true;
     if (
       ![

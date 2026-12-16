@@ -1,12 +1,16 @@
 import { useTranslation } from "react-i18next";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Blocks, Loader2, RefreshCw } from "lucide-react";
+import { ArrowLeft, Loader2, RefreshCw } from "lucide-react";
 
-import type { MarketplacePlugin, MarketplaceRepository, NativeMarketplaceCatalog } from "@shared/types";
+import type {
+  MarketplacePlugin,
+  MarketplaceRepository,
+  NativeMarketplaceCatalog,
+} from "@shared/types";
 
 import { marketplaceApi } from "../api/marketplaceApi";
 import { NativeMarketplacePluginCard } from "./NativeMarketplacePluginCard";
-import { resolvePluginPresentation } from "@shared/types";
+import { PackageMarketplacePluginCard } from "./PackageMarketplacePluginCard";
 
 interface MarketplaceRepositoryDetailsProps {
   repository: MarketplaceRepository;
@@ -25,7 +29,7 @@ export function MarketplaceRepositoryDetails({
   repository,
   onBack,
 }: MarketplaceRepositoryDetailsProps) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [plugins, setPlugins] = useState<MarketplacePlugin[]>([]);
   const [nativeCatalog, setNativeCatalog] =
     useState<NativeMarketplaceCatalog>();
@@ -73,7 +77,7 @@ export function MarketplaceRepositoryDetails({
   }, [repository.id, repository.isOfficial, refreshIndex, t]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
@@ -95,7 +99,7 @@ export function MarketplaceRepositoryDetails({
         </button>
       </div>
 
-      <section className="rounded-xl border border-border-subtle p-5">
+      <section className="rounded-xl border border-border-subtle bg-surface/40 p-4">
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="text-xl font-semibold">{repository.name}</h2>
 
@@ -124,7 +128,7 @@ export function MarketplaceRepositoryDetails({
         </p>
       </section>
 
-      <section className="rounded-xl border border-border-subtle p-5">
+      <section className="rounded-xl border border-border-subtle bg-surface/40 p-4">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-lg font-semibold">
@@ -168,63 +172,22 @@ export function MarketplaceRepositoryDetails({
             {t("adminPlugins.repositories.pluginsEmpty")}
           </div>
         ) : (
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid items-stretch gap-4 xl:grid-cols-2">
             {nativeCatalog?.plugins.map((plugin) => (
-              <NativeMarketplacePluginCard key={plugin.id} plugin={plugin} />
+              <NativeMarketplacePluginCard
+                key={plugin.id}
+                plugin={plugin}
+                publicationVerified={nativeCatalog.status === "AVAILABLE"}
+                refreshKey={refreshIndex}
+              />
             ))}
             {plugins.map((plugin) => (
-              <article
+              <PackageMarketplacePluginCard
                 key={plugin.id}
-                className="rounded-lg border border-border-subtle p-4"
-              >
-                <div className="flex items-start gap-3">
-                  <div className="rounded-lg border border-border-subtle p-2">
-                    <Blocks size={20} aria-hidden="true" />
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h4 className="font-semibold">
-                        {
-                          resolvePluginPresentation(
-                            plugin.id,
-                            i18n?.resolvedLanguage ?? i18n?.language ?? "en",
-                            plugin.presentation,
-                            plugin,
-                          ).name
-                        }
-                      </h4>
-
-                      <span className="rounded-full border border-border-subtle px-2 py-0.5 text-xs text-slate-400">
-                        v{plugin.version}
-                      </span>
-                    </div>
-
-                    <p className="mt-1 break-all text-xs text-slate-500">
-                      {plugin.id}
-                    </p>
-                  </div>
-                </div>
-
-                <p className="mt-4 text-sm text-slate-400">
-                  {
-                    resolvePluginPresentation(
-                      plugin.id,
-                      i18n?.resolvedLanguage ?? i18n?.language ?? "en",
-                      plugin.presentation,
-                      plugin,
-                    ).description
-                  }
-                </p>
-
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <span className="rounded-lg border border-border-subtle px-2.5 py-1 text-xs text-slate-400">
-                    {t(`adminPlugins.types.${plugin.type.toUpperCase()}`, {
-                      defaultValue: plugin.type,
-                    })}
-                  </span>
-                </div>
-              </article>
+                plugin={plugin}
+                official={repository.isOfficial}
+                refreshKey={refreshIndex}
+              />
             ))}
           </div>
         )}

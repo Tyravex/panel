@@ -1,3 +1,4 @@
+/** Public framework-free contracts. Domain barrels also preserve runtime exports used by both applications. */
 export * from "./account";
 export * from "./admin";
 export * from "./artwork";
@@ -18,3 +19,6 @@ export * from "./system-settings";
 export * from "./users";
 export * from "./panel-updates";
 export * from "./setup";
+export * from "./themes";
+
+export * from "./languages";

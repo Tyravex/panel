@@ -1,9 +1,6 @@
+import type { Language } from "@shared/types";
+export type { Language } from "@shared/types";
 import { api } from "@/shared/api/client";
-
-export type Language = {
-  code: string;
-  name: string;
-};
 
 export const getLanguages = async (): Promise<Language[]> => {
   const response = await api.get<Language[]>("/languages");

@@ -1,4 +1,9 @@
 /** Repository v1 metadata retained alongside the panel's normalized manifest. */
+export interface EggApplicationCatalog {
+  commit: string | null;
+  applications: EggApplicationListing[];
+}
+
 export interface EggStartup {
   mode: "npm-start" | "node-file" | "python-file" | "java-jar" | "valheim";
   entrypoint?: string;

@@ -1,17 +1,9 @@
 import { BadRequestException } from '@nestjs/common';
+import type { ScheduleDraft } from '@shared/types';
 
-export interface ScheduleInput {
-  name: string;
-  action: 'RESTART' | 'STOP' | 'BACKUP';
-  cadence: 'ONCE' | 'DAILY' | 'WEEKLY';
-  timezone: string;
+export type ScheduleInput = Omit<ScheduleDraft, 'at'> & {
   at: Date | null;
-  time: string | null;
-  days: number[];
-  stopForBackup: boolean;
-  resumeAfterBackup: boolean;
-  enabled: boolean;
-}
+};
 function formatter(zone: string) {
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: zone,

@@ -30,6 +30,7 @@ export function ServiceRouteAccess({
   const { id = "" } = useParams();
   const [params] = useSearchParams();
   const location = useLocation();
+  // Legacy settings URLs must resolve to the actual section before checking that section's grants.
   const section =
     requestedSection === "settings"
       ? params.get("edit") === "setup"
@@ -63,6 +64,7 @@ export function ServiceRouteAccess({
       </p>
     );
   const service = query.service;
+  // This guard explains denied access in the UI; backend authorization remains mandatory for every request.
   if (
     !canUseServiceSection(service, section) ||
     (permission && !hasServicePermission(service, permission))

@@ -5,7 +5,7 @@ import { DialogFrame } from "@/shared/ui/dialog/DialogFrame";
 import { Download, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { DemoEntry } from "../../types/files.types";
+import type { ExplorerEntry } from "../../types/files.types";
 import {
   isEditableFile,
   MAX_TEXT_EDITOR_BYTES,
@@ -13,7 +13,7 @@ import {
 import { FilePreviewMedia } from "./FilePreviewMedia";
 
 type Props = {
-  entry: DemoEntry;
+  entry: ExplorerEntry;
   text?: string;
   binary?: Blob;
   onClose: () => void;

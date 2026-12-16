@@ -1,22 +1,10 @@
 import { BadRequestException } from '@nestjs/common';
+import { THEME_COLOR_KEYS as themeColors } from '@shared/types';
+import type { ThemeTokens } from '@shared/types';
+export { THEME_COLOR_KEYS as themeColors } from '@shared/types';
+export type { ThemeTokens } from '@shared/types';
 
 export const CORE_THEME_ID = 'tyravex-default';
-export const themeColors = [
-  'background',
-  'surface',
-  'surfaceElevated',
-  'border',
-  'primary',
-  'accent',
-  'textPrimary',
-  'textSecondary',
-  'success',
-  'warning',
-  'danger',
-] as const;
-export type ThemeTokens = Record<(typeof themeColors)[number], string> & {
-  radius: number;
-};
 export const baseThemeTokens: ThemeTokens = {
   background: '#0b0d14',
   surface: '#151a27',

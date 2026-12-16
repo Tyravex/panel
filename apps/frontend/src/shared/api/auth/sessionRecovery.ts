@@ -27,6 +27,7 @@ export function installSessionRecovery(
 ) {
   let generation = 0;
   let pending: { key: string; promise: Promise<void> } | null = null;
+  // Requests from a previous login must not refresh, replay or expire the newly active account session.
   const current = (snapshot: SessionSnapshot) => {
     const next = lifecycle.snapshot();
     return (
@@ -73,6 +74,7 @@ export function installSessionRecovery(
         throw error;
       }
       config.sessionRetried = true;
+      // Late 401 responses can reuse an already completed refresh instead of rotating cookies a second time.
       if ((config.sessionGeneration ?? 0) === generation) {
         const key = `${snapshot.userId}:${snapshot.version}`;
         if (!pending || pending.key !== key) {
@@ -104,6 +106,7 @@ export function installSessionRecovery(
           throw refreshError;
         }
       }
+      // The user may have logged out or switched accounts while the shared refresh was in flight.
       if (!current(snapshot)) throw error;
       return client.request(config);
     },

@@ -46,6 +46,7 @@ export function useRuntimeFileQueue(serviceId: string) {
     setError("");
     setOpen(true);
     let failures = 0;
+    // Scope callbacks to this service and login; a completed old upload must not update a new workspace.
     const ticket = epoch.current;
     const actor = useAuthStore.getState();
     const current = () =>
@@ -92,6 +93,7 @@ export function useRuntimeFileQueue(serviceId: string) {
               progress: total
                 ? Math.min(100, Math.round((loaded / total) * 100))
                 : 0,
+              // Sending all bytes is not completion: wait for the server to confirm the operation.
               indeterminate: total > 0 && loaded >= total,
               detail: t(
                 total > 0 && loaded >= total
@@ -119,6 +121,7 @@ export function useRuntimeFileQueue(serviceId: string) {
               getApiErrorMessage(reason),
             )
           ) {
+            // Later file operations may depend on this result; stop the batch instead of guessing or retrying.
             for (const item of items.slice(index + 1))
               update(item.id, {
                 state: "error",
