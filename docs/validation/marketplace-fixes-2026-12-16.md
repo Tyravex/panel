@@ -35,6 +35,9 @@ inventory request also left cards labelled as still checking availability.
   backend suite on the final source.
 - The isolated database lifecycle check compares the stored installation version
   with the plugin-owned manifest, replacing a stale host-side 0.2.0 expectation.
+- Public-image CI jobs use an isolated Docker configuration. The update executor
+  preserves `DOCKER_CONFIG` for its fixed Docker commands while continuing to
+  exclude panel secrets; regression tests cover inheritance and native isolation.
 - Shared contract tests: 13 passed. Composition tests: 13 passed. Native source
   synchronization tests: 60 passed.
 - German checks: translation comparison passed, 17 validation cases, 18 manifest

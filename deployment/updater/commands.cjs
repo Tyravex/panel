@@ -3,13 +3,23 @@ const path = require("node:path");
 const { spawn } = require("node:child_process");
 const { inheritedEnvironment } = require("../native/environment.cjs");
 
+function commandEnvironment(file, environment = process.env) {
+  const inherited = inheritedEnvironment(environment);
+  // Docker must use the operator's selected credential directory, including an
+  // isolated public-image configuration in CI. Other commands keep the narrow
+  // native allowlist; panel secrets are never inherited wholesale.
+  if (file === "docker" && environment.DOCKER_CONFIG)
+    inherited.DOCKER_CONFIG = environment.DOCKER_CONFIG;
+  return inherited;
+}
+
 /** Execute fixed adapter commands; never accept command strings from a panel request. */
 function run(file, args, { cwd, env = {}, logFile, timeout = 900000 } = {}) {
   return new Promise((resolve, reject) => {
     const log = fs.openSync(logFile, "a", 0o600);
     const child = spawn(file, args, {
       cwd,
-      env: { ...inheritedEnvironment(), ...env },
+      env: { ...commandEnvironment(file), ...env },
       shell: false,
       windowsHide: true,
       stdio: ["ignore", log, log],
@@ -60,4 +70,4 @@ async function health(
   }
   throw Error("UPDATE_HEALTH_FAILED");
 }
-module.exports = { run, health };
+module.exports = { run, health, commandEnvironment };
