@@ -26,6 +26,7 @@ export class PluginInstallerService {
 
   async installLanguagePackage(
     archive: Buffer,
+    sourceRepository?: string,
   ): Promise<InstalledPluginResult> {
     const staged = await stagePluginPackage(archive);
     const manifest = staged.inspection.manifest;
@@ -50,7 +51,7 @@ export class PluginInstallerService {
             version: manifest.version,
             status: 'INSTALLING',
             storagePath,
-            sourceRepository: null,
+            sourceRepository: sourceRepository ?? null,
           },
         });
 

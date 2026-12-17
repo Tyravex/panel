@@ -1,4 +1,14 @@
-import { readdir, mkdtemp, rm, readFile, cp } from 'node:fs/promises';
+import {
+  readdir,
+  mkdtemp,
+  rm,
+  readFile,
+  cp,
+  mkdir,
+  writeFile,
+  lstat,
+  unlink,
+} from 'node:fs/promises';
 import { join, resolve, sep, basename } from 'node:path';
 import { tmpdir } from 'node:os';
 import { randomBytes, randomUUID, createHash, randomInt } from 'node:crypto';
@@ -27,6 +37,8 @@ import { PanelResetService, resetProgress } from '../panel-reset.service';
 import { executeOfflineReset } from '../reset-executor';
 import { prepareResetSetup } from '../reset-setup';
 import { resetInventory } from '../reset-inventory';
+import { FunctionalPluginInstallerService } from '@/modules/plugins/functional/functional-plugin-installer.service';
+import { PluginLifecycleService } from '@/modules/plugins/lifecycle/plugin-lifecycle.service';
 
 describe('panel reset with real isolated PostgreSQL, Redis and encrypted backups', () => {
   let fixture: Awaited<ReturnType<typeof createMigrationDatabase>>,
@@ -140,7 +152,7 @@ describe('panel reset with real isolated PostgreSQL, Redis and encrypted backups
   });
   async function accept(
     mode: 'full' | 'selective',
-    keep: ('accounts' | 'services' | 'history')[] = [],
+    keep: ('accounts' | 'services' | 'history' | 'plugins')[] = [],
   ) {
     const plan = await resets.preview(owner, { mode, keep });
     expect(plan.blockers).toEqual([]);
@@ -172,6 +184,52 @@ describe('panel reset with real isolated PostgreSQL, Redis and encrypted backups
         ],
       );
     }
+  }
+  async function seedResetPlugins() {
+    const installer = new FunctionalPluginInstallerService(db);
+    for (const id of [
+      'tyravex.support-center',
+      'tyravex.user-last-seen',
+      'tyravex.discord-notifications',
+    ])
+      await installer.install(id, owner, id);
+    await db.$executeRaw`INSERT INTO plugin_user_last_seen.logins(user_id,last_login_at) VALUES (${owner},now())`;
+    const languageId = 'reset.language.fixture';
+    const storagePath = `${languageId}-${randomUUID()}/package`;
+    const directory = join(
+      process.env.TYRAVEX_PLUGIN_STORAGE_DIR!,
+      storagePath,
+    );
+    await mkdir(directory, { recursive: true });
+    await writeFile(
+      join(directory, 'manifest.json'),
+      JSON.stringify({ id: languageId, version: '1.0.0' }),
+    );
+    await db.plugin.create({
+      data: {
+        id: languageId,
+        type: 'LANGUAGE',
+        version: '1.0.0',
+        status: 'INSTALLED',
+        storagePath,
+      },
+    });
+    await db.language.create({
+      data: {
+        code: 'de',
+        name: 'Reset fixture',
+        pluginId: languageId,
+        isBuiltIn: false,
+        isFallback: false,
+        isEnabled: true,
+      },
+    });
+    return { installer, directory };
+  }
+  async function nativeSchemas() {
+    return db.$queryRaw<
+      { name: string }[]
+    >`SELECT nspname AS name FROM pg_namespace WHERE nspname IN ('plugin_support_center','plugin_user_last_seen','plugin_discord_notifications') ORDER BY nspname`;
   }
   async function credentialOwners() {
     const api = await db.$queryRaw<
@@ -446,6 +504,149 @@ describe('panel reset with real isolated PostgreSQL, Redis and encrypted backups
       (await resets.preview(owner, { mode: 'full', keep: [] })).blockers,
     ).toContain('RESET_UNKNOWN_SCHEMA');
   }, 60000);
+  it.each(['full', 'selective'] as const)(
+    'automatically removes active native plugins and downloaded files in a %s reset after a verified backup',
+    async (mode) => {
+      const { directory } = await seedResetPlugins();
+      const { plan, receipt } = await accept(
+        mode,
+        mode === 'selective' ? ['accounts'] : [],
+      );
+      expect(plan.plugins).toHaveLength(4);
+      expect(plan.plugins?.every((plugin) => !plugin.retained)).toBe(true);
+      expect(
+        plan.plugins?.find((plugin) => plugin.id === 'tyravex.user-last-seen')
+          ?.tables,
+      ).toContainEqual({ name: 'logins', count: 1 });
+      await fixture.client.end();
+      await executeOfflineReset(db, plan.id, backups);
+      expect((await resetProgress(db, plan.id, receipt.receipt)).status).toBe(
+        mode === 'full' ? 'RESET_DB_DONE' : 'RESET_DONE',
+      );
+      expect(await db.plugin.count()).toBe(0);
+      expect(await nativeSchemas()).toEqual([]);
+      await expect(lstat(directory)).rejects.toMatchObject({ code: 'ENOENT' });
+      const task = await db.systemTask.findUniqueOrThrow({
+        where: { id: plan.id },
+      });
+      const result = task.result as { backupId: string; backupSha256: string };
+      await expect(
+        backups.verify(result.backupId, result.backupSha256),
+      ).resolves.toMatchObject({ verified: true });
+      expect(await db.user.count()).toBe(mode === 'full' ? 0 : 2);
+      if (mode === 'full') expect(await prepareResetSetup(db)).toBe(true);
+    },
+    120000,
+  );
+  it('retains plugin registrations, files and changing data when plugins are selected for retention', async () => {
+    const { directory } = await seedResetPlugins();
+    const plan = await resets.preview(owner, {
+      mode: 'selective',
+      keep: ['plugins'],
+    });
+    expect(plan.blockers).toEqual([]);
+    expect(plan.plugins?.every((plugin) => plugin.retained)).toBe(true);
+    await db.$executeRaw`UPDATE plugin_user_last_seen.logins SET last_login_at=now()`;
+    await db.$executeRaw`INSERT INTO plugin_user_last_seen.logins(user_id,last_login_at) VALUES (${other},now())`;
+    await resets.execute(owner, plan.id, {
+      confirmationPassword: password,
+      confirmation: plan.confirmation,
+    });
+    await fixture.client.end();
+    await executeOfflineReset(db, plan.id, backups);
+    expect(
+      (await db.systemTask.findUniqueOrThrow({ where: { id: plan.id } }))
+        .status,
+    ).toBe('RESET_DONE');
+    expect(await db.plugin.count()).toBe(4);
+    expect(await nativeSchemas()).toHaveLength(3);
+    expect(
+      (
+        await db.$queryRaw<
+          { count: bigint }[]
+        >`SELECT count(*) AS count FROM plugin_user_last_seen.logins`
+      )[0].count,
+    ).toBe(2n);
+    expect((await lstat(directory)).isDirectory()).toBe(true);
+  }, 120000);
+  it('removes known orphaned schemas left by a data-retaining uninstall', async () => {
+    const installer = new FunctionalPluginInstallerService(db);
+    const id = 'tyravex.user-last-seen';
+    await installer.install(id, owner, id);
+    await new PluginLifecycleService(db).disable(id, owner);
+    await installer.uninstall(id, owner, id, false);
+    const { plan } = await accept('selective', ['accounts']);
+    expect(plan.plugins).toContainEqual(
+      expect.objectContaining({ id, orphaned: true, retained: false }),
+    );
+    await fixture.client.end();
+    await executeOfflineReset(db, plan.id, backups);
+    expect(
+      (await db.systemTask.findUniqueOrThrow({ where: { id: plan.id } }))
+        .status,
+    ).toBe('RESET_DONE');
+    expect(await nativeSchemas()).toEqual([]);
+  }, 120000);
+  it('does not disable or remove any plugin when the safety backup fails', async () => {
+    const { directory } = await seedResetPlugins();
+    const { plan } = await accept('full');
+    await fixture.client.end();
+    const failingBackup = {
+      create: () => Promise.reject(new Error('isolated backup failure')),
+    } as unknown as PanelBackupStore;
+    await executeOfflineReset(db, plan.id, failingBackup);
+    expect(await db.plugin.count({ where: { status: 'INSTALLED' } })).toBe(4);
+    expect(await nativeSchemas()).toHaveLength(3);
+    expect((await lstat(directory)).isDirectory()).toBe(true);
+    expect(
+      (await db.systemTask.findUniqueOrThrow({ where: { id: plan.id } }))
+        .status,
+    ).toBe('RESET_FAILED');
+  }, 60000);
+  it('rolls back native schema removal when a plugin has an unexpected owned object; files remain intact', async () => {
+    const { directory } = await seedResetPlugins();
+    await db.$executeRawUnsafe(
+      'CREATE TABLE plugin_user_last_seen.operator_notes (id integer)',
+    );
+    const { plan } = await accept('full');
+    await fixture.client.end();
+    await executeOfflineReset(db, plan.id, backups);
+    expect(
+      (await db.systemTask.findUniqueOrThrow({ where: { id: plan.id } }))
+        .status,
+    ).toBe('RESET_FAILED');
+    expect(await nativeSchemas()).toHaveLength(3);
+    expect(await db.plugin.count({ where: { status: 'INSTALLED' } })).toBe(4);
+    expect(await db.user.count()).toBe(2);
+    expect((await lstat(directory)).isDirectory()).toBe(true);
+  }, 120000);
+  it('resumes post-commit file cleanup after restart without repeating a selective database reset', async () => {
+    const { directory } = await seedResetPlugins();
+    const { plan } = await accept('selective', ['accounts']);
+    const obstruction = join(
+      process.env.TYRAVEX_PLUGIN_STORAGE_DIR!,
+      '.resetting',
+    );
+    await writeFile(obstruction, 'isolated cleanup interruption');
+    await fixture.client.end();
+    await executeOfflineReset(db, plan.id, backups);
+    expect(
+      await db.systemTask.findUniqueOrThrow({ where: { id: plan.id } }),
+    ).toMatchObject({
+      status: 'RESET_DB_DONE',
+      errorCode: 'RESET_PLUGIN_CLEANUP_PENDING',
+    });
+    expect(await db.plugin.count()).toBe(0);
+    expect(await nativeSchemas()).toEqual([]);
+    expect((await lstat(directory)).isDirectory()).toBe(true);
+    await unlink(obstruction);
+    expect(await prepareResetSetup(db)).toBe(false);
+    expect(
+      await db.systemTask.findUniqueOrThrow({ where: { id: plan.id } }),
+    ).toMatchObject({ status: 'RESET_DONE', errorCode: null });
+    expect(await db.user.count()).toBe(2);
+    await expect(lstat(directory)).rejects.toMatchObject({ code: 'ENOENT' });
+  }, 120000);
   it('executes both modes through real HTTP, restarts workers and serves the new setup without reopening an old installation', async () => {
     // The fixture applied every migration as SQL; record their actual checksums for setup preflight.
     await fixture.client.query(

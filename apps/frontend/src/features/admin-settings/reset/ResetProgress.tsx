@@ -58,7 +58,9 @@ export function ResetProgress({
         <p className="text-sm text-amber-400">{t("panelReset.waiting")}</p>
       )}
       {progress?.errorCode && (
-        <p className="text-sm text-red-400">
+        <p
+          className={`text-sm ${progress.errorCode === "RESET_PLUGIN_CLEANUP_PENDING" ? "text-amber-300" : "text-red-400"}`}
+        >
           {t(`panelReset.errors.${progress.errorCode}`, {
             defaultValue: t("panelReset.genericError"),
           })}

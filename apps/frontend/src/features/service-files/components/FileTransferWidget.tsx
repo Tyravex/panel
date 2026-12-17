@@ -1,6 +1,7 @@
 import { ChevronDown, ChevronUp, UploadCloud, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useToastObstacle } from "@/shared/ui/toast/viewport";
 
 import type { UploadTransfer } from "../types/file-transfer.types";
 export type { UploadTransfer } from "../types/file-transfer.types";
@@ -26,6 +27,7 @@ export const FileTransferWidget = ({
   title,
 }: Props) => {
   const { t } = useTranslation();
+  const obstacle = useToastObstacle(open);
   const [expanded, setExpanded] = useState(open);
   const [previousOpen, setPreviousOpen] = useState(open);
   if (previousOpen !== open) {
@@ -45,12 +47,13 @@ export const FileTransferWidget = ({
 
   return (
     <aside
+      ref={obstacle}
       aria-label={
         title ?? t("servers.uploads.title", { defaultValue: "Uploads" })
       }
-      className="fixed bottom-4 right-4 z-50 w-[min(360px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-border-subtle bg-surface shadow-2xl shadow-black/40"
+      className="fixed bottom-4 right-4 z-50 flex max-h-[calc(100dvh-var(--panel-navbar-height)-12rem)] w-[min(360px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-border-subtle bg-surface shadow-2xl shadow-black/40"
     >
-      <div className="flex items-center gap-3 px-4 py-3">
+      <div className="flex shrink-0 items-center gap-3 px-4 py-3">
         <span className="flex size-9 items-center justify-center rounded-xl bg-primary/15 text-primary">
           <UploadCloud size={19} aria-hidden="true" />
         </span>
@@ -119,7 +122,7 @@ export const FileTransferWidget = ({
         )}
       </div>
       {expanded && (
-        <div className="max-h-72 space-y-2 overflow-y-auto border-t border-border-subtle p-3">
+        <div className="min-h-0 max-h-72 space-y-2 overflow-y-auto border-t border-border-subtle p-3">
           {transfers.length === 0 ? (
             <p className="px-2 py-5 text-center text-xs text-text-secondary">
               {t("servers.uploads.empty", {

@@ -180,7 +180,10 @@ export function ServiceCard({
               {(service.connectionAddress ||
                 profile.id === "minecraft" ||
                 profile.id === "game") && (
-                <ServiceCardAddress address={service.connectionAddress} />
+                <ServiceCardAddress
+                  address={service.connectionAddress}
+                  context={{ id: service.id, name: service.name }}
+                />
               )}
             </div>
           )}

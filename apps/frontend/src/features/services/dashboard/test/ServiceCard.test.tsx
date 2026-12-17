@@ -5,7 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import type { ServiceCardMetrics, ServiceSummary } from "@shared/types";
 import { ServiceCard } from "../components/ServiceCard";
 import { usePrivacyMode } from "@/shared/privacy/model/privacyMode.store";
-import { toast } from "sonner";
+import { toast } from "@/shared/ui/toast";
 vi.mock("@/features/artwork/ServiceCardArtwork", () => ({
   ServiceCardArtwork: () => null,
 }));
@@ -15,7 +15,13 @@ vi.mock("../components/ServiceCardIcon", () => ({
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }),
 }));
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("@/shared/ui/toast", () => ({
+  toast: {
+    loading: vi.fn(() => "mutation-toast"),
+    success: vi.fn(),
+    error: vi.fn(),
+  },
+}));
 const service: ServiceSummary = {
   id: "service-1",
   name: "Community",
@@ -107,7 +113,13 @@ it("copies the real address in privacy mode without exposing it in the confirmat
     screen.getByRole("button", { name: "dashboard.cards.copyAddress" }),
   );
   await vi.waitFor(() =>
-    expect(toast.success).toHaveBeenCalledWith("dashboard.cards.addressCopied"),
+    expect(toast.success).toHaveBeenCalledWith(
+      "dashboard.cards.addressCopied",
+      {
+        id: `clipboard:${service.id}`,
+        context: { id: service.id, name: service.name },
+      },
+    ),
   );
   expect(writeText).toHaveBeenCalledWith(service.connectionAddress);
 });

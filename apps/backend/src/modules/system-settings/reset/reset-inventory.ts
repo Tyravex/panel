@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import type { PanelResetSelection } from '@shared/types';
 import { PANEL_RESET_GROUPS } from '@shared/types';
 import { WORKSPACE_READS } from '@/modules/services/workspace/workspace-contract';
+import { resetPluginInventory } from './reset-plugins';
 import {
   RESET_KNOWN_TABLES,
   RESET_ALWAYS_TABLES,
@@ -64,14 +65,8 @@ export async function resetInventory(
     if (!unsafe && (await db.agentCommand.count()))
       blockers.push('RESET_REMOTE_RESOURCES');
   }
-  if (!retained.has('Plugin') && (await db.plugin.count()))
-    blockers.push('RESET_UNINSTALL_PLUGINS');
-  // A plugin may retain its schema after uninstall. Only its lifecycle can remove it safely.
-  const extensionTables = await db.$queryRaw<
-    { count: bigint }[]
-  >`SELECT count(*) AS count FROM pg_tables WHERE schemaname NOT IN ('public','information_schema','tyravex_legacy_hosting') AND schemaname NOT LIKE 'pg_%'`;
-  if (!retained.has('Plugin') && Number(extensionTables[0].count))
-    blockers.push('RESET_PLUGIN_DATA_REMAIN');
+  const plugins = await resetPluginInventory(db, retained.has('Plugin'));
+  blockers.push(...plugins.blockers);
   const active = await db.job.count({
     where: { status: { in: ['PENDING', 'DISPATCHING', 'QUEUED', 'RUNNING'] } },
   });
@@ -105,6 +100,7 @@ export async function resetInventory(
   const keepOtherAccounts =
     selection.mode === 'selective' &&
     (selection.keep.includes('accounts') ||
+      retained.has('Plugin') ||
       tables.some(
         (table) =>
           table.retained &&
@@ -154,6 +150,7 @@ export async function resetInventory(
             ].includes(t.name),
         ),
         edges,
+        plugins: plugins.fingerprint,
       }),
     )
     .digest('hex');
@@ -165,5 +162,6 @@ export async function resetInventory(
     keepOtherAccounts,
     blockers,
     fingerprint,
+    plugins,
   };
 }

@@ -6,6 +6,9 @@ import { PanelBackupStore } from '../backups/panel-backup.store';
 import { assertResetOwner, storedResetPlan } from './panel-reset.service';
 import { deletionOrder, resetTableSql } from './reset-catalog';
 import { resetInventory, type ResetDb } from './reset-inventory';
+import { removeResetPluginData } from './reset-plugins';
+import { finalizeResetPluginFiles } from './reset-plugin-files';
+import { getPluginStorageRoot } from '@/modules/plugins/storage/plugin-storage.config';
 
 export function resetDatabase() {
   return new PrismaClient({
@@ -76,6 +79,7 @@ export async function executeOfflineReset(
           Prisma.sql`LOCK TABLE ${Prisma.raw([...tables.map(resetTableSql), 'public."SystemTask"'].join(','))} IN ACCESS EXCLUSIVE MODE NOWAIT`,
         );
         await assertExclusiveProcess(tx);
+        await removeResetPluginData(tx, current.plugins);
         for (const name of deletionOrder(
           current.tables
             .filter((table) => !table.retained)
@@ -133,19 +137,44 @@ export async function executeOfflineReset(
           where: { id },
           data: {
             status:
-              plan.selection.mode === 'full' ? 'RESET_DB_DONE' : 'RESET_DONE',
+              current.plugins.packages.length || plan.selection.mode === 'full'
+                ? 'RESET_DB_DONE'
+                : 'RESET_DONE',
             finishedAt: new Date(),
             result: {
-              phase: plan.selection.mode === 'full' ? 'SETUP' : 'DONE',
+              phase: current.plugins.packages.length
+                ? 'PLUGIN_CLEANUP'
+                : plan.selection.mode === 'full'
+                  ? 'SETUP'
+                  : 'DONE',
               backupId,
               backupSha256: backup.sha256,
+              ...(current.plugins.packages.length
+                ? {
+                    pluginFiles: {
+                      root: getPluginStorageRoot(),
+                      packages: current.plugins.packages,
+                    },
+                  }
+                : {}),
             },
           },
         });
       },
       { timeout: 60000 },
     );
+    await finalizeResetPluginFiles(db, id);
   } catch (error) {
+    // Files are removed only after database commit. Preserve that durable outcome
+    // and resume cleanup at startup instead of reporting a database rollback.
+    await db.systemTask.updateMany({
+      where: {
+        id,
+        status: 'RESET_DB_DONE',
+        result: { path: ['phase'], equals: 'PLUGIN_CLEANUP' },
+      },
+      data: { errorCode: 'RESET_PLUGIN_CLEANUP_PENDING' },
+    });
     const allowed = [
       'RESET_OTHER_DATABASE_CLIENTS',
       'RESET_PLAN_CHANGED',
@@ -156,6 +185,9 @@ export async function executeOfflineReset(
       'RESET_UNKNOWN_SCHEMA',
       'RESET_CYCLIC_SCHEMA',
       'RESET_OWNER_REQUIRED',
+      'RESET_PLUGIN_UNSUPPORTED',
+      'RESET_PLUGIN_SCHEMA_INVALID',
+      'RESET_PLUGIN_STORAGE_INVALID',
     ];
     const errorCode =
       error instanceof Error && allowed.includes(error.message)

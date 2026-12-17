@@ -37,8 +37,9 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 
-vi.mock("sonner", () => ({
+vi.mock("@/shared/ui/toast", () => ({
   toast: {
+    loading: vi.fn(() => "mutation-toast"),
     success: vi.fn(),
     error: vi.fn(),
   },

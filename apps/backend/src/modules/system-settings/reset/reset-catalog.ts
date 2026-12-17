@@ -112,18 +112,23 @@ export function retainedTables(
   retained.add('PanelInstallation');
   for (const group of keep)
     for (const name of RESET_TABLE_GROUPS[group]) retained.add(name);
-  // Plugin-owned tables can have logical references beyond foreign keys.
-  if (keep.includes('plugins'))
-    for (const group of [
-      'accounts',
-      'services',
-      'eggs',
-      'infrastructure',
-    ] as const)
-      for (const name of RESET_TABLE_GROUPS[group]) retained.add(name);
   let changed = true;
   while (changed) {
     changed = false;
+    // A plugin retained through another group (for example a theme) has the
+    // same logical dependencies as an explicitly retained plugin.
+    if (retained.has('Plugin'))
+      for (const group of [
+        'accounts',
+        'services',
+        'eggs',
+        'infrastructure',
+      ] as const)
+        for (const name of RESET_TABLE_GROUPS[group])
+          if (!retained.has(name)) {
+            retained.add(name);
+            changed = true;
+          }
     if (retained.has('Service'))
       for (const group of [
         'services',

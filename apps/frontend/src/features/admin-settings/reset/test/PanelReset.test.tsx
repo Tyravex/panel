@@ -38,13 +38,11 @@ const plan: PanelResetPlan = {
 };
 async function show(component: React.ReactNode, language = "pl") {
   const i18n = createInstance();
-  await i18n
-    .use(initReactI18next)
-    .init({
-      lng: language,
-      resources: { en: { translation: en }, pl: { translation: pl } },
-      interpolation: { escapeValue: false },
-    });
+  await i18n.use(initReactI18next).init({
+    lng: language,
+    resources: { en: { translation: en }, pl: { translation: pl } },
+    interpolation: { escapeValue: false },
+  });
   render(<I18nextProvider i18n={i18n}>{component}</I18nextProvider>);
 }
 it.each(["pl", "en"])(
@@ -138,3 +136,44 @@ it("requires the exact phrase, password and MFA; blockers always prevent executi
     pl.panelReset.errors.RESET_REMOTE_RESOURCES,
   );
 });
+
+it.each(["pl", "en"])(
+  "shows automatic plugin cleanup and orphaned data in the review (%s)",
+  async (language) => {
+    const execute = vi.fn();
+    const messages = language === "pl" ? pl.panelReset : en.panelReset;
+    await show(
+      <ResetReview
+        plan={{
+          ...plan,
+          plugins: [
+            {
+              id: "tyravex.user-last-seen",
+              version: null,
+              schema: "plugin_user_last_seen",
+              retained: false,
+              orphaned: true,
+              tables: [{ name: "logins", count: 2 }],
+            },
+          ],
+          unknownPluginSchemas: ["operator_extension"],
+        }}
+        busy={false}
+        onCancel={() => {}}
+        onExecute={execute}
+      />,
+      language,
+    );
+    expect(screen.getByText(messages.plugins.title)).toBeTruthy();
+    expect(screen.getByText(messages.plugins.help)).toBeTruthy();
+    expect(screen.getByText(messages.plugins.orphaned)).toBeTruthy();
+    expect(screen.getByText("plugin_user_last_seen")).toBeTruthy();
+    expect(
+      screen.getByText(new RegExp(messages.plugins.unknownSchemas)),
+    ).toBeTruthy();
+    expect(
+      screen.getByText("operator_extension", { exact: false }),
+    ).toBeTruthy();
+    expect(execute).not.toHaveBeenCalled();
+  },
+);

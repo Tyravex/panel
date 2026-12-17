@@ -3,7 +3,7 @@ import { PluginRoleHintSlot } from "@/features/plugins/sdk/slots";
 import { refreshCurrentUser } from "@/features/auth/model/refreshCurrentUser";
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/app/store/auth.store";
-import { toast } from "sonner";
+import { toast } from "@/shared/ui/toast";
 import { api } from "@/shared/api/client";
 import { SurfaceCard } from "@/shared/ui/surface/SurfaceCard";
 import { ConfirmDialog } from "@/shared/ui/dialog/ConfirmDialog";
@@ -123,6 +123,9 @@ export const RoleManagementPanel = ({ user, onChanged }: Props) => {
 
     setBusyRole(role.id);
     setError("");
+    const notice = toast.loading(t("common.saving"), {
+      id: `admin-user-role:${user.id}:${role.id}`,
+    });
 
     try {
       const path =
@@ -147,9 +150,12 @@ export const RoleManagementPanel = ({ user, onChanged }: Props) => {
 
       toast.success(
         t(assigned ? "adminUsers.roleRemoved" : "adminUsers.roleAssigned"),
+        { id: notice },
       );
     } catch (reason: unknown) {
-      setError(getErrorMessage(reason));
+      const message = getErrorMessage(reason);
+      setError(message);
+      toast.error(message, { id: notice });
     } finally {
       setBusyRole(null);
     }

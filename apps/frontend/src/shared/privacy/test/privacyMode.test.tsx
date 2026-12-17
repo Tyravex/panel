@@ -16,7 +16,13 @@ import { PrivacyModeToggle } from "@/widgets/navbar/ui/PrivacyModeToggle";
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("sonner", () => ({ toast: { info: vi.fn() } }));
+vi.mock("@/shared/ui/toast", () => ({
+  toast: {
+    loading: vi.fn(() => "mutation-toast"),
+    error: vi.fn(),
+    info: vi.fn(),
+  },
+}));
 beforeEach(() => {
   localStorage.clear();
   usePrivacyMode.setState({ enabled: false, hideEmails: false });

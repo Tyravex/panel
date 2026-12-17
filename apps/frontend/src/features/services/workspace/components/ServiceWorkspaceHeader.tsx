@@ -83,7 +83,10 @@ export function ServiceWorkspaceHeader({
               />
             )}
             {hasServicePermission(service, "service:network:view") && (
-              <WorkspaceConnection address={service.connectionAddress} />
+              <WorkspaceConnection
+                address={service.connectionAddress}
+                context={{ id: service.id, name: service.name }}
+              />
             )}
           </div>
         </div>

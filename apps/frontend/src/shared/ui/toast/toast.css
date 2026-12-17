@@ -1,0 +1,109 @@
+[data-sonner-toaster].panel-toaster {
+  --width: 360px;
+  z-index: 25;
+  pointer-events: none;
+  font-family: inherit;
+}
+.panel-toast-shell {
+  width: 100%;
+  pointer-events: auto;
+}
+.panel-toast-card {
+  --toast-accent: var(--color-primary);
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  box-sizing: border-box;
+  max-height: var(--panel-toast-max-height, 180px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 14px;
+  color: var(--color-text-primary);
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border-subtle);
+  border-inline-start: 3px solid var(--toast-accent);
+  border-radius: var(--radius-xl, 12px);
+  box-shadow: 0 8px 24px #0005;
+  font-size: var(--text-sm, 13px);
+  line-height: 1.45;
+}
+.panel-toast-card[data-panel-toast="success"] {
+  --toast-accent: var(--color-status-success);
+}
+.panel-toast-card[data-panel-toast="error"] {
+  --toast-accent: var(--color-status-danger);
+}
+.panel-toast-card[data-panel-toast="warning"] {
+  --toast-accent: var(--color-status-warning);
+}
+.panel-toast-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--toast-accent);
+}
+.panel-toast-content {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.panel-toast-title {
+  margin: 0;
+  font-weight: 600;
+}
+.panel-toast-description,
+.panel-toast-context {
+  margin: 4px 0 0;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  white-space: pre-line;
+}
+.panel-toast-context {
+  font-weight: 500;
+}
+.panel-toast-close,
+.panel-toast-action {
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 6px;
+  cursor: pointer;
+  background: var(--color-background);
+  color: var(--color-text-secondary);
+}
+.panel-toast-close {
+  display: flex;
+  padding: 4px;
+  flex-shrink: 0;
+}
+.panel-toast-action {
+  margin-top: 8px;
+  padding: 5px 9px;
+  color: var(--color-primary);
+  font-size: 12px;
+}
+.panel-toast-close:hover,
+.panel-toast-action:hover {
+  color: var(--color-text-primary);
+  border-color: var(--color-primary);
+}
+.panel-toast-close:focus-visible,
+.panel-toast-action:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.panel-toast-spinner {
+  animation: panel-toast-spin 1s linear infinite;
+}
+@keyframes panel-toast-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel-toaster [data-sonner-toast],
+  .panel-toaster [data-sonner-toast] *,
+  .panel-toast-spinner {
+    animation: none !important;
+    transition: none !important;
+  }
+}

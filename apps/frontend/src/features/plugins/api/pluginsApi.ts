@@ -1,4 +1,5 @@
 import type {
+  PluginCatalogInstallInput,
   PluginPackageUpdateResult,
   PluginRecord,
   PluginInstallResult,
@@ -20,6 +21,17 @@ import type {
 } from "@shared/types";
 
 export const pluginsApi = {
+  async installFromCatalog(
+    id: string,
+    input: PluginCatalogInstallInput,
+  ): Promise<PluginInstallResult> {
+    return (
+      await api.post<PluginInstallResult>(
+        `/admin/plugins/${encodeURIComponent(id)}/catalog-install`,
+        input,
+      )
+    ).data;
+  },
   async catalogUpdates(
     signal?: AbortSignal,
   ): Promise<MarketplaceUpdatesResponse> {

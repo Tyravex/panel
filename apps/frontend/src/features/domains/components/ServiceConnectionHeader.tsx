@@ -1,5 +1,6 @@
 import { Copy, Globe, Network } from "lucide-react";
-import { toast } from "sonner";
+import { useCopyToast } from "@/shared/ui/toast/useCopyToast";
+import type { ToastContext } from "@/shared/ui/toast";
 import { useTranslation } from "react-i18next";
 import type { ServiceNetworkView, ServiceDomainsView } from "@shared/types";
 import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
@@ -7,11 +8,14 @@ import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 export function ServiceConnectionHeader({
   network,
   domains,
+  context,
 }: {
   network?: ServiceNetworkView;
   domains?: ServiceDomainsView;
+  context?: ToastContext;
 }) {
   const { t } = useTranslation();
+  const copy = useCopyToast(context);
   const primary = domains?.domains.find(
     (domain) => domain.isPrimary && domain.status === "ACTIVE",
   );
@@ -56,12 +60,9 @@ export function ServiceConnectionHeader({
           <button
             type="button"
             className="inline-flex items-center gap-2 rounded-xl border border-border-subtle bg-background px-4 py-3 text-sm"
-            onClick={() =>
-              void navigator.clipboard.writeText(address).then(
-                () => toast.success(t("domains.ui.copied")),
-                () => toast.error(t("domains.copyFailed")),
-              )
-            }
+            onClick={() => {
+              void copy(address);
+            }}
           >
             <Copy size={16} />
             {t("domains.copy")}

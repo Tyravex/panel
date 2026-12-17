@@ -13,6 +13,14 @@ export interface PanelResetSelection {
   mode: PanelResetMode;
   keep: PanelResetGroup[];
 }
+export interface PanelResetPlugin {
+  id: string;
+  version: string | null;
+  schema: string | null;
+  retained: boolean;
+  orphaned: boolean;
+  tables: { name: string; count: number }[];
+}
 export interface PanelResetPlan extends PanelResetSelection {
   id: string;
   expiresAt: string;
@@ -24,6 +32,8 @@ export interface PanelResetPlan extends PanelResetSelection {
     ownerOnly?: boolean;
   }[];
   blockers: string[];
+  plugins?: PanelResetPlugin[];
+  unknownPluginSchemas?: string[];
   confirmation: string;
   mfaRequired: boolean;
 }

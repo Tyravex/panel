@@ -92,6 +92,15 @@ describe('panel reset policies', () => {
       ),
     ).toEqual(['AccountApiKey', 'AccountSshKey', 'User']);
   });
+  it('retains plugin logical dependencies when appearance retains a plugin through a foreign key', () => {
+    const retained = retainedTables(
+      'selective',
+      ['appearance'],
+      [{ child: 'PanelTheme', parent: 'Plugin', onDelete: 'c' }],
+    );
+    for (const name of ['Plugin', 'Service', 'User', 'Node', 'Egg'])
+      expect(retained.has(name)).toBe(true);
+  });
   it('signals each accepted HTTP operation once even when both finish and close fire', async () => {
     const first = waitForPanelReset();
     signalPanelReset('first');

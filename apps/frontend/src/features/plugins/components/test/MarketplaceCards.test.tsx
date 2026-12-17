@@ -27,6 +27,21 @@ import { NativeMarketplacePluginCard } from "../NativeMarketplacePluginCard";
 import { registerPluginManagementResources } from "../../i18n/pluginManagement";
 import { pluginsApi } from "../../api/pluginsApi";
 import { PackageMarketplacePluginCard } from "../PackageMarketplacePluginCard";
+const languageRefresh = vi.hoisted(() => ({
+  reload: vi.fn().mockResolvedValue(undefined),
+  sync: vi.fn().mockResolvedValue(undefined),
+}));
+vi.mock("@/shared/i18n/model/availableLanguages", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("@/shared/i18n/model/availableLanguages")
+  >()),
+  reloadPluginLanguageResources: languageRefresh.reload,
+}));
+vi.mock("@/shared/store/user", () => ({
+  useUser: (
+    select: (state: { syncActiveLanguage: () => Promise<void> }) => unknown,
+  ) => select({ syncActiveLanguage: languageRefresh.sync }),
+}));
 vi.mock("@/shared/config/panel-build", () => ({
   PANEL_BUILD: { version: "1.4.0" },
 }));
@@ -42,7 +57,7 @@ vi.mock("../../native/refreshNativePluginAccess", () => ({
   refreshNativePluginAccess: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock("../../api/pluginsApi", () => ({
-  pluginsApi: { list: vi.fn(), install: vi.fn() },
+  pluginsApi: { list: vi.fn(), install: vi.fn(), installFromCatalog: vi.fn() },
 }));
 const manifest: FunctionalPluginManifest = {
   schemaVersion: 1,
@@ -96,6 +111,8 @@ beforeEach(() => {
   vi.mocked(nativePluginsApi.catalog).mockResolvedValue([host()]);
   vi.mocked(nativePluginsApi.install).mockResolvedValue({});
   vi.mocked(pluginsApi.list).mockResolvedValue([]);
+  languageRefresh.reload.mockResolvedValue(undefined);
+  languageRefresh.sync.mockResolvedValue(undefined);
 });
 afterEach(() => {
   cleanup();
@@ -145,18 +162,14 @@ async function show(
     </I18nextProvider>,
   );
 }
-it("installs a bundled plugin without a custom MarketplaceCard, after identifier confirmation only", async () => {
+it("installs a bundled plugin after one explicit button confirmation without typing an identifier", async () => {
   await show();
   fireEvent.click(await screen.findByRole("button", { name: "Install" }));
   expect(nativePluginsApi.install).not.toHaveBeenCalled();
-  expect(
-    (screen.getByRole("button", { name: "Confirm" }) as HTMLButtonElement)
-      .disabled,
-  ).toBe(true);
-  fireEvent.change(screen.getByRole("textbox"), {
-    target: { value: plugin.id },
-  });
-  fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
+  expect(screen.queryByRole("textbox")).toBeNull();
+  fireEvent.click(
+    within(screen.getByRole("dialog")).getByRole("button", { name: "Install" }),
+  );
   await waitFor(() =>
     expect(nativePluginsApi.install).toHaveBeenCalledWith(plugin.id, plugin.id),
   );
@@ -203,21 +216,45 @@ const languagePackage: MarketplacePlugin = {
     "https://github.com/Tyravex/tyravex-plugins/releases/download/1.2.0/german.zip",
   sha256: "a".repeat(64),
 };
-it("uses the same card shell for packages and preserves the file installer", async () => {
+it("installs an official language package directly from the catalog without a ZIP upload", async () => {
   await show(plugin, true, 1, languagePackage);
-  fireEvent.click(
-    await screen.findByRole("button", { name: "Install from file" }),
-  );
+  fireEvent.click(await screen.findByRole("button", { name: "Install" }));
   expect(
     screen
       .getByRole("article", { name: "German Language" })
       .querySelector("footer"),
   ).toBeTruthy();
-  expect(
-    screen.getByRole("link", { name: "Download package" }).getAttribute("href"),
-  ).toBe(languagePackage.downloadUrl);
+  expect(screen.queryByRole("link", { name: "Download package" })).toBeNull();
+  expect(screen.queryByRole("textbox")).toBeNull();
   expect(screen.getByRole("dialog")).toBeTruthy();
   expect(pluginsApi.install).not.toHaveBeenCalled();
+  expect(pluginsApi.installFromCatalog).not.toHaveBeenCalled();
+  vi.mocked(pluginsApi.list).mockResolvedValue([
+    {
+      id: languagePackage.id,
+      type: "LANGUAGE",
+      version: languagePackage.version,
+      status: "INSTALLED",
+      sourceRepository: null,
+      installedAt: "2026-01-01",
+      updatedAt: "2026-01-01",
+    },
+  ]);
+  fireEvent.click(
+    within(screen.getByRole("dialog")).getByRole("button", { name: "Install" }),
+  );
+  await waitFor(() =>
+    expect(pluginsApi.installFromCatalog).toHaveBeenCalledWith(
+      languagePackage.id,
+      { version: languagePackage.version, sha256: languagePackage.sha256 },
+    ),
+  );
+  expect(
+    await screen.findByRole("link", { name: "Plugin management" }),
+  ).toBeTruthy();
+  expect(screen.getByRole("status").textContent).toBe("Installed");
+  await waitFor(() => expect(languageRefresh.reload).toHaveBeenCalledOnce());
+  expect(languageRefresh.sync).toHaveBeenCalledOnce();
 });
 it("shows a package update and routes installed plugins to their existing update flow", async () => {
   vi.mocked(pluginsApi.list).mockResolvedValue([

@@ -12,7 +12,6 @@ import {
   randomUUID,
   timingSafeEqual,
 } from 'node:crypto';
-import { Prisma } from '@prisma/client';
 import type {
   PanelResetPlan,
   PanelResetSelection,
@@ -97,6 +96,8 @@ export class PanelResetService {
       effectiveKeep: inventory.effectiveKeep,
       tables: inventory.tables,
       blockers: inventory.blockers,
+      plugins: inventory.plugins.entries,
+      unknownPluginSchemas: inventory.plugins.unknownSchemas,
       confirmation,
       mfaRequired: !!(
         await this.db.userMfa.findUnique({
@@ -179,7 +180,7 @@ export class PanelResetService {
               ...plan,
               selection: { ...plan.selection },
               receiptHash: resetHash(receipt),
-            } as Prisma.InputJsonObject,
+            },
             result: { phase: 'STOPPING' },
           },
         });

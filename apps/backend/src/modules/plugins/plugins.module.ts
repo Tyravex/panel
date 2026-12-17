@@ -10,6 +10,8 @@ import { PluginUpdaterService } from './updates/plugin-updater.service';
 import { PluginCatalogUpdateController } from './updates/catalog/plugin-catalog-update.controller';
 import { PluginCatalogUpdateService } from './updates/catalog/plugin-catalog-update.service';
 import { PluginPackageDownloadService } from './updates/catalog/plugin-package-download.service';
+import { PluginCatalogInstallController } from './marketplace/installation/plugin-catalog-install.controller';
+import { PluginCatalogInstallService } from './marketplace/installation/plugin-catalog-install.service';
 import { FunctionalPluginController } from './functional/functional-plugin.controller';
 import { FunctionalPluginInstallerService } from './functional/functional-plugin-installer.service';
 import { NativePluginCatalogService } from './marketplace/native/native-plugin-catalog.service';
@@ -52,6 +54,7 @@ export const MAX_PLUGIN_UPLOAD_BYTES = 20 * 1024 * 1024;
     PluginsController,
     PluginUpdaterController,
     PluginCatalogUpdateController,
+    PluginCatalogInstallController,
     PluginLifecycleController,
     PluginUninstallerController,
   ],
@@ -67,6 +70,7 @@ export const MAX_PLUGIN_UPLOAD_BYTES = 20 * 1024 * 1024;
     PluginInstallerService,
     PluginUpdaterService,
     PluginCatalogUpdateService,
+    PluginCatalogInstallService,
     PluginPackageDownloadService,
     PluginLifecycleService,
     PluginUninstallerService,

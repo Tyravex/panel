@@ -28,3 +28,4 @@ export type {
   PluginCatalogUpdateInput,
 } from "./plugin-update.types";
 export type { NativePluginInventoryEntry } from "./native-plugin-inventory.types";
+export type { PluginCatalogInstallInput } from "./plugin-install.types";

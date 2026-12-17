@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PanelResetPlan } from "@shared/types";
+import { ResetPluginReview } from "./ResetPluginReview";
 
 export function ResetReview({
   plan,
@@ -52,6 +53,7 @@ export function ResetReview({
           ))}
         </div>
       )}
+      <ResetPluginReview plan={plan} />
       <details className="rounded-xl border border-border-subtle p-4 text-sm">
         <summary className="cursor-pointer">
           {t("panelReset.dataDetails")}

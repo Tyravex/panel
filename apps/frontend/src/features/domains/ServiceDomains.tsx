@@ -125,7 +125,11 @@ export function ServiceDomains({
           {error ?? domainError(query.error, t)}
         </p>
       )}
-      <ServiceConnectionHeader network={network.data} domains={query.data} />
+      <ServiceConnectionHeader
+        network={network.data}
+        domains={query.data}
+        context={{ id: serviceId }}
+      />
       {query.data && !query.data.enabled && (
         <p className="rounded-xl border border-status-warning/25 bg-status-warning/5 p-4 text-sm text-status-warning">
           {t("domains.disabled")}

@@ -11,12 +11,7 @@ import { usePluginManagementTranslation } from "../i18n/pluginManagement";
 import { nativePluginsApi } from "./nativePlugins";
 import { refreshNativePluginAccess } from "./refreshNativePluginAccess";
 
-export function NativePluginLifecycleModal({
-  plugin,
-  action,
-  onClose,
-  onChanged,
-}: {
+type Props = {
   plugin: Pick<
     PluginRecord,
     "id" | "version" | "name" | "description" | "presentation"
@@ -24,25 +19,44 @@ export function NativePluginLifecycleModal({
   action: "install" | "uninstall" | "upgrade";
   onClose: () => void;
   onChanged: () => void;
-}) {
+};
+
+export function NativePluginLifecycleModal(props: Props) {
+  const sessionKey = useAuthStore(
+    (state) => `${state.user?.id}:${state.sessionVersion}`,
+  );
+  // A new operation/session gets fresh form state; a late response cannot reuse the previous dialog.
+  return (
+    <NativePluginLifecycleDialog
+      key={`${sessionKey}:${props.plugin.id}:${props.plugin.version}:${props.action}`}
+      {...props}
+    />
+  );
+}
+
+function NativePluginLifecycleDialog({
+  plugin,
+  action,
+  onClose,
+  onChanged,
+}: Props) {
   const { t, i18n } = useTranslation();
   const { t: nativeT } = usePluginManagementTranslation();
   const actor = useAuthStore((state) => state.user);
   const session = useAuthStore((state) => state.sessionVersion);
   const scope = `${actor?.id}:${session}:${plugin.id}:${action}`;
   const currentScope = useRef(scope);
-  currentScope.current = scope;
+  useEffect(() => {
+    currentScope.current = scope;
+    return () => {
+      currentScope.current = "";
+    };
+  }, [scope]);
   const client = useQueryClient();
   const [confirmation, setConfirmation] = useState("");
   const [deleteData, setDeleteData] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
-  useEffect(() => {
-    setConfirmation("");
-    setDeleteData(false);
-    setError(false);
-    setBusy(false);
-  }, [plugin.id, action, scope]);
   const presentation = resolvePluginPresentation(
     plugin.id,
     i18n.resolvedLanguage ?? i18n.language,
@@ -60,8 +74,10 @@ export function NativePluginLifecycleModal({
       action === "uninstall" ? "plugin:delete" : "plugin:manage",
     );
   const disabled = action === "uninstall" && plugin.status !== "DISABLED";
+  const needsIdentifier = action === "uninstall";
+  const confirmed = !needsIdentifier || confirmation === plugin.id;
   const run = async () => {
-    if (busy || disabled || !canAct || confirmation !== plugin.id) return;
+    if (busy || disabled || !canAct || !confirmed) return;
     const requestScope = scope;
     setBusy(true);
     setError(false);
@@ -69,12 +85,12 @@ export function NativePluginLifecycleModal({
       if (action === "uninstall")
         await nativePluginsApi.uninstall(plugin.id, confirmation, deleteData);
       else if (action === "install")
-        await nativePluginsApi.install(plugin.id, confirmation);
-      else await nativePluginsApi.upgrade(plugin.id, confirmation);
+        await nativePluginsApi.install(plugin.id, plugin.id);
+      else await nativePluginsApi.upgrade(plugin.id, plugin.id);
       if (requestScope !== currentScope.current) return;
       await client.invalidateQueries({ queryKey: ["local-plugins"] });
       await client.invalidateQueries({ queryKey: ["installed-plugins"] });
-
+      if (requestScope !== currentScope.current) return;
       onChanged();
       await refreshNativePluginAccess(plugin.id).catch((reason) =>
         console.error("Failed to refresh native plugin access:", reason),
@@ -115,17 +131,22 @@ export function NativePluginLifecycleModal({
         <p className="text-xs text-text-secondary">
           {nativeT("identifier")}: <code>{plugin.id}</code>
         </p>
-        <label className="block space-y-2">
-          <span>{t("adminPlugins.uninstall.confirmLabel")}</span>
-          <input
-            value={confirmation}
-            onChange={(event) => setConfirmation(event.target.value)}
-            disabled={busy || disabled}
-            autoComplete="off"
-            spellCheck={false}
-            className="w-full rounded-xl border border-border-subtle bg-background p-3"
-          />
-        </label>
+        <p className="text-sm text-text-secondary">
+          {t("adminPlugins.version")}: {plugin.version}
+        </p>
+        {needsIdentifier && (
+          <label className="block space-y-2">
+            <span>{t("adminPlugins.uninstall.confirmLabel")}</span>
+            <input
+              value={confirmation}
+              onChange={(event) => setConfirmation(event.target.value)}
+              disabled={busy || disabled}
+              autoComplete="off"
+              spellCheck={false}
+              className="w-full rounded-xl border border-border-subtle bg-background p-3"
+            />
+          </label>
+        )}
         {action === "uninstall" && (
           <label className="flex items-center gap-2 text-sm text-rose-300">
             <input
@@ -144,11 +165,17 @@ export function NativePluginLifecycleModal({
         )}
         <button
           type="button"
-          disabled={busy || disabled || !canAct || confirmation !== plugin.id}
+          disabled={busy || disabled || !canAct || !confirmed}
           onClick={() => void run()}
           className="rounded-xl bg-primary px-4 py-2 text-white disabled:opacity-40"
         >
-          {t(busy ? "common.loading" : "common.confirm")}
+          {busy
+            ? t("common.loading")
+            : needsIdentifier
+              ? t("common.confirm")
+              : nativeT(
+                  action === "install" ? "marketplaceInstall" : "upgrade",
+                )}
         </button>
       </div>
     </Modal>

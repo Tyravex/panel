@@ -123,7 +123,7 @@ describe('first-run token output lifecycle', () => {
     const current = prepareSetupToken({ directory });
     process.env.TYRAVEX_SETUP_ENABLED = 'false';
     process.env.TYRAVEX_SETUP_TOKEN_MATERIAL = 'ab'.repeat(32);
-    probe.systemTask.findMany.mockResolvedValue([
+    probe.systemTask.findMany.mockResolvedValueOnce([]).mockResolvedValue([
       {
         id: 'completed-reset',
         status: 'RESET_DONE',

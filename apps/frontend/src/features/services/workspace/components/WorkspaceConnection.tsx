@@ -1,9 +1,17 @@
 import { Copy, Globe } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
+import { useCopyToast } from "@/shared/ui/toast/useCopyToast";
+import type { ToastContext } from "@/shared/ui/toast";
 import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
-export function WorkspaceConnection({ address }: { address?: string | null }) {
+export function WorkspaceConnection({
+  address,
+  context,
+}: {
+  address?: string | null;
+  context?: ToastContext;
+}) {
   const { t } = useTranslation();
+  const copy = useCopyToast(context);
   if (!address) return null;
   return (
     <div className="mt-3 inline-flex max-w-full items-center gap-2 rounded-xl border border-white/10 bg-background/70 px-3 py-2 text-sm backdrop-blur-sm">
@@ -15,12 +23,9 @@ export function WorkspaceConnection({ address }: { address?: string | null }) {
         type="button"
         aria-label={t("domains.copy")}
         className="shrink-0 rounded-lg p-1 text-text-secondary hover:text-primary"
-        onClick={() =>
-          void navigator.clipboard.writeText(address).then(
-            () => toast.success(t("domains.ui.copied")),
-            () => toast.error(t("domains.copyFailed")),
-          )
-        }
+        onClick={() => {
+          void copy(address);
+        }}
       >
         <Copy size={15} />
       </button>

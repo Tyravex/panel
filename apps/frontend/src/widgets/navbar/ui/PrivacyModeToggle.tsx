@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { ChevronDown, Eye, EyeOff } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { toast } from "sonner";
+import { toast } from "@/shared/ui/toast";
 import { usePrivacyMode } from "@/shared/privacy/model/privacyMode.store";
 import { usePrivacyShortcut } from "@/shared/privacy/lib/usePrivacyShortcut";
 

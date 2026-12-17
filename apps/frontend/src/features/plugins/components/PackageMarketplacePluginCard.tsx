@@ -13,6 +13,7 @@ import { marketplaceState } from "../marketplace/marketplaceState";
 import { pluginCompatibility } from "../sdk/compatibility";
 import { usePluginUpdated } from "../updates/usePluginUpdated";
 import { PluginInstallModal } from "./PluginInstallModal";
+import { CatalogPluginInstallModal } from "../marketplace/install/CatalogPluginInstallModal";
 import {
   MarketplacePluginCard,
   marketplaceButton,
@@ -50,6 +51,7 @@ export function PackageMarketplacePluginCard({
     plugin,
   );
   const [installOpen, setInstallOpen] = useState(false);
+  const directInstall = official && ["language", "theme"].includes(plugin.type);
   const installedChanged = usePluginUpdated(() => {
     void client.invalidateQueries({ queryKey: ["installed-plugins"] });
     void client.invalidateQueries({ queryKey: ["themes"] });
@@ -88,11 +90,23 @@ export function PackageMarketplacePluginCard({
             <p className="break-all font-mono text-[11px]">
               SHA-256: {plugin.sha256}
             </p>
-            <p>{t("marketplacePackageHelp")}</p>
+            <p>
+              {t(
+                directInstall ? "catalogInstallHelp" : "marketplacePackageHelp",
+              )}
+            </p>
           </>
         }
       >
-        {inventory.packages.isError && <button type="button" className={marketplaceButton} onClick={() => void inventory.packages.refetch()}>{t("marketplaceRetry")}</button>}
+        {inventory.packages.isError && (
+          <button
+            type="button"
+            className={marketplaceButton}
+            onClick={() => void inventory.packages.refetch()}
+          >
+            {t("marketplaceRetry")}
+          </button>
+        )}
         {installed ? (
           <Link
             className={marketplaceButton}
@@ -103,7 +117,8 @@ export function PackageMarketplacePluginCard({
           </Link>
         ) : (
           <>
-            {compatibility.compatible &&
+            {!directInstall &&
+              compatibility.compatible &&
               plugin.downloadUrl.startsWith("https://") && (
                 <a
                   href={plugin.downloadUrl}
@@ -118,21 +133,36 @@ export function PackageMarketplacePluginCard({
             {state === "available" && inventory.canManage && (
               <button
                 type="button"
-                className={marketplaceButton}
+                className={`${marketplaceButton} ${directInstall ? "bg-primary text-white" : ""}`}
                 onClick={() => setInstallOpen(true)}
               >
                 <FileArchive size={14} aria-hidden="true" />
-                {t("marketplaceInstallFile")}
+                {t(
+                  directInstall
+                    ? "marketplaceInstall"
+                    : "marketplaceInstallFile",
+                )}
               </button>
             )}
           </>
         )}
       </MarketplacePluginCard>
-      <PluginInstallModal
-        open={installOpen}
-        onClose={() => setInstallOpen(false)}
-        onInstalled={installedChanged}
-      />
+      {directInstall ? (
+        installOpen && (
+          <CatalogPluginInstallModal
+            key={`${plugin.id}:${plugin.version}:${plugin.sha256}`}
+            plugin={plugin}
+            onClose={() => setInstallOpen(false)}
+            onInstalled={installedChanged}
+          />
+        )
+      ) : (
+        <PluginInstallModal
+          open={installOpen}
+          onClose={() => setInstallOpen(false)}
+          onInstalled={installedChanged}
+        />
+      )}
     </>
   );
 }

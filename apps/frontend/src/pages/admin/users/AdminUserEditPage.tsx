@@ -1,16 +1,16 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
+import { useEffect, useState, type FormEvent } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { toast } from "@/shared/ui/toast";
 import {
   emptyAdminUserForm,
   getAdminUser,
   updateAdminUser,
-} from '@/features/admin-users/api/admin-users.api';
-import { AdminUserForm } from '@/features/admin-users/components/AdminUserForm';
-import { AdminUsersBackLink } from '@/features/admin-users/components/AdminUsersBackLink';
+} from "@/features/admin-users/api/admin-users.api";
+import { AdminUserForm } from "@/features/admin-users/components/AdminUserForm";
+import { AdminUsersBackLink } from "@/features/admin-users/components/AdminUsersBackLink";
 import type { AdminUserFormValues } from "@shared/types";
-import { useUnsavedChanges } from '@/shared/lib/unsaved-changes/useUnsavedChanges';
+import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 
 export const AdminUserEditPage = () => {
   const { t } = useTranslation();
@@ -22,15 +22,18 @@ export const AdminUserEditPage = () => {
       ? Number(id)
       : null;
 
-  const [form, setForm] = useState<AdminUserFormValues>(
-    emptyAdminUserForm,
-  );
+  const [form, setForm] = useState<AdminUserFormValues>(emptyAdminUserForm);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [actionError, setActionError] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [initialForm, setInitialForm] = useState<AdminUserFormValues>(emptyAdminUserForm);
-  const unsaved = useUnsavedChanges(!loading && !loadError && JSON.stringify(form) !== JSON.stringify(initialForm));
+  const [initialForm, setInitialForm] =
+    useState<AdminUserFormValues>(emptyAdminUserForm);
+  const unsaved = useUnsavedChanges(
+    !loading &&
+      !loadError &&
+      JSON.stringify(form) !== JSON.stringify(initialForm),
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -51,9 +54,9 @@ export const AdminUserEditPage = () => {
           const loaded = {
             username: user.username,
             email: user.email,
-            firstName: user.firstName ?? '',
-            lastName: user.lastName ?? '',
-            password: '',
+            firstName: user.firstName ?? "",
+            lastName: user.lastName ?? "",
+            password: "",
           };
           setForm(loaded);
           setInitialForm(loaded);
@@ -80,14 +83,18 @@ export const AdminUserEditPage = () => {
 
     setBusy(true);
     setActionError(false);
+    const notice = toast.loading(t("common.saving"), {
+      id: `admin-user-update:${userId}`,
+    });
 
     try {
       await updateAdminUser(userId, form);
       unsaved.markSaved();
-      toast.success(t('adminUsers.updateSuccess'));
-      navigate('/admin/users');
+      toast.success(t("adminUsers.updateSuccess"), { id: notice });
+      navigate("/admin/users");
     } catch {
       setActionError(true);
+      toast.error(t("adminUsers.operationError"), { id: notice });
     } finally {
       setBusy(false);
     }
@@ -98,26 +105,24 @@ export const AdminUserEditPage = () => {
       <header>
         <AdminUsersBackLink />
 
-        <h1 className="text-3xl font-bold">
-          {t('adminUsers.editUser')}
-        </h1>
+        <h1 className="text-3xl font-bold">{t("adminUsers.editUser")}</h1>
       </header>
 
       {loading && (
         <p role="status" className="text-text-secondary">
-          {t('adminUsers.loading')}
+          {t("adminUsers.loading")}
         </p>
       )}
 
       {!loading && loadError && (
         <p role="alert" className="text-red-400">
-          {t('adminUsers.userLoadError')}
+          {t("adminUsers.userLoadError")}
         </p>
       )}
 
       {actionError && (
         <p role="alert" className="text-red-400">
-          {t('adminUsers.operationError')}
+          {t("adminUsers.operationError")}
         </p>
       )}
 

@@ -1,5 +1,6 @@
 import { AlertCircle, Clock3, LoaderCircle, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { isAxiosError } from "axios";
 
 import { useServiceInstallation } from "@/features/services/installation/hooks/useServiceInstallation";
 
@@ -94,6 +95,19 @@ export const ServiceInstallationActions = ({
 
       {canShowRequestButton && (
         <OwnerInstallationReadiness serviceId={serviceId} query={readiness} />
+      )}
+      {createInstallJob.isError && (
+        <p
+          role="alert"
+          className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-sm text-rose-300"
+        >
+          {t(
+            isAxiosError(createInstallJob.error) &&
+              createInstallJob.error.response?.status === 409
+              ? "services.installation.notifications.alreadyRequested.description"
+              : "services.installation.notifications.requestFailed.description",
+          )}
+        </p>
       )}
 
       {activeInstallJob.isPending ? (

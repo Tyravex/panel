@@ -9,7 +9,7 @@
     "selectiveHelp": "Ustawienia systemowe, SMTP, polityki i sesje zostaną zresetowane. Zaznacz dane, które chcesz zachować. Konto wykonującego operację Ownera, jego role i dane 2FA pozostają.",
     "full": "Pełny reset panelu",
     "fullHelp": "Usuwa dane panelu, w tym konta i ustawienia, i ponownie otwiera kreator pierwszego uruchomienia. Powstanie nowy kod instalacji. To nie jest odinstalowanie programu ani bezpieczne wymazanie całego dysku.",
-    "remoteHelp": "Przypisane lub instalowane usługi, zewnętrzne bazy, nierozliczone operacje i dane pluginów blokują usuwanie. Najpierw rozlicz zasoby i odinstaluj dodatki wraz z danymi. Panel nie usuwa kontenerów ani plików agentów przez skasowanie rekordów.",
+    "remoteHelp": "Przypisane lub instalowane usługi, zewnętrzne bazy i nierozliczone operacje blokują usuwanie zasobów. Pluginy oznaczone do usunięcia reset obsłuży automatycznie po sprawdzeniu kopii. Usunięcie rekordów nie usuwa kontenerów ani plików agentów.",
     "chooseKeep": "Zachowaj dane",
     "prepareSelective": "Przygotuj plan resetu",
     "prepareFull": "Przygotuj pełny reset",
@@ -42,21 +42,62 @@
     "goLogin": "Przejdź do logowania",
     "newCode": "Nowy kod instalacji znajdziesz w aktualnych logach startowych backendu oraz chronionym pliku kodu. Stara kopia kodu zapisana przy wdrożeniu nie jest już aktualna.",
     "genericError": "Nie udało się potwierdzić operacji. Sprawdź aktualny stan panelu przed ponowną próbą.",
-    "groups": {
-      "accounts": { "title": "Konta i uprawnienia", "help": "Konta użytkowników, role i dane 2FA. Wykonujący Owner i RBAC pozostają także bez zaznaczenia tej opcji." },
-      "infrastructure": { "title": "Infrastruktura", "help": "Węzły, regiony, lokalizacje, adresy, porty, domeny i hosty baz danych." },
-      "services": { "title": "Usługi", "help": "Konfiguracje usług, współużytkownicy i harmonogramy. Zachowanie usług wymaga ich zależności." },
-      "eggs": { "title": "Eggs i repozytoria", "help": "Definicje, wersje i tagi Eggs oraz konfiguracja ich repozytoriów." },
-      "plugins": { "title": "Pluginy", "help": "Zainstalowane dodatki i ich dane. Zachowuje także konta, usługi i infrastrukturę, do których mogą się odwoływać." },
-      "appearance": { "title": "Marka i wygląd", "help": "Nazwa panelu, motywy, grafiki i przypisania. Usługi mogą wymagać zachowania swoich grafik." },
-      "history": { "title": "Historia i powiadomienia", "help": "Dziennik audytu, powiadomienia, wersje konfiguracji i archiwum starszego systemu. Wymagane konta pozostaną." }
+    "plugins": {
+      "title": "Pluginy i ich dane",
+      "help": "Dodatki oznaczone do usunięcia zostaną wyłączone i usunięte automatycznie po sprawdzeniu kopii bezpieczeństwa. Dane natywnych pluginów usuwa ich własna procedura; pobrane pakiety zostaną usunięte po zatwierdzeniu zmian bazy.",
+      "packageFiles": "Pobrane pliki pakietu",
+      "orphaned": "Dane pozostałe po wcześniejszym odinstalowaniu. Zostaną zachowane lub usunięte zgodnie z planem.",
+      "unknownSchemas": "Nierozpoznane schematy wymagające sprawdzenia"
     },
-    "phases": { "STOPPING": "Zamykanie modułów panelu…", "BACKUP": "Tworzenie i sprawdzanie kopii awaryjnej…", "RESETTING": "Wykonywanie zatwierdzonego planu…", "SETUP": "Przygotowanie kreatora i nowego kodu…", "SETUP_READY": "Kreator jest gotowy. Odczytaj nowy kod z logów backendu.", "DONE": "Ustawienia zostały zresetowane. Zaloguj się ponownie.", "FAILED": "Zmiany nie zostały zatwierdzone lub wymagają sprawdzenia wyniku. Nie ponawiamy resetu automatycznie." },
+    "groups": {
+      "accounts": {
+        "title": "Konta i uprawnienia",
+        "help": "Konta użytkowników, role i dane 2FA. Wykonujący Owner i RBAC pozostają także bez zaznaczenia tej opcji."
+      },
+      "infrastructure": {
+        "title": "Infrastruktura",
+        "help": "Węzły, regiony, lokalizacje, adresy, porty, domeny i hosty baz danych."
+      },
+      "services": {
+        "title": "Usługi",
+        "help": "Konfiguracje usług, współużytkownicy i harmonogramy. Zachowanie usług wymaga ich zależności."
+      },
+      "eggs": {
+        "title": "Eggs i repozytoria",
+        "help": "Definicje, wersje i tagi Eggs oraz konfiguracja ich repozytoriów."
+      },
+      "plugins": {
+        "title": "Pluginy",
+        "help": "Zainstalowane dodatki i ich dane. Zachowuje także konta, usługi i infrastrukturę, do których mogą się odwoływać."
+      },
+      "appearance": {
+        "title": "Marka i wygląd",
+        "help": "Nazwa panelu, motywy, grafiki i przypisania. Usługi mogą wymagać zachowania swoich grafik."
+      },
+      "history": {
+        "title": "Historia i powiadomienia",
+        "help": "Dziennik audytu, powiadomienia, wersje konfiguracji i archiwum starszego systemu. Wymagane konta pozostaną."
+      }
+    },
+    "phases": {
+      "PLUGIN_CLEANUP": "Usuwanie pobranych plików pluginów…",
+      "STOPPING": "Zamykanie modułów panelu…",
+      "BACKUP": "Tworzenie i sprawdzanie kopii awaryjnej…",
+      "RESETTING": "Wykonywanie zatwierdzonego planu…",
+      "SETUP": "Przygotowanie kreatora i nowego kodu…",
+      "SETUP_READY": "Kreator jest gotowy. Odczytaj nowy kod z logów backendu.",
+      "DONE": "Ustawienia zostały zresetowane. Zaloguj się ponownie.",
+      "FAILED": "Zmiany nie zostały zatwierdzone lub wymagają sprawdzenia wyniku. Nie ponawiamy resetu automatycznie."
+    },
     "errors": {
       "RESET_MIGRATION_REQUIRED": "Ta funkcja wymaga migracji 20261213010000_panel_reset. Zastosuj ją po sprawdzeniu kopii i zatwierdzeniu operacji na bazie.",
       "RESET_OWNER_REQUIRED": "Tylko aktywny Owner może zresetować panel.",
       "RESET_BACKUP_REQUIRED": "Skonfiguruj klucz kopii PANEL_BACKUP_KEY i dostęp do pg_dump. Reset wymaga sprawnej kopii awaryjnej.",
       "RESET_REMOTE_RESOURCES": "Pozostały usługi z zasobami lub historią operacji. Zachowaj usługi albo najpierw rozlicz ich zasoby. Reset nie osieroci danych agentów.",
+      "RESET_PLUGIN_UNSUPPORTED": "Dodatek nie ma zgodnej procedury czyszczenia w tej kompilacji. Zachowaj pluginy albo zainstaluj wersję panelu obsługującą ten dodatek.",
+      "RESET_PLUGIN_SCHEMA_INVALID": "Rejestr dodatku i jego schemat danych są niespójne. Zachowaj pluginy lub napraw ich instalację przed resetem.",
+      "RESET_PLUGIN_STORAGE_INVALID": "Ścieżka plików dodatku jest nieprawidłowa lub zawiera dowiązanie. Reset nie usunie plików spoza sprawdzonego katalogu pakietu.",
+      "RESET_PLUGIN_CLEANUP_PENDING": "Reset bazy jest zatwierdzony, ale usuwanie plików pluginów wymaga dokończenia. Zachowaj kopię, sprawdź dostęp do katalogu i uruchom ponownie backend. Dokończy on samo sprzątanie; nie uruchamiaj kolejnego resetu.",
       "RESET_UNINSTALL_PLUGINS": "Najpierw odinstaluj pluginy albo zaznacz zachowanie pluginów.",
       "RESET_PLUGIN_DATA_REMAIN": "Pozostały schematy danych dodatków. Usuń je przez odinstalowanie dodatku wraz z danymi.",
       "RESET_UNKNOWN_SCHEMA": "Baza zawiera nierozpoznane tabele. Przed resetem potrzebny jest audyt schematu.",
