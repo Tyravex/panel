@@ -82,6 +82,46 @@ it("renders description, a real address, measured zero and usage against limits"
   expect(screen.getAllByRole("progressbar")).toHaveLength(3);
   expect(screen.getByText("services.power.states.running")).toBeTruthy();
 });
+it("keeps the node flag beside the status and hides it without network read permission", () => {
+  const view = render(
+    <MemoryRouter>
+      <ServiceCard
+        service={{ ...service, nodeCountry: "DE" }}
+        metrics={metrics}
+      />
+    </MemoryRouter>,
+  );
+  const flag = screen.getByRole("img", { name: "dashboard.cards.location" });
+  expect(flag.classList.contains("fi-de")).toBe(true);
+  expect(flag.parentElement?.textContent).toContain(
+    "services.power.states.running",
+  );
+  expect(flag.nextElementSibling?.textContent).toContain(
+    "services.power.states.running",
+  );
+  usePrivacyMode.setState({ enabled: true });
+  view.rerender(
+    <MemoryRouter>
+      <ServiceCard
+        service={{
+          ...service,
+          nodeCountry: "DE",
+          access: {
+            serviceId: service.id,
+            ownerId: 7,
+            isOwner: false,
+            permissions: ["service:view"],
+          },
+        }}
+        metrics={metrics}
+      />
+    </MemoryRouter>,
+  );
+  expect(
+    screen.queryByRole("img", { name: "dashboard.cards.location" }),
+  ).toBeNull();
+  expect(view.container.innerHTML).not.toContain("fi-de");
+});
 it("never presents disconnected or stale readings as zero or a confirmed offline process", () => {
   render(
     <MemoryRouter>

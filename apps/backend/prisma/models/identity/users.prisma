@@ -16,6 +16,7 @@ model User {
   avatar             String?
   language           String      @default("en")
   serviceAppearance  Json?
+  serviceOrganization UserServiceOrganization?
   sessionIdleMinutes Int?
   selectedThemeId    String?
   selectedTheme      PanelTheme? @relation(fields: [selectedThemeId], references: [id], onDelete: SetNull)

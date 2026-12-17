@@ -14,6 +14,7 @@
 | `models/infrastructure/domains.prisma` | DNS policy, domains and node endpoints |
 | `models/services/services.prisma` | Canonical services and categories |
 | `models/services/members.prisma` | Service-scoped membership grants |
+| `models/services/organization.prisma` | Private per-account service groups, ordering and library preferences |
 | `models/services/configuration.prisma` | Installation/environment and Minecraft configuration |
 | `models/services/workspace.prisma` | Authenticated workspace operation journal |
 | `models/services/schedules.prisma` | Schedules and execution history |

@@ -16,6 +16,8 @@ export interface ServiceSummary {
   name: string;
   description?: string | null;
   connectionAddress?: string | null;
+  /** Public location of the assigned node, available with network read permission. */
+  nodeCountry?: string | null;
   userId: number | null;
   categoryId: string;
   category: ServiceCategory;

@@ -2,10 +2,8 @@ import { accountNavigation } from "@/features/navigation/config/accountNavigatio
 import {
   Activity,
   Blocks,
-  Boxes,
   ClipboardList,
   FolderKanban,
-  LayoutDashboard,
   ListTodo,
   Building2,
   Waypoints,
@@ -15,8 +13,6 @@ import {
   UserRound,
   Users,
   Store,
-  Share2,
-  ChartNoAxesCombined,
   MapPinned,
   Layers3,
   Images,
@@ -220,16 +216,6 @@ export const adminSections: SidebarSection[] = [
   },
 ];
 
-export const userItems: SidebarItem[] = [
-  { path: "/dashboard", label: "Overview", icon: LayoutDashboard },
-  // Confirm these routes in your router before enabling them:
-  { label: "All services", icon: Boxes },
-  { label: "Projects & groups", icon: FolderKanban },
-  { label: "Shared with me", icon: Share2 },
-  { label: "Operations", icon: ListTodo },
-  { label: "Activity history", icon: Activity },
-  { label: "Resources", icon: ChartNoAxesCombined },
-];
 export const accountSection: SidebarSection = {
   id: "account",
   label: "Account",

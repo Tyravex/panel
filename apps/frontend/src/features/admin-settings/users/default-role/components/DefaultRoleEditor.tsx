@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 
 import { useDefaultRole } from "../hooks/useDefaultRole";
 import { useEffect } from "react";
+import { formStyles } from "@/shared/ui/form/styles";
+import { settingsStyles } from "../../../components/settingsStyles";
 
 export const DefaultRoleEditor = ({
   canManage,
@@ -34,14 +36,14 @@ export const DefaultRoleEditor = ({
   }, [dirty, onDirtyChange]);
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-6">
-      <div className="flex items-start gap-4">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-violet-400/20 bg-violet-500/15 text-violet-300">
-          <ShieldCheck size={27} aria-hidden="true" />
+    <section className={settingsStyles.card}>
+      <div className="flex items-start gap-3">
+        <div className={settingsStyles.icon}>
+          <ShieldCheck size={20} aria-hidden="true" />
         </div>
 
         <div className="min-w-0">
-          <h2 className="text-lg font-semibold">
+          <h2 className={settingsStyles.title}>
             {t("adminSettings.defaultRoleTitle")}
           </h2>
 
@@ -66,7 +68,7 @@ export const DefaultRoleEditor = ({
           {t("adminSettings.defaultRoleLoadError")}
         </p>
       ) : (
-        <div className="mt-6 space-y-4">
+        <div className="mt-4 space-y-4">
           <p className="text-sm text-text-secondary">
             {t("adminSettings.defaultRoleCurrent")}{" "}
             <span className="font-medium text-white">{currentRole?.name}</span>
@@ -84,7 +86,7 @@ export const DefaultRoleEditor = ({
                   setSelectedRoleId(event.target.value);
                 }}
                 disabled={!canManage || saving || eligibleRoles.length === 0}
-                className="w-full rounded-xl border border-white/10 bg-background px-4 py-3 text-sm text-white outline-none focus:border-primary disabled:cursor-not-allowed disabled:opacity-50"
+                className={formStyles.input}
               >
                 {!eligibleRoles.some((role) => role.id === selectedRoleId) && (
                   <option value={selectedRoleId} disabled>
@@ -106,7 +108,7 @@ export const DefaultRoleEditor = ({
                 type="button"
                 onClick={() => void saveDefaultRole()}
                 disabled={!canSave}
-                className="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+                className={formStyles.primary}
               >
                 {saving
                   ? t("adminSettings.saving")

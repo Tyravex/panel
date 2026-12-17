@@ -12,8 +12,8 @@ export function UserNavigation({ onNavigate }: UserNavigationProps) {
   const base = navigationStyles.item;
   return (
     <div className="flex flex-col gap-1">
-      {userNavigation.map(({ id, icon: Icon, path, disabled }) => {
-        const label = t(`sidebar.userNavigation.${id}`);
+      {userNavigation.map(({ id, icon: Icon, path, disabled, labelKey }) => {
+        const label = t(labelKey ?? `sidebar.userNavigation.${id}`);
         if (disabled || !path) {
           return (
             <div

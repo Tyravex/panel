@@ -64,7 +64,7 @@ export const AdminSettingsTabs = ({
               type="button"
               aria-current={selected ? "page" : undefined}
               onClick={() => onTabChange(id)}
-              className={`flex shrink-0 items-center gap-2 border-b-2 px-5 py-4 text-sm font-medium transition-colors ${
+              className={`flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-medium transition-colors lg:min-h-9 lg:py-2 ${
                 selected
                   ? "border-primary text-primary"
                   : "border-transparent text-text-secondary hover:text-white"

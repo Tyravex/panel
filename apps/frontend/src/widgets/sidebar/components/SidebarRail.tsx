@@ -90,8 +90,8 @@ export function SidebarRail({
           >
             <LayoutDashboard size={18} aria-hidden="true" />
           </NavLink>
-        ) : userNavigation.map(({ id, path, disabled, icon: Icon }) => {
-          const label = t(`sidebar.userNavigation.${id}`);
+        ) : userNavigation.map(({ id, path, disabled, icon: Icon, labelKey }) => {
+          const label = t(labelKey ?? `sidebar.userNavigation.${id}`);
           return disabled || !path ? (
             <span key={id} role="link" aria-disabled="true" aria-label={label} title={`${label} — ${t("sidebar.soon")}`} className={`${sidebarRailButton} cursor-not-allowed text-text-secondary opacity-40`}>
               <Icon size={18} aria-hidden="true" />

@@ -8,6 +8,8 @@ import { BrandingPreview } from "./BrandingPreview";
 import { BrandingNameFields } from "./BrandingNameFields";
 import { BrandingBackgroundSettings } from "./BrandingBackgroundSettings";
 import { BrandingFooterSettings } from "./BrandingFooterSettings";
+import { formStyles } from "@/shared/ui/form/styles";
+import { settingsStyles } from "../../components/settingsStyles";
 
 export function BrandingSettingsCard({
   onDirtyChange,
@@ -35,13 +37,13 @@ export function BrandingSettingsCard({
   );
 
   return (
-    <section className="space-y-6 rounded-2xl border border-border-subtle bg-surface p-5 sm:p-7">
+    <section className={`space-y-4 ${settingsStyles.card}`}>
       <div className="flex items-start gap-3">
-        <div className="rounded-xl bg-primary/10 p-3 text-primary">
-          <Paintbrush size={22} aria-hidden="true" />
+        <div className={settingsStyles.icon}>
+          <Paintbrush size={20} aria-hidden="true" />
         </div>
         <div>
-          <h2 className="text-xl font-semibold">{tr("title")}</h2>
+          <h2 className={settingsStyles.title}>{tr("title")}</h2>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-text-secondary">
             {tr("description")}
           </p>
@@ -67,8 +69,8 @@ export function BrandingSettingsCard({
       {!canManage && (
         <p className="text-sm text-text-secondary">{tr("readOnly")}</p>
       )}
-      <div className="grid items-start gap-8 xl:grid-cols-2">
-        <div className="min-w-0 space-y-6">
+      <div className="grid items-start gap-5 xl:grid-cols-2">
+        <div className="min-w-0 space-y-4">
           <BrandingNameFields
             name={form.name}
             shortName={form.shortName}
@@ -119,12 +121,12 @@ export function BrandingSettingsCard({
           />
         </div>
       </div>
-      <div className="flex flex-wrap gap-3 border-t border-border-subtle pt-5">
+      <div className="flex flex-wrap gap-2 border-t border-border-subtle pt-4">
         <button
           type="button"
           disabled={disabled || !form.dirty || !form.name.trim()}
           onClick={() => void form.save()}
-          className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white disabled:opacity-40"
+          className={formStyles.primary}
         >
           <Save size={16} aria-hidden="true" />
           {t(form.busy ? "common.saving" : "common.save")}
@@ -133,7 +135,7 @@ export function BrandingSettingsCard({
           type="button"
           disabled={form.busy || !form.dirty}
           onClick={form.discard}
-          className="inline-flex items-center gap-2 rounded-xl border border-border-subtle px-4 py-3 text-sm disabled:opacity-40"
+          className={formStyles.secondary}
         >
           <RotateCcw size={15} aria-hidden="true" />
           {tr("discard")}

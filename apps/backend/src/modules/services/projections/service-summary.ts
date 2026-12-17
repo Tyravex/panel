@@ -16,6 +16,7 @@ export const serviceSummarySelect = {
     select: {
       connectionHost: true,
       domainEndpoint: { select: { hostname: true } },
+      location: { select: { country: true } },
     },
   },
   portAllocation: {
@@ -77,6 +78,7 @@ export function toServiceSummary(
     name: row.name,
     description: settings ? (row.description ?? null) : null,
     connectionAddress: network ? serviceConnectionAddress(row) : null,
+    nodeCountry: network ? (row.node?.location?.country ?? null) : null,
     userId: settings ? row.userId : null,
     categoryId: row.categoryId,
     installStatus: row.installStatus,

@@ -3,6 +3,7 @@ import {
   toServiceSummary,
 } from './projections/service-summary';
 import { ServiceMembersService } from './members/service-members.service';
+import { personalServiceScope } from './access/personal-service-scope';
 import { resolveServiceAccess } from './access/service-access.service';
 import {
   BadRequestException,
@@ -15,7 +16,6 @@ import {
 import { PrismaService } from '@/prisma/prisma.service';
 import { validateEggManifest } from '../eggs/egg-manifest.validator';
 import { resolveEggSelection } from '../eggs/catalog/egg-catalog-options';
-import type { Prisma } from '@prisma/client';
 import { SERVICE_PERMISSIONS, type EggManifest } from '@shared/types';
 
 import { CreateServiceDto } from './dto/create-service.dto';
@@ -34,15 +34,7 @@ export class ServicesService {
 
   async getUserServices(userId: number) {
     const rows = await this.prisma.service.findMany({
-      where: {
-        OR: [
-          { userId },
-          {
-            userId: { not: null },
-            members: { some: { userId, permissions: { has: 'service:view' } } },
-          },
-        ],
-      },
+      where: personalServiceScope(userId),
       select: {
         ...serviceSummarySelect,
         members: { where: { userId }, select: { permissions: true } },
@@ -283,8 +275,7 @@ export class ServicesService {
             runtimeVersion: selection.runtimeVersion,
             ...(service.eggConfiguration?.filesManifest
               ? {
-                  filesManifest: service.eggConfiguration
-                    .filesManifest as Prisma.InputJsonValue,
+                  filesManifest: service.eggConfiguration.filesManifest,
                 }
               : {}),
           },

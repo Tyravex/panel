@@ -213,6 +213,75 @@
         "SERVICE_LINKS_INVALID": "Podaj poprawne, różne rodzaje linków HTTP lub HTTPS, bez loginu, hasła ani parametrów zapytania.",
         "SERVICE_LINKS_CONFLICT": "Konfiguracja usługi uległa zmianie. Zachowaj swoje adresy, zamknij okno i wczytaj aktualne ustawienia.",
         "SERVICE_LINKS_FAILED": "Nie udało się zapisać linków. Spróbuj ponownie."
+      },
+      "location": "Lokalizacja węzła: {{country}}"
+    },
+    "organization": {
+      "title": "Grupy usług",
+      "subtitle": "Uporządkuj swoje usługi. Grupy i kolejność są prywatne dla Twojego konta.",
+      "search": "Szukaj po nazwie, ID lub adresie",
+      "sortLabel": "Sortowanie usług",
+      "statusLabel": "Instalacja",
+      "ownershipLabel": "Właściciel usługi",
+      "favorites": "Tylko ulubione",
+      "sort": {
+        "newest": "Od najnowszych",
+        "oldest": "Od najstarszych",
+        "name-asc": "Nazwa A–Z",
+        "name-desc": "Nazwa Z–A",
+        "manual": "Własna kolejność"
+      },
+      "status": {
+        "all": "Wszystkie stany instalacji",
+        "installed": "Zainstalowane",
+        "installing": "Instalacja w toku",
+        "draft": "Szkice",
+        "failed": "Nieudane instalacje"
+      },
+      "ownership": {
+        "all": "Własne i współdzielone",
+        "owned": "Moje usługi",
+        "shared": "Udostępnione mi"
+      },
+      "organize": "Organizuj usługi",
+      "done": "Zakończ organizowanie",
+      "newGroup": "Nowa grupa",
+      "editGroup": "Edytuj grupę",
+      "deleteGroup": "Usuń grupę",
+      "groupName": "Nazwa grupy",
+      "color": "Kolor grupy",
+      "ungrouped": "Bez grupy",
+      "privateHelp": "Grupy porządkują tylko Twój widok. Nie zmieniają dostępu ani uprawnień do usług. Nazwy grup muszą być różne.",
+      "organizeHelp": "Przeciągaj za uchwyty lub użyj wyboru grupy i przycisków ze strzałkami. Zmiany zapisują się automatycznie. Klikanie kart nadal otwiera usługę.",
+      "deleteHelp": "Grupa zostanie usunięta. Jej usługi pozostaną i trafią do sekcji „Bez grupy”. Dane usług i uprawnienia nie zmienią się.",
+      "emptyGroup": "Upuść tutaj usługę lub wybierz tę grupę przy usłudze.",
+      "noMatches": "Brak usług pasujących do filtrów. Wyczyść wyszukiwanie lub zmień filtry.",
+      "undo": "Cofnij ostatnią zmianę",
+      "results": "Usługi: {{count}}",
+      "saving": "Zapisywanie…",
+      "loading": "Wczytywanie układu…",
+      "saved": "Układ konta zsynchronizowany",
+      "unavailable": "Organizowanie niedostępne",
+      "refreshReadings": "Odśwież widoczne pomiary",
+      "loadFailed": "Nie udało się wczytać zapisanego układu. Usługi pozostają dostępne; ponów odczyt przed zmianą grup.",
+      "saveFailed": "Nie udało się zapisać układu. Przywrócono poprzedni zapisany układ. Spróbuj ponownie.",
+      "conflict": "Układ lub dostęp do usług zmienił się w innej sesji. Wczytano aktualny układ; ponów swoją zmianę.",
+      "dragService": "Przeciągnij usługę {{name}}",
+      "moveService": "Przenieś {{name}} do grupy",
+      "upService": "Przesuń {{name}} wyżej",
+      "downService": "Przesuń {{name}} niżej",
+      "dragGroup": "Przeciągnij grupę {{name}}",
+      "upGroup": "Przesuń grupę {{name}} wyżej",
+      "downGroup": "Przesuń grupę {{name}} niżej",
+      "colors": {
+        "violet": "Fioletowy",
+        "blue": "Niebieski",
+        "cyan": "Turkusowy",
+        "green": "Zielony",
+        "amber": "Bursztynowy",
+        "red": "Czerwony",
+        "pink": "Różowy",
+        "gray": "Szary"
       }
     }
   }

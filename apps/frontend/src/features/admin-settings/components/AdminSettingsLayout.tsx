@@ -18,10 +18,10 @@ export function AdminSettingsLayout({
   const { t } = useTranslation();
   const navigate = useNavigate();
   return (
-    <div className="space-y-7">
+    <div className="space-y-5">
       <header>
-        <h1 className="text-3xl font-bold">{t("adminSettings.title")}</h1>
-        <p className="mt-2 text-text-secondary">
+        <h1 className="text-2xl font-bold">{t("adminSettings.title")}</h1>
+        <p className="mt-1 text-sm text-text-secondary">
           {t("adminSettings.description")}
         </p>
       </header>

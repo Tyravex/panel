@@ -6,6 +6,7 @@ export * from "./service-membership.types";
 export * from "./service-summary.types";
 export * from "./service-category.types";
 export * from "./service-dashboard.types";
+export * from "./organization/service-organization.types";
 export * from "./installation/failure-codes";
 export * from "./workspace/runtime.types";
 export * from "./workspace/files.types";

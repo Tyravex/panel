@@ -16,6 +16,8 @@ import {
   type ConfigurationPreview,
 } from "@shared/types";
 import { Modal } from "@/shared/ui/dialog/Modal";
+import { formStyles } from "@/shared/ui/form/styles";
+import { settingsStyles } from "../../components/settingsStyles";
 import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import { configurationApi } from "../api/configuration.api";
 import { ConfigurationFields } from "./ConfigurationFields";
@@ -115,10 +117,10 @@ function ConfigurationForm({
     <div className="space-y-5">
       <form
         onSubmit={(event) => void showPreview(event)}
-        className="space-y-6 rounded-2xl border border-border-subtle bg-surface p-5 sm:p-7"
+        className={`space-y-4 ${settingsStyles.card}`}
       >
         <header>
-          <h2 className="text-xl font-semibold">
+          <h2 className={settingsStyles.title}>
             {t(
               titleKey ??
                 `adminSettings.configuration.sections.${record.section}`,
@@ -161,19 +163,19 @@ function ConfigurationForm({
           </p>
         )}
         {canManage && (
-          <footer className="flex flex-wrap justify-between gap-3 border-t border-border-subtle pt-5">
+          <footer className="flex flex-wrap justify-between gap-2 border-t border-border-subtle pt-4">
             <button
               type="button"
               disabled={busy}
               onClick={() => loadDraft(DEFAULT_CONFIGURATION[record.section])}
-              className="rounded-xl border border-border-subtle px-4 py-2.5 text-sm disabled:opacity-40"
+              className={formStyles.secondary}
             >
               {t("adminSettings.configuration.defaults")}
             </button>
             <button
               type="submit"
               disabled={!dirty || busy}
-              className="rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
+              className={formStyles.primary}
             >
               {t("adminSettings.configuration.preview")}
             </button>
@@ -246,7 +248,7 @@ function ConfigurationForm({
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               disabled={busy}
-              className="w-full rounded-xl border border-border-subtle bg-background p-3"
+              className={formStyles.input}
             />
           </label>
           {error && (
@@ -258,7 +260,7 @@ function ConfigurationForm({
             type="button"
             disabled={busy || !password || !preview?.changes.length}
             onClick={() => void save()}
-            className="rounded-xl bg-primary px-5 py-2.5 text-white disabled:opacity-40"
+            className={formStyles.primary}
           >
             {t(busy ? "common.saving" : "common.save")}
           </button>

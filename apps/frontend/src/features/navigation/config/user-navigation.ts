@@ -10,6 +10,7 @@ export type UserNavigationItem = {
   id: "overview" | "services" | "projects" | "shared";
   icon: LucideIcon;
   path?: string;
+  labelKey?: string;
   disabled?: boolean;
 };
 
@@ -17,6 +18,11 @@ export type UserNavigationItem = {
 export const userNavigation: readonly UserNavigationItem[] = [
   { id: "overview", icon: LayoutDashboard, path: "/dashboard" },
   { id: "services", icon: LayoutGrid, disabled: true },
-  { id: "projects", icon: FolderKanban, disabled: true },
+  {
+    id: "projects",
+    icon: FolderKanban,
+    path: "/services/groups",
+    labelKey: "dashboard.organization.title",
+  },
   { id: "shared", icon: UsersRound, disabled: true },
 ];

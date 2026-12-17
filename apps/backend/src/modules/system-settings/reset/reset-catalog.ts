@@ -12,6 +12,7 @@ export const RESET_TABLE_GROUPS: Record<PanelResetGroup, readonly string[]> = {
     'UserMfa',
     'AccountApiKey',
     'AccountSshKey',
+    'UserServiceOrganization',
   ],
   infrastructure: [
     'Region',

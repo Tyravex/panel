@@ -213,6 +213,75 @@
         "SERVICE_LINKS_INVALID": "Enter distinct HTTP or HTTPS link types without credentials or query parameters.",
         "SERVICE_LINKS_CONFLICT": "Service configuration changed. Keep your URLs, close this dialog and load the latest settings.",
         "SERVICE_LINKS_FAILED": "Unable to save service links. Please try again."
+      },
+      "location": "Node location: {{country}}"
+    },
+    "organization": {
+      "title": "Service groups",
+      "subtitle": "Organize your services. Groups and order are private to your account.",
+      "search": "Search by name, ID or address",
+      "sortLabel": "Sort services",
+      "statusLabel": "Installation",
+      "ownershipLabel": "Service ownership",
+      "favorites": "Favorites only",
+      "sort": {
+        "newest": "Newest first",
+        "oldest": "Oldest first",
+        "name-asc": "Name A–Z",
+        "name-desc": "Name Z–A",
+        "manual": "Custom order"
+      },
+      "status": {
+        "all": "All installation states",
+        "installed": "Installed",
+        "installing": "Installation in progress",
+        "draft": "Draft",
+        "failed": "Installation failed"
+      },
+      "ownership": {
+        "all": "Owned and shared",
+        "owned": "My services",
+        "shared": "Shared with me"
+      },
+      "organize": "Organize services",
+      "done": "Finish organizing",
+      "newGroup": "New group",
+      "editGroup": "Edit group",
+      "deleteGroup": "Delete group",
+      "groupName": "Group name",
+      "color": "Group color",
+      "ungrouped": "Ungrouped",
+      "privateHelp": "Groups only organize your view. They do not change service access or permissions. Group names must be distinct.",
+      "organizeHelp": "Drag using the handles or use the group selector and arrow buttons. Changes save automatically. Regular card links remain unchanged.",
+      "deleteHelp": "The group will be deleted. Its services will remain and move to Ungrouped. Service data and permissions will not change.",
+      "emptyGroup": "Drop a service here or choose this group beside a service.",
+      "noMatches": "No services match these filters. Clear the search or adjust your filters.",
+      "undo": "Undo last change",
+      "results": "Services: {{count}}",
+      "saving": "Saving…",
+      "loading": "Loading organization…",
+      "saved": "Account layout synchronized",
+      "unavailable": "Organization unavailable",
+      "refreshReadings": "Refresh visible readings",
+      "loadFailed": "Your saved organization could not be loaded. Services remain available; retry before changing groups.",
+      "saveFailed": "The layout could not be saved. Your previous saved layout has been restored. Try again.",
+      "conflict": "Your layout or service access changed in another session. The latest layout has been loaded; repeat your change.",
+      "dragService": "Drag service {{name}}",
+      "moveService": "Move {{name}} to group",
+      "upService": "Move {{name}} up",
+      "downService": "Move {{name}} down",
+      "dragGroup": "Drag group {{name}}",
+      "upGroup": "Move group {{name}} up",
+      "downGroup": "Move group {{name}} down",
+      "colors": {
+        "violet": "Violet",
+        "blue": "Blue",
+        "cyan": "Cyan",
+        "green": "Green",
+        "amber": "Amber",
+        "red": "Red",
+        "pink": "Pink",
+        "gray": "Gray"
       }
     }
   }

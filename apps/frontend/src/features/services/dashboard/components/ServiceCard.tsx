@@ -20,6 +20,7 @@ import { ServiceCardAddress } from "./ServiceCardAddress";
 import { ServiceCardFavorite } from "./ServiceCardFavorite";
 import { ServiceCardUptime } from "./ServiceCardUptime";
 import { ServiceCardLinks } from "./ServiceCardLinks";
+import { ServiceCardLocationFlag } from "./ServiceCardLocationFlag";
 import { ServiceLinksDialog } from "../../presentation/ServiceLinksDialog";
 
 export function ServiceCard({
@@ -88,7 +89,10 @@ export function ServiceCard({
           {canAppearance && <ServiceCardArtwork serviceId={service.id} />}
           <div className="absolute inset-0 bg-gradient-to-b from-slate-950/15 via-slate-950/35 to-[#101420]" />
           <div className="relative flex min-h-9 items-start justify-between gap-2">
-            <div className="min-w-0">
+            <div className="flex min-w-0 items-center gap-2">
+              <ServiceCardLocationFlag
+                country={canNetwork ? service.nodeCountry : null}
+              />
               {service.installStatus !== "INSTALLED" && (
                 <ServiceStatus
                   kind="installation"

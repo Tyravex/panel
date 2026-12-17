@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/app/store/auth.store";
 import { defaultRoleSettingsPath } from "../../../config/settingsNavigation";
 import { getDefaultRoleApi } from "../api/defaultRole.api";
+import { settingsStyles } from "../../../components/settingsStyles";
+import { formStyles } from "@/shared/ui/form/styles";
 
 export function DefaultRoleOverview() {
   const { t } = useTranslation();
@@ -21,14 +23,14 @@ export function DefaultRoleOverview() {
   });
   const ActionIcon = canManage ? Pencil : Eye;
   return (
-    <section className="rounded-2xl border border-border-subtle bg-surface p-4 sm:p-6">
+    <section className={settingsStyles.card}>
       <div className="flex flex-wrap items-start justify-between gap-5">
-        <div className="flex min-w-0 items-start gap-4">
-          <div className="flex size-14 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/15 text-primary">
-            <ShieldCheck size={27} aria-hidden="true" />
+        <div className="flex min-w-0 items-start gap-3">
+          <div className={settingsStyles.icon}>
+            <ShieldCheck size={20} aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <h2 className="text-lg font-semibold">
+            <h2 className={settingsStyles.title}>
               {t("adminSettings.defaultRoleTitle")}
             </h2>
             <p className="mt-1 text-sm text-text-secondary">
@@ -39,7 +41,7 @@ export function DefaultRoleOverview() {
         {query.data && (
           <Link
             to={defaultRoleSettingsPath}
-            className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-primary/30 bg-primary/10 px-4 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/20"
+            className={`shrink-0 ${formStyles.secondary}`}
           >
             <ActionIcon size={16} aria-hidden="true" />
             {t(

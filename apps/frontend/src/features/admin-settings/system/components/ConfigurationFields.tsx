@@ -4,6 +4,7 @@ import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 import type { ResourcePreset } from "@shared/types";
 import { ResourcePresetsEditor } from "./ResourcePresetsEditor";
 import { SettingsStatusBadge } from "../../components/SettingsStatusBadge";
+import { formStyles } from "@/shared/ui/form/styles";
 export function ConfigurationFields({
   value,
   disabled,
@@ -22,8 +23,7 @@ export function ConfigurationFields({
     "maxConcurrentSessions",
     "storageLimitMb",
   ];
-  const control =
-    "w-full rounded-xl border border-border-subtle bg-background p-3 text-sm disabled:opacity-50";
+  const control = formStyles.input;
   const localDateTime = (raw: unknown) => {
     if (typeof raw !== "string") return "";
     const date = new Date(raw);
@@ -41,7 +41,7 @@ export function ConfigurationFields({
       />
     );
   return (
-    <fieldset disabled={disabled} className="grid gap-5 sm:grid-cols-2">
+    <fieldset disabled={disabled} className="grid gap-4 sm:grid-cols-2">
       {Object.entries(value)
         .filter(
           ([field]) =>
@@ -50,7 +50,7 @@ export function ConfigurationFields({
         .map(([field, current]) => (
           <div
             key={field}
-            className={`${typeof current === "boolean" ? "flex items-center gap-3 rounded-xl border border-border-subtle p-4" : "block space-y-2"} ${field.startsWith("message") ? "sm:col-span-2" : ""}`}
+            className={`${typeof current === "boolean" ? "flex min-h-11 flex-wrap items-center gap-2 rounded-xl border border-border-subtle p-3" : "block space-y-2"} ${field.startsWith("message") ? "sm:col-span-2" : ""}`}
           >
             {typeof current === "boolean" && (
               <input

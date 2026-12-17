@@ -12,6 +12,7 @@ import { ServiceEnvironmentPage } from "@/pages/services/ServiceEnvironmentPage"
 import { Navigate, type RouteObject } from "react-router-dom";
 import { ServiceConfigurationPage } from "@/pages/services/ServiceConfigurationPage";
 import { DashboardPage } from "@/pages/dashboard/DashboardPage";
+import { ServiceGroupsPage } from "@/pages/services/ServiceGroupsPage";
 import { ProfilePage } from "@/pages/profile/ProfilePage";
 import { AccountSessionsPage } from "@/pages/profile/AccountSessionsPage";
 import { AccountCredentialsPage } from "@/pages/profile/AccountCredentialsPage";
@@ -71,6 +72,7 @@ const routes: RouteObject[] = [
   { path: "/services/:id/domains", element: <ServiceDomainsPage /> },
   { path: "/", element: <DashboardPage /> },
   { path: "/dashboard", element: <DashboardPage /> },
+  { path: "/services/groups", element: <ServiceGroupsPage /> },
   { path: "/profile", element: <ProfilePage /> },
   { path: "/profile/sessions", element: <AccountSessionsPage /> },
   { path: "/profile/activity", element: <AccountActivityPage /> },

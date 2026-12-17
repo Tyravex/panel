@@ -15,9 +15,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import { SERVICE_DASHBOARD_PAGE_SIZE } from "@shared/types";
-import { ServiceCard } from "@/features/services/dashboard/components/ServiceCard";
-import { useServiceCardMetrics } from "@/features/services/dashboard/hooks/useServiceCardMetrics";
+import { ServiceLibrary } from "@/features/services/organization/components/ServiceLibrary";
 import { ServiceFeedback } from "@/features/services/components/ServiceFeedback";
 import { useServiceDashboardData } from "@/features/services/hooks/useServiceDashboardData";
 import { useUser } from "@/shared/store/user";
@@ -29,12 +27,15 @@ import {
 
 type Category = "all" | ServiceKind;
 
-export const DashboardPage = () => {
+export const DashboardPage = ({
+  groupsOnly = false,
+}: {
+  groupsOnly?: boolean;
+}) => {
   const user = useUser((state) => state.user);
   const { panelName } = usePanelBranding();
   const { t } = useTranslation();
   const [activeCategory, setActiveCategory] = useState<Category>("all");
-  const [page, setPage] = useState(1);
   const { servicesQuery, services, categoryCounts } = useServiceDashboardData(
     user?.id,
   );
@@ -83,57 +84,44 @@ export const DashboardPage = () => {
       getServiceKind(service.category?.key) === activeCategory,
   );
 
-  const pages = Math.max(
-    1,
-    Math.ceil(visibleServices.length / SERVICE_DASHBOARD_PAGE_SIZE),
-  );
-  const currentPage = Math.min(page, pages);
-  const pageServices = visibleServices.slice(
-    (currentPage - 1) * SERVICE_DASHBOARD_PAGE_SIZE,
-    currentPage * SERVICE_DASHBOARD_PAGE_SIZE,
-  );
-  const metrics = useServiceCardMetrics(pageServices, user?.id);
-  const byService = new Map(
-    (metrics.data ?? []).map((entry) => [entry.serviceId, entry]),
-  );
   const refresh = () => {
     void servicesQuery.refetch();
-    if (pageServices.some((service) => service.installStatus === "INSTALLED"))
-      void metrics.refetch();
   };
 
   return (
     <div className="space-y-6">
       <PendingServiceInvitations />
-      <section className="relative overflow-hidden rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6 lg:p-5">
-        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-          <ShieldCheck size={14} aria-hidden="true" />
-          {panelName}
-        </div>
-        <h1 className="text-2xl font-bold text-text-primary">
-          {t("dashboard.welcome", { username: user?.username || "User" })}
-        </h1>
-        <p className="mt-2 text-sm text-text-secondary">
-          {t("dashboard.services.description")}
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Link
-            to="/profile"
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white"
-          >
-            <UserRound size={17} aria-hidden="true" />
-            {t("profile.title")}
-            <ArrowRight size={15} aria-hidden="true" />
-          </Link>
-          <Link
-            to="/settings"
-            className="inline-flex items-center gap-2 rounded-xl border border-border-subtle px-4 py-2.5 text-sm font-medium"
-          >
-            <Settings2 size={17} aria-hidden="true" />
-            {t("Navbar.ProfileDropdown.settings")}
-          </Link>
-        </div>
-      </section>
+      {!groupsOnly && (
+        <section className="relative overflow-hidden rounded-2xl border border-border-subtle bg-surface p-5 sm:p-6 lg:p-5">
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+            <ShieldCheck size={14} aria-hidden="true" />
+            {panelName}
+          </div>
+          <h1 className="text-2xl font-bold text-text-primary">
+            {t("dashboard.welcome", { username: user?.username || "User" })}
+          </h1>
+          <p className="mt-2 text-sm text-text-secondary">
+            {t("dashboard.services.description")}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link
+              to="/profile"
+              className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white"
+            >
+              <UserRound size={17} aria-hidden="true" />
+              {t("profile.title")}
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+            <Link
+              to="/settings"
+              className="inline-flex items-center gap-2 rounded-xl border border-border-subtle px-4 py-2.5 text-sm font-medium"
+            >
+              <Settings2 size={17} aria-hidden="true" />
+              {t("Navbar.ProfileDropdown.settings")}
+            </Link>
+          </div>
+        </section>
+      )}
 
       <section className="space-y-5" aria-labelledby="services-heading">
         <div>
@@ -141,10 +129,18 @@ export const DashboardPage = () => {
             id="services-heading"
             className="text-lg font-semibold text-text-primary"
           >
-            {t("dashboard.services.title")}
+            {t(
+              groupsOnly
+                ? "dashboard.organization.title"
+                : "dashboard.services.title",
+            )}
           </h2>
           <p className="mt-1 text-sm text-text-secondary">
-            {t("dashboard.services.subtitle")}
+            {t(
+              groupsOnly
+                ? "dashboard.organization.subtitle"
+                : "dashboard.services.subtitle",
+            )}
           </p>
         </div>
         <div
@@ -165,7 +161,6 @@ export const DashboardPage = () => {
                 aria-controls="service-category-panel"
                 onClick={() => {
                   setActiveCategory(category.id);
-                  setPage(1);
                 }}
                 className={`flex min-h-24 flex-col items-start justify-between gap-2 rounded-xl border p-3 text-left transition-colors lg:min-h-20 ${
                   selected
@@ -233,51 +228,19 @@ export const DashboardPage = () => {
               onRetry={refresh}
               retrying={fetching}
             />
-          ) : visibleServices.length === 0 ? (
+          ) : visibleServices.length === 0 && !groupsOnly ? (
             <ServiceFeedback
               kind="empty"
               description={t("dashboard.services.emptyDescription")}
             />
           ) : (
-            <>
-              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {pageServices.map((service) => (
-                  <ServiceCard
-                    key={service.id}
-                    service={service}
-                    metrics={byService.get(service.id)}
-                    loading={metrics.initialLoading}
-                    refreshing={metrics.isFetching && !metrics.initialLoading}
-                  />
-                ))}
-              </div>
-              {pages > 1 && (
-                <nav
-                  aria-label={t("dashboard.cards.pagination")}
-                  className="flex flex-wrap items-center justify-center gap-4 text-sm"
-                >
-                  <button
-                    type="button"
-                    disabled={currentPage === 1}
-                    onClick={() => setPage(currentPage - 1)}
-                    className="rounded-xl border border-border-subtle px-4 py-2 disabled:opacity-40"
-                  >
-                    {t("common.previous")}
-                  </button>
-                  <span>
-                    {t("dashboard.cards.page", { page: currentPage, pages })}
-                  </span>
-                  <button
-                    type="button"
-                    disabled={currentPage === pages}
-                    onClick={() => setPage(currentPage + 1)}
-                    className="rounded-xl border border-border-subtle px-4 py-2 disabled:opacity-40"
-                  >
-                    {t("common.next")}
-                  </button>
-                </nav>
-              )}
-            </>
+            <ServiceLibrary
+              key={activeCategory}
+              services={services}
+              category={activeCategory}
+              userId={user?.id}
+              initialOrganizing={groupsOnly}
+            />
           )}
         </div>
       </section>

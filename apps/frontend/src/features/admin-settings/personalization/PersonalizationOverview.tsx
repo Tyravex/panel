@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { ArrowRight, Paintbrush, Palette, UserRound } from "lucide-react";
 import { usePanelBranding } from "@/shared/branding/branding";
 import { BrandMark } from "@/shared/ui/brand/BrandMark";
+import { formStyles } from "@/shared/ui/form/styles";
+import { settingsStyles } from "../components/settingsStyles";
 import {
   brandingSettingsPath,
   themeSettingsPath,
@@ -13,23 +15,23 @@ export function PersonalizationOverview() {
   return (
     <section className="space-y-5">
       <div>
-        <h2 className="text-2xl font-semibold">
+        <h2 className="text-lg font-semibold">
           {t("adminSettings.personalization.title")}
         </h2>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-text-secondary">
           {t("adminSettings.personalization.description")}
         </p>
       </div>
-      <div className="grid gap-5 lg:grid-cols-2">
-        <article className="flex flex-col gap-5 rounded-2xl border border-border-subtle bg-surface p-6">
+      <div className="grid gap-4 lg:grid-cols-2">
+        <article className={`flex flex-col gap-4 ${settingsStyles.card}`}>
           <div className="flex items-center gap-3">
             <Paintbrush className="text-primary" aria-hidden="true" />
-            <h3 className="text-xl font-semibold">
+            <h3 className={settingsStyles.title}>
               {t("adminSettings.branding.title")}
             </h3>
           </div>
-          <div className="flex min-h-24 items-center gap-4 rounded-xl border border-border-subtle bg-background p-4">
-            <BrandMark decorative className="size-14" />
+          <div className="flex min-h-20 items-center gap-3 rounded-xl border border-border-subtle bg-background p-3">
+            <BrandMark decorative className="size-12" />
             <p className="min-w-0 break-words text-lg font-semibold">
               {branding.panelName}
             </p>
@@ -39,19 +41,19 @@ export function PersonalizationOverview() {
           </p>
           <Link
             to={brandingSettingsPath}
-            className="mt-auto inline-flex items-center justify-center gap-2 self-start rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white"
+            className={`mt-auto self-start ${formStyles.primary}`}
           >
             {t("adminSettings.personalization.configure")}
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
         </article>
-        <article className="flex flex-col gap-5 rounded-2xl border border-border-subtle bg-surface p-6">
+        <article className={`flex flex-col gap-4 ${settingsStyles.card}`}>
           <div className="flex items-center gap-3">
             <Palette className="text-primary" aria-hidden="true" />
-            <h3 className="text-xl font-semibold">{t("appearance.themes")}</h3>
+            <h3 className={settingsStyles.title}>{t("appearance.themes")}</h3>
           </div>
           <div
-            className="flex min-h-24 items-center gap-3 rounded-xl border border-border-subtle bg-background p-4"
+            className="flex min-h-20 flex-wrap items-center gap-3 rounded-xl border border-border-subtle bg-background p-3"
             aria-hidden="true"
           >
             {[
@@ -63,7 +65,7 @@ export function PersonalizationOverview() {
             ].map((color) => (
               <span
                 key={color}
-                className={`size-10 rounded-full border border-border-subtle ${color}`}
+                className={`size-8 rounded-full border border-border-subtle ${color}`}
               />
             ))}
           </div>
@@ -72,7 +74,7 @@ export function PersonalizationOverview() {
           </p>
           <Link
             to={themeSettingsPath}
-            className="mt-auto inline-flex items-center justify-center gap-2 self-start rounded-xl border border-border-subtle px-5 py-3 text-sm font-semibold hover:border-primary"
+            className={`mt-auto self-start ${formStyles.secondary}`}
           >
             {t("adminSettings.personalization.manageThemes")}
             <ArrowRight size={16} aria-hidden="true" />

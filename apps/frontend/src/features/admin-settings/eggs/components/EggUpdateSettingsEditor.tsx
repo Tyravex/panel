@@ -5,6 +5,8 @@ import { useAuthStore } from "@/app/store/auth.store";
 import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 import { eggUpdateSettingsApi } from "../api/eggUpdateSettings.api";
 import { SettingsStatusBadge } from "../../components/SettingsStatusBadge";
+import { formStyles } from "@/shared/ui/form/styles";
+import { settingsStyles } from "../../components/settingsStyles";
 
 export const EggUpdateSettingsEditor = ({
   onDirtyChange,
@@ -78,15 +80,15 @@ export const EggUpdateSettingsEditor = ({
     }
   };
   return (
-    <section className="space-y-5 rounded-2xl border border-border-subtle bg-surface p-6">
-      <h2 className="text-xl font-semibold">{t("eggs.automaticUpdates")}</h2>
+    <section className={`space-y-4 ${settingsStyles.card}`}>
+      <h2 className={settingsStyles.title}>{t("eggs.automaticUpdates")}</h2>
       <p className="text-sm text-text-secondary">
         {t("eggs.automaticUpdatesNote")}
       </p>
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
       {!settings && !error && <p role="status">{t("common.loading")}</p>}
-      <label className="flex items-center gap-3">
+      <label className="flex min-h-11 flex-wrap items-center gap-2 text-sm">
         <input
           type="checkbox"
           checked={enabled}
@@ -112,7 +114,7 @@ export const EggUpdateSettingsEditor = ({
       <button
         disabled={!dirty || busy || !canManage}
         onClick={() => void save()}
-        className="rounded-xl bg-primary px-5 py-3 text-white disabled:opacity-40"
+        className={formStyles.primary}
       >
         {t("common.save")}
       </button>
@@ -149,7 +151,7 @@ export const EggUpdateSettingsEditor = ({
             <button
               disabled={busy || dirty || repository.status !== "ENABLED"}
               onClick={() => void check(repository.id)}
-              className="rounded-xl border border-border-subtle px-4 py-2 disabled:opacity-40"
+              className={formStyles.secondary}
             >
               {t("eggs.checkUpdates")}
             </button>

@@ -7,9 +7,9 @@ import { describe, expect, it } from "vitest";
 import {
   accountSection,
   adminSections,
-  userItems,
   type SidebarItem,
 } from "@/widgets/sidebar/config/navigation";
+import { userNavigation } from "@/features/navigation/config/user-navigation";
 
 const sourceRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const localesRoot = join(sourceRoot, "shared/i18n/locales");
@@ -232,10 +232,8 @@ describe("built-in translation resources", () => {
       ]);
     const keys = [
       ...sections.map((section) => `sidebar.sections.${section.id}`),
-      ...itemKeys([
-        ...sections.flatMap((section) => section.items),
-        ...userItems,
-      ]),
+      ...itemKeys(sections.flatMap((section) => section.items)),
+      ...userNavigation.map(item => item.labelKey ?? `sidebar.userNavigation.${item.id}`),
     ];
     for (const language of languages) {
       expect(

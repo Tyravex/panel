@@ -1,0 +1,8 @@
+// Private service grouping and ordering. References inside data do not grant service access.
+model UserServiceOrganization {
+  userId    Int      @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  revision  Int      @default(1)
+  data      Json
+  updatedAt DateTime @updatedAt
+}
