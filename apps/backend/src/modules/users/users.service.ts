@@ -1,7 +1,6 @@
 import { updateAccountProfile } from './profile/profile-updates';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
-import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class UsersService {
@@ -12,11 +11,7 @@ export class UsersService {
   }
 
   async updatePreferences(userId: number, input: unknown) {
-    if (
-      !input ||
-      typeof input !== 'object' ||
-      Array.isArray(input)
-    ) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
       throw new BadRequestException('Invalid preferences input');
     }
 
@@ -55,9 +50,7 @@ export class UsersService {
     });
 
     if (!availableLanguage) {
-      throw new BadRequestException(
-        'Language is not available or is disabled',
-      );
+      throw new BadRequestException('Language is not available or is disabled');
     }
 
     return this.prisma.user.update({
@@ -71,33 +64,6 @@ export class UsersService {
         avatar: true,
         createdAt: true,
         updatedAt: true,
-      },
-    });
-  }
-
-  async findByUsernameOrEmail(usernameOrEmail: string) {
-    return this.prisma.user.findFirst({
-      where: {
-        OR: [
-          { username: usernameOrEmail },
-          { email: usernameOrEmail },
-        ],
-      },
-    });
-  }
-
-  async validatePassword(user: any, password: string) {
-    return bcrypt.compare(password, user.password);
-  }
-
-  async createUser(username: string, email: string, password: string) {
-    const hashed = await bcrypt.hash(password, 10);
-
-    return this.prisma.user.create({
-      data: {
-        username,
-        email,
-        password: hashed,
       },
     });
   }

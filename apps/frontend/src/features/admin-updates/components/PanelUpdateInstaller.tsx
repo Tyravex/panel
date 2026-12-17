@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { isAxiosError } from "axios";
@@ -11,6 +11,7 @@ import { PanelExecutorHelp } from "./PanelExecutorHelp";
 import { PanelDeploymentCenter } from "./PanelDeploymentCenter";
 import { temporaryDisconnect } from "../model/deployment-state";
 import { prepareRecoveryPage } from "../model/offline-recovery";
+import { operationStatusKey, operationTone } from "../model/presentation";
 
 export function PanelUpdateInstaller({
   version,
@@ -30,6 +31,12 @@ export function PanelUpdateInstaller({
     [migrations, setMigrations] = useState(false),
     [preview, setPreview] = useState(false);
   const query = usePanelInstaller();
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    // A reviewed plan can expire while the installer or confirmation dialog is idle.
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
   const canManage =
     user?.permissions?.includes("settings:manage") &&
     user.permissions.includes("system:manage");
@@ -144,15 +151,9 @@ export function PanelUpdateInstaller({
                 {row.version}
               </strong>
               <span
-                className={
-                  row.status === "SUCCEEDED"
-                    ? "text-emerald-400"
-                    : row.status === "FAILED" || row.status === "UNKNOWN"
-                      ? "text-rose-400"
-                      : "text-primary"
-                }
+                className={`rounded-lg border px-2 py-1 text-xs ${operationTone(row)}`}
               >
-                {t(`panelUpdates.installer.status.${row.status}`)}
+                {t(operationStatusKey(row))}
               </span>
             </div>
             <p className="text-text-secondary">
@@ -203,7 +204,7 @@ export function PanelUpdateInstaller({
                     !canInstall ||
                     active ||
                     busy ||
-                    row.plan.expiresAt < Date.now()
+                    row.plan.expiresAt <= now
                   }
                   onClick={() => {
                     setSelected(row.plan);
@@ -295,6 +296,7 @@ export function PanelUpdateInstaller({
               className="rounded-xl bg-primary px-4 py-2 font-semibold text-white disabled:opacity-40"
               disabled={
                 busy ||
+                selected.expiresAt <= now ||
                 !password ||
                 (selected.pendingMigrations.length > 0 && !migrations) ||
                 (selected.version.includes("-") && !preview)

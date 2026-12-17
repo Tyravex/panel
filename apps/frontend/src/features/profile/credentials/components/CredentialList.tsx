@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { AccountApiKey, AccountSshKey } from "@shared/types";
 import { formStyles } from "@/shared/ui/form/styles";
@@ -10,6 +11,12 @@ export function CredentialList({
   onRevoke: (id: string) => void;
 }) {
   const { t, i18n } = useTranslation();
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    // Expiration must update even if no request or user interaction rerenders the list.
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
   if (!items.length)
     return (
       <p className="rounded-xl border border-dashed border-border-subtle p-6 text-center text-sm text-text-secondary">
@@ -21,8 +28,7 @@ export function CredentialList({
       {items.map((item) => {
         const api = "scopes" in item;
         const inactive =
-          api &&
-          (item.revokedAt !== null || Date.parse(item.expiresAt) <= Date.now());
+          api && (item.revokedAt !== null || Date.parse(item.expiresAt) <= now);
         return (
           <li
             key={item.id}

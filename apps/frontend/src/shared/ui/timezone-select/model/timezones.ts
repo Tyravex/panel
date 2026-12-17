@@ -4,7 +4,9 @@ export function getTimezones() {
   ).supportedValuesOf;
   try {
     if (source) return ["UTC", ...source("timeZone")];
-  } catch {}
+  } catch {
+    // Fall back to the supported baseline when Intl enumeration is unavailable.
+  }
   return [
     "UTC",
     "Europe/Warsaw",

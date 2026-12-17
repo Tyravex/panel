@@ -12,7 +12,7 @@ import { UsersService } from './users.service';
 // Authentication
 // Reuse the shared Passport JWT guard across feature modules.
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-// 
+//
 import { UserDTO } from '@shared/types';
 
 // Require authentication for all user-related endpoints.
@@ -20,10 +20,10 @@ import { UserDTO } from '@shared/types';
 @Controller('user')
 @UseGuards(JwtAuthGuard)
 export class UserController {
-  constructor(private readonly usersService: UsersService) { }
+  constructor(private readonly usersService: UsersService) {}
 
   @Get('me')
-  getMe(@Request() req: any) {
+  getMe(@Request() req: ExpressRequest & { user: UserDTO }) {
     return req.user;
   }
 

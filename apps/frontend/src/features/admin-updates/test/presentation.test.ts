@@ -93,3 +93,33 @@ it("combines history search, status and date filters without changing the source
   expect(filterOperations(rows, "0.9", "all", 0, now)).toEqual([rows[1]]);
   expect(rows).toHaveLength(2);
 });
+
+it.each(["ROLLING_BACK", "ROLLED_BACK", "RECOVERY_REQUIRED"])(
+  "distinguishes %s from a generic failure or successful command receipt",
+  (phase) => {
+    for (const status of ["FAILED", "SUCCEEDED"] as const) {
+      const recovery = { ...row, phase, status };
+      expect(operationStatusKey(recovery)).toBe(
+        `panelUpdates.deployment.phases.${phase}`,
+      );
+      expect(operationTone(recovery)).toContain("amber");
+      expect(operationTone(recovery)).not.toContain("emerald");
+      expect(installationStatistics([recovery]).verified).toBe(0);
+    }
+  },
+);
+
+it("labels a failed plan or download without claiming that rollback occurred", () => {
+  for (const operation of ["PLAN", "DOWNLOAD"] as const) {
+    const failed = {
+      ...row,
+      operation,
+      status: "FAILED" as const,
+      phase: "FAILED",
+    };
+    expect(operationStatusKey(failed)).toBe(
+      "panelUpdates.installer.phases.FAILED",
+    );
+    expect(operationTone(failed)).toContain("rose");
+  }
+});

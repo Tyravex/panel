@@ -25,21 +25,24 @@ const phases = new Set([
 ]);
 export function updateEvents(value: unknown): PanelUpdateEvent[] {
   if (!Array.isArray(value)) return [];
-  return value.slice(-80).flatMap((event) => {
+  return value.slice(-80).flatMap((raw: unknown) => {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return [];
+    const event = raw as Record<string, unknown>;
     if (
-      !event ||
-      typeof event !== 'object' ||
+      typeof event.phase !== 'string' ||
       !phases.has(event.phase) ||
+      typeof event.at !== 'number' ||
       !Number.isSafeInteger(event.at) ||
       event.at <= 0 ||
       event.at > Date.now() + 30000 ||
+      typeof event.level !== 'string' ||
       !['info', 'success', 'warning', 'error'].includes(event.level)
     )
       return [];
     return [
       {
-        phase: event.phase as string,
-        at: event.at as number,
+        phase: event.phase,
+        at: event.at,
         level: event.level as PanelUpdateEvent['level'],
       },
     ];
@@ -50,14 +53,18 @@ export function updatePresentation(
   version: string,
 ): PanelUpdateProgress {
   const outcome =
-    raw.outcome && typeof raw.outcome === 'object'
+    raw.outcome &&
+    typeof raw.outcome === 'object' &&
+    !Array.isArray(raw.outcome)
       ? (raw.outcome as Record<string, unknown>)
       : {};
   const healthVerified =
     raw.phase === 'SUCCEEDED' &&
     outcome.version === version &&
-    /^[a-f0-9]{40,64}$/.test(String(outcome.commit)) &&
-    outcome.healthVerified !== false;
+    typeof outcome.commit === 'string' &&
+    /^[a-f0-9]{40,64}$/.test(outcome.commit) &&
+    // Missing or truthy metadata is not evidence that the health probe passed.
+    outcome.healthVerified === true;
   const completedStages = healthVerified
     ? [...PANEL_UPDATE_STAGES]
     : PANEL_UPDATE_STAGES.filter(

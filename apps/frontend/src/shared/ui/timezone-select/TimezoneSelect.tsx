@@ -26,7 +26,9 @@ export function TimezoneSelect({
               })
                 .formatToParts(new Date())
                 .find((part) => part.type === "timeZoneName")?.value ?? "";
-          } catch {}
+          } catch {
+            // Older browsers may reject longOffset; retain the IANA zone label.
+          }
           return {
             zone,
             label: `${zone.replaceAll("_", " ")}${offset ? ` · ${offset}` : ""}`,

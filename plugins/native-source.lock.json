@@ -243,6 +243,10 @@
       "sha256": "0b1c673c71dfc2cc1d078d7438637255e2e29dc886f86496796f23601aec4091"
     },
     {
+      "path": "apps/frontend/src/plugins/discord-notifications/runtime/test/DiscordPreview.test.tsx",
+      "sha256": "49bed176ddff13b223b76baef9ddeca42f00969032ce2f173578a5bc87bdf0cd"
+    },
+    {
       "path": "apps/frontend/src/plugins/user-last-seen/locales/de.json",
       "sha256": "1e21a2e163a944daa408106d26f2bf89538b5a5f45bf56f4486f066f8a44d1b5"
     },
@@ -945,7 +949,7 @@
         "apps/backend/src/plugins/discord-notifications",
         "apps/frontend/src/plugins/discord-notifications"
       ],
-      "snapshotSha256": "6aaab591821ba6aee74890f1ac4bda69bbbad8423387aed6632d13d1ba6116e9",
+      "snapshotSha256": "370f6e33add056fa5c7d46b91ab94c7ac3432bb18bc57c4d61d3b563748bc8af",
       "files": [
         {
           "path": "apps/backend/src/plugins/discord-notifications/contracts/template.ts",
@@ -1113,7 +1117,7 @@
         },
         {
           "path": "apps/frontend/src/plugins/discord-notifications/runtime/test/DiscordPreview.test.tsx",
-          "sha256": "49bed176ddff13b223b76baef9ddeca42f00969032ce2f173578a5bc87bdf0cd"
+          "sha256": "7a80eae59ab4048129bca7c51db03c320d30e7d38b28a904796a12b3ccb79e27"
         }
       ]
     }

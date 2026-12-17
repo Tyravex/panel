@@ -28,9 +28,12 @@ export function durationLabel(seconds: number | null) {
   return `${hours ? hours + ":" : ""}${String(minutes).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 }
 export function operationTone(row: PanelUpdateInstallation) {
+  // Recovery outcomes take precedence over the generic command status.
+  if (["ROLLING_BACK", "ROLLED_BACK", "RECOVERY_REQUIRED"].includes(row.phase))
+    return "text-amber-300 border-amber-500/25 bg-amber-500/10";
   if (row.status === "FAILED")
     return "text-rose-400 border-rose-500/25 bg-rose-500/10";
-  if (row.status === "UNKNOWN" || row.phase === "ROLLED_BACK")
+  if (row.status === "UNKNOWN")
     return "text-amber-300 border-amber-500/25 bg-amber-500/10";
   if (
     row.status === "SUCCEEDED" &&
@@ -40,6 +43,9 @@ export function operationTone(row: PanelUpdateInstallation) {
   return "text-primary border-primary/25 bg-primary/10";
 }
 export function operationStatusKey(row: PanelUpdateInstallation) {
+  if (["ROLLING_BACK", "ROLLED_BACK", "RECOVERY_REQUIRED"].includes(row.phase))
+    return `panelUpdates.deployment.phases.${row.phase}`;
+  if (row.status === "FAILED") return "panelUpdates.installer.phases.FAILED";
   return row.operation === "INSTALL" &&
     row.status === "SUCCEEDED" &&
     !row.healthVerified

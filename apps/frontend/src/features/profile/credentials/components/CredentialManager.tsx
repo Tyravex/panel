@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { AccountApiScope } from "@shared/types";
 import { FormSection } from "@/shared/ui/form/FormSection";
@@ -10,6 +10,7 @@ import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChange
 import type { CredentialKind } from "../api/accountCredentials.api";
 import { useAccountCredentials } from "../hooks/useAccountCredentials";
 import { accountError } from "../lib/accountError";
+import { defaultCredentialExpiry } from "../lib/credentialExpiry";
 import { apiScopePermission } from "../config/apiScopes";
 import { ApiKeyOptions } from "./ApiKeyOptions";
 import { CredentialList } from "./CredentialList";
@@ -19,12 +20,7 @@ export function CredentialManager({ kind }: { kind: CredentialKind }) {
   const { t } = useTranslation();
   const state = useAccountCredentials(kind);
   const privateSecrets = usePrivateValue("secret");
-  const initialExpiry = useMemo(() => {
-    const date = new Date(Date.now() + 30 * 86400000);
-    return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
-      .toISOString()
-      .slice(0, 16);
-  }, []);
+  const [initialExpiry, setInitialExpiry] = useState(defaultCredentialExpiry);
   const [open, setOpen] = useState(false),
     [label, setLabel] = useState(""),
     [publicKey, setPublicKey] = useState(""),
@@ -93,6 +89,11 @@ export function CredentialManager({ kind }: { kind: CredentialKind }) {
             className={formStyles.primary}
             disabled={busy || !state.query.data?.available || !!token}
             onClick={() => {
+              if (!open && expiresAt === initialExpiry) {
+                const expiry = defaultCredentialExpiry();
+                setInitialExpiry(expiry);
+                setExpiry(expiry);
+              }
               setOpen(!open);
               setError("");
             }}

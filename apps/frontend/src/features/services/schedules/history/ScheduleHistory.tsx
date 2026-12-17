@@ -27,7 +27,8 @@ export function ScheduleHistory({ serviceId }: { serviceId: string }) {
   const update = (key: string, value: string) => {
     const next = new URLSearchParams(params);
     next.delete("cursor");
-    value ? next.set(key, value) : next.delete(key);
+    if (value) next.set(key, value);
+    else next.delete(key);
     setPrevious([]);
     setParams(next);
   };
@@ -172,7 +173,8 @@ export function ScheduleHistory({ serviceId }: { serviceId: string }) {
           onClick={() => {
             const cursor = previous[previous.length - 1];
             const next = new URLSearchParams(params);
-            cursor ? next.set("cursor", cursor) : next.delete("cursor");
+            if (cursor) next.set("cursor", cursor);
+            else next.delete("cursor");
             setPrevious((value) => value.slice(0, -1));
             setParams(next);
           }}

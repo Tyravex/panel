@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { ACCOUNT_API_SCOPES, type AccountApiScope } from "@shared/types";
 import type { ServiceChoice } from "../api/accountCredentials.api";
@@ -21,6 +22,7 @@ export function ApiKeyOptions({
   onExpiry: (value: string) => void;
 }) {
   const { t } = useTranslation();
+  const expiryId = useId();
   return (
     <>
       <fieldset className="space-y-3">
@@ -99,19 +101,24 @@ export function ApiKeyOptions({
           </p>
         )}
       </fieldset>
-      <label className="block max-w-sm space-y-2 text-sm">
-        <span>{t("profile.account.expiresAt")}</span>
+      <div className="block max-w-sm space-y-2 text-sm">
+        <label htmlFor={expiryId}>{t("profile.account.expiresAt")}</label>
         <input
+          id={expiryId}
+          aria-describedby={`${expiryId}-help`}
           type="datetime-local"
           required
           value={expiresAt}
           onChange={(event) => onExpiry(event.target.value)}
           className={formStyles.input}
         />
-        <span className="block text-xs text-text-secondary">
+        <span
+          id={`${expiryId}-help`}
+          className="block text-xs text-text-secondary"
+        >
           {t("profile.account.expiryHelp")}
         </span>
-      </label>
+      </div>
     </>
   );
 }

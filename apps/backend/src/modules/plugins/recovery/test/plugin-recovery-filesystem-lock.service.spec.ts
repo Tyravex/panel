@@ -1,221 +1,213 @@
 import { expectTestLogs } from '@/test/helpers/expected-test-log';
-import {
-    lstat,
-    mkdir,
-    rmdir,
-} from 'node:fs/promises';
+import { lstat, mkdir, rmdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
 import { PluginRecoveryFilesystemLockService } from '../plugin-recovery-filesystem-lock.service';
 import { getPluginStorageRoot } from '../../storage/plugin-storage.config';
 
 jest.mock('node:fs/promises', () => ({
-    lstat: jest.fn(),
-    mkdir: jest.fn(),
-    rmdir: jest.fn(),
+  lstat: jest.fn(),
+  mkdir: jest.fn(),
+  rmdir: jest.fn(),
 }));
 
 jest.mock('../../storage/plugin-storage.config', () => ({
-    getPluginStorageRoot: jest.fn(),
+  getPluginStorageRoot: jest.fn(),
 }));
 
 const ROOT = resolve('test', 'plugin-recovery-lock');
 const LOCK_DIRECTORY = join(ROOT, '.recovery.lock');
 
 const directoryStats = {
-    isDirectory: () => true,
-    isSymbolicLink: () => false,
+  isDirectory: () => true,
+  isSymbolicLink: () => false,
 };
 
 const existsError = () =>
-    Object.assign(new Error('Already exists'), {
-        code: 'EEXIST',
-    });
+  Object.assign(new Error('Already exists'), {
+    code: 'EEXIST',
+  });
 
 describe('PluginRecoveryFilesystemLockService', () => {
-    const service =
-        new PluginRecoveryFilesystemLockService();
+  const service = new PluginRecoveryFilesystemLockService();
 
-    const lstatMock = jest.mocked(lstat);
-    const mkdirMock = jest.mocked(mkdir);
-    const rmdirMock = jest.mocked(rmdir);
+  const lstatMock = jest.mocked(lstat);
+  const mkdirMock = jest.mocked(mkdir);
+  const rmdirMock = jest.mocked(rmdir);
 
-    beforeEach(() => {
-        jest.resetAllMocks();
+  beforeEach(() => {
+    jest.resetAllMocks();
 
-        jest.mocked(getPluginStorageRoot)
-            .mockReturnValue(ROOT);
+    jest.mocked(getPluginStorageRoot).mockReturnValue(ROOT);
 
-        lstatMock.mockResolvedValue(
-            directoryStats as never,
-        );
+    lstatMock.mockResolvedValue(directoryStats as never);
 
-        mkdirMock.mockResolvedValue(undefined);
-        rmdirMock.mockResolvedValue(undefined);
+    mkdirMock.mockResolvedValue(undefined);
+    rmdirMock.mockResolvedValue(undefined);
+  });
+
+  it('runs an operation under an exclusive lock', async () => {
+    const operation = jest.fn().mockResolvedValue(42);
+
+    const result = await service.withLock(operation);
+
+    expect(result).toEqual({
+      acquired: true,
+      result: 42,
     });
 
-    it('runs an operation under an exclusive lock', async () => {
-        const operation = jest.fn().mockResolvedValue(42);
-
-        const result = await service.withLock(operation);
-
-        expect(result).toEqual({
-            acquired: true,
-            result: 42,
-        });
-
-        expect(mkdirMock).toHaveBeenCalledWith(
-            LOCK_DIRECTORY,
-            {
-                mode: 0o700,
-                recursive: false,
-            },
-        );
-
-        expect(operation).toHaveBeenCalledTimes(1);
-        expect(rmdirMock).toHaveBeenCalledWith(
-            LOCK_DIRECTORY,
-        );
+    expect(mkdirMock).toHaveBeenCalledWith(LOCK_DIRECTORY, {
+      mode: 0o700,
+      recursive: false,
     });
 
-    it('skips when another process holds the lock', async () => {
-        mkdirMock.mockRejectedValue(existsError());
+    expect(operation).toHaveBeenCalledTimes(1);
+    expect(rmdirMock).toHaveBeenCalledWith(LOCK_DIRECTORY);
+  });
 
-        const operation = jest.fn();
+  it('skips when another process holds the lock', async () => {
+    mkdirMock.mockRejectedValue(existsError());
 
-        const result = await service.withLock(operation);
+    const operation = jest.fn();
 
-        expect(result).toEqual({
-            acquired: false,
-        });
+    const result = await service.withLock(operation);
 
-        expect(operation).not.toHaveBeenCalled();
-        expect(rmdirMock).not.toHaveBeenCalled();
+    expect(result).toEqual({
+      acquired: false,
     });
 
-    it('releases the lock after an operation error', async () => {
-        const error = new Error('Operation failed');
+    expect(operation).not.toHaveBeenCalled();
+    expect(rmdirMock).not.toHaveBeenCalled();
+  });
 
-        await expect(
-            service.withLock(async () => {
-                throw error;
-            }),
-        ).rejects.toThrow('Operation failed');
+  it('releases the lock after an operation error', async () => {
+    const error = new Error('Operation failed');
 
-        expect(rmdirMock).toHaveBeenCalledWith(
-            LOCK_DIRECTORY,
-        );
+    await expect(
+      service.withLock(async () => {
+        throw error;
+      }),
+    ).rejects.toThrow('Operation failed');
+
+    expect(rmdirMock).toHaveBeenCalledWith(LOCK_DIRECTORY);
+  });
+
+  it('does not execute when storage is missing', async () => {
+    lstatMock.mockRejectedValue(
+      Object.assign(new Error('Not found'), {
+        code: 'ENOENT',
+      }),
+    );
+
+    const operation = jest.fn();
+
+    await expect(service.withLock(operation)).rejects.toThrow(
+      'Plugin storage root is not a regular directory.',
+    );
+
+    expect(operation).not.toHaveBeenCalled();
+    expect(mkdirMock).not.toHaveBeenCalled();
+  });
+
+  it('does not execute when storage is a symlink', async () => {
+    lstatMock.mockResolvedValue({
+      isDirectory: () => true,
+      isSymbolicLink: () => true,
+    } as never);
+
+    const operation = jest.fn();
+
+    await expect(service.withLock(operation)).rejects.toThrow(
+      'Plugin storage root is not a regular directory.',
+    );
+
+    expect(operation).not.toHaveBeenCalled();
+  });
+
+  it('does not silently ignore lock release errors', async () => {
+    rmdirMock.mockRejectedValue(new Error('Release failed'));
+
+    await expect(service.withLock(async () => 42)).rejects.toThrow(
+      'Release failed',
+    );
+  });
+
+  it('prevents a second concurrent operation', async () => {
+    let releaseFirst!: () => void;
+
+    const firstGate = new Promise<void>((resolveGate) => {
+      releaseFirst = resolveGate;
     });
 
-    it('does not execute when storage is missing', async () => {
-        lstatMock.mockRejectedValue(
-            Object.assign(new Error('Not found'), {
-                code: 'ENOENT',
-            }),
-        );
+    let locked = false;
 
-        const operation = jest.fn();
+    mkdirMock.mockImplementation(async () => {
+      if (locked) {
+        throw existsError();
+      }
 
-        await expect(
-            service.withLock(operation),
-        ).rejects.toThrow(
-            'Plugin storage root is not a regular directory.',
-        );
-
-        expect(operation).not.toHaveBeenCalled();
-        expect(mkdirMock).not.toHaveBeenCalled();
+      locked = true;
+      return undefined;
     });
 
-    it('does not execute when storage is a symlink', async () => {
-        lstatMock.mockResolvedValue({
-            isDirectory: () => true,
-            isSymbolicLink: () => true,
-        } as never);
-
-        const operation = jest.fn();
-
-        await expect(
-            service.withLock(operation),
-        ).rejects.toThrow(
-            'Plugin storage root is not a regular directory.',
-        );
-
-        expect(operation).not.toHaveBeenCalled();
+    rmdirMock.mockImplementation(async () => {
+      locked = false;
     });
 
-    it('does not silently ignore lock release errors', async () => {
-        rmdirMock.mockRejectedValue(
-            new Error('Release failed'),
-        );
-
-        await expect(
-            service.withLock(async () => 42),
-        ).rejects.toThrow('Release failed');
+    const firstOperation = jest.fn(async () => {
+      await firstGate;
+      return 'first';
     });
 
-    it('prevents a second concurrent operation', async () => {
-        let releaseFirst!: () => void;
+    const secondOperation = jest.fn(async () => 'second');
 
-        const firstGate = new Promise<void>((resolveGate) => {
-            releaseFirst = resolveGate;
-        });
+    const first = service.withLock(firstOperation);
 
-        let locked = false;
+    // Allow the first call to acquire the mocked lock.
+    await Promise.resolve();
+    await Promise.resolve();
 
-        mkdirMock.mockImplementation(async () => {
-            if (locked) {
-                throw existsError();
-            }
+    const second = await service.withLock(secondOperation);
 
-            locked = true;
-            return undefined;
-        });
-
-        rmdirMock.mockImplementation(async () => {
-            locked = false;
-        });
-
-        const firstOperation = jest.fn(async () => {
-            await firstGate;
-            return 'first';
-        });
-
-        const secondOperation = jest.fn(
-            async () => 'second',
-        );
-
-        const first = service.withLock(firstOperation);
-
-        // Allow the first call to acquire the mocked lock.
-        await Promise.resolve();
-        await Promise.resolve();
-
-        const second = await service.withLock(
-            secondOperation,
-        );
-
-        expect(second).toEqual({
-            acquired: false,
-        });
-
-        expect(secondOperation).not.toHaveBeenCalled();
-
-        releaseFirst();
-
-        await expect(first).resolves.toEqual({
-            acquired: true,
-            result: 'first',
-        });
-
-        expect(firstOperation).toHaveBeenCalledTimes(1);
+    expect(second).toEqual({
+      acquired: false,
     });
-    // Expected fault-injection logs are checked locally; other logs remain visible.
-    let expectedLogs: ReturnType<typeof expectTestLogs>;
-    beforeEach(() => {
-        expectedLogs = expectTestLogs({
-            'error': ["Could not release plugin recovery filesystem lock"],
-        });
-    });
-    afterEach(() => expectedLogs.restore());
 
+    expect(secondOperation).not.toHaveBeenCalled();
+
+    releaseFirst();
+
+    await expect(first).resolves.toEqual({
+      acquired: true,
+      result: 'first',
+    });
+
+    expect(firstOperation).toHaveBeenCalledTimes(1);
+  });
+  it('retains both causes when recovery and lock release fail together', async () => {
+    const operationError = new Error('Recovery failed');
+    const releaseError = new Error('Release failed');
+    rmdirMock.mockRejectedValue(releaseError);
+
+    const result = await service
+      .withLock(async () => {
+        throw operationError;
+      })
+      .catch((error: unknown) => error);
+
+    expect(result).toBeInstanceOf(AggregateError);
+    expect((result as AggregateError).errors).toEqual([
+      operationError,
+      releaseError,
+    ]);
+    expect(rmdirMock).toHaveBeenCalledTimes(1);
+  });
+  // Expected fault-injection logs are checked locally; other logs remain visible.
+  let expectedLogs: ReturnType<typeof expectTestLogs>;
+  beforeEach(() => {
+    expectedLogs = expectTestLogs({
+      error: ['Could not release plugin recovery filesystem lock'],
+    });
+  });
+  afterEach(() => expectedLogs.restore());
 });

@@ -42,12 +42,24 @@ export function sftpEndpoint(nodeId: string | null) {
   try {
     const raw = process.env.SERVICE_SFTP_ENDPOINTS ?? '{}';
     if (raw.length > 32768 || !nodeId) return null;
-    const v = JSON.parse(raw)[nodeId];
+    const endpoints: unknown = JSON.parse(raw);
+    if (
+      !endpoints ||
+      typeof endpoints !== 'object' ||
+      Array.isArray(endpoints) ||
+      !Object.prototype.hasOwnProperty.call(endpoints, nodeId)
+    )
+      return null;
+    const entry = (endpoints as Record<string, unknown>)[nodeId];
+    if (!entry || typeof entry !== 'object' || Array.isArray(entry))
+      return null;
+    const v = entry as Record<string, unknown>;
     if (
       !v ||
       v.enabled !== true ||
       typeof v.host !== 'string' ||
       !/^[a-zA-Z0-9.:-]{1,253}$/.test(v.host) ||
+      typeof v.port !== 'number' ||
       !Number.isInteger(v.port) ||
       v.port < 1 ||
       v.port > 65535 ||
@@ -57,9 +69,9 @@ export function sftpEndpoint(nodeId: string | null) {
       return null;
     return {
       enabled: true as const,
-      host: v.host as string,
-      port: v.port as number,
-      hostKeyFingerprint: v.hostKeyFingerprint as string,
+      host: v.host,
+      port: v.port,
+      hostKeyFingerprint: v.hostKeyFingerprint,
     };
   } catch {
     return null;

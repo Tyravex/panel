@@ -48,7 +48,10 @@ beforeEach(() => {
     data: { id: "fixture", token: "tyx_fixture-secret-once" },
   });
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 async function open() {
   render(
     <QueryClientProvider
@@ -110,4 +113,39 @@ it("blocks creation when an added scope exceeds the selected service permissions
   expect(create.disabled).toBe(true);
   fireEvent.submit(create.closest("form")!);
   expect(mocks.post).not.toHaveBeenCalled();
+});
+
+it("keeps an explicitly selected expiry when the form is closed and reopened", async () => {
+  await open();
+  const customExpiry = "2027-01-03T10:30";
+  fireEvent.change(screen.getByLabelText("profile.account.expiresAt"), {
+    target: { value: customExpiry },
+  });
+  fireEvent.click(
+    screen.getByRole("button", { name: "profile.account.newKey" }),
+  );
+  fireEvent.click(
+    screen.getByRole("button", { name: "profile.account.newKey" }),
+  );
+  expect(
+    screen.getByLabelText<HTMLInputElement>("profile.account.expiresAt").value,
+  ).toBe(customExpiry);
+});
+
+it("refreshes the untouched default expiry when opening a form left idle for a day", async () => {
+  await open();
+  const initial = screen.getByLabelText<HTMLInputElement>(
+    "profile.account.expiresAt",
+  ).value;
+  const tomorrow = Date.now() + 86400000;
+  vi.spyOn(Date, "now").mockReturnValue(tomorrow);
+  fireEvent.click(
+    screen.getByRole("button", { name: "profile.account.newKey" }),
+  );
+  fireEvent.click(
+    screen.getByRole("button", { name: "profile.account.newKey" }),
+  );
+  expect(
+    screen.getByLabelText<HTMLInputElement>("profile.account.expiresAt").value,
+  ).not.toBe(initial);
 });

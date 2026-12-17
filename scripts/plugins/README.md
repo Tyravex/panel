@@ -48,3 +48,7 @@ are built in that copy, dependency links remain shared, and compiler/bundler out
 stay isolated. A compiled runtime smoke verifies optional login/user behavior and
 denial of delegated workspace access when its provider is absent. This command
 does not modify the working checkout's composition.
+
+Only dependencies declared by each copied project are linked. Extraneous local
+packages and stale links are ignored; missing required packages fail the build.
+Workspace contracts resolve inside the isolated copy and tool caches stay local.

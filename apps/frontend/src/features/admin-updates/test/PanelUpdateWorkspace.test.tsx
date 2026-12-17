@@ -65,3 +65,19 @@ it("focuses the active operation and retains the same view until verified comple
     screen.getByText("panelUpdates.deployment.phases.COMPLETED"),
   ).toBeTruthy();
 });
+
+it("opens the overview normally after returning from a completed deployment", () => {
+  state.status = "SUCCEEDED";
+  state.verified = true;
+  render(
+    <MemoryRouter>
+      <PanelUpdateWorkspace />
+      <Location />
+    </MemoryRouter>,
+  );
+  expect(screen.getByText("normal-updates")).toBeTruthy();
+  expect(
+    screen.getByRole("link", { name: "panelUpdates.workspace.tabs.history" }),
+  ).toBeTruthy();
+  expect(screen.queryByText("?operation=active-operation")).toBeNull();
+});

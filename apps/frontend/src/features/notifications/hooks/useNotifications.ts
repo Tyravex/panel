@@ -41,7 +41,7 @@ export const useNotifications = () => {
     } finally {
       if (current() && request.current?.sequence === revision) useNotificationStore.setState({ loading: false });
     }
-  }, [current]);
+  }, [current, ownerKey]);
 
   useEffect(() => {
     useNotificationStore.getState().reset(ownerKey);

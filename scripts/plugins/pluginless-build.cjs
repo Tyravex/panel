@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { panelRoot, inside, readLock, generate } = require('./composition.cjs');
+const { linkDependencies } = require('./dependency-links.cjs');
 
 function run(command, args, cwd) {
   const result = spawnSync(command, args, { cwd, stdio: 'inherit', env: { ...process.env, CI: 'true' } });
@@ -20,25 +21,7 @@ function buildPluginless(source = panelRoot) {
   }
   const dependencyRoots = ['', 'apps/backend', 'apps/frontend', 'packages/types'];
   for (const relative of dependencyRoots) {
-    const dependency = path.join(source, relative, 'node_modules');
-    if (!fs.existsSync(dependency)) continue;
-    const destination = path.join(temp, relative, 'node_modules');
-    fs.mkdirSync(destination, { recursive: true });
-    for (const name of fs.readdirSync(dependency)) {
-      // Tool caches must be created locally; linking them would mutate dependency storage.
-      if (name.startsWith('.') && name !== '.pnpm') continue;
-      if (name === '@shared') {
-        fs.mkdirSync(path.join(destination, name), { recursive: true });
-        for (const child of fs.readdirSync(path.join(dependency, name))) {
-          const target = child === 'types' ? path.join(temp, 'packages/types') : fs.realpathSync(path.join(dependency, name, child));
-          fs.symlinkSync(target, path.join(destination, name, child), process.platform === 'win32' ? 'junction' : 'dir');
-        }
-      } else {
-        const target = fs.realpathSync(path.join(dependency, name));
-        if (!fs.statSync(target).isDirectory()) continue;
-        fs.symlinkSync(target, path.join(destination, name), process.platform === 'win32' ? (fs.statSync(target).isDirectory() ? 'junction' : 'file') : undefined);
-      }
-    }
+    linkDependencies(source, temp, relative);
   }
   const ownedRoots = lock.plugins.flatMap(p => p.roots);
   for (const relative of ownedRoots) {

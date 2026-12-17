@@ -6,6 +6,21 @@ import {
   sftpSecretMatches,
 } from '../sftp-credential.policy';
 describe('short lived SFTP credentials', () => {
+  it.each([
+    'null',
+    '[]',
+    '{"node":[]}',
+    '{"node":{"enabled":true,"host":"localhost","port":"2022"}}',
+  ])('rejects malformed endpoint maps without coercion: %s', (raw) => {
+    const saved = process.env.SERVICE_SFTP_ENDPOINTS;
+    try {
+      process.env.SERVICE_SFTP_ENDPOINTS = raw;
+      expect(sftpEndpoint('node')).toBeNull();
+    } finally {
+      if (saved === undefined) delete process.env.SERVICE_SFTP_ENDPOINTS;
+      else process.env.SERVICE_SFTP_ENDPOINTS = saved;
+    }
+  });
   it('binds high entropy secrets to the credential identity', () => {
     const secret = sftpSecret();
     expect(secret).toHaveLength(43);

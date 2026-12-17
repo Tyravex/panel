@@ -5,6 +5,35 @@ import {
 import { PANEL_UPDATE_STAGES } from '@shared/types';
 
 describe('Public update progress', () => {
+  it.each([undefined, null, false, 0, 1, 'true', [], {}])(
+    'does not infer a passed health probe from %p',
+    (healthVerified) => {
+      const progress = updatePresentation(
+        {
+          phase: 'SUCCEEDED',
+          outcome: { version: '1.0.1', commit: 'a'.repeat(40), healthVerified },
+        },
+        '1.0.1',
+      );
+      expect(progress.healthVerified).toBe(false);
+      expect(progress.verifiedCommit).toBeUndefined();
+    },
+  );
+  it('rejects a commit coerced from an array despite a positive health flag', () => {
+    expect(
+      updatePresentation(
+        {
+          phase: 'SUCCEEDED',
+          outcome: {
+            version: '1.0.1',
+            commit: ['a'.repeat(40)],
+            healthVerified: true,
+          },
+        },
+        '1.0.1',
+      ).healthVerified,
+    ).toBe(false);
+  });
   it('requires a receipt for the exact target version and commit before success', () => {
     const receipt = {
       phase: 'SUCCEEDED',

@@ -21,7 +21,10 @@ export function filterOperations(
 export function installationStatistics(rows: PanelUpdateInstallation[]) {
   const installations = rows.filter((row) => row.operation === "INSTALL");
   const verified = installations.filter(
-    (row) => row.status === "SUCCEEDED" && row.healthVerified,
+    (row) =>
+      row.status === "SUCCEEDED" &&
+      row.healthVerified &&
+      !["ROLLING_BACK", "ROLLED_BACK", "RECOVERY_REQUIRED"].includes(row.phase),
   );
   const durations = verified
     .map(elapsedSeconds)

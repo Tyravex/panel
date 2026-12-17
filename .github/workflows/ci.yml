@@ -10,6 +10,23 @@ permissions:
   contents: read
 
 jobs:
+  dependency-check:
+    name: Dependency Security
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Reject known high and critical runtime advisories
+        run: pnpm audit --prod --audit-level high
+      - name: Reject known high and critical build-tool advisories
+        run: pnpm audit --audit-level high
+
   repository-check:
     name: Repository Structure
     runs-on: ubuntu-latest
@@ -52,7 +69,7 @@ jobs:
         run: node scripts/plugins/composition.cjs check
 
       - name: Test composition and guarded source synchronization
-        run: node --test scripts/plugins/composition.test.cjs
+        run: node --test scripts/plugins/*.test.cjs
 
       - name: Test first-installation planning and file protection
         run: node --test scripts/installation/test/install.test.cjs scripts/installation/test/readiness.test.cjs
@@ -89,6 +106,9 @@ jobs:
 
       - name: Build frontend
         run: pnpm --filter frontend build
+
+      - name: Check frontend types including tests
+        run: pnpm --filter frontend typecheck
 
       - name: Run frontend tests
         run: pnpm --filter frontend test
@@ -127,6 +147,9 @@ jobs:
 
       - name: Build shared types
         run: pnpm --filter @shared/types build
+
+      - name: Check backend types including tests
+        run: pnpm --filter backend typecheck
 
       - name: Run backend tests
         run: pnpm --filter backend exec jest --runInBand

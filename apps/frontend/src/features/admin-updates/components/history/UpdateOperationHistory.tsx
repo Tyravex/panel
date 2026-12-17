@@ -1,15 +1,14 @@
 import { useState } from "react";
 import {
-  Archive,
-  ArrowUpRight,
   Check,
   CircleHelp,
   Clock,
   Layers3,
+  RotateCcw,
   Search,
+  ShieldAlert,
   X,
 } from "lucide-react";
-import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/app/store/auth.store";
 import { usePanelInstaller } from "../../hooks/usePanelInstaller";
@@ -20,13 +19,8 @@ import {
   operationStatusKey,
 } from "../../model/presentation";
 import { PanelDeploymentCenter } from "../PanelDeploymentCenter";
-import {
-  UpdateFact,
-  UpdateSurface,
-  updateButton,
-  updateControl,
-} from "../UpdateSurface";
-import { panelUpdatesPath } from "../../config/navigation";
+import { updateControl } from "../UpdateSurface";
+import { UpdateOperationDetails } from "./UpdateOperationDetails";
 
 export function UpdateOperationHistory() {
   const { t, i18n } = useTranslation(),
@@ -98,7 +92,11 @@ export function UpdateOperationHistory() {
           {["PENDING", "RUNNING", "SUCCEEDED", "FAILED", "UNKNOWN"].map(
             (item) => (
               <option key={item} value={item}>
-                {t(`panelUpdates.installer.status.${item}`)}
+                {t(
+                  item === "FAILED"
+                    ? "panelUpdates.installer.phases.FAILED"
+                    : `panelUpdates.installer.status.${item}`,
+                )}
               </option>
             ),
           )}
@@ -167,7 +165,12 @@ export function UpdateOperationHistory() {
                   <span
                     className={`rounded-full border p-2 ${operationTone(row)}`}
                   >
-                    {row.status === "FAILED" ? (
+                    {row.phase === "ROLLED_BACK" ||
+                    row.phase === "ROLLING_BACK" ? (
+                      <RotateCcw size={17} />
+                    ) : row.phase === "RECOVERY_REQUIRED" ? (
+                      <ShieldAlert size={17} />
+                    ) : row.status === "FAILED" ? (
                       <X size={17} />
                     ) : row.status === "SUCCEEDED" &&
                       (row.operation !== "INSTALL" || row.healthVerified) ? (
@@ -203,71 +206,10 @@ export function UpdateOperationHistory() {
         </div>
         {current && (
           <div className="min-w-0 space-y-4 xl:sticky xl:top-4">
-            <UpdateSurface
-              title={t("panelUpdates.workspace.deploymentDetails")}
-              icon={Layers3}
-            >
-              <dl className="text-sm">
-                <UpdateFact label={t("panelUpdates.deployment.operation")}>
-                  <code className="break-all text-xs">{current.id}</code>
-                </UpdateFact>
-                <UpdateFact label={t("panelUpdates.workspace.history.created")}>
-                  {new Date(current.createdAt).toLocaleString(
-                    i18n.resolvedLanguage,
-                  )}
-                </UpdateFact>
-                <UpdateFact
-                  label={t("panelUpdates.workspace.history.finished")}
-                >
-                  {current.finishedAt
-                    ? new Date(current.finishedAt).toLocaleString(
-                        i18n.resolvedLanguage,
-                      )
-                    : "—"}
-                </UpdateFact>
-                {current.plan && (
-                  <UpdateFact
-                    label={t("panelUpdates.workspace.history.migrations")}
-                  >
-                    {current.plan.pendingMigrations.length}
-                  </UpdateFact>
-                )}
-              </dl>
-              <div className="flex flex-wrap gap-2">
-                {current.operation === "INSTALL" && (
-                  <Link
-                    className={updateButton}
-                    to={`${panelUpdatesPath}?operation=${current.id}`}
-                  >
-                    <ArrowUpRight size={15} />
-                    {t("panelUpdates.workspace.history.openDeployment")}
-                  </Link>
-                )}
-                {current.backupId && permissions?.includes("backup:read") && (
-                  <Link
-                    className={updateButton}
-                    to="/admin/settings/system/backups"
-                  >
-                    <Archive size={15} />
-                    {t("panelUpdates.installer.openBackups")}
-                  </Link>
-                )}
-              </div>
-              {current.operation !== "INSTALL" && (
-                <p className="text-sm text-text-secondary">
-                  {t(`panelUpdates.installer.phases.${current.phase}`, {
-                    defaultValue: t("panelUpdates.deployment.pending"),
-                  })}
-                </p>
-              )}
-              {current.error && (
-                <p role="alert" className="text-sm text-amber-300">
-                  {t(`panelUpdates.installErrors.${current.error}`, {
-                    defaultValue: t("panelUpdates.installErrors.UPDATE_FAILED"),
-                  })}
-                </p>
-              )}
-            </UpdateSurface>
+            <UpdateOperationDetails
+              row={current}
+              canReadBackups={permissions?.includes("backup:read") ?? false}
+            />
             {current.operation === "INSTALL" && (
               <PanelDeploymentCenter
                 compact

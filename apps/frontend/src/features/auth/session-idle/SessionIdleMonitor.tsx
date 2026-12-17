@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { SessionIdleWarning } from "./SessionIdleWarning";
 import { useAuthStore } from "@/app/store/auth.store";
@@ -40,10 +40,13 @@ export function SessionIdleMonitor() {
     setFailed(false);
     setRemaining(null);
   }, [query.data, userId, version]);
-  const current = () =>
-    useAuthStore.getState().user?.id === userId &&
-    useAuthStore.getState().sessionVersion === version;
-  async function touch() {
+  const current = useCallback(
+    () =>
+      useAuthStore.getState().user?.id === userId &&
+      useAuthStore.getState().sessionVersion === version,
+    [userId, version],
+  );
+  const touch = useCallback(async () => {
     if (pending.current || !userId || !current()) return;
     pending.current = true;
     setBusy(true);
@@ -59,7 +62,7 @@ export function SessionIdleMonitor() {
       pending.current = false;
       setBusy(false);
     }
-  }
+  }, [client, current, userId, version]);
   useEffect(() => {
     if (!userId) return;
     let stopped = false;
@@ -187,7 +190,7 @@ export function SessionIdleMonitor() {
       window.removeEventListener(sessionIdleChanged, changed);
       document.removeEventListener("visibilitychange", visible);
     };
-  }, [userId, version, client]);
+  }, [userId, version, client, current, touch]);
   if (!userId || remaining === null || remaining > 60) return null;
   return (
     <SessionIdleWarning

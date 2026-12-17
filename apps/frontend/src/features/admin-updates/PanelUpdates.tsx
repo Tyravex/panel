@@ -16,7 +16,7 @@ import { usePanelInstaller } from "./hooks/usePanelInstaller";
 import { panelUpdatesApi } from "./api/panelUpdates.api";
 import { panelUpdatesPath } from "./config/navigation";
 import { releasePresentation } from "./model/presentation";
-import { UpdateLastDeployment } from "./components/UpdateLastDeployment";
+import { UpdateDeploymentWarning } from "./components/UpdateDeploymentWarning";
 import { UpdateReleaseNotes } from "./components/UpdateReleaseNotes";
 import { UpdateSystemState } from "./components/UpdateSystemState";
 import { PanelUpdateInstaller } from "./components/PanelUpdateInstaller";
@@ -167,10 +167,7 @@ export function PanelUpdates({ compact = false }: { compact?: boolean }) {
             </p>
           )}
         </section>
-        <UpdateLastDeployment
-          row={row}
-          canReadBackups={user?.permissions?.includes("backup:read") === true}
-        />
+        <UpdateDeploymentWarning row={row} />
         {data?.updateAvailable && (
           <PanelUpdateInstaller version={data.latest?.version} workflowOnly />
         )}

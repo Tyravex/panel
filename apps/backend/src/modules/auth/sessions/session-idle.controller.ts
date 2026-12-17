@@ -9,6 +9,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import type { JWTPayload } from '@shared/types';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
 import { SessionIdleService } from './session-idle.service';
 interface SessionRequest {
@@ -28,7 +29,7 @@ export class SessionIdleController {
       req.cookies?.access_token ??
       req.headers.authorization?.replace(/^Bearer\s+/i, '');
     if (!token) throw new UnauthorizedException();
-    const payload = this.jwt.verify(token);
+    const payload = this.jwt.verify<JWTPayload>(token);
     if (
       payload.tokenType !== 'access' ||
       Number(payload.sub) !== req.user.id ||
