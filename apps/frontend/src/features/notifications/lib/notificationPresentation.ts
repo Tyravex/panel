@@ -82,6 +82,15 @@ export function notificationPresentation(
       const value = JSON.parse(
         notification.content.slice("tyravex:system:v1:".length),
       );
+      if (value?.event === "SYSTEM_ALERT_TEST" && value.test === true) {
+        return {
+          kind: "info",
+          titleKey: "systemTestTitle",
+          descriptionKey: "systemTestDescription",
+          severity: "info",
+          href: "/admin/operations?kind=SYSTEM_ALERT",
+        };
+      }
       if (
         [
           "nodeOffline",
@@ -125,7 +134,9 @@ export function notificationPresentation(
     try {
       const presentation = plugin.notification?.(notification.content);
       if (presentation) return presentation;
-    } catch { /* Malformed plugin messages retain the plain-text fallback. */ }
+    } catch {
+      /* Malformed plugin messages retain the plain-text fallback. */
+    }
   }
   const structured = parseScheduleNotification(notification.content);
   if (structured)

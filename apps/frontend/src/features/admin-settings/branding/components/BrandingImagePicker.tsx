@@ -10,6 +10,8 @@ interface Props {
   preview: string | null;
   disabled: boolean;
   onSelect: (file: File | null) => void;
+  compact?: boolean;
+  showHeading?: boolean;
 }
 
 export function BrandingImagePicker({
@@ -18,22 +20,26 @@ export function BrandingImagePicker({
   preview,
   disabled,
   onSelect,
+  compact = false,
+  showHeading = true,
 }: Props) {
   const { t } = useTranslation();
   const inputId = useId();
   const input = useRef<HTMLInputElement>(null);
   const tr = (key: string) => t(`adminSettings.branding.${key}`);
   return (
-    <div className="space-y-3 rounded-2xl border border-border-subtle p-4">
-      <div>
-        <h3 className="flex items-center gap-2 font-semibold">
-          {tr(kind)}
-          <InfoTip label={tr(`${kind}Info`)}>{tr(`${kind}Help`)}</InfoTip>
-        </h3>
-        <p className="mt-1 text-xs leading-5 text-text-secondary">
-          {tr(`${kind}Help`)}
-        </p>
-      </div>
+    <div className="min-w-0 space-y-3 rounded-2xl border border-border-subtle p-4">
+      {showHeading && (
+        <div>
+          <h3 className="flex items-center gap-2 font-semibold">
+            {tr(kind)}
+            <InfoTip label={tr(`${kind}Info`)}>{tr(`${kind}Help`)}</InfoTip>
+          </h3>
+          <p className="mt-1 text-xs leading-5 text-text-secondary">
+            {tr(`${kind}Help`)}
+          </p>
+        </div>
+      )}
       <div
         role="button"
         tabIndex={disabled ? -1 : 0}
@@ -58,10 +64,10 @@ export function BrandingImagePicker({
           if (!disabled && event.dataTransfer.files.length === 1)
             onSelect(event.dataTransfer.files[0]);
         }}
-        className={`flex min-h-36 items-center gap-4 rounded-xl border border-dashed border-border-subtle bg-background/60 p-4 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary ${disabled ? "opacity-50" : "cursor-pointer hover:border-primary hover:bg-primary/5"}`}
+        className={`flex w-full min-w-0 items-center gap-3 rounded-xl border border-dashed border-border-subtle bg-background/60 outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary ${compact ? "min-h-24 p-3" : "min-h-36 p-4"} ${disabled ? "opacity-50" : "cursor-pointer hover:border-primary hover:bg-primary/5"}`}
       >
         <div
-          className={`flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-surface ${kind === "icon" ? "size-20" : "h-20 w-32"}`}
+          className={`flex shrink-0 items-center justify-center overflow-hidden rounded-xl bg-surface ${compact ? (kind === "icon" ? "size-12" : "h-12 w-20") : kind === "icon" ? "size-20" : "h-20 w-32"}`}
         >
           {preview ? (
             <img
@@ -78,7 +84,7 @@ export function BrandingImagePicker({
         </div>
         <div className="min-w-0 space-y-2">
           <span
-            className={`inline-flex items-center gap-2 text-sm font-medium text-primary ${disabled ? "opacity-40" : "cursor-pointer"}`}
+            className={`inline-flex flex-wrap items-center gap-2 text-sm font-medium text-primary ${disabled ? "opacity-40" : "cursor-pointer"}`}
           >
             <Upload size={15} aria-hidden="true" />
             {tr("chooseImage")}

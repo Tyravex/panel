@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import sharp from 'sharp';
 import { BrandingAssetStore } from '../branding-asset.store';
 import { normalizeBrandingImage } from '../branding-image';
+import { brandingStoragePrismaFake } from './branding-storage-prisma.fake';
 
 describe('Branding image normalization and storage', () => {
   let directory: string;
@@ -20,7 +21,7 @@ describe('Branding image normalization and storage', () => {
   beforeEach(async () => {
     directory = await mkdtemp(join(tmpdir(), 'tyravex-branding-test-'));
     process.env.PANEL_BRANDING_DIRECTORY = directory;
-    store = new BrandingAssetStore();
+    store = new BrandingAssetStore(brandingStoragePrismaFake().prisma);
   });
   afterEach(async () => {
     if (previous === undefined) delete process.env.PANEL_BRANDING_DIRECTORY;

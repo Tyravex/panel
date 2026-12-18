@@ -14,6 +14,6 @@ export const AdminSettingsPage = () => {
     fallback = firstSettingsTab(permissions);
   if (!fallback) return <Navigate to="/admin" replace />;
   if (!canReadSettingsTab(tab, permissions))
-    return <Navigate to={settingsTabPath(fallback, permissions)} replace />;
+    return <Navigate to={settingsTabPath(fallback)} replace />;
   return <AdminSettingsContent permissions={permissions} />;
 };

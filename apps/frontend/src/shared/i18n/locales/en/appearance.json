@@ -201,6 +201,22 @@
       "removeSourceHelp": "Remove downloaded assignment “{{name}}”? Services will return to inherited artwork. Repository and library files will remain unchanged. Artwork can be downloaded again; Egg synchronization may restore it.",
       "isEnabledHelp": "Allow users of matching services to select this artwork. Disabled artwork is not offered for selection.",
       "isDefaultHelp": "Use this artwork automatically for its target when the user has not selected another option. Banner and icon inherit separately."
+    },
+    "contrast": {
+      "title": "Palette contrast check",
+      "help": "Normal text is checked against 4.5:1; the selected interface icons against 3:1. Both white text and background-colored text on primary buttons are used in the panel.",
+      "warnings": "Pairs below the recommended threshold: {{count}}",
+      "passed": "The tested color pairs meet their thresholds.",
+      "pair": "Color pair",
+      "ratio": "Contrast",
+      "minimum": "Minimum",
+      "whiteButtonText": "White button text",
+      "meets": "Meets the threshold",
+      "review": "Review contrast",
+      "invalid": "Unavailable",
+      "text": "Text",
+      "interface": "Interface icons",
+      "scope": "This is an advisory check of solid palette colors, not a declaration that the entire panel meets WCAG. Transparency, images, hover/focus states, font sizes and other components require separate review. Ratios are displayed rounded; thresholds use the exact calculated values. Warnings do not prevent saving."
     }
   }
 }

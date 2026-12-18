@@ -22,9 +22,9 @@ import {
 import { SettingsSummaryCard } from "../../components/SettingsSummaryCard";
 import {
   configurationEditPath,
-  configurationOverviewPath,
   type SecurityView,
 } from "../config/configurationViews";
+import { systemOperationsPath } from "../../config/settingsNavigation";
 import { useConfiguration } from "../hooks/useConfiguration";
 import { ConfigurationActivation } from "./ConfigurationActivation";
 
@@ -226,7 +226,7 @@ export function ConfigurationSummary({
       )}
       {operationsLink && (
         <Link
-          to={configurationOverviewPath(section)}
+          to={`${systemOperationsPath}?view=${section}`}
           className="rounded-lg px-2 py-2 text-sm text-primary underline"
         >
           {t("adminSettings.overview.operations")}

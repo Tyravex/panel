@@ -11,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { ThemesService } from './themes.service';
+import { CookieMutationOriginGuard } from '@/infrastructure/http/cookie-mutation-origin.guard';
 
 interface ThemeRequest {
   user: { id: number; permissions?: string[] };
@@ -30,10 +31,9 @@ export class ThemesController {
   ) {
     return this.themes.available(req.user.id);
   }
-  @Patch('selection') @UseGuards(JwtAuthGuard) select(
-    @Req() req: ThemeRequest,
-    @Body() body: unknown,
-  ) {
+  @Patch('selection')
+  @UseGuards(JwtAuthGuard, CookieMutationOriginGuard)
+  select(@Req() req: ThemeRequest, @Body() body: unknown) {
     return this.themes.select(req.user.id, body);
   }
 }
@@ -46,11 +46,14 @@ export class AdminThemesController {
     permission(req, 'settings:read');
     return this.themes.list();
   }
-  @Post() create(@Req() req: ThemeRequest, @Body() body: unknown) {
+  @Post() @UseGuards(CookieMutationOriginGuard) create(
+    @Req() req: ThemeRequest,
+    @Body() body: unknown,
+  ) {
     permission(req, 'settings:manage');
     return this.themes.save(null, body, req.user.id);
   }
-  @Patch(':id') update(
+  @Patch(':id') @UseGuards(CookieMutationOriginGuard) update(
     @Req() req: ThemeRequest,
     @Param('id') id: string,
     @Body() body: unknown,
@@ -58,7 +61,7 @@ export class AdminThemesController {
     permission(req, 'settings:manage');
     return this.themes.save(id, body, req.user.id);
   }
-  @Post(':id/default') setDefault(
+  @Post(':id/default') @UseGuards(CookieMutationOriginGuard) setDefault(
     @Req() req: ThemeRequest,
     @Param('id') id: string,
   ) {

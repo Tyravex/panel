@@ -17,7 +17,7 @@ export function AdminDefaultRolePage() {
   const [dirty, setDirty] = useState(false);
   useUnsavedChanges(dirty);
   return (
-    <AdminSettingsLayout permissions={permissions} activeTab="users">
+    <AdminSettingsLayout permissions={permissions} activeTab="accounts">
       <div className="space-y-5">
         <Link
           to={usersSettingsPath}

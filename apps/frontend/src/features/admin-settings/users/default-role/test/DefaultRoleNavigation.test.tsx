@@ -15,6 +15,7 @@ import type { User } from "@/entities/User";
 import { UnsavedChangesProvider } from "@/app/providers/UnsavedChangesProvider";
 import { AdminSettingsPage } from "@/pages/admin/settings/AdminSettingsPage";
 import { AdminDefaultRolePage } from "@/pages/admin/settings/users/AdminDefaultRolePage";
+import { AdminAccountsPage } from "@/pages/admin/settings/accounts/AdminAccountsPage";
 import { adminRoute } from "@/app/router/routeFactory";
 import {
   ADMIN_SETTINGS_READ_PERMISSIONS,
@@ -100,6 +101,12 @@ function mount(path = usersSettingsPath, grants = permissions) {
             defaultRoleSettingsPath,
             "settings:read",
             <AdminDefaultRolePage />,
+          ),
+          adminRoute(
+            usersSettingsPath,
+            ["settings:read", "security:read"],
+            <AdminAccountsPage />,
+            "any",
           ),
           { path: "/admin", element: <div>administration-home</div> },
           {
@@ -195,9 +202,9 @@ describe("Default role overview and separate editor", () => {
     ).toBeNull();
     expect(mocks.save).not.toHaveBeenCalled();
   });
-  it("keeps settings reachable for accounts restricted to mail, without opening user settings", async () => {
+  it("keeps the System category reachable for mail-only administrators without opening account settings", async () => {
     mount("/admin/settings?tab=system", ["mail:read"]);
-    expect(await screen.findByText("mail-settings")).toBeTruthy();
+    expect(await screen.findByText("system-settings")).toBeTruthy();
     expect(mocks.get).not.toHaveBeenCalled();
   });
   it("rejects direct access to the default-role page without settings:read", async () => {

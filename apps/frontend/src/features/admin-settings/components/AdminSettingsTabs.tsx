@@ -1,13 +1,5 @@
-import {
-  Bell,
-  Settings,
-  Shield,
-  Users,
-  Package,
-  Palette,
-  Wrench,
-} from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { settingsCategories } from "../config/settingsCategories";
 
 import type { AdminSettingsTab } from "../config/settingsNavigation";
 import { canReadSettingsTab } from "../config/settingsNavigation";
@@ -18,28 +10,6 @@ type AdminSettingsTabsProps = {
   activeTab: AdminSettingsTab;
   onTabChange: (tab: AdminSettingsTab) => void;
 };
-
-const tabs = [
-  { id: "eggs", labelKey: "eggs.settingsTab", icon: Package },
-  { id: "users", labelKey: "adminSettings.tabs.users", icon: Users },
-  {
-    id: "personalization",
-    labelKey: "adminSettings.tabs.personalization",
-    icon: Palette,
-  },
-  { id: "security", labelKey: "adminSettings.tabs.security", icon: Shield },
-  {
-    id: "maintenance",
-    labelKey: "adminSettings.tabs.maintenance",
-    icon: Wrench,
-  },
-  { id: "system", labelKey: "adminSettings.tabs.system", icon: Settings },
-  {
-    id: "notifications",
-    labelKey: "adminSettings.tabs.notifications",
-    icon: Bell,
-  },
-] as const;
 
 export const AdminSettingsTabs = ({
   permissions,
@@ -53,7 +23,7 @@ export const AdminSettingsTabs = ({
       aria-label={t("adminSettings.tabs.navigationLabel")}
       className="flex gap-1 overflow-x-auto border-b border-white/10"
     >
-      {tabs
+      {settingsCategories
         .filter(({ id }) => !permissions || canReadSettingsTab(id, permissions))
         .map(({ id, labelKey, icon: Icon }) => {
           const selected = activeTab === id;

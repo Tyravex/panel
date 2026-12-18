@@ -98,7 +98,9 @@
       "runtime_RESTART_SCHEDULED": "Zaplanowano kontrolowaną próbę ponownego uruchomienia.",
       "runtime_RESTARTED": "Usługa została ponownie uruchomiona.",
       "runtime_RESTART_EXHAUSTED": "Wyczerpano limit automatycznych prób restartu.",
-      "runtime_RESTART_BLOCKED": "Automatyczny restart został wstrzymany. Sprawdź diagnostykę."
+      "runtime_RESTART_BLOCKED": "Automatyczny restart został wstrzymany. Sprawdź diagnostykę.",
+      "systemTestTitle": "Test alertu administracyjnego",
+      "systemTestDescription": "Alert testowy został dostarczony. To powiadomienie otrzymało wyłącznie Twoje konto."
     },
     "ProfileDropdown": {
       "language": "Język",

@@ -14,6 +14,7 @@ import {
   type ConfigurationRecord,
   type ConfigurationSection,
   type ConfigurationPreview,
+  type MaintenanceSettings,
 } from "@shared/types";
 import { Modal } from "@/shared/ui/dialog/Modal";
 import { formStyles } from "@/shared/ui/form/styles";
@@ -26,6 +27,10 @@ import { ConfigurationHistory } from "./ConfigurationHistory";
 import { useConfiguration, configurationKey } from "../hooks/useConfiguration";
 import { scopeConfigurationDraft } from "../lib/configurationActivation";
 import { configurationError } from "../lib/configurationError";
+import { configurationChanges } from "../lib/configurationDiff";
+import { ConfigurationChanges } from "./ConfigurationChanges";
+import { ConfigurationDraftBar } from "./ConfigurationDraftBar";
+import { MaintenancePreview } from "./MaintenancePreview";
 
 export type ConfigurationFieldRenderer = ComponentType<{
   value: Record<string, unknown>;
@@ -53,6 +58,7 @@ function ConfigurationForm({
   showHistory?: boolean;
 }) {
   const { t } = useTranslation();
+  const [baseline, setBaseline] = useState(record);
   const [draft, setDraft] = useState(
       record.value as unknown as Record<string, unknown>,
     ),
@@ -60,11 +66,17 @@ function ConfigurationForm({
     [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<ConfigurationPreview | null>(null),
     [password, setPassword] = useState("");
-  const original = record.value as unknown as Record<string, unknown>;
-  const dirty = Object.entries(draft).some(
-    ([field, value]) => !Object.is(value, original[field]),
-  );
+  const original = baseline.value as unknown as Record<string, unknown>;
+  const dirty = configurationChanges(original, draft, fields).length > 0;
   const guard = useUnsavedChanges(dirty);
+  // Reconnects may refresh the server version while an administrator is editing.
+  // Keep that draft and its CAS version until saved/discarded; only pristine forms adopt updates.
+  if (!dirty && !busy && !preview && record.version > baseline.version) {
+    setBaseline(record);
+    setDraft(record.value as unknown as Record<string, unknown>);
+    setError("");
+    setPassword("");
+  }
   const loadDraft = (value: unknown) => {
     try {
       const next = upgradeConfiguration(
@@ -79,12 +91,13 @@ function ConfigurationForm({
   };
   const showPreview = async (event: FormEvent) => {
     event.preventDefault();
+    if (!dirty || busy || !canManage) return;
     setBusy(true);
     setError("");
     try {
       validateConfiguration(record.section, draft);
       setPreview(
-        await configurationApi.preview(record.section, draft, record.version),
+        await configurationApi.preview(record.section, draft, baseline.version),
       );
     } catch {
       setError("previewError");
@@ -99,12 +112,14 @@ function ConfigurationForm({
       const result = await configurationApi.save(
         record.section,
         draft,
-        record.version,
+        baseline.version,
         password,
       );
       guard.markSaved();
       setPassword("");
       setPreview(null);
+      setBaseline(result);
+      setDraft(result.value as unknown as Record<string, unknown>);
       onSaved(result);
     } catch (error) {
       setError(configurationError(error, "saveError"));
@@ -131,14 +146,27 @@ function ConfigurationForm({
           </p>
           <p className="mt-2 text-xs text-text-secondary">
             {t("adminSettings.configuration.version", {
-              version: record.version,
+              version: baseline.version,
             })}
           </p>
+          {canManage && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => loadDraft(DEFAULT_CONFIGURATION[record.section])}
+              className="mt-3 rounded-lg border border-border-subtle px-3 py-2 text-xs text-text-secondary hover:text-text-primary disabled:opacity-40"
+            >
+              {t("adminSettings.configuration.defaults")}
+            </button>
+          )}
         </header>
         {!canManage && (
           <p className="rounded-xl bg-primary/10 p-3 text-sm">
             {t("adminSettings.configuration.readOnly")}
           </p>
+        )}
+        {record.section === "maintenance" && (
+          <MaintenancePreview value={draft as unknown as MaintenanceSettings} />
         )}
         {renderFields ? (
           createElement(renderFields, {
@@ -162,24 +190,17 @@ function ConfigurationForm({
             {t(`adminSettings.configuration.${error}`)}
           </p>
         )}
-        {canManage && (
-          <footer className="flex flex-wrap justify-between gap-2 border-t border-border-subtle pt-4">
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => loadDraft(DEFAULT_CONFIGURATION[record.section])}
-              className={formStyles.secondary}
-            >
-              {t("adminSettings.configuration.defaults")}
-            </button>
-            <button
-              type="submit"
-              disabled={!dirty || busy}
-              className={formStyles.primary}
-            >
-              {t("adminSettings.configuration.preview")}
-            </button>
-          </footer>
+        {canManage && dirty && (
+          <ConfigurationDraftBar
+            busy={busy}
+            discard={() => {
+              setDraft(original);
+              setError("");
+              setPreview(null);
+              setPassword("");
+              guard.markSaved();
+            }}
+          />
         )}
       </form>
       {showHistory && (
@@ -188,6 +209,8 @@ function ConfigurationForm({
           sessionKey={sessionKey}
           canManage={canManage}
           onRestore={loadDraft}
+          current={baseline}
+          fields={fields}
         />
       )}
       <ConfigurationTransfer
@@ -208,30 +231,7 @@ function ConfigurationForm({
         }}
       >
         <div className="space-y-4">
-          {preview?.changes.map((change) => (
-            <div
-              key={change.field}
-              className="rounded-xl border border-border-subtle p-4 text-sm"
-            >
-              <h3 className="font-semibold">
-                {t(`adminSettings.configuration.fields.${change.field}`)}
-              </h3>
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                <div className="break-all whitespace-pre-wrap text-rose-300">
-                  <p className="mb-1 text-xs text-text-secondary">
-                    {t("adminAudit.before")}
-                  </p>
-                  {JSON.stringify(change.before)}
-                </div>
-                <div className="break-all whitespace-pre-wrap text-emerald-300">
-                  <p className="mb-1 text-xs text-text-secondary">
-                    {t("adminAudit.after")}
-                  </p>
-                  {JSON.stringify(change.after)}
-                </div>
-              </div>
-            </div>
-          ))}
+          <ConfigurationChanges changes={preview?.changes ?? []} />
           {record.section === "maintenance" && preview && (
             <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm">
               <p>{t("adminSettings.configuration.impact", preview.impact)}</p>
@@ -291,7 +291,7 @@ export function ConfigurationEditor({
   const key = configurationKey(section, sessionKey);
   const query = useConfiguration(section, sessionKey);
   if (query.isPending) return <p role="status">{t("common.loading")}</p>;
-  if (query.isError)
+  if (query.isError && !query.data)
     return (
       <p
         role="alert"
@@ -309,7 +309,7 @@ export function ConfigurationEditor({
     );
   return (
     <ConfigurationForm
-      key={`${section}:${query.data.version}:${fields?.join(",") ?? "all"}`}
+      key={`${sessionKey}:${section}:${fields?.join(",") ?? "all"}`}
       fields={fields}
       titleKey={titleKey}
       renderFields={renderFields}

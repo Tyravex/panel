@@ -50,6 +50,7 @@ export function ConfigurationFields({
         .map(([field, current]) => (
           <div
             key={field}
+            data-setting-field={field}
             className={`${typeof current === "boolean" ? "flex min-h-11 flex-wrap items-center gap-2 rounded-xl border border-border-subtle p-3" : "block space-y-2"} ${field.startsWith("message") ? "sm:col-span-2" : ""}`}
           >
             {typeof current === "boolean" && (

@@ -1,35 +1,45 @@
 export const personalizationPath = "/admin/settings/personalization";
-export const brandingSettingsPath = `${personalizationPath}/branding`;
-export const themeSettingsPath = `${personalizationPath}/themes`;
-export const usersSettingsPath = "/admin/settings?tab=users";
+export const brandingSettingsPath = personalizationPath + "/branding";
+export const themeSettingsPath = personalizationPath + "/themes";
+export const usersSettingsPath = "/admin/settings/accounts";
 export const defaultRoleSettingsPath = "/admin/settings/users/default-role";
-export const eggUpdateSettingsPath = "/admin/settings/eggs/automatic-updates";
-export const diagnosticsSettingsPath = "/admin/settings/system/diagnostics";
+export const eggUpdateSettingsPath = "/admin/eggs/settings";
+export const eggUpdateSettingsEditPath = "/admin/eggs/settings/edit";
+export const diagnosticsSettingsPath = "/admin/diagnostics";
+export const systemOperationsPath = "/admin/operations";
 export const settingsTabIds = [
-  "users",
-  "eggs",
+  "overview",
+  "accounts",
   "personalization",
-  "security",
-  "maintenance",
   "system",
+  "backups",
+  "maintenance",
   "notifications",
 ] as const;
 export type AdminSettingsTab = (typeof settingsTabIds)[number];
+const allSettingsRead = [
+  "settings:read",
+  "security:read",
+  "system:read",
+  "mail:read",
+  "backup:read",
+  "maintenance:read",
+] as const;
+/** Category visibility never grants access to the individual sections inside it. */
 export const settingsTabPermissions: Record<
   AdminSettingsTab,
   readonly string[]
 > = {
-  users: ["settings:read"],
-  eggs: ["settings:read"],
+  overview: allSettingsRead,
+  accounts: ["settings:read", "security:read"],
   personalization: ["settings:read"],
-  security: ["security:read"],
+  system: ["system:read", "mail:read"],
+  backups: ["backup:read", "system:read"],
   maintenance: ["maintenance:read"],
-  system: ["system:read", "mail:read", "backup:read"],
   notifications: ["system:read"],
 };
-export const ADMIN_SETTINGS_READ_PERMISSIONS: readonly string[] = [
-  ...new Set(Object.values(settingsTabPermissions).flat()),
-];
+export const ADMIN_SETTINGS_READ_PERMISSIONS: readonly string[] =
+  allSettingsRead;
 export function canReadSettingsTab(
   tab: AdminSettingsTab,
   permissions: readonly string[],
@@ -38,21 +48,17 @@ export function canReadSettingsTab(
     permissions.includes(permission),
   );
 }
-export function settingsTabPath(
-  tab: AdminSettingsTab,
-  permissions?: readonly string[],
-): string {
-  if (tab === "system" && permissions && !permissions.includes("system:read"))
-    return permissions.includes("mail:read")
-      ? "/admin/settings/system/mail"
-      : "/admin/settings/system/backups";
-  if (tab === "system") return "/admin/settings/system";
-  if (tab === "security" || tab === "maintenance")
-    return `/admin/settings/${tab}`;
-  if (tab === "notifications") return "/admin/settings/alerts";
-  return tab === "personalization"
-    ? personalizationPath
-    : `/admin/settings?tab=${tab}`;
+export function settingsTabPath(tab: AdminSettingsTab): string {
+  const paths: Record<AdminSettingsTab, string> = {
+    overview: "/admin/settings",
+    accounts: usersSettingsPath,
+    personalization: personalizationPath,
+    system: "/admin/settings/system",
+    backups: "/admin/settings/backups",
+    maintenance: "/admin/settings/maintenance",
+    notifications: "/admin/settings/alerts",
+  };
+  return paths[tab];
 }
 export function firstSettingsTab(
   permissions: readonly string[],
@@ -61,5 +67,6 @@ export function firstSettingsTab(
 }
 export function readSettingsTab(search: string): AdminSettingsTab {
   const tab = new URLSearchParams(search).get("tab");
-  return settingsTabIds.find((value) => value === tab) ?? "users";
+  if (tab === "users" || tab === "security") return "accounts";
+  return settingsTabIds.find((value) => value === tab) ?? "overview";
 }

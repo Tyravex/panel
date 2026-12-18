@@ -6,7 +6,6 @@ import {
 import {
   DEFAULT_PANEL_BRANDING,
   DEFAULT_PANEL_NAME,
-  requiresPanelAttribution,
   createDefaultPanelFooterLinks,
   normalizePanelFooterLinks,
   type PanelBranding,
@@ -15,60 +14,17 @@ import { PrismaService } from '@/prisma/prisma.service';
 import { isDeepStrictEqual } from 'node:util';
 import { BrandingAssetStore } from './assets/branding-asset.store';
 import { brandingInput } from './branding.input';
-
-interface BrandingRow {
-  shortName?: string | null;
-  loginBackgroundHash?: string | null;
-  loginBackgroundDim?: number;
-  footerLinks?: unknown;
-  panelName: string;
-  logoHash: string | null;
-  iconHash: string | null;
-  updatedAt: Date;
-}
-const selection = {
-  shortName: true,
-  loginBackgroundHash: true,
-  loginBackgroundDim: true,
-  footerLinks: true,
-  panelName: true,
-  logoHash: true,
-  iconHash: true,
-  updatedAt: true,
-} as const;
+import {
+  brandingSelection as selection,
+  presentBranding as present,
+  brandingSnapshot as snapshot,
+} from './branding-presentation';
+import { recordBrandingHistory } from './history/branding-history.writer';
 const schemaMissing = (error: unknown) =>
   !!error &&
   typeof error === 'object' &&
   'code' in error &&
   ['P2021', 'P2022'].includes(String(error.code));
-
-function present(row: BrandingRow | null): PanelBranding {
-  if (!row) return { ...DEFAULT_PANEL_BRANDING };
-  return {
-    shortName: row.shortName ?? null,
-    loginBackgroundHash: row.loginBackgroundHash ?? null,
-    loginBackgroundUrl: row.loginBackgroundHash
-      ? `/branding/assets/background/${row.loginBackgroundHash}`
-      : null,
-    loginBackgroundDim: row.loginBackgroundDim ?? 65,
-    footerLinks: normalizePanelFooterLinks(row.footerLinks ?? []) ?? [],
-    panelName: row.panelName,
-    logoHash: row.logoHash,
-    iconHash: row.iconHash,
-    logoUrl: row.logoHash ? `/branding/assets/logo/${row.logoHash}` : null,
-    iconUrl: row.iconHash ? `/branding/assets/icon/${row.iconHash}` : null,
-    showPoweredBy: requiresPanelAttribution(row),
-    updatedAt: row.updatedAt.toISOString(),
-  };
-}
-
-function snapshot(row: BrandingRow | null) {
-  const value = present(row);
-  return {
-    ...value,
-    footerLinks: value.footerLinks.map((link) => ({ ...link })),
-  };
-}
 
 @Injectable()
 export class BrandingService {
@@ -145,12 +101,12 @@ export class BrandingService {
     }
   }
 
-  async update(input: unknown, actorId: number): Promise<PanelBranding> {
+  async update(
+    input: unknown,
+    actorId: number,
+    restoredFromId?: string,
+  ): Promise<PanelBranding> {
     const data = brandingInput(input);
-    if (data.logoHash) await this.assets.assertExists('logo', data.logoHash);
-    if (data.iconHash) await this.assets.assertExists('icon', data.iconHash);
-    if (data.loginBackgroundHash)
-      await this.assets.assertExists('background', data.loginBackgroundHash);
     try {
       const value = await this.prisma.$transaction(async (tx) => {
         await tx.$queryRaw`SELECT pg_advisory_xact_lock(847201, 6)::text`;
@@ -163,6 +119,16 @@ export class BrandingService {
         ) {
           throw new ConflictException('BRANDING_SETTINGS_CHANGED');
         }
+        // Validate references while cleanup holds the same lock, closing a save/GC race.
+        if (data.logoHash)
+          await this.assets.assertExists('logo', data.logoHash);
+        if (data.iconHash)
+          await this.assets.assertExists('icon', data.iconHash);
+        if (data.loginBackgroundHash)
+          await this.assets.assertExists(
+            'background',
+            data.loginBackgroundHash,
+          );
         const next = {
           shortName:
             data.shortName === undefined
@@ -211,6 +177,7 @@ export class BrandingService {
           update: { ...next, updatedAt },
           select: selection,
         });
+        await recordBrandingHistory(tx, previous, row, actorId, restoredFromId);
         await tx.adminAuditLog.create({
           data: {
             actorId,
@@ -220,6 +187,7 @@ export class BrandingService {
             metadata: {
               previous: snapshot(previous),
               next: snapshot(row),
+              ...(restoredFromId ? { restoredFromId } : {}),
             },
           },
         });

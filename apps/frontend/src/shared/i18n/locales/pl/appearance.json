@@ -201,6 +201,22 @@
       "removeSourceHelp": "Usunąć pobrane przypisanie „{{name}}”? Usługi wrócą do dziedziczonej grafiki. Pliki w repozytorium i bibliotece pozostaną bez zmian. Grafikę można pobrać ponownie; synchronizacja Egg może ją przywrócić.",
       "isEnabledHelp": "Pozwól użytkownikom pasujących usług wybrać tę grafikę. Wyłączona grafika nie jest dostępna do wyboru.",
       "isDefaultHelp": "Używaj tej grafiki automatycznie dla wskazanego elementu, jeśli użytkownik nie wybrał innego wariantu. Baner i ikona dziedziczą się osobno."
+    },
+    "contrast": {
+      "title": "Sprawdzenie kontrastu palety",
+      "help": "Zwykły tekst sprawdzamy względem 4,5:1, a wybrane ikony interfejsu względem 3:1. Panel używa zarówno białego tekstu, jak i tekstu w kolorze tła na przyciskach w kolorze głównym.",
+      "warnings": "Pary poniżej zalecanego progu: {{count}}",
+      "passed": "Sprawdzone pary kolorów spełniają swoje progi.",
+      "pair": "Para kolorów",
+      "ratio": "Kontrast",
+      "minimum": "Minimum",
+      "whiteButtonText": "Biały tekst przycisku",
+      "meets": "Spełnia próg",
+      "review": "Sprawdź kontrast",
+      "invalid": "Brak pomiaru",
+      "text": "Tekst",
+      "interface": "Ikony interfejsu",
+      "scope": "To pomocnicze sprawdzenie pełnych kolorów palety, a nie deklaracja zgodności całego panelu z WCAG. Przezroczystość, obrazy, stany najechania i fokusu, rozmiary tekstu oraz pozostałe komponenty wymagają osobnej oceny. Wyświetlane proporcje są zaokrąglone; progi porównujemy z dokładnym wynikiem. Ostrzeżenia nie blokują zapisu."
     }
   }
 }

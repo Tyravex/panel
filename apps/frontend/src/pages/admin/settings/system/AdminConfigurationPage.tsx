@@ -2,11 +2,8 @@ import type { ConfigurationSection } from "@shared/types";
 import { useAuthStore } from "@/app/store/auth.store";
 import { AdminSettingsLayout } from "@/features/admin-settings/components/AdminSettingsLayout";
 import { ConfigurationSummary } from "@/features/admin-settings/system/components/ConfigurationSummary";
-import {
-  configurationTab,
-  securityViews,
-} from "@/features/admin-settings/system/config/configurationViews";
-import { SystemOperationsPanel } from "@/features/admin-settings/system/components/SystemOperationsPanel";
+import { configurationTab } from "@/features/admin-settings/system/config/configurationViews";
+import { AlertRulesOverview } from "@/features/admin-settings/notifications/AlertRulesOverview";
 import { ResetEntry } from "@/features/admin-settings/reset/ResetEntry";
 
 export function AdminConfigurationPage({
@@ -22,21 +19,11 @@ export function AdminConfigurationPage({
   return (
     <AdminSettingsLayout permissions={permissions} activeTab={activeTab}>
       <div className="space-y-6">
-        {section === "maintenance" && user?.roles.includes("Owner") && (
-          <ResetEntry />
-        )}
-        {section === "security" ? (
-          <div className="grid items-start gap-5 xl:grid-cols-2">
-            {securityViews.map((view) => (
-              <ConfigurationSummary
-                key={view}
-                section={section}
-                view={view}
-                permissions={user?.permissions ?? []}
-                sessionKey={`${user?.id}:${session}`}
-              />
-            ))}
-          </div>
+        {section === "alerts" ? (
+          <AlertRulesOverview
+            permissions={permissions}
+            sessionKey={`${user?.id}:${session}`}
+          />
         ) : (
           <ConfigurationSummary
             section={section}
@@ -44,13 +31,13 @@ export function AdminConfigurationPage({
             sessionKey={`${user?.id}:${session}`}
           />
         )}
-        {(section === "mail" || section === "backups") && (
-          <SystemOperationsPanel
-            section={section}
-            sessionKey={`${user?.id}:${session}`}
-            permissions={user?.permissions ?? []}
-          />
-        )}
+        {section === "maintenance" &&
+          user?.roles.includes("Owner") &&
+          permissions.includes("system:manage") && (
+            <div className="border-t border-status-danger/30 pt-6">
+              <ResetEntry />
+            </div>
+          )}
       </div>
     </AdminSettingsLayout>
   );

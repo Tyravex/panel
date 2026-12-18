@@ -94,7 +94,9 @@
       "runtime_RESTART_SCHEDULED": "A controlled restart attempt was scheduled.",
       "runtime_RESTARTED": "The service restarted.",
       "runtime_RESTART_EXHAUSTED": "The automatic restart attempt limit was reached.",
-      "runtime_RESTART_BLOCKED": "Automatic restart was paused. Check diagnostics."
+      "runtime_RESTART_BLOCKED": "Automatic restart was paused. Check diagnostics.",
+      "systemTestTitle": "Administrative alert test",
+      "systemTestDescription": "Your test alert was delivered. This notification was sent only to your account."
     },
     "ProfileDropdown": {
       "language": "Language",

@@ -21,6 +21,8 @@ import {
 } from '../backups/backup-retention';
 import { collectInfrastructureAlerts } from '../alerts/infrastructure-alerts';
 import { cleanOperationHistory } from './operation-history';
+import { safeSystemTaskError } from './system-task-errors';
+import { deliverSystemAlertTest } from '../alerts/system-alert-test';
 
 @Injectable()
 export class SystemTaskWorker implements OnModuleInit, OnModuleDestroy {
@@ -208,7 +210,7 @@ export class SystemTaskWorker implements OnModuleInit, OnModuleDestroy {
           throw new Error('BACKUP_NOT_FOUND');
         result = await this.backups.verify(backup.id, data.sha256);
       } else if (task.kind === 'SYSTEM_ALERT')
-        result = await this.deliverAlert(payload);
+        result = await this.deliverAlert(payload, task.actorId);
       else throw new Error('UNKNOWN_SYSTEM_TASK');
       if (abort.signal.aborted) throw new Error('SYSTEM_TASK_INTERRUPTED');
       await this.prisma.$transaction(async (tx) => {
@@ -249,26 +251,11 @@ export class SystemTaskWorker implements OnModuleInit, OnModuleDestroy {
           backupSource(task),
         );
     } catch (error) {
-      const safeCodes = [
-        'SYSTEM_TASK_INTERRUPTED',
-        'BACKUP_KEY_REQUIRED',
-        'BACKUP_CONFIGURATION_REQUIRED',
-        'BACKUP_SIZE_LIMIT',
-        'BACKUP_STORAGE_LIMIT',
-        'BACKUP_TIMEOUT',
-        'BACKUP_CHECKSUM_FAILED',
-        'POSTGRES_DUMP_FAILED',
-        'POSTGRES_TOOL_UNAVAILABLE',
-        'SMTP_DELIVERY_FAILED',
-        'SMTP_CONFIGURATION_REQUIRED',
-        'SECURITY_KEY_REQUIRED',
-        'BACKUP_NOT_FOUND',
-      ];
       const errorCode = this.stopped
         ? 'SYSTEM_TASK_INTERRUPTED'
-        : error instanceof Error && safeCodes.includes(error.message)
-          ? error.message
-          : 'SYSTEM_TASK_FAILED';
+        : safeSystemTaskError(
+            error instanceof Error ? error.message : undefined,
+          );
       await this.prisma.systemTask
         .updateMany({
           where: { id: task.id, workerId: this.id, status: 'RUNNING' },
@@ -381,7 +368,20 @@ export class SystemTaskWorker implements OnModuleInit, OnModuleDestroy {
         );
     }
   }
-  private async deliverAlert(payload: Record<string, unknown>) {
+  private async deliverAlert(
+    payload: Record<string, unknown>,
+    actorId: number | null,
+  ) {
+    if (payload.test === true || payload.event === 'SYSTEM_ALERT_TEST') {
+      if (payload.event !== 'SYSTEM_ALERT_TEST' || payload.test !== true)
+        throw new Error('INVALID_SYSTEM_ALERT_TEST');
+      return deliverSystemAlertTest(
+        this.prisma,
+        this.notifications,
+        this.gateway,
+        actorId,
+      );
+    }
     let cursor: number | undefined,
       recipients = 0;
     for (;;) {

@@ -8,6 +8,7 @@ interface Props {
   disabled: boolean;
   onSelect: (file: File | null) => void;
   onDimChange: (value: number) => void;
+  embedded?: boolean;
 }
 export function BrandingBackgroundSettings({
   choice,
@@ -16,11 +17,18 @@ export function BrandingBackgroundSettings({
   disabled,
   onSelect,
   onDimChange,
+  embedded = false,
 }: Props) {
   const { t } = useTranslation();
   return (
     <div className="space-y-4">
+      {embedded && (
+        <p className="text-xs leading-5 text-text-secondary">
+          {t("adminSettings.branding.backgroundHelp")}
+        </p>
+      )}
       <BrandingImagePicker
+        showHeading={!embedded}
         kind="background"
         choice={choice}
         preview={preview}

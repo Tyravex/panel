@@ -1,7 +1,7 @@
 import { Bot, Play } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { themeStyle, type ThemeTokens } from "./theme";
-import { usePanelBranding } from '@/shared/branding/branding';
+import { usePanelBranding } from "@/shared/branding/branding";
 export function ThemePreview({ tokens }: { tokens: ThemeTokens }) {
   const { t } = useTranslation();
   const { panelName } = usePanelBranding();

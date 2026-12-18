@@ -16,7 +16,11 @@ import { AdminConfigurationPage } from "@/pages/admin/settings/system/AdminConfi
 import { AdminSystemPage } from "@/pages/admin/settings/system/AdminSystemPage";
 import { AdminDefaultRolePage } from "@/pages/admin/settings/users/AdminDefaultRolePage";
 import { AdminConfigurationEditorPage } from "@/pages/admin/settings/system/AdminConfigurationEditorPage";
-import { AdminEggUpdatesPage } from "@/pages/admin/settings/eggs/AdminEggUpdatesPage";
+import { AdminEggCatalogSettingsPage } from "@/pages/admin/eggs/AdminEggCatalogSettingsPage";
+import { AdminAccountsPage } from "@/pages/admin/settings/accounts/AdminAccountsPage";
+import { AdminBackupSettingsPage } from "@/pages/admin/settings/backups/AdminBackupSettingsPage";
+import { AdminDiagnosticsPage } from "@/pages/admin/diagnostics/AdminDiagnosticsPage";
+import { AdminSystemOperationsPage } from "@/pages/admin/operations/AdminSystemOperationsPage";
 import { CONFIGURATION_PERMISSIONS } from "@shared/types";
 import {
   configurationEditPath,
@@ -28,6 +32,10 @@ import {
   themeSettingsPath,
   defaultRoleSettingsPath,
   eggUpdateSettingsPath,
+  eggUpdateSettingsEditPath,
+  diagnosticsSettingsPath,
+  systemOperationsPath,
+  usersSettingsPath,
   ADMIN_SETTINGS_READ_PERMISSIONS,
 } from "@/features/admin-settings/config/settingsNavigation";
 
@@ -61,19 +69,70 @@ export const systemRoutes: RouteObject[] = [
       <AdminConfigurationEditorPage section="security" view={view} />,
     ),
   ),
-  adminRoute(eggUpdateSettingsPath, "settings:read", <AdminEggUpdatesPage />),
-  ...(["operations", "resources"] as const).map((section) =>
-    adminRoute(
-      `/admin/settings/system/${section}`,
-      "system:read",
-      <AdminConfigurationPage section={section} />,
-    ),
+  adminRoute(
+    eggUpdateSettingsPath,
+    "settings:read",
+    <AdminEggCatalogSettingsPage />,
   ),
-  adminRoute("/admin/settings/system", "system:read", <AdminSystemPage />),
+  adminRoute(
+    eggUpdateSettingsEditPath,
+    "settings:read",
+    <AdminEggCatalogSettingsPage editing />,
+  ),
+  adminRoute(
+    "/admin/settings/eggs/automatic-updates",
+    "settings:read",
+    <Navigate to={eggUpdateSettingsEditPath} replace />,
+  ),
+  adminRoute(
+    usersSettingsPath,
+    ["settings:read", "security:read"],
+    <AdminAccountsPage />,
+    "any",
+  ),
+  adminRoute(
+    "/admin/settings/backups",
+    ["backup:read", "system:read"],
+    <AdminBackupSettingsPage />,
+    "any",
+  ),
+  adminRoute(diagnosticsSettingsPath, "system:read", <AdminDiagnosticsPage />),
+  adminRoute(
+    systemOperationsPath,
+    ["system:read", "backup:read", "mail:read"],
+    <AdminSystemOperationsPage />,
+    "any",
+  ),
+  adminRoute(
+    "/admin/settings/system/operations",
+    "system:read",
+    <Navigate to="/admin/settings/backups" replace />,
+  ),
+  adminRoute(
+    "/admin/settings/system/backups/edit",
+    "backup:read",
+    <Navigate to="/admin/settings/backups/edit" replace />,
+  ),
+  adminRoute(
+    "/admin/settings/system/operations/edit",
+    "system:read",
+    <Navigate to="/admin/settings/backups/retention/edit" replace />,
+  ),
+  adminRoute(
+    "/admin/settings/system/resources",
+    "system:read",
+    <AdminConfigurationPage section="resources" />,
+  ),
+  adminRoute(
+    "/admin/settings/system",
+    ["system:read", "mail:read"],
+    <AdminSystemPage />,
+    "any",
+  ),
   adminRoute(
     "/admin/settings/system/diagnostics",
     "system:read",
-    <AdminSystemPage diagnostics />,
+    <Navigate to={diagnosticsSettingsPath} replace />,
   ),
   adminRoute(
     "/admin/settings/maintenance",
@@ -83,7 +142,7 @@ export const systemRoutes: RouteObject[] = [
   adminRoute(
     "/admin/settings/security",
     "security:read",
-    <AdminConfigurationPage section="security" />,
+    <Navigate to={usersSettingsPath} replace />,
   ),
   adminRoute(
     "/admin/settings/alerts",
@@ -98,7 +157,7 @@ export const systemRoutes: RouteObject[] = [
   adminRoute(
     "/admin/settings/system/backups",
     "backup:read",
-    <AdminConfigurationPage section="backups" />,
+    <Navigate to="/admin/settings/backups" replace />,
   ),
   adminRoute("/admin/domains", "domain:read", <AdminDomainsPage />),
   adminRoute(

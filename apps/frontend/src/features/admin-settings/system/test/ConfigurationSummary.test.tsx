@@ -9,7 +9,11 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { DEFAULT_CONFIGURATION, type ConfigurationRecord, type ConfigurationSection } from "@shared/types";
+import {
+  DEFAULT_CONFIGURATION,
+  type ConfigurationRecord,
+  type ConfigurationSection,
+} from "@shared/types";
 import { ConfigurationSummary } from "../components/ConfigurationSummary";
 import { configurationApi } from "../api/configuration.api";
 import {
@@ -82,7 +86,7 @@ it("shows backup scheduling as a summary, with a separate editor and no inline i
     screen
       .getByRole("link", { name: "adminSettings.overview.edit" })
       .getAttribute("href"),
-  ).toBe("/admin/settings/system/backups/edit");
+  ).toBe("/admin/settings/backups/edit");
   expect(screen.queryByRole("checkbox")).toBeNull();
   expect(screen.queryByRole("spinbutton")).toBeNull();
   expect(configurationApi.save).not.toHaveBeenCalled();

@@ -4,6 +4,7 @@ import {
   Controller,
   Get,
   Header,
+  HttpCode,
   Post,
   Req,
   UseGuards,
@@ -15,6 +16,11 @@ import { SensitiveActionsService } from '@/modules/auth/security/sensitive-actio
 import { SystemTaskRepository } from '../operations/system-task.repository';
 import { PanelMailService } from './panel-mail.service';
 import { PrismaService } from '@/prisma/prisma.service';
+import { MailConnectionTestDto } from './mail-connection-test.dto';
+import {
+  systemOperationSummarySelect,
+  toSystemOperationSummary,
+} from '../operations/system-operation-summary';
 
 @Controller('admin/system/mail')
 @UseGuards(JwtAuthGuard, PermissionsGuard)
@@ -31,20 +37,14 @@ export class PanelMailController {
   async readiness() {
     return {
       ...(await this.mail.readiness()),
-      items: await this.prisma.systemTask.findMany({
-        where: { kind: 'MAIL_TEST' },
-        select: {
-          id: true,
-          kind: true,
-          status: true,
-          result: true,
-          errorCode: true,
-          createdAt: true,
-          finishedAt: true,
-        },
-        orderBy: { createdAt: 'desc' },
-        take: 10,
-      }),
+      items: (
+        await this.prisma.systemTask.findMany({
+          where: { kind: 'MAIL_TEST' },
+          select: systemOperationSummarySelect,
+          orderBy: { createdAt: 'desc' },
+          take: 10,
+        })
+      ).map(toSystemOperationSummary),
     };
   }
   @Post('test')
@@ -68,5 +68,19 @@ export class PanelMailController {
         dedupeKey: `mail-test:${request.user.id}:${Math.floor(Date.now() / 60000)}`,
       },
     );
+  }
+  @Post('verify-connection')
+  @HttpCode(200)
+  @Permissions('mail:manage')
+  async verifyConnection(
+    @Req() request: { user: { id: number } },
+    @Body() input: MailConnectionTestDto,
+  ) {
+    // Password verification applies the shared sensitive-action rate limit before any SMTP connection.
+    await this.sensitive.verifyPassword(
+      request.user.id,
+      input.confirmationPassword,
+    );
+    return this.mail.verifyConnection();
   }
 }

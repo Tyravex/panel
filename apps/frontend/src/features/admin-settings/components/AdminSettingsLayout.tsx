@@ -6,6 +6,8 @@ import {
   type AdminSettingsTab,
 } from "../config/settingsNavigation";
 import { AdminSettingsTabs } from "./AdminSettingsTabs";
+import { SettingsSearch } from "../search/components/SettingsSearch";
+import { SettingsFieldFocus } from "../search/components/SettingsFieldFocus";
 export function AdminSettingsLayout({
   activeTab,
   permissions,
@@ -25,12 +27,13 @@ export function AdminSettingsLayout({
           {t("adminSettings.description")}
         </p>
       </header>
+      <SettingsSearch permissions={permissions} />
+      <SettingsFieldFocus />
       <AdminSettingsTabs
         permissions={permissions}
         activeTab={activeTab}
         onTabChange={(tab) => {
-          if (tab !== activeTab)
-            void navigate(settingsTabPath(tab, permissions));
+          if (tab !== activeTab) void navigate(settingsTabPath(tab));
         }}
       />
       {children}

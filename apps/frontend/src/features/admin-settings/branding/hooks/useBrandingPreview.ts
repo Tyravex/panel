@@ -9,6 +9,8 @@ export function useBrandingPreview(
   useEffect(() => {
     if (!(choice instanceof File)) return;
     const url = URL.createObjectURL(choice);
+    // Blob URLs are external resources: publish after allocation and revoke on effect cleanup.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setLocal({ file: choice, url });
     return () => URL.revokeObjectURL(url);
   }, [choice]);

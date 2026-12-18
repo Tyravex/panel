@@ -22,6 +22,10 @@ import { PanelBackupStore } from './panel-backup.store';
 import { SystemTaskRepository } from '../operations/system-task.repository';
 import { ConfigurationRepository } from '../configuration/configuration.repository';
 import { backupSource } from './backup-retention';
+import {
+  systemOperationSummarySelect,
+  toSystemOperationSummary,
+} from '../operations/system-operation-summary';
 
 type ActorRequest = { user: { id: number; username: string } };
 @Controller('admin/system/backups')
@@ -66,25 +70,18 @@ export class PanelBackupsController {
         await this.prisma.systemTask.findMany({
           where: { kind: { in: ['PANEL_BACKUP', 'BACKUP_VERIFY'] } },
           select: {
-            id: true,
-            kind: true,
+            ...systemOperationSummarySelect,
+            // Legacy automatic backups may identify their source only in this private payload.
             payload: true,
-            dedupeKey: true,
-            status: true,
-            result: true,
-            errorCode: true,
-            createdAt: true,
-            finishedAt: true,
           },
           orderBy: { createdAt: 'desc' },
           take: 30,
         })
-      ).map(({ payload, dedupeKey, ...row }) => ({
-        ...row,
-        ...(row.kind === 'PANEL_BACKUP'
-          ? { source: backupSource({ payload, dedupeKey }) }
-          : {}),
-      })),
+      ).map((row) => {
+        const summary = toSystemOperationSummary(row);
+        if (row.kind === 'PANEL_BACKUP') summary.source = backupSource(row);
+        return summary;
+      }),
     };
   }
   @Post()

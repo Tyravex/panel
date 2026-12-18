@@ -1,11 +1,13 @@
 import { Test } from '@nestjs/testing';
-import type { INestApplication } from '@nestjs/common';
+import type { ExecutionContext, INestApplication } from '@nestjs/common';
+import type { Server } from 'node:http';
 import request from 'supertest';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { AdminThemesController, ThemesController } from '../themes.controller';
 import { ThemesService } from '../themes.service';
 describe('Theme HTTP authorization', () => {
-  let app: INestApplication;
+  const previousCors = process.env.CORS_ORIGIN;
+  let app: INestApplication<Server>;
   let actor: { id: number; permissions: string[] } | null;
   const service = {
     list: jest.fn(),
@@ -16,27 +18,33 @@ describe('Theme HTTP authorization', () => {
     defaultTheme: jest.fn(),
   };
   beforeAll(async () => {
+    process.env.CORS_ORIGIN = 'http://localhost:5173';
     const module = await Test.createTestingModule({
       controllers: [ThemesController, AdminThemesController],
       providers: [{ provide: ThemesService, useValue: service }],
     })
       .overrideGuard(JwtAuthGuard)
       .useValue({
-        canActivate: (context: any) => {
+        canActivate: (context: ExecutionContext) => {
           if (!actor) return false;
-          context.switchToHttp().getRequest().user = actor;
+          context.switchToHttp().getRequest<{ user: typeof actor }>().user =
+            actor;
           return true;
         },
       })
       .compile();
-    app = module.createNestApplication();
+    app = module.createNestApplication<INestApplication<Server>>();
     await app.init();
   });
   beforeEach(() => {
     jest.clearAllMocks();
     actor = { id: 42, permissions: [] };
   });
-  afterAll(() => app.close());
+  afterAll(async () => {
+    await app.close();
+    if (previousCors === undefined) delete process.env.CORS_ORIGIN;
+    else process.env.CORS_ORIGIN = previousCors;
+  });
   it('denies ordinary users theme administration', async () => {
     await request(app.getHttpServer()).get('/admin/themes').expect(403);
     await request(app.getHttpServer())
@@ -61,6 +69,7 @@ describe('Theme HTTP authorization', () => {
     service.select.mockResolvedValue({});
     await request(app.getHttpServer())
       .patch('/themes/selection')
+      .set('Origin', 'http://localhost:5173')
       .send({ themeId: null })
       .expect(200);
     expect(service.select).toHaveBeenCalledWith(42, { themeId: null });

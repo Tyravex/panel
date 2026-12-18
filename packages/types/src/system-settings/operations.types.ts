@@ -26,6 +26,50 @@ export interface SystemTaskSummary {
   createdAt: string;
   finishedAt: string | null;
 }
+export const SYSTEM_OPERATION_KINDS = [
+  "PANEL_BACKUP",
+  "BACKUP_VERIFY",
+  "ACCOUNT_RECOVERY",
+  "EMAIL_VERIFY",
+  "MAIL_TEST",
+  "SYSTEM_ALERT",
+] as const;
+export const SYSTEM_OPERATION_STATUSES = [
+  "PENDING",
+  "RUNNING",
+  "SUCCEEDED",
+  "FAILED",
+] as const;
+export const SYSTEM_OPERATIONS_PAGE_SIZE = 25;
+export type SystemOperationKind = (typeof SYSTEM_OPERATION_KINDS)[number];
+export type SystemOperationStatus = (typeof SYSTEM_OPERATION_STATUSES)[number];
+export interface SystemOperationHistoryQuery {
+  kind?: SystemOperationKind | "all";
+  status?: SystemOperationStatus | "all";
+  page?: number;
+}
+/** Payloads, recipient addresses, worker internals and backup paths never enter operation history. */
+export interface SystemOperationHistory {
+  items: SystemTaskSummary[];
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+  allowedKinds: SystemOperationKind[];
+}
+export interface SystemAlertTestInput {
+  confirmationPassword: string;
+}
+export interface SystemAlertTestResult {
+  id: string;
+  status: SystemOperationStatus;
+}
+export interface SystemMailConnectionTestInput {
+  confirmationPassword: string;
+}
+export interface SystemMailConnectionTestResult {
+  verified: true;
+}
 export interface BackupStorageUsage {
   usedBytes: number;
   limitBytes: number | null;

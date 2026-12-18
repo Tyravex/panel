@@ -8,6 +8,8 @@ import { PrismaService } from '@/prisma/prisma.service';
 import { requireIntegrationDatabase } from '@/test/test-database.guard';
 import { BrandingService } from '../branding.service';
 import { BrandingAssetStore } from '../assets/branding-asset.store';
+import { BrandingHistoryService } from '../history/branding-history.service';
+import { brandingProtectedAssetReferences } from '../history/branding-history.references';
 
 const databaseUrl = requireIntegrationDatabase();
 
@@ -32,6 +34,8 @@ describe('Panel branding PostgreSQL integration', () => {
         'Refusing to alter pre-existing panel branding settings.',
       );
     }
+    if (await prisma.panelBrandingHistory.count())
+      throw new Error('Refusing to alter pre-existing branding history.');
     const id = randomUUID();
     const actor = await prisma.user.create({
       data: {
@@ -41,15 +45,18 @@ describe('Panel branding PostgreSQL integration', () => {
       },
     });
     actorId = actor.id;
-    store = new BrandingAssetStore();
+    store = new BrandingAssetStore(prisma);
     service = new BrandingService(prisma, store);
   });
 
   afterAll(async () => {
+    let cleanupError: Error | undefined;
     try {
       if (prisma) {
-        if (ownsSettings)
+        if (ownsSettings) {
+          await prisma.panelBrandingHistory.deleteMany();
           await prisma.panelBrandingSettings.deleteMany({ where: { id: 1 } });
+        }
         if (actorId !== undefined) {
           await prisma.adminAuditLog.deleteMany({
             where: {
@@ -62,22 +69,25 @@ describe('Panel branding PostgreSQL integration', () => {
         }
         await prisma.$disconnect();
       }
+    } catch (error) {
+      cleanupError = error instanceof Error ? error : new Error(String(error));
     } finally {
       if (previousDatabase === undefined) delete process.env.DATABASE_URL;
       else process.env.DATABASE_URL = previousDatabase;
       if (previousDirectory === undefined)
         delete process.env.PANEL_BRANDING_DIRECTORY;
       else process.env.PANEL_BRANDING_DIRECTORY = previousDirectory;
-      if (directory) {
-        if (
-          !resolve(directory).startsWith(
-            join(resolve(tmpdir()), 'tyravex-branding-postgres-'),
-          )
-        )
-          throw new Error('Unexpected branding test directory');
-        await rm(directory, { recursive: true, force: true });
-      }
     }
+    if (directory) {
+      if (
+        !resolve(directory).startsWith(
+          join(resolve(tmpdir()), 'tyravex-branding-postgres-'),
+        )
+      )
+        throw new Error('Unexpected branding test directory');
+      await rm(directory, { recursive: true, force: true });
+    }
+    if (cleanupError) throw cleanupError;
   });
 
   it('persists real images and audit history, rejects stale writes and restores defaults', async () => {
@@ -171,8 +181,9 @@ describe('Panel branding PostgreSQL integration', () => {
       ...DEFAULT_PANEL_BRANDING,
       shortName: null,
       footerLinks: [],
-      updatedAt: expect.any(String),
+      updatedAt: restored.updatedAt,
     });
+    expect(typeof restored.updatedAt).toBe('string');
     expect(
       await prisma.adminAuditLog.count({
         where: { actorId, action: 'PANEL_BRANDING_CHANGED' },
@@ -191,5 +202,61 @@ describe('Panel branding PostgreSQL integration', () => {
         })
       ).logoHash,
     ).toBeNull();
+  });
+
+  it('pages immutable snapshots, protects every historical asset and restores through CAS without rewriting history', async () => {
+    const history = new BrandingHistoryService(prisma, service);
+    const before = await history.list({ limit: '2' });
+    expect(before.items).toHaveLength(2);
+    expect(before.items[0].isCurrent).toBe(true);
+    expect(before.nextCursor).toBe(before.items[1].id);
+    const rest = await history.list({ limit: '2', cursor: before.nextCursor });
+    expect(rest.items).toHaveLength(2);
+    expect(rest.nextCursor).toBeNull();
+    const initial = rest.items.find((entry) => entry.reason === 'INITIAL')!;
+    expect(initial.branding).toEqual(DEFAULT_PANEL_BRANDING);
+    const assetSnapshot = rest.items.find(
+      (entry) => entry.reason === 'UPDATE',
+    )!;
+    const protectedAssets = await prisma.$transaction((tx) =>
+      brandingProtectedAssetReferences(tx),
+    );
+    expect(protectedAssets.logo).toContain(assetSnapshot.branding.logoHash);
+    expect(protectedAssets.icon).toContain(assetSnapshot.branding.iconHash);
+    expect(protectedAssets.background).toContain(
+      assetSnapshot.branding.loginBackgroundHash,
+    );
+    const restored = await history.restore(
+      initial.id,
+      { expectedUpdatedAt: before.currentUpdatedAt },
+      actorId!,
+    );
+    expect(restored).toMatchObject({
+      ...DEFAULT_PANEL_BRANDING,
+      updatedAt: restored.updatedAt,
+    });
+    expect(typeof restored.updatedAt).toBe('string');
+    const after = await history.list({});
+    expect(after.items).toHaveLength(5);
+    expect(after.items[0]).toMatchObject({
+      reason: 'RESTORE',
+      restoredFromId: initial.id,
+      isCurrent: true,
+    });
+    expect(after.items.find((entry) => entry.id === initial.id)).toEqual({
+      ...initial,
+      isCurrent: false,
+    });
+    await expect(
+      history.restore(
+        initial.id,
+        { expectedUpdatedAt: before.currentUpdatedAt },
+        actorId!,
+      ),
+    ).rejects.toThrow('BRANDING_SETTINGS_CHANGED');
+    expect(await prisma.panelBrandingHistory.count()).toBe(5);
+    await expect(
+      prisma.$executeRaw`UPDATE "PanelBrandingHistory" SET "iconHash" = '../bad' WHERE "id" = ${initial.id}`,
+    ).rejects.toThrow();
   });
 });

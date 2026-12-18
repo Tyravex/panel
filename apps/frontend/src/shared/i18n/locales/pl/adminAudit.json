@@ -110,7 +110,10 @@
       "SERVICE_INVITATION_DECLINED": "Odrzucono zaproszenie do usługi",
       "PANEL_UPDATE_CHECKED": "Sprawdzono aktualizacje panelu",
       "PANEL_UPDATE_REQUESTED": "Zlecono aktualizację panelu",
-      "PANEL_UPDATE_FINISHED": "Zakończono operację aktualizacji panelu"
+      "PANEL_UPDATE_FINISHED": "Zakończono operację aktualizacji panelu",
+      "PANEL_BRANDING_STORAGE_CLEANUP_REQUESTED": "Zlecono sprzątanie grafik marki",
+      "PANEL_BRANDING_STORAGE_CLEANED": "Usunięto nieużywane grafiki marki",
+      "PANEL_BRANDING_STORAGE_CLEANUP_FAILED": "Sprzątanie grafik marki nie powiodło się"
     },
     "activityHistory": "Historia aktywności",
     "actorId": "ID administratora",

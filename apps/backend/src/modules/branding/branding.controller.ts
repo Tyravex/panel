@@ -16,6 +16,7 @@ import type { Response } from 'express';
 import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { Permissions } from '@/rbac/decorators/permissions.decorator';
 import { PermissionsGuard } from '@/rbac/guards/permissions.guard';
+import { CookieMutationOriginGuard } from '@/infrastructure/http/cookie-mutation-origin.guard';
 import { BrandingService } from './branding.service';
 import { BrandingAssetStore } from './assets/branding-asset.store';
 import { brandingKind } from './branding.input';
@@ -64,18 +65,21 @@ export class AdminBrandingController {
 
   @Get()
   @Permissions('settings:read')
+  @Header('Cache-Control', 'no-store')
   settings() {
     return this.branding.adminSettings();
   }
 
   @Patch()
   @Permissions('settings:manage')
+  @UseGuards(CookieMutationOriginGuard)
   update(@Body() body: unknown, @Req() request: { user: { id: number } }) {
     return this.branding.update(body, request.user.id);
   }
 
   @Post('assets/:kind')
   @Permissions('settings:manage')
+  @UseGuards(CookieMutationOriginGuard)
   upload(@Param('kind') kind: string, @Req() request: { body: unknown }) {
     return this.assets.upload(brandingKind(kind), request.body);
   }

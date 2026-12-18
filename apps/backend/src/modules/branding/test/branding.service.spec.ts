@@ -11,9 +11,12 @@ describe('Panel branding settings', () => {
   const upsert = jest.fn<Promise<unknown>, [Record<string, unknown>]>();
   const audit = jest.fn<Promise<unknown>, [Record<string, unknown>]>();
   const assertExists = jest.fn();
+  const historyFind = jest.fn();
+  const historyCreate = jest.fn<Promise<unknown>, [Record<string, unknown>]>();
   const tx = {
     panelBrandingSettings: { findUnique, upsert },
     adminAuditLog: { create: audit },
+    panelBrandingHistory: { findFirst: historyFind, create: historyCreate },
     $queryRaw: jest.fn(),
   };
   const prisma = {
@@ -34,6 +37,8 @@ describe('Panel branding settings', () => {
     jest.clearAllMocks();
     findUnique.mockResolvedValue(null);
     upsert.mockResolvedValue(row);
+    historyFind.mockResolvedValue(null);
+    historyCreate.mockResolvedValue({});
     service = new BrandingService(
       prisma as unknown as PrismaService,
       { assertExists } as unknown as BrandingAssetStore,
@@ -63,6 +68,7 @@ describe('Panel branding settings', () => {
     );
     expect(upsert).not.toHaveBeenCalled();
     expect(audit).not.toHaveBeenCalled();
+    expect(historyCreate).not.toHaveBeenCalled();
   });
 
   it('uses default branding before the first configuration', async () => {
@@ -159,6 +165,81 @@ describe('Panel branding settings', () => {
     });
     expect(await service.publicSettings()).toEqual(saved);
     expect(findUnique).toHaveBeenCalledTimes(2);
+    expect(historyCreate.mock.calls).toHaveLength(2);
+    expect(historyCreate.mock.calls[0][0]).toMatchObject({
+      data: {
+        reason: 'INITIAL',
+        panelName: 'Tyravex',
+        brandingUpdatedAt: null,
+        footerLinks: createDefaultPanelFooterLinks(),
+      },
+    });
+    expect(historyCreate.mock.calls[1][0]).toMatchObject({
+      data: {
+        reason: 'UPDATE',
+        panelName: 'Nebula',
+        actorId: 42,
+      },
+    });
+  });
+
+  it('keeps the previous identity on the first write after upgrade and appends subsequent restores', async () => {
+    findUnique.mockResolvedValue(row);
+    const body = {
+      panelName: 'Changed',
+      logoHash: null,
+      iconHash: null,
+      expectedUpdatedAt: row.updatedAt.toISOString(),
+    };
+    await service.update(body, 42);
+    expect(historyCreate.mock.calls[0][0]).toMatchObject({
+      data: {
+        reason: 'INITIAL',
+        panelName: row.panelName,
+        brandingUpdatedAt: row.updatedAt,
+      },
+    });
+    historyCreate.mockClear();
+    historyFind.mockResolvedValue({ id: 'existing-history' });
+    await service.update(body, 42, 'saved-version');
+    expect(historyCreate).toHaveBeenCalledTimes(1);
+    expect(historyCreate.mock.calls[0][0]).toMatchObject({
+      data: {
+        reason: 'RESTORE',
+        restoredFromId: 'saved-version',
+        actorId: 42,
+      },
+    });
+    expect(audit.mock.calls[1][0]).toMatchObject({
+      data: { metadata: { restoredFromId: 'saved-version' } },
+    });
+  });
+
+  it('validates assets only after the serialization lock and leaves cache unchanged if history cannot persist', async () => {
+    const order: string[] = [];
+    tx.$queryRaw.mockImplementation(() => {
+      order.push('lock');
+      return Promise.resolve([]);
+    });
+    assertExists.mockImplementation(() => {
+      order.push('asset');
+      return Promise.resolve();
+    });
+    historyCreate.mockRejectedValueOnce({ code: 'P2021' });
+    await expect(
+      service.update(
+        {
+          panelName: 'New',
+          logoHash: 'a'.repeat(64),
+          iconHash: null,
+          expectedUpdatedAt: null,
+        },
+        42,
+      ),
+    ).rejects.toThrow('BRANDING_MIGRATION_REQUIRED');
+    expect(order).toEqual(['lock', 'asset']);
+    expect(await service.publicSettings()).toEqual(DEFAULT_PANEL_BRANDING);
+    expect(audit).not.toHaveBeenCalled();
   });
 
   it('rejects a stale write without changing settings or audit history', async () => {

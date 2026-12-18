@@ -110,7 +110,10 @@
       "SERVICE_INVITATION_DECLINED": "Service invitation declined",
       "PANEL_UPDATE_CHECKED": "Panel updates checked",
       "PANEL_UPDATE_REQUESTED": "Panel update requested",
-      "PANEL_UPDATE_FINISHED": "Panel update operation finished"
+      "PANEL_UPDATE_FINISHED": "Panel update operation finished",
+      "PANEL_BRANDING_STORAGE_CLEANUP_REQUESTED": "Branding image cleanup requested",
+      "PANEL_BRANDING_STORAGE_CLEANED": "Unused branding images removed",
+      "PANEL_BRANDING_STORAGE_CLEANUP_FAILED": "Branding image cleanup failed"
     },
     "activityHistory": "Activity history",
     "actorId": "Actor ID",

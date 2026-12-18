@@ -14,6 +14,17 @@ import {
 } from '@/modules/setup/setup-token-file';
 
 describe('panel reset policies', () => {
+  it('keeps branding snapshots with appearance and clears them during a full reset', () => {
+    expect(RESET_KNOWN_TABLES.has('PanelBrandingHistory')).toBe(true);
+    expect(
+      retainedTables('selective', ['appearance'], []).has(
+        'PanelBrandingHistory',
+      ),
+    ).toBe(true);
+    expect(retainedTables('full', [], []).has('PanelBrandingHistory')).toBe(
+      false,
+    );
+  });
   it('rejects unknown categories, extra fields and retention in a full reset', () => {
     for (const body of [
       null,

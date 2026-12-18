@@ -22,7 +22,7 @@ vi.mock("../api/configuration.api", () => ({
   configurationApi: { read: vi.fn() },
 }));
 afterEach(cleanup);
-it("keeps System focused and provides separate resource and history editors", async () => {
+it("keeps System focused on mail and resources while backup/history settings live elsewhere", async () => {
   vi.mocked(configurationApi.read).mockImplementation(async (section) => ({
     section,
     value: DEFAULT_CONFIGURATION[section],
@@ -58,11 +58,15 @@ it("keeps System focused and provides separate resource and history editors", as
   const targets = screen
     .getAllByRole("link")
     .map((link) => link.getAttribute("href"));
-  expect(targets).toContain("/admin/settings/system/operations/edit");
+  expect(targets).toContain("/admin/settings/system/mail/edit");
   for (const path of [
     "/admin/settings/security",
     "/admin/settings/maintenance",
     "/admin/settings/alerts",
+    "/admin/settings/backups",
+    "/admin/settings/backups/edit",
+    "/admin/settings/backups/retention/edit",
+    "/admin/settings/system/operations/edit",
   ])
     expect(targets).not.toContain(path);
 });

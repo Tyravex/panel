@@ -24,6 +24,9 @@ import {
   PanelResetProgressController,
 } from './reset/panel-reset.controller';
 import { PanelResetService } from './reset/panel-reset.service';
+import { SystemOperationsController } from './operations/system-operations.controller';
+import { SystemOperationHistoryService } from './operations/system-operation-history.service';
+import { SystemAlertsController } from './alerts/system-alerts.controller';
 
 @Module({
   imports: [
@@ -42,10 +45,13 @@ import { PanelResetService } from './reset/panel-reset.service';
     ResourcePresetsController,
     PanelResetController,
     PanelResetProgressController,
+    SystemOperationsController,
+    SystemAlertsController,
   ],
   providers: [
     PanelResetService,
     SystemTaskWorker,
+    SystemOperationHistoryService,
     { provide: APP_GUARD, useClass: MaintenanceGuard },
   ],
 })

@@ -60,6 +60,7 @@ export const RESET_TABLE_GROUPS: Record<PanelResetGroup, readonly string[]> = {
     'ArtworkAsset',
     'ArtworkChoice',
     'PanelBrandingSettings',
+    'PanelBrandingHistory',
     'PanelTheme',
     'ThemeSettings',
   ],

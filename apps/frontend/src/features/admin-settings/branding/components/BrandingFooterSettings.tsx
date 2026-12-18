@@ -1,5 +1,9 @@
 import { useTranslation } from "react-i18next";
-import { panelFooterLinkKinds, type PanelFooterLink, type PanelFooterLinkKind } from "@shared/types";
+import {
+  panelFooterLinkKinds,
+  type PanelFooterLink,
+  type PanelFooterLinkKind,
+} from "@shared/types";
 import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 import { RotateCcw } from "lucide-react";
 export function BrandingFooterSettings({
@@ -7,21 +11,31 @@ export function BrandingFooterSettings({
   disabled,
   onChange,
   onRestore,
+  embedded = false,
 }: {
   links: PanelFooterLink[];
   disabled: boolean;
   onChange: (kind: PanelFooterLinkKind, url: string) => void;
   onRestore: () => void;
+  embedded?: boolean;
 }) {
   const { t } = useTranslation();
   return (
-    <div className="space-y-4 rounded-2xl border border-border-subtle p-5">
-      <h3 className="flex items-center gap-2 font-semibold">
-        {t("adminSettings.branding.footerTitle")}
-        <InfoTip label={t("adminSettings.branding.footerInfo")}>
-          {t("adminSettings.branding.footerHelp")}
-        </InfoTip>
-      </h3>
+    <div
+      className={
+        embedded
+          ? "space-y-4"
+          : "space-y-4 rounded-2xl border border-border-subtle p-5"
+      }
+    >
+      {!embedded && (
+        <h3 className="flex items-center gap-2 font-semibold">
+          {t("adminSettings.branding.footerTitle")}
+          <InfoTip label={t("adminSettings.branding.footerInfo")}>
+            {t("adminSettings.branding.footerHelp")}
+          </InfoTip>
+        </h3>
+      )}
       {panelFooterLinkKinds.map((kind) => (
         <label key={kind} className="block space-y-2 text-sm">
           <span>{t(`adminSettings.branding.footerLabels.${kind}`)}</span>

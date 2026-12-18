@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useRegistrationSettings } from "../hooks/useRegistrationSettings";
 import { RegistrationInfoTooltip } from "./RegistrationInfoTooltip";
 import { SettingsStatusBadge } from "./SettingsStatusBadge";
+import { settingsStyles } from "./settingsStyles";
 
 export const RegistrationSettingsCard = () => {
   const { t } = useTranslation();
@@ -18,16 +19,16 @@ export const RegistrationSettingsCard = () => {
   } = useRegistrationSettings();
 
   return (
-    <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-4 sm:p-6">
+    <section className={settingsStyles.card}>
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 items-center gap-4">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-violet-400/20 bg-violet-500/15 text-violet-300">
-            <UserRoundPlus size={27} aria-hidden="true" />
+        <div className="flex min-w-0 items-center gap-3">
+          <div className={settingsStyles.icon}>
+            <UserRoundPlus size={20} aria-hidden="true" />
           </div>
 
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-semibold">
+              <h2 className={settingsStyles.title}>
                 {t("adminSettings.registrationTitle")}
               </h2>
 

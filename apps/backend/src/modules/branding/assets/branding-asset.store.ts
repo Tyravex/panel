@@ -1,15 +1,51 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  PayloadTooLargeException,
+} from '@nestjs/common';
 import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
-import { lstat, mkdir, open } from 'node:fs/promises';
+import { lstat, lutimes, open, unlink } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import sharp from 'sharp';
-import type { PanelBrandingAssetKind } from '@shared/types';
+import {
+  PANEL_BRANDING_STORAGE_DEFAULT_BYTES,
+  PANEL_BRANDING_STORAGE_MIN_BYTES,
+  PANEL_BRANDING_STORAGE_MAX_BYTES,
+  PANEL_BRANDING_STORAGE_GRACE_HOURS,
+  type PanelBrandingAssetKind,
+  type PanelBrandingStorageOverview,
+  type PanelBrandingCleanupResult,
+} from '@shared/types';
+import type { Prisma } from '@prisma/client';
+import { PrismaService } from '@/prisma/prisma.service';
 import { brandingHash } from '../branding.input';
 import {
   NORMALIZED_BRANDING_LIMIT,
   normalizeBrandingImage,
 } from './branding-image';
+import {
+  BrandingStorageFiles,
+  type BrandingProtectedAssetReferences,
+  type BrandingStoredFile,
+} from './storage/branding-storage.files';
+
+export function brandingStorageQuota(
+  value = process.env.PANEL_BRANDING_STORAGE_LIMIT_BYTES,
+): number {
+  if (value === undefined || value === '')
+    return PANEL_BRANDING_STORAGE_DEFAULT_BYTES;
+  const parsed = Number(value);
+  if (
+    !/^\d+$/.test(value) ||
+    !Number.isSafeInteger(parsed) ||
+    parsed < PANEL_BRANDING_STORAGE_MIN_BYTES ||
+    parsed > PANEL_BRANDING_STORAGE_MAX_BYTES
+  ) {
+    throw new Error('Invalid PANEL_BRANDING_STORAGE_LIMIT_BYTES');
+  }
+  return parsed;
+}
 
 @Injectable()
 export class BrandingAssetStore {
@@ -18,6 +54,28 @@ export class BrandingAssetStore {
       join(process.cwd(), 'local-data', 'panel-branding'),
   );
   private readonly cache = new Map<string, Promise<Buffer>>();
+  private readonly files = new BrandingStorageFiles(this.root);
+  private readonly quotaBytes = brandingStorageQuota();
+  private revision = 0;
+
+  get storageRevision(): number {
+    return this.revision;
+  }
+
+  constructor(private readonly prisma: PrismaService) {}
+
+  /** Uploads, GC and branding saves share a database lock across backend processes. */
+  withStorageLock<T>(
+    callback: (tx: Prisma.TransactionClient) => Promise<T>,
+  ): Promise<T> {
+    return this.prisma.$transaction(
+      async (tx) => {
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(847201, 6)::text`;
+        return callback(tx);
+      },
+      { maxWait: 10_000, timeout: 60_000 },
+    );
+  }
 
   private path(kind: PanelBrandingAssetKind, hash: string): string {
     return join(
@@ -32,21 +90,125 @@ export class BrandingAssetStore {
   ): Promise<{ hash: string }> {
     const data = await normalizeBrandingImage(input, kind);
     const hash = createHash('sha256').update(data).digest('hex');
-    await mkdir(this.root, { recursive: true, mode: 0o700 });
-    const directory = await lstat(this.root);
-    if (!directory.isDirectory() || directory.isSymbolicLink())
-      throw new Error('Invalid branding directory');
-    let handle;
-    try {
-      handle = await open(this.path(kind, hash), 'wx', 0o600);
-      await handle.writeFile(data);
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
-      await this.readOriginal(kind, hash);
-    } finally {
-      await handle?.close();
+    return this.withStorageLock(async () => {
+      await this.files.directory(true);
+      const path = this.path(kind, hash);
+      try {
+        await lstat(path);
+        await this.readOriginal(kind, hash);
+        // Renew the grace period for a deduplicated upload before the form saves its hash.
+        const now = new Date();
+        await lutimes(path, now, now);
+        this.revision += 1;
+        return { hash };
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+      }
+      const inventory = await this.files.scan();
+      if (inventory.usedBytes + data.length > this.quotaBytes) {
+        throw new PayloadTooLargeException('BRANDING_STORAGE_QUOTA_EXCEEDED');
+      }
+      let handle;
+      let created = false;
+      try {
+        handle = await open(path, 'wx', 0o600);
+        created = true;
+        await handle.writeFile(data);
+      } catch (error) {
+        await handle?.close();
+        handle = undefined;
+        if (created) await unlink(path);
+        throw error;
+      } finally {
+        await handle?.close();
+      }
+      this.revision += 1;
+      return { hash };
+    });
+  }
+
+  private async inventory(references: BrandingProtectedAssetReferences) {
+    const snapshot = await this.files.scan();
+    const referenced = snapshot.assets.filter((file) =>
+      references[file.kind].includes(file.hash),
+    );
+    const expiredBefore =
+      Date.now() - PANEL_BRANDING_STORAGE_GRACE_HOURS * 60 * 60 * 1000;
+    const reclaimable: BrandingStoredFile[] = [];
+    for (const file of snapshot.assets) {
+      if (
+        references[file.kind].includes(file.hash) ||
+        file.modifiedAt > expiredBefore
+      )
+        continue;
+      try {
+        const data = await this.readOriginal(file.kind, file.hash);
+        const metadata = await sharp(data).metadata();
+        if (
+          file.kind === 'icon'
+            ? metadata.format === 'png' &&
+              metadata.width === 512 &&
+              metadata.height === 512
+            : metadata.format === 'webp' &&
+              !!metadata.width &&
+              !!metadata.height &&
+              metadata.width <= (file.kind === 'background' ? 2560 : 1200) &&
+              metadata.height <= (file.kind === 'background' ? 1440 : 400)
+        ) {
+          reclaimable.push(file);
+        }
+      } catch {
+        // Invalid/unknown content needs explicit operator investigation, never automatic deletion.
+      }
     }
-    return { hash };
+    const overview: PanelBrandingStorageOverview = {
+      quotaBytes: this.quotaBytes,
+      usedBytes: snapshot.usedBytes,
+      assetCount: snapshot.assets.length,
+      referencedBytes: referenced.reduce(
+        (total, file) => total + file.bytes,
+        0,
+      ),
+      referencedCount: referenced.length,
+      reclaimableBytes: reclaimable.reduce(
+        (total, file) => total + file.bytes,
+        0,
+      ),
+      reclaimableCount: reclaimable.length,
+      gracePeriodHours: PANEL_BRANDING_STORAGE_GRACE_HOURS,
+    };
+    return { overview, reclaimable };
+  }
+
+  /** Caller holds withStorageLock while collecting current/history references and inspecting files. */
+  async storageOverview(
+    references: BrandingProtectedAssetReferences,
+  ): Promise<PanelBrandingStorageOverview> {
+    return (await this.inventory(references)).overview;
+  }
+
+  /** Only recognized, intact, old and unreferenced images may be removed; no recursive cleanup. */
+  async cleanupStorage(
+    references: BrandingProtectedAssetReferences,
+  ): Promise<PanelBrandingCleanupResult> {
+    const { reclaimable } = await this.inventory(references);
+    let deletedBytes = 0;
+    let deletedCount = 0;
+    for (const file of reclaimable) {
+      if (!(await this.files.remove(file))) continue;
+      this.revision += 1;
+      deletedBytes += file.bytes;
+      deletedCount += 1;
+      for (const key of this.cache.keys()) {
+        if (key.startsWith(`${file.kind}:${file.hash}:`))
+          this.cache.delete(key);
+      }
+    }
+    return {
+      ...(await this.storageOverview(references)),
+      deletedBytes,
+      deletedCount,
+    };
   }
 
   private async readOriginal(
@@ -56,11 +218,10 @@ export class BrandingAssetStore {
     const path = this.path(kind, hash);
     let handle;
     try {
-      const directory = await lstat(this.root);
+      if (!(await this.files.directory()))
+        throw new Error('Missing branding directory');
       const file = await lstat(path);
       if (
-        !directory.isDirectory() ||
-        directory.isSymbolicLink() ||
         !file.isFile() ||
         file.isSymbolicLink() ||
         file.size > NORMALIZED_BRANDING_LIMIT

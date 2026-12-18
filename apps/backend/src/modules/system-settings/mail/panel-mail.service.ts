@@ -7,7 +7,10 @@ import nodemailer from 'nodemailer';
 import { ConfigurationRepository } from '../configuration/configuration.repository';
 import { securityKey } from '@/infrastructure/security/secret-vault';
 import { MailCredentialsService } from './mail-credentials.service';
-import type { MailSettings } from '@shared/types';
+import type {
+  MailSettings,
+  SystemMailConnectionTestResult,
+} from '@shared/types';
 
 export function publicPanelUrl() {
   try {
@@ -108,7 +111,7 @@ export class PanelMailService {
     });
     return { transport, from: value.from };
   }
-  async verifyConnection() {
+  async verifyConnection(): Promise<SystemMailConnectionTestResult> {
     const { transport } = await this.readyTransport(false);
     try {
       await transport.verify();

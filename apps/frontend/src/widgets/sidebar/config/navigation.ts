@@ -21,11 +21,14 @@ import {
   GitBranch,
   Database,
   RefreshCw,
+  Clock,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import {
   ADMIN_SETTINGS_READ_PERMISSIONS,
   diagnosticsSettingsPath,
+  eggUpdateSettingsPath,
+  systemOperationsPath,
 } from "@/features/admin-settings/config/settingsNavigation";
 import type { PermissionMatch } from "@/shared/lib/permissions/matchesPermissions";
 import { networkSidebarItems } from "./networkNavigation";
@@ -152,13 +155,30 @@ export const adminSections: SidebarSection[] = [
         icon: FolderKanban,
         permission: "egg:read",
       },
+      {
+        path: eggUpdateSettingsPath,
+        label: "Catalog settings",
+        labelKey: "adminSettings.workspace.eggSettings",
+        icon: Settings,
+        permission: "settings:read",
+      },
     ],
   },
   {
     id: "operations",
     label: "Operations",
     icon: Activity,
-    items: [{ label: "Jobs", icon: ListTodo }],
+    items: [
+      {
+        path: systemOperationsPath,
+        label: "System operations",
+        labelKey: "adminSettings.workspace.operations.title",
+        icon: Clock,
+        permission: ["system:read", "backup:read", "mail:read"],
+        permissionMatch: "any",
+      },
+      { label: "Jobs", icon: ListTodo },
+    ],
   },
   {
     id: "plugins",
