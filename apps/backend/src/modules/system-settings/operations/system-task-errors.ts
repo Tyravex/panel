@@ -16,6 +16,8 @@ export const SYSTEM_TASK_ERROR_CODES = new Set([
   'SYSTEM_TASK_FAILED',
   'SYSTEM_ALERT_TEST_RECIPIENT_UNAVAILABLE',
   'INVALID_SYSTEM_ALERT_TEST',
+  'INVALID_NOTIFICATION_EMAIL_TASK',
+  'NOTIFICATION_EMAIL_UNAVAILABLE',
 ]);
 export function safeSystemTaskError(value: unknown): string {
   return typeof value === 'string' && SYSTEM_TASK_ERROR_CODES.has(value)

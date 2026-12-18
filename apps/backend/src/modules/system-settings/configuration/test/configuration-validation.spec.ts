@@ -53,3 +53,45 @@ describe('Versioned configuration contracts', () => {
     ).toThrow('MFA_ENABLE_REQUIRED');
   });
 });
+describe('Administrative alert audience and reminder settings', () => {
+  it('upgrades old alert documents with safe additive defaults', () => {
+    const old = { ...DEFAULT_CONFIGURATION.alerts };
+    delete old.recipientPermissions;
+    delete old.repeatIntervalMinutes;
+    delete old.notifyRecovery;
+    expect(validateConfiguration('alerts', old)).toMatchObject({
+      recipientPermissions: ['system:read'],
+      repeatIntervalMinutes: 60,
+      notifyRecovery: true,
+    });
+  });
+  it('rejects invalid recipient permissions, duplicate audiences and unsafe reminder intervals', () => {
+    for (const recipientPermissions of [
+      [],
+      ['role:manage'],
+      ['system:read', 'system:read'],
+      ['system:read', 'node:read', 'backup:read', 'mail:read', 'user:read'],
+    ]) {
+      expect(() =>
+        validateConfiguration('alerts', {
+          ...DEFAULT_CONFIGURATION.alerts,
+          recipientPermissions,
+        }),
+      ).toThrow('INVALID_CONFIGURATION');
+    }
+    for (const repeatIntervalMinutes of [0, 4, 1441, 10.5, '60'])
+      expect(() =>
+        validateConfiguration('alerts', {
+          ...DEFAULT_CONFIGURATION.alerts,
+          repeatIntervalMinutes,
+        }),
+      ).toThrow('INVALID_CONFIGURATION');
+    expect(
+      validateConfiguration('alerts', {
+        ...DEFAULT_CONFIGURATION.alerts,
+        recipientPermissions: ['node:read', 'mail:read'],
+        repeatIntervalMinutes: 5,
+      }),
+    ).toMatchObject({ repeatIntervalMinutes: 5 });
+  });
+});

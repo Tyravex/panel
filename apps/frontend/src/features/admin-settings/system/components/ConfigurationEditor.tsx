@@ -16,8 +16,6 @@ import {
   type ConfigurationPreview,
   type MaintenanceSettings,
 } from "@shared/types";
-import { Modal } from "@/shared/ui/dialog/Modal";
-import { formStyles } from "@/shared/ui/form/styles";
 import { settingsStyles } from "../../components/settingsStyles";
 import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import { configurationApi } from "../api/configuration.api";
@@ -28,7 +26,7 @@ import { useConfiguration, configurationKey } from "../hooks/useConfiguration";
 import { scopeConfigurationDraft } from "../lib/configurationActivation";
 import { configurationError } from "../lib/configurationError";
 import { configurationChanges } from "../lib/configurationDiff";
-import { ConfigurationChanges } from "./ConfigurationChanges";
+import { ConfigurationPreviewDialog } from "./ConfigurationPreviewDialog";
 import { ConfigurationDraftBar } from "./ConfigurationDraftBar";
 import { MaintenancePreview } from "./MaintenancePreview";
 
@@ -106,6 +104,7 @@ function ConfigurationForm({
     }
   };
   const save = async () => {
+    if (busy || !canManage || !preview?.changes.length || !password) return;
     setBusy(true);
     setError("");
     try {
@@ -220,52 +219,29 @@ function ConfigurationForm({
         canManage={canManage}
         onImport={loadDraft}
       />
-      <Modal
-        open={!!preview}
-        title={t("adminSettings.configuration.preview")}
-        description={t("adminSettings.configuration.previewHelp")}
+      <ConfigurationPreviewDialog
+        preview={preview}
+        before={original}
+        after={draft}
         busy={busy}
+        password={password}
+        onPasswordChange={setPassword}
+        onConfirm={() => void save()}
+        error={error}
         onClose={() => {
           setPreview(null);
           setPassword("");
         }}
       >
-        <div className="space-y-4">
-          <ConfigurationChanges changes={preview?.changes ?? []} />
-          {record.section === "maintenance" && preview && (
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm">
-              <p>{t("adminSettings.configuration.impact", preview.impact)}</p>
-              <p className="mt-2">
-                {t("adminSettings.configuration.runningServices")}
-              </p>
-            </div>
-          )}
-          <label className="block space-y-2 text-sm">
-            <span>{t("adminSettings.configuration.confirmPassword")}</span>
-            <input
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              disabled={busy}
-              className={formStyles.input}
-            />
-          </label>
-          {error && (
-            <p role="alert" className="text-sm text-rose-400">
-              {t(`adminSettings.configuration.${error}`)}
+        {record.section === "maintenance" && preview && (
+          <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm">
+            <p>{t("adminSettings.configuration.impact", preview.impact)}</p>
+            <p className="mt-2">
+              {t("adminSettings.configuration.runningServices")}
             </p>
-          )}
-          <button
-            type="button"
-            disabled={busy || !password || !preview?.changes.length}
-            onClick={() => void save()}
-            className={formStyles.primary}
-          >
-            {t(busy ? "common.saving" : "common.save")}
-          </button>
-        </div>
-      </Modal>
+          </div>
+        )}
+      </ConfigurationPreviewDialog>
     </div>
   );
 }

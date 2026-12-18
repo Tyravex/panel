@@ -10,10 +10,44 @@ export type SystemTaskKind =
   | 'ACCOUNT_RECOVERY'
   | 'EMAIL_VERIFY'
   | 'MAIL_TEST'
-  | 'SYSTEM_ALERT';
+  | 'SYSTEM_ALERT'
+  | 'NOTIFICATION_EMAIL';
 @Injectable()
 export class SystemTaskRepository {
   constructor(private readonly prisma: PrismaService) {}
+  /** The unique event/occurrence key prevents duplicate delivery tasks inside concurrent event transactions. */
+  async enqueueNotificationEmail(
+    tx: Prisma.TransactionClient,
+    payload: {
+      userId: number;
+      notificationId: number;
+      occurrences: number;
+      deliveryRevision?: number;
+    },
+  ) {
+    const id = randomUUID();
+    const deliveryKey =
+      payload.deliveryRevision === undefined
+        ? `notification-email:${payload.notificationId}:${payload.occurrences}`
+        : `notification-email:${payload.notificationId}:delivery:${payload.deliveryRevision}`;
+    return tx.systemTask.upsert({
+      where: {
+        dedupeKey: deliveryKey,
+      },
+      create: {
+        id,
+        kind: 'NOTIFICATION_EMAIL',
+        actorId: payload.userId,
+        dedupeKey: deliveryKey,
+        encryptedPayload: encryptSecuritySecret(
+          JSON.stringify(payload),
+          `system-task:${id}`,
+        ),
+      },
+      update: {},
+      select: { id: true, status: true },
+    });
+  }
   /** Queue account verification atomically with the account change it belongs to. */
   enqueueAccountMail(
     tx: Prisma.TransactionClient,

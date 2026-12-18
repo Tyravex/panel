@@ -1,5 +1,6 @@
 import {
   Archive,
+  Bell,
   Boxes,
   CalendarClock,
   Folder,
@@ -34,6 +35,7 @@ export const serviceSectionIcons: Partial<Record<ServiceSection, LucideIcon>> =
     files: Folder,
     environment: Variable,
     settings: Settings2,
+    notifications: Bell,
     modules: Puzzle,
     players: Users,
     extensions: Puzzle,

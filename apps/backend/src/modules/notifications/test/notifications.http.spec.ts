@@ -1,7 +1,7 @@
-
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
+import type { Server } from 'node:http';
 import { sign } from 'jsonwebtoken';
 
 import { NotificationsController } from '../notifications.controller';
@@ -10,14 +10,16 @@ import { JwtStrategy } from '@/modules/auth/strategies/jwt.strategy';
 import { PrismaService } from '@/prisma/prisma.service';
 
 describe('NotificationsController HTTP security', () => {
-  let app: INestApplication;
+  let app: INestApplication<Server>;
 
   const findUnique = jest.fn();
   const sessionFindUnique = jest.fn();
-  const updateMany = jest.fn();
+  const executeRaw = jest.fn();
   const originalJwtSecret = process.env.JWT_SECRET;
 
+  const previousCors = process.env.CORS_ORIGIN;
   beforeAll(async () => {
+    process.env.CORS_ORIGIN = 'https://panel.example.test';
     // Use a test-only secret.
     process.env.JWT_SECRET = 'tyravex-notifications-http-test-only';
 
@@ -31,17 +33,19 @@ describe('NotificationsController HTTP security', () => {
           useValue: {
             user: { findUnique },
             session: { findUnique: sessionFindUnique },
-            notification: { updateMany },
+            $executeRaw: executeRaw,
           },
         },
       ],
     }).compile();
 
-    app = moduleRef.createNestApplication();
+    app = moduleRef.createNestApplication<INestApplication<Server>>();
     await app.init();
   });
 
   afterAll(async () => {
+    if (previousCors === undefined) delete process.env.CORS_ORIGIN;
+    else process.env.CORS_ORIGIN = previousCors;
     await app?.close();
 
     if (originalJwtSecret === undefined) {
@@ -60,7 +64,7 @@ describe('NotificationsController HTTP security', () => {
       .patch('/notifications/10/read')
       .expect(401);
 
-    expect(updateMany).not.toHaveBeenCalled();
+    expect(executeRaw).not.toHaveBeenCalled();
   });
 
   it('restricts the update to the authenticated user', async () => {
@@ -83,7 +87,7 @@ describe('NotificationsController HTTP security', () => {
       expiresAt: new Date(Date.now() + 60_000),
       revokedAt: null,
     });
-    updateMany.mockResolvedValue({ count: 0 });
+    executeRaw.mockResolvedValue(0);
 
     const token = sign(
       {
@@ -101,16 +105,16 @@ describe('NotificationsController HTTP security', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200, 'false');
 
-    expect(updateMany).toHaveBeenCalledTimes(1);
-    expect(updateMany).toHaveBeenCalledWith({
-      where: { id: 10, userId: 2 },
-      data: { read: true },
-    });
+    expect(executeRaw).toHaveBeenCalledTimes(1);
+    expect(executeRaw).toHaveBeenCalledWith(
+      expect.objectContaining({
+        values: expect.arrayContaining([10, 2]) as unknown,
+        sql: expect.stringContaining('n."userId" = ?') as unknown,
+      }),
+    );
   });
 
   it('does not expose the removed test endpoint', async () => {
-    await request(app.getHttpServer())
-      .get('/test/notify')
-      .expect(404);
+    await request(app.getHttpServer()).get('/test/notify').expect(404);
   });
 });

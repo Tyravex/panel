@@ -16,6 +16,7 @@ export function hasServicePermission(
 export const serviceSectionPermissions: Partial<
   Record<ServiceSection, ServicePermission>
 > = {
+  notifications: "service:view",
   files: "service:files:read",
   environment: "service:environment:view",
   software: "service:software:view",

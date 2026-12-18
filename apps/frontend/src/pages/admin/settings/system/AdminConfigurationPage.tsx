@@ -3,7 +3,8 @@ import { useAuthStore } from "@/app/store/auth.store";
 import { AdminSettingsLayout } from "@/features/admin-settings/components/AdminSettingsLayout";
 import { ConfigurationSummary } from "@/features/admin-settings/system/components/ConfigurationSummary";
 import { configurationTab } from "@/features/admin-settings/system/config/configurationViews";
-import { AlertRulesOverview } from "@/features/admin-settings/notifications/AlertRulesOverview";
+import { ConfigurationEditor } from "@/features/admin-settings/system/components/ConfigurationEditor";
+import { AlertManagementFields } from "@/features/admin-settings/notifications/management/AlertManagementFields";
 import { ResetEntry } from "@/features/admin-settings/reset/ResetEntry";
 
 export function AdminConfigurationPage({
@@ -20,7 +21,9 @@ export function AdminConfigurationPage({
     <AdminSettingsLayout permissions={permissions} activeTab={activeTab}>
       <div className="space-y-6">
         {section === "alerts" ? (
-          <AlertRulesOverview
+          <ConfigurationEditor
+            section="alerts"
+            renderFields={AlertManagementFields}
             permissions={permissions}
             sessionKey={`${user?.id}:${session}`}
           />

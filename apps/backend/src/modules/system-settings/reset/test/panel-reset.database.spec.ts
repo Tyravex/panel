@@ -185,6 +185,29 @@ describe('panel reset with real isolated PostgreSQL, Redis and encrypted backups
       );
     }
   }
+  async function seedDerivedNotificationPreferences() {
+    const category = await db.serviceCategory.create({
+      data: { key: 'reset-derived', name: 'Reset derived preference fixture' },
+    });
+    const service = await db.service.create({
+      data: {
+        name: 'Derived preference fixture',
+        userId: owner,
+        categoryId: category.id,
+      },
+    });
+    await db.notificationPreference.createMany({
+      data: [owner, other].flatMap((userId) => [
+        { userId, scopeKey: 'account', value: { channels: { toast: false } } },
+        {
+          userId,
+          scopeKey: `service:${service.id}`,
+          serviceId: service.id,
+          value: { channels: { toast: true } },
+        },
+      ]),
+    });
+  }
   async function seedResetPlugins() {
     const installer = new FunctionalPluginInstallerService(db);
     for (const id of [
@@ -318,6 +341,7 @@ describe('panel reset with real isolated PostgreSQL, Redis and encrypted backups
   }, 60000);
   it('resets selectively, preserving the Owner and checked data, with a verified real backup', async () => {
     await seedAccountCredentials();
+    await seedDerivedNotificationPreferences();
     await db.session.create({
       data: { userId: owner, expiresAt: new Date(Date.now() + 3600000) },
     });
@@ -333,6 +357,16 @@ describe('panel reset with real isolated PostgreSQL, Redis and encrypted backups
     const progress = await resetProgress(db, plan.id, receipt.receipt);
     expect(progress.status).toBe('RESET_DONE');
     expect(await db.user.count()).toBe(1);
+    expect(await db.service.count()).toBe(0);
+    expect(
+      await db.notificationPreference.findMany({
+        select: { userId: true, scopeKey: true },
+      }),
+    ).toEqual([{ userId: owner, scopeKey: 'account' }]);
+    expect(
+      plan.tables.find((table) => table.name === 'NotificationPreference')
+        ?.ownerOnly,
+    ).toBe(true);
     expect(await credentialOwners()).toEqual({
       api: [owner],
       ssh: [owner],
@@ -411,6 +445,7 @@ describe('panel reset with real isolated PostgreSQL, Redis and encrypted backups
   }, 60000);
   it('keeps both accounts and their credentials when selected, while invalidating email confirmations', async () => {
     await seedAccountCredentials();
+    await seedDerivedNotificationPreferences();
     const { plan, receipt } = await accept('selective', ['accounts']);
     await fixture.client.end();
     await executeOfflineReset(db, plan.id, backups);
@@ -424,6 +459,13 @@ describe('panel reset with real isolated PostgreSQL, Redis and encrypted backups
       email: [],
     });
     expect(await db.user.count()).toBe(2);
+    expect(await db.service.count()).toBe(0);
+    expect(
+      await db.notificationPreference.findMany({
+        select: { userId: true, scopeKey: true },
+        orderBy: { userId: 'asc' },
+      }),
+    ).toEqual(users.map((userId) => ({ userId, scopeKey: 'account' })));
   }, 120000);
   it('does not delete data when the emergency backup cannot be created', async () => {
     const { plan } = await accept('full');

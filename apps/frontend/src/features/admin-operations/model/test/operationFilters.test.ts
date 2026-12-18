@@ -53,6 +53,7 @@ describe("System operation URL filters", () => {
       "ACCOUNT_RECOVERY",
       "EMAIL_VERIFY",
       "MAIL_TEST",
+      "NOTIFICATION_EMAIL",
     ]);
     expect(operationKinds(["system:read"])).toEqual(["SYSTEM_ALERT"]);
   });

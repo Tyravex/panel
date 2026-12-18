@@ -4,6 +4,10 @@ import type { PrismaService } from '@/prisma/prisma.service';
 import type { SystemTaskRepository } from '../../operations/system-task.repository';
 import type { PanelBackupStore } from '../../backups/panel-backup.store';
 import { collectInfrastructureAlerts } from '../infrastructure-alerts';
+import { recordAlertObservation } from '../system-alert-incidents';
+jest.mock('../system-alert-incidents', () => ({
+  recordAlertObservation: jest.fn(),
+}));
 
 jest.mock('node:fs/promises', () => ({
   statfs: jest.fn(),
@@ -36,7 +40,7 @@ describe('Infrastructure alert thresholds', () => {
     collectInfrastructureAlerts(
       { systemTask: { findMany } } as unknown as PrismaService,
       { enqueue } as unknown as SystemTaskRepository,
-      DEFAULT_CONFIGURATION.alerts,
+      { ...DEFAULT_CONFIGURATION.alerts, enabled: true },
       { usage } as unknown as PanelBackupStore,
       backups,
     );
@@ -44,31 +48,59 @@ describe('Infrastructure alert thresholds', () => {
     await collect();
     expect(enqueue).not.toHaveBeenCalled();
     expect(usage).not.toHaveBeenCalled();
+    expect(recordAlertObservation).toHaveBeenCalledWith(
+      expect.anything(),
+      {
+        event: 'diskLow',
+        resourceId: 'panel',
+        resourceName: 'Panel',
+        unhealthy: false,
+      },
+      expect.anything(),
+    );
   });
   it('reports low disk, invalid certificates, nearly full backup storage and SMTP failures with distinct dedupe keys', async () => {
     jest
       .mocked(statfs)
       .mockResolvedValue({ blocks: 100n, bavail: 5n } as never);
     process.env.AGENT_TLS_CERT_FILE = '/test-certificate.pem';
-    jest
-      .mocked(readFile)
-      .mockResolvedValue(Buffer.from('invalid certificate') as never);
+    jest.mocked(readFile).mockResolvedValue(Buffer.from('invalid certificate'));
     usage.mockResolvedValue(950 * 1048576);
     findMany.mockResolvedValue([{ id: 'failed-mail' }]);
     await collect({ ...DEFAULT_CONFIGURATION.backups, storageLimitMb: 1024 });
+    expect(
+      jest
+        .mocked(recordAlertObservation)
+        .mock.calls.map((call) => call[1].event),
+    ).toEqual(['diskLow', 'certificateExpiring', 'backupStorageLow']);
+    expect(
+      jest
+        .mocked(recordAlertObservation)
+        .mock.calls.every((call) => call[1].unhealthy),
+    ).toBe(true);
     expect(enqueue.mock.calls.map((call) => call[1].event)).toEqual([
-      'diskLow',
-      'certificateExpiring',
-      'backupStorageLow',
       'smtpFailed',
     ]);
     const keys = enqueue.mock.calls.map((call) => call[2]?.dedupeKey);
-    expect(new Set(keys).size).toBe(4);
-    expect(keys[3]).toBe('smtpFailed:failed-mail:failed-mail');
+    expect(new Set(keys).size).toBe(1);
+    expect(keys[0]).toBe('smtpFailed:failed-mail:failed-mail');
+    expect(enqueue.mock.calls[0][1].severity).toBe('error');
   });
   it('does not report a zero disk reading when platform metrics are unavailable', async () => {
     jest.mocked(statfs).mockRejectedValue(new Error('unsupported'));
     await collect();
     expect(enqueue).not.toHaveBeenCalled();
+    expect(recordAlertObservation).not.toHaveBeenCalled();
+  });
+  it('does not infer recovery after missing certificate data or failed backup measurement', async () => {
+    process.env.AGENT_TLS_CERT_FILE = '/test-certificate.pem';
+    jest.mocked(readFile).mockRejectedValue(new Error('Unavailable'));
+    usage.mockRejectedValue(new Error('Unavailable'));
+    await collect({ ...DEFAULT_CONFIGURATION.backups, storageLimitMb: 1024 });
+    expect(
+      jest
+        .mocked(recordAlertObservation)
+        .mock.calls.map((call) => call[1].event),
+    ).toEqual(['diskLow']);
   });
 });

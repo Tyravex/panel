@@ -6,12 +6,22 @@ import { FlaskConical } from "lucide-react";
 import { Modal } from "@/shared/ui/dialog/Modal";
 import { formStyles } from "@/shared/ui/form/styles";
 import { alertTestApi } from "./api/alertTest.api";
+import {
+  NOTIFICATION_SEVERITIES,
+  NOTIFICATION_CATEGORIES,
+  type NotificationSeverity,
+  type NotificationCategory,
+  type NotificationChannel,
+} from "@shared/types";
 
 export function AlertTestAction() {
   const { t } = useTranslation(),
     client = useQueryClient();
   const [open, setOpen] = useState(false),
     [password, setPassword] = useState("");
+  const [severity, setSeverity] = useState<NotificationSeverity>("info"),
+    [channel, setChannel] = useState<NotificationChannel>("panel"),
+    [category, setCategory] = useState<NotificationCategory>("GENERAL");
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(false),
     [queued, setQueued] = useState(false);
@@ -21,7 +31,11 @@ export function AlertTestAction() {
     setError(false);
     setQueued(false);
     try {
-      const result = await alertTestApi.send(password);
+      const result = await alertTestApi.send(password, {
+        severity,
+        channel,
+        category,
+      });
       if (result.status === "FAILED") {
         setError(true);
         return;
@@ -81,6 +95,67 @@ export function AlertTestAction() {
             void execute();
           }}
         >
+          <div className="grid gap-3 sm:grid-cols-3">
+            <label className="space-y-1 text-xs">
+              <span>{t("adminSettings.alertManagement.severity")}</span>
+              <select
+                className={formStyles.input}
+                value={severity}
+                onChange={(event) =>
+                  setSeverity(event.target.value as NotificationSeverity)
+                }
+              >
+                {NOTIFICATION_SEVERITIES.map((value) => (
+                  <option key={value} value={value}>
+                    {t(`Navbar.Notifications.filter_${value}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="space-y-1 text-xs">
+              <span>{t("adminSettings.alertManagement.category")}</span>
+              <select
+                className={formStyles.input}
+                value={category}
+                onChange={(event) =>
+                  setCategory(event.target.value as NotificationCategory)
+                }
+              >
+                {NOTIFICATION_CATEGORIES.map((value) => (
+                  <option key={value} value={value}>
+                    {t(
+                      `userSettings.notificationPreferences.categories.${value}`,
+                    )}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="space-y-1 text-xs">
+              <span>
+                {t("userSettings.notificationPreferences.management.channels")}
+              </span>
+              <select
+                className={formStyles.input}
+                value={channel}
+                onChange={(event) =>
+                  setChannel(event.target.value as NotificationChannel)
+                }
+              >
+                {(["panel", "toast", "sound", "email", "discord"] as const).map(
+                  (value) => (
+                    <option key={value} value={value}>
+                      {t(
+                        `userSettings.notificationPreferences.channels.${value}`,
+                      )}
+                    </option>
+                  ),
+                )}
+              </select>
+            </label>
+          </div>
+          <p className="text-xs text-text-secondary">
+            {t("adminSettings.alertManagement.testScopeHelp")}
+          </p>
           <label className="block space-y-2 text-sm">
             <span>{t("adminSettings.configuration.confirmPassword")}</span>
             <input

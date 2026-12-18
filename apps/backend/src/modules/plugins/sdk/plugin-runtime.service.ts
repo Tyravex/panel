@@ -17,6 +17,7 @@ import type {
 } from './backend-plugin';
 import type { Prisma } from '@prisma/client';
 import { pluginHostCompatibility } from './plugin-host-compatibility';
+import { acceptedNativePluginVersions } from '../functional/native-plugin-version';
 
 export const BACKEND_PLUGIN_ENTRIES = Symbol('BACKEND_PLUGIN_ENTRIES');
 
@@ -29,7 +30,7 @@ export class PluginRuntimeService {
   private readonly pending = new Map<string, number>();
   private readonly fieldOwners = new Map<string, string>();
   constructor(
-    prisma: PrismaService,
+    private readonly prisma: PrismaService,
     @Optional()
     @Inject(BACKEND_PLUGIN_ENTRIES)
     entries: readonly BackendPluginEntry[] = backendPlugins,
@@ -115,6 +116,47 @@ export class PluginRuntimeService {
           : [],
       ),
     );
+  }
+  async notificationChannelAvailability(
+    userIds: readonly number[],
+    audience: 'PERSONAL' | 'ADMIN',
+  ) {
+    const ids = [...new Set(userIds)]
+      .filter((id) => Number.isSafeInteger(id) && id > 0)
+      .slice(0, 200);
+    const result = new Set<number>();
+    if (!ids.length) return result;
+    const active = await this.prisma.plugin.findMany({
+      where: { status: 'INSTALLED', type: 'INTEGRATION' },
+      select: { id: true, version: true, storagePath: true },
+    });
+    for (const entry of this.hooks) {
+      const provider = entry.hooks.notifications;
+      const definition = backendPlugins.find(
+        (plugin) => plugin.definition.manifest.id === entry.id,
+      )?.definition.manifest;
+      if (
+        !provider ||
+        provider.channel !== 'discord' ||
+        !definition ||
+        !active.some(
+          (row) =>
+            row.id === entry.id &&
+            row.storagePath === `native/${entry.id}` &&
+            acceptedNativePluginVersions(definition).includes(row.version),
+        )
+      )
+        continue;
+      const available = await this.optional(
+        `${entry.id}:notification-availability`,
+        () => provider.availableFor(ids, audience),
+        1500,
+      );
+      if (Array.isArray(available))
+        for (const id of available)
+          if (typeof id === 'number' && ids.includes(id)) result.add(id);
+    }
+    return result;
   }
   private fields(
     id: string,

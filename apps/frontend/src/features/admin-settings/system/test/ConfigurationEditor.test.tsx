@@ -122,6 +122,46 @@ it("requires preview and password before applying the exact configuration versio
   );
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 });
+
+it("keeps the reviewed draft after a version conflict and clears the confirmation password", async () => {
+  vi.mocked(configurationApi.preview).mockResolvedValue({
+    section: "maintenance",
+    version: 0,
+    changes: [{ field: "mode", before: "off", after: "banner" }],
+    impact: { activeJobs: 0, queuedJobs: 0, runningSchedules: 0 },
+  });
+  vi.mocked(configurationApi.save).mockRejectedValue({
+    isAxiosError: true,
+    response: { data: { message: "CONFIGURATION_CONFLICT" } },
+  });
+  show(["maintenance:read", "maintenance:manage"]);
+  fireEvent.change(await screen.findByRole("combobox"), {
+    target: { value: "banner" },
+  });
+  fireEvent.click(
+    screen.getByRole("button", { name: "adminSettings.configuration.preview" }),
+  );
+  const password = await screen.findByLabelText(
+    "adminSettings.configuration.confirmPassword",
+  );
+  fireEvent.change(password, { target: { value: "temporary-test-password" } });
+  fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+  await screen.findAllByText(
+    "adminSettings.configuration.CONFIGURATION_CONFLICT",
+  );
+  expect(screen.getByRole("dialog")).toBeTruthy();
+  expect((password as HTMLInputElement).value).toBe("");
+  expect((screen.getByRole("combobox") as HTMLSelectElement).value).toBe(
+    "banner",
+  );
+  expect(configurationApi.save).toHaveBeenCalledOnce();
+  expect(configurationApi.save).toHaveBeenCalledWith(
+    "maintenance",
+    { ...record.value, mode: "banner" },
+    0,
+    "temporary-test-password",
+  );
+});
 it("resets only login fields without changing mandatory MFA or the session limit", async () => {
   const security = {
     ...DEFAULT_CONFIGURATION.security,

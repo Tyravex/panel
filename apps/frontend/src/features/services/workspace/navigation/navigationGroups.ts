@@ -6,6 +6,7 @@ export function workspaceNavigationGroups(
 ) {
   const available = [
     ...profile.sections,
+    "notifications" as const,
     ...(advanced ? profile.upcoming : []),
   ];
   const definitions: { id: string; sections: ServiceSection[] }[] = [
@@ -38,6 +39,7 @@ export function workspaceNavigationGroups(
         "appearance",
         "members",
         "settings",
+        "notifications",
       ],
     },
     {

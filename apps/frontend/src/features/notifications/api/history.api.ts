@@ -13,8 +13,18 @@ export async function getNotificationHistory(
       signal,
       params: {
         status: filters.status,
+        ...(filters.unreadOnly ? { unread: "true" } : {}),
         ...(filters.q ? { q: filters.q } : {}),
         ...(filters.serviceId ? { serviceId: filters.serviceId } : {}),
+        ...(filters.audience ? { audience: filters.audience } : {}),
+        ...(filters.category ? { category: filters.category } : {}),
+        ...(filters.resourceType ? { resourceType: filters.resourceType } : {}),
+        ...(filters.from
+          ? { from: new Date(`${filters.from}T00:00:00`).toISOString() }
+          : {}),
+        ...(filters.to
+          ? { to: new Date(`${filters.to}T23:59:59.999`).toISOString() }
+          : {}),
         cursor,
         limit: 25,
       },

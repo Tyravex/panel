@@ -57,7 +57,7 @@
       "status_SKIPPED": "Pominięto",
       "status_UNKNOWN": "Wynik niepotwierdzony",
       "settingsTitle": "Ustawienia powiadomień",
-      "settingsDescription": "Wybierz, które wyniki mają pojawiać się w dzwonku i liczniku powiadomień.",
+      "settingsDescription": "Wybierz sposób wyświetlania i dostarczania osobistych powiadomień. Liczniki obejmują całą dostępną historię.",
       "showSuccess": "Powiadomienia o sukcesach",
       "showSuccessHint": "Wyłącz, aby ukryć sukcesy w dzwonku. Błędy, ostrzeżenia i informacje pozostaną widoczne. Sukcesy nadal znajdziesz w pełnej historii.",
       "saving": "Zapisywanie…",
@@ -100,7 +100,93 @@
       "runtime_RESTART_EXHAUSTED": "Wyczerpano limit automatycznych prób restartu.",
       "runtime_RESTART_BLOCKED": "Automatyczny restart został wstrzymany. Sprawdź diagnostykę.",
       "systemTestTitle": "Test alertu administracyjnego",
-      "systemTestDescription": "Alert testowy został dostarczony. To powiadomienie otrzymało wyłącznie Twoje konto."
+      "systemTestDescription": "Alert testowy został dostarczony. To powiadomienie otrzymało wyłącznie Twoje konto.",
+      "center": {
+        "audienceFilter": "Zakres powiadomień",
+        "audience": {
+          "personal": "Moje",
+          "admin": "Administracyjne",
+          "all": "Wszystkie"
+        },
+        "category": {
+          "ACCOUNT": "Konto",
+          "SERVICE": "Usługi",
+          "INFRASTRUCTURE": "Infrastruktura",
+          "BACKUP": "Kopie zapasowe",
+          "UPDATE": "Aktualizacje",
+          "SECURITY": "Bezpieczeństwo",
+          "PLUGIN": "Pluginy",
+          "GENERAL": "Ogólne"
+        },
+        "categoryFilter": "Kategoria zdarzenia",
+        "allCategories": "Wszystkie kategorie",
+        "resourceFilter": "Rodzaj zasobu",
+        "allResources": "Wszystkie zasoby",
+        "resource": {
+          "SERVICE": "Usługa",
+          "NODE": "Węzeł",
+          "ACCOUNT": "Konto",
+          "SYSTEM": "Panel",
+          "PANEL_BACKUP": "Kopia panelu",
+          "MAIL": "Poczta"
+        },
+        "resolved": "Przywrócono działanie",
+        "related": "Powiązane powiadomienie #{{id}}",
+        "openAdministration": "Otwórz szczegóły administracyjne",
+        "filters": "Filtry i wyszukiwanie",
+        "markVisibleHelp": "Oznacz tylko aktualnie wyświetlane nieprzeczytane powiadomienia, bez zmieniania innych zakresów i filtrów.",
+        "recentOnly": "W tym oknie pokazujemy 200 najnowszych dostępnych powiadomień. Pełna historia znajduje się na osobnej stronie.",
+        "historyHelp": "Przeglądaj zdarzenia osobiste i administracyjne dostępne według uprawnień, również te wyciszone w preferencjach. Filtruj według kategorii, statusu, zasobu i daty.",
+        "resetFilters": "Wyczyść filtry",
+        "from": "Utworzono od",
+        "to": "Utworzono do",
+        "recovered": {
+          "nodeOffline": "Węzeł jest ponownie połączony.",
+          "diskLow": "Wolne miejsce na dysku ponownie przekracza próg ostrzeżenia.",
+          "certificateExpiring": "Skonfigurowany certyfikat jest ważny dłużej niż okres ostrzeżenia.",
+          "backupStorageLow": "Zajętość magazynu kopii ponownie znajduje się poniżej progu ostrzeżenia.",
+          "jobFailed": "Działanie operacji usługi zostało przywrócone.",
+          "backupFailed": "Działanie kopii zapasowych panelu zostało przywrócone.",
+          "smtpFailed": "Działanie poczty zostało przywrócone."
+        },
+        "lastOccurrence": "Ostatnie wystąpienie: {{time}}"
+      },
+      "timeline": {
+        "actions": "Działania: {{title}}",
+        "details": "Szczegóły zdarzenia",
+        "hideDetails": "Zwiń szczegóły",
+        "copyId": "Kopiuj pełne ID obiektu",
+        "copied": "Skopiowano ID.",
+        "copyFailed": "Nie udało się skopiować. Zaznacz i skopiuj ID ręcznie.",
+        "inboxHelp": "Informacje o skrzynce"
+      },
+      "context": {
+        "adminTitle": "Powiadomienia administracyjne",
+        "adminTrigger": "Powiadomienia administracyjne. Nieprzeczytane: {{count}}",
+        "waiting": "Oczekiwanie na synchronizację",
+        "stale": "Ostatni potwierdzony stan · oczekiwanie na synchronizację",
+        "adminBadgeLabel_one": "{{count}} ważne nieprzeczytane powiadomienie administracyjne; krytyczne: {{critical}}, błędy: {{errors}}",
+        "adminBadgeLabel_few": "{{count}} ważne nieprzeczytane powiadomienia administracyjne; krytyczne: {{critical}}, błędy: {{errors}}",
+        "adminBadgeLabel_many": "{{count}} ważnych nieprzeczytanych powiadomień administracyjnych; krytyczne: {{critical}}, błędy: {{errors}}",
+        "adminBadgeLabel_other": "{{count}} ważnego nieprzeczytanego powiadomienia administracyjnego; krytyczne: {{critical}}, błędy: {{errors}}",
+        "adminBadgeSummary": "Ważne nieprzeczytane: {{count}}\nKrytyczne: {{critical}}\nBłędy: {{errors}}",
+        "openAdminHelp": "Przejdź do panelu administratora, aby zobaczyć szczegóły.",
+        "errors": "Błędy",
+        "adminHistoryTitle": "Historia powiadomień administracyjnych",
+        "markUnread": "Oznacz jako nieprzeczytane",
+        "countHelp": "Licznik obejmuje wszystkie dostępne Ci nieprzeczytane rekordy w tym panelu, także wiadomości ukryte przez preferencje wyświetlania i starsze niż ostatnie 200 wiadomości.",
+        "historyHelp": "Historia powiadomień bieżącego panelu, także wyciszonych w preferencjach. Filtruj według kategorii, statusu, zasobu i daty."
+      },
+      "filter_critical": "Krytyczne",
+      "filter_important": "Błędy i krytyczne",
+      "management": {
+        "unreadFilter": "Tylko nieprzeczytane — usuń filtr",
+        "reminders_one": "Przypomnienia: {{count}}",
+        "reminders_few": "Przypomnienia: {{count}}",
+        "reminders_many": "Przypomnienia: {{count}}",
+        "reminders_other": "Przypomnienia: {{count}}",
+        "superseded": "Starsze przypomnienie. Bieżący wpis: #{{id}}."
+      }
     },
     "ProfileDropdown": {
       "language": "Język",

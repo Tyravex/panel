@@ -1,6 +1,7 @@
 import {
   Injectable,
   Logger,
+  Optional,
   type OnModuleInit,
   type OnModuleDestroy,
 } from '@nestjs/common';
@@ -11,6 +12,7 @@ import { AccountRecoveryService } from '@/modules/auth/security/account-recovery
 import { decryptSecuritySecret } from '@/infrastructure/security/secret-vault';
 import { NotificationsService } from '@/modules/notifications/notifications.service';
 import { NotificationsGateway } from '@/modules/notifications/notifications.gateway';
+import { NotificationEmailService } from '@/modules/notifications/delivery/notification-email.service';
 import { ConfigurationRepository } from '../configuration/configuration.repository';
 import { PanelMailService } from '../mail/panel-mail.service';
 import { PanelBackupStore } from '../backups/panel-backup.store';
@@ -23,6 +25,10 @@ import { collectInfrastructureAlerts } from '../alerts/infrastructure-alerts';
 import { cleanOperationHistory } from './operation-history';
 import { safeSystemTaskError } from './system-task-errors';
 import { deliverSystemAlertTest } from '../alerts/system-alert-test';
+import { collectNodeAlerts } from '../alerts/system-alert-incidents';
+import { deliverAdministrativeAlert } from '../alerts/system-alert-delivery';
+import { collectAlertEscalations } from '../alerts/incidents/alert-escalation-collector';
+import { cleanAlertHistory } from '../alerts/incidents/alert-retention';
 
 @Injectable()
 export class SystemTaskWorker implements OnModuleInit, OnModuleDestroy {
@@ -45,6 +51,7 @@ export class SystemTaskWorker implements OnModuleInit, OnModuleDestroy {
     private readonly backups: PanelBackupStore,
     private readonly notifications: NotificationsService,
     private readonly gateway: NotificationsGateway,
+    @Optional() private readonly notificationEmail?: NotificationEmailService,
   ) {}
   onModuleInit() {
     this.timer = setInterval(() => void this.tick(), 5000);
@@ -78,10 +85,17 @@ export class SystemTaskWorker implements OnModuleInit, OnModuleDestroy {
           finishedAt: new Date(),
         },
       });
+      await this.notificationEmail?.recoverExpired?.();
       for (const [lane, kinds] of [
         [
           'delivery',
-          ['ACCOUNT_RECOVERY', 'EMAIL_VERIFY', 'MAIL_TEST', 'SYSTEM_ALERT'],
+          [
+            'ACCOUNT_RECOVERY',
+            'EMAIL_VERIFY',
+            'MAIL_TEST',
+            'SYSTEM_ALERT',
+            'NOTIFICATION_EMAIL',
+          ],
         ],
         ['backup', ['PANEL_BACKUP', 'BACKUP_VERIFY']],
       ] as const) {
@@ -110,6 +124,10 @@ export class SystemTaskWorker implements OnModuleInit, OnModuleDestroy {
           this.prisma,
           (await this.configuration.read('operations')).value
             .historyRetentionDays,
+        );
+        await cleanAlertHistory(
+          this.prisma,
+          (await this.configuration.read('alerts')).value.management?.retention,
         );
       }
     } catch {
@@ -173,7 +191,11 @@ export class SystemTaskWorker implements OnModuleInit, OnModuleDestroy {
       let result: unknown;
       if (task.kind === 'ACCOUNT_RECOVERY' || task.kind === 'EMAIL_VERIFY')
         result = await this.recovery.deliver(task.kind, payload);
-      else if (task.kind === 'MAIL_TEST') {
+      else if (task.kind === 'NOTIFICATION_EMAIL') {
+        if (!this.notificationEmail)
+          throw new Error('NOTIFICATION_EMAIL_UNAVAILABLE');
+        result = await this.notificationEmail.deliver(payload, abort.signal);
+      } else if (task.kind === 'MAIL_TEST') {
         if (typeof payload.email !== 'string')
           throw new Error('INVALID_MAIL_TASK');
         await this.mail.sendText(
@@ -303,24 +325,8 @@ export class SystemTaskWorker implements OnModuleInit, OnModuleDestroy {
       this.backups,
       (await this.configuration.read('backups')).value,
     );
-    const nodes = await this.prisma.node.findMany({
-      where: {
-        status: 'OFFLINE',
-        updatedAt: {
-          lte: new Date(Date.now() - config.offlineMinutes * 60000),
-        },
-      },
-      select: { id: true, name: true, updatedAt: true },
-      take: 30,
-    });
-    for (const node of nodes)
-      await this.tasks.enqueue(
-        'SYSTEM_ALERT',
-        { event: 'nodeOffline', resourceId: node.id, resourceName: node.name },
-        {
-          dedupeKey: `node-offline:${node.id}:${node.updatedAt.toISOString()}`,
-        },
-      );
+    await collectNodeAlerts(this.prisma, config);
+    await collectAlertEscalations(this.prisma, config);
     if (config.jobFailures) {
       const jobs = await this.prisma.job.findMany({
         where: {
@@ -340,8 +346,11 @@ export class SystemTaskWorker implements OnModuleInit, OnModuleDestroy {
           'SYSTEM_ALERT',
           {
             event: 'jobFailed',
+            eventId: job.id,
             resourceId: job.serviceId ?? job.id,
             resourceName: job.service?.name ?? job.id,
+            severity: 'error',
+            sourceKey: `jobFailed:${job.id}`,
           },
           { dedupeKey: `job-failed:${job.id}` },
         );
@@ -361,8 +370,11 @@ export class SystemTaskWorker implements OnModuleInit, OnModuleDestroy {
           'SYSTEM_ALERT',
           {
             event: 'backupFailed',
+            eventId: backup.id,
             resourceId: backup.id,
             resourceName: backup.id,
+            severity: 'error',
+            sourceKey: `backupFailed:${backup.id}`,
           },
           { dedupeKey: `backup-failed:${backup.id}` },
         );
@@ -380,37 +392,17 @@ export class SystemTaskWorker implements OnModuleInit, OnModuleDestroy {
         this.notifications,
         this.gateway,
         actorId,
+        payload,
       );
     }
-    let cursor: number | undefined,
-      recipients = 0;
-    for (;;) {
-      const accounts = await this.prisma.user.findMany({
-        where: {
-          isActive: true,
-          roles: {
-            some: { role: { permissions: { some: { name: 'system:read' } } } },
-          },
-        },
-        select: { id: true },
-        take: 100,
-        orderBy: { id: 'asc' },
-        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-      });
-      const content =
-        'tyravex:system:v1:' +
-        JSON.stringify({ ...payload, severity: 'error' });
-      for (const account of accounts) {
-        const notification = await this.notifications.create(
-          account.id,
-          content,
-        );
-        await this.gateway.sendToUser(account.id, notification);
-      }
-      recipients += accounts.length;
-      if (accounts.length < 100) break;
-      cursor = accounts[accounts.length - 1].id;
-    }
-    return { recipients };
+    return deliverAdministrativeAlert(
+      {
+        prisma: this.prisma,
+        configuration: this.configuration,
+        notifications: this.notifications,
+        gateway: this.gateway,
+      },
+      payload,
+    );
   }
 }

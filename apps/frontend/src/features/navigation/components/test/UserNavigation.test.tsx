@@ -24,3 +24,21 @@ it("links to service groups while keeping unavailable navigation disabled", () =
       .closest("[aria-disabled=true]"),
   ).toBeTruthy();
 });
+
+it("uses the same destinations and disabled behavior in the icon rail", () => {
+  render(
+    <MemoryRouter initialEntries={["/services/groups"]}>
+      <UserNavigation iconOnly />
+    </MemoryRouter>,
+  );
+  expect(
+    screen
+      .getByRole("link", { name: "dashboard.organization.title" })
+      .getAttribute("aria-current"),
+  ).toBe("page");
+  const disabled = screen.getByRole("link", {
+    name: "sidebar.userNavigation.services",
+  });
+  expect(disabled.getAttribute("aria-disabled")).toBe("true");
+  expect(disabled.getAttribute("href")).toBeNull();
+});

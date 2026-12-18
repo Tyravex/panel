@@ -32,6 +32,10 @@
         "advanced": {
           "title": "Advanced",
           "help": "Reinstallation, recovery and operations requiring extra care."
+        },
+        "notifications": {
+          "title": "Notifications",
+          "help": "Choose your personal delivery preferences for this service."
         }
       }
     },

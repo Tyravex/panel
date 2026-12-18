@@ -113,7 +113,10 @@
       "PANEL_UPDATE_FINISHED": "Panel update operation finished",
       "PANEL_BRANDING_STORAGE_CLEANUP_REQUESTED": "Branding image cleanup requested",
       "PANEL_BRANDING_STORAGE_CLEANED": "Unused branding images removed",
-      "PANEL_BRANDING_STORAGE_CLEANUP_FAILED": "Branding image cleanup failed"
+      "PANEL_BRANDING_STORAGE_CLEANUP_FAILED": "Branding image cleanup failed",
+      "SYSTEM_ALERT_ACKNOWLEDGED": "Incident acknowledged",
+      "SYSTEM_ALERT_ACKNOWLEDGEMENT_RELEASED": "Incident acknowledgement released",
+      "NOTIFICATION_DELIVERY_RETRIED": "Notification delivery retried"
     },
     "activityHistory": "Activity history",
     "actorId": "Actor ID",

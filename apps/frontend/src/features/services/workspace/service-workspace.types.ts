@@ -16,6 +16,7 @@ export interface WorkspaceService {
 }
 
 export type ServiceSection =
+  | "notifications"
   | "appearance"
   | "network"
   | "members"

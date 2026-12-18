@@ -14,7 +14,16 @@ describe('Private administrative alert test', () => {
     sensitive = { verifyPassword: jest.fn() };
   beforeEach(() => {
     jest.resetAllMocks();
-    account.findUnique.mockResolvedValue({ isActive: true });
+    account.findUnique.mockResolvedValue({
+      isActive: true,
+      roles: [
+        {
+          role: {
+            permissions: [{ name: 'system:manage' }, { name: 'system:read' }],
+          },
+        },
+      ],
+    });
     notifications.create.mockResolvedValue({ id: 42, userId: 7 });
     tasks.enqueue.mockResolvedValue({ id: 'test-alert', status: 'PENDING' });
   });
@@ -31,6 +40,14 @@ describe('Private administrative alert test', () => {
     expect(notifications.create).toHaveBeenCalledWith(
       7,
       'tyravex:system:v1:{"event":"SYSTEM_ALERT_TEST","test":true,"severity":"info"}',
+      {
+        audience: 'ADMIN',
+        eventKey: 'SYSTEM_ALERT_TEST',
+        category: 'GENERAL',
+        severity: 'info',
+        isTest: true,
+        testChannel: 'panel',
+      },
     );
     expect(gateway.sendToUser).toHaveBeenCalledWith(7, { id: 42, userId: 7 });
     expect(account.findMany).not.toHaveBeenCalled();
@@ -48,6 +65,16 @@ describe('Private administrative alert test', () => {
       'SYSTEM_ALERT_TEST_RECIPIENT_UNAVAILABLE',
     );
     account.findUnique.mockResolvedValue({ isActive: false });
+    await expect(deliver(7)).rejects.toThrow(
+      'SYSTEM_ALERT_TEST_RECIPIENT_UNAVAILABLE',
+    );
+    expect(notifications.create).not.toHaveBeenCalled();
+  });
+  it('rechecks administration permissions after enqueue instead of trusting an old task', async () => {
+    account.findUnique.mockResolvedValue({
+      isActive: true,
+      roles: [{ role: { permissions: [{ name: 'system:read' }] } }],
+    });
     await expect(deliver(7)).rejects.toThrow(
       'SYSTEM_ALERT_TEST_RECIPIENT_UNAVAILABLE',
     );

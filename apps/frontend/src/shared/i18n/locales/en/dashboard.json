@@ -166,7 +166,8 @@
         "sftp": "SFTP",
         "minecraft-extensions": "Mods and plugins",
         "network": "Network",
-        "appearance": "Appearance"
+        "appearance": "Appearance",
+        "notifications": "Notifications"
       }
     },
     "username": "Username",

@@ -21,7 +21,12 @@ import { AdminAccountsPage } from "@/pages/admin/settings/accounts/AdminAccounts
 import { AdminBackupSettingsPage } from "@/pages/admin/settings/backups/AdminBackupSettingsPage";
 import { AdminDiagnosticsPage } from "@/pages/admin/diagnostics/AdminDiagnosticsPage";
 import { AdminSystemOperationsPage } from "@/pages/admin/operations/AdminSystemOperationsPage";
-import { CONFIGURATION_PERMISSIONS } from "@shared/types";
+import {
+  CONFIGURATION_PERMISSIONS,
+  ADMIN_NOTIFICATION_PERMISSIONS,
+} from "@shared/types";
+import { NotificationsPage } from "@/pages/notifications/NotificationsPage";
+import { SettingsPage } from "@/pages/settings";
 import {
   configurationEditPath,
   securityViews,
@@ -40,6 +45,18 @@ import {
 } from "@/features/admin-settings/config/settingsNavigation";
 
 export const systemRoutes: RouteObject[] = [
+  adminRoute(
+    "/admin/account/notifications",
+    ADMIN_NOTIFICATION_PERMISSIONS,
+    <SettingsPage section="notifications" />,
+    "any",
+  ),
+  adminRoute(
+    "/admin/notifications",
+    ADMIN_NOTIFICATION_PERMISSIONS,
+    <NotificationsPage />,
+    "any",
+  ),
   adminRoute(panelResetPath, "system:manage", <AdminPanelResetPage />),
   adminRoute(
     "/admin/setup/onboarding",

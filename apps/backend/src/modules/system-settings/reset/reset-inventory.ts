@@ -119,6 +119,7 @@ export async function resetInventory(
           'UserMfa',
           'AccountApiKey',
           'AccountSshKey',
+          'NotificationPreference',
         ].includes(table.name),
       )
       .forEach((table) => {

@@ -18,6 +18,7 @@ import {
 } from '@shared/types';
 import { PrismaService } from '@/prisma/prisma.service';
 import { PanelUpdateHostChannel } from '@/modules/panel-updates/execution/host-channel';
+import { validateAlertReferences } from '../alerts/policy/alert-reference-validation';
 
 @Injectable()
 export class ConfigurationRepository {
@@ -108,6 +109,14 @@ export class ConfigurationRepository {
       });
       if ((current?.version ?? 0) !== expectedVersion)
         throw new ConflictException('CONFIGURATION_CONFLICT');
+      if (
+        section === 'alerts' &&
+        (value as ConfigurationValues['alerts']).management
+      )
+        await validateAlertReferences(
+          tx,
+          (value as ConfigurationValues['alerts']).management!,
+        );
       const previous = current
         ? upgradeConfiguration(section, current.value)
         : DEFAULT_CONFIGURATION[section];

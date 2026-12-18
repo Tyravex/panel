@@ -135,7 +135,11 @@ export function ServiceWorkspace({
   consoleLines =
     consoleLines ?? (consoleFresh ? runtimeLogLines(logs.data.logs ?? "") : []);
   const setSection = (value: ServiceSection) => {
-    if (value === "network" || value === "appearance")
+    if (
+      value === "network" ||
+      value === "appearance" ||
+      value === "notifications"
+    )
       navigate(`/services/${service.id}/configuration?tab=${value}`);
     else if (value === "software")
       navigate(

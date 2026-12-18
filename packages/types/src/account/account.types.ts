@@ -15,19 +15,11 @@ export interface AvatarResponse {
   id: number;
   avatar: string | null;
 }
-export interface NotificationPreferences {
-  showSuccess: boolean;
-}
-export interface NotificationRecord {
-  id: number;
-  content: string;
-  read: boolean;
-  createdAt: string;
-}
-export interface NotificationHistoryResponse {
-  items: NotificationRecord[];
-  nextCursor: number | null;
-}
+export type {
+  NotificationPreferences,
+  NotificationRecord,
+  NotificationHistoryResponse,
+} from "../notifications/notification.types";
 export type ServiceAppearancePreferences = {
   navigation: "side" | "top";
   showResources: boolean;

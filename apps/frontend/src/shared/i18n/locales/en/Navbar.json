@@ -55,7 +55,7 @@
       "status_SKIPPED": "Skipped",
       "status_UNKNOWN": "Outcome unconfirmed",
       "settingsTitle": "Notification settings",
-      "settingsDescription": "Choose which outcomes appear in the notification bell and unread counter.",
+      "settingsDescription": "Choose how personal notifications are displayed and delivered. Counters include the full authorized history.",
       "showSuccess": "Success notifications",
       "showSuccessHint": "Turn off to hide successful outcomes from the bell. Errors, warnings and information remain visible. Successes are still available in the full history.",
       "saving": "Saving…",
@@ -96,7 +96,89 @@
       "runtime_RESTART_EXHAUSTED": "The automatic restart attempt limit was reached.",
       "runtime_RESTART_BLOCKED": "Automatic restart was paused. Check diagnostics.",
       "systemTestTitle": "Administrative alert test",
-      "systemTestDescription": "Your test alert was delivered. This notification was sent only to your account."
+      "systemTestDescription": "Your test alert was delivered. This notification was sent only to your account.",
+      "center": {
+        "audienceFilter": "Notification scope",
+        "audience": {
+          "personal": "Mine",
+          "admin": "Administrative",
+          "all": "All"
+        },
+        "category": {
+          "ACCOUNT": "Account",
+          "SERVICE": "Services",
+          "INFRASTRUCTURE": "Infrastructure",
+          "BACKUP": "Backups",
+          "UPDATE": "Updates",
+          "SECURITY": "Security",
+          "PLUGIN": "Plugins",
+          "GENERAL": "General"
+        },
+        "categoryFilter": "Event category",
+        "allCategories": "All categories",
+        "resourceFilter": "Resource type",
+        "allResources": "All resources",
+        "resource": {
+          "SERVICE": "Service",
+          "NODE": "Node",
+          "ACCOUNT": "Account",
+          "SYSTEM": "Panel",
+          "PANEL_BACKUP": "Panel backup",
+          "MAIL": "Email delivery"
+        },
+        "resolved": "Recovered",
+        "related": "Related notification #{{id}}",
+        "openAdministration": "Open administrative details",
+        "filters": "Filters and search",
+        "markVisibleHelp": "Mark only the unread notifications currently displayed, without affecting other scopes or filters.",
+        "recentOnly": "This inbox shows the latest 200 available notifications. Full history is available on its own page.",
+        "historyHelp": "Browse personal and authorized administrative events, including notifications muted in delivery preferences. Filter by category, status, resource and date.",
+        "resetFilters": "Clear filters",
+        "from": "Created from",
+        "to": "Created until",
+        "recovered": {
+          "nodeOffline": "The node is connected again.",
+          "diskLow": "Free disk space has returned above the warning threshold.",
+          "certificateExpiring": "The configured certificate is valid beyond the warning period.",
+          "backupStorageLow": "Backup storage usage is below the warning threshold again.",
+          "jobFailed": "The service operation has recovered.",
+          "backupFailed": "The panel backup operation has recovered.",
+          "smtpFailed": "Email delivery has recovered."
+        },
+        "lastOccurrence": "Last occurrence: {{time}}"
+      },
+      "timeline": {
+        "actions": "Actions: {{title}}",
+        "details": "Event details",
+        "hideDetails": "Hide details",
+        "copyId": "Copy full resource ID",
+        "copied": "ID copied.",
+        "copyFailed": "Could not copy. Select and copy the ID manually.",
+        "inboxHelp": "About this inbox"
+      },
+      "context": {
+        "adminTitle": "Administrative notifications",
+        "adminTrigger": "Administrative notifications. Unread: {{count}}",
+        "waiting": "Waiting for synchronization",
+        "stale": "Last confirmed state · synchronization pending",
+        "adminBadgeLabel_one": "{{count}} important unread administrative notification; critical: {{critical}}, errors: {{errors}}",
+        "adminBadgeLabel_other": "{{count}} important unread administrative notifications; critical: {{critical}}, errors: {{errors}}",
+        "adminBadgeSummary": "Important unread: {{count}}\nCritical: {{critical}}\nErrors: {{errors}}",
+        "openAdminHelp": "Open the administration panel to view details.",
+        "errors": "Errors",
+        "adminHistoryTitle": "Administrative notification history",
+        "markUnread": "Mark as unread",
+        "countHelp": "The counter includes all authorized unread records in this panel, including messages hidden by your display preferences and older records outside the latest 200 messages.",
+        "historyHelp": "Notification history for the current panel, including messages muted in your preferences. Filter by category, status, resource and date."
+      },
+      "filter_critical": "Critical",
+      "filter_important": "Errors and critical",
+      "management": {
+        "unreadFilter": "Unread only — clear filter",
+        "reminders_one": "Reminders: {{count}}",
+        "reminders_other": "Reminders: {{count}}",
+        "superseded": "Earlier reminder. Current entry: #{{id}}."
+      }
     },
     "ProfileDropdown": {
       "language": "Language",

@@ -60,6 +60,7 @@ model Service {
   artworkChoiceId        String?
   artworkChoice          ArtworkChoice?                 @relation(fields: [artworkChoiceId], references: [id], onDelete: SetNull)
   members                ServiceMember[]
+  notificationPreferences NotificationPreference[]
   jobs                   Job[]
   eggConfiguration       ServiceEggConfiguration?
   minecraftConfiguration ServiceMinecraftConfiguration?

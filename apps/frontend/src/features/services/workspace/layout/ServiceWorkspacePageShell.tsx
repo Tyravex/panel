@@ -121,7 +121,9 @@ function LoadedPageShell({
             onSelect={(value) =>
               guard.requestAction(() =>
                 navigate(
-                  value === "network" || value === "appearance"
+                  value === "network" ||
+                    value === "appearance" ||
+                    value === "notifications"
                     ? `/services/${service.id}/configuration?tab=${value}`
                     : value === "settings"
                       ? `/services/${service.id}/configuration`

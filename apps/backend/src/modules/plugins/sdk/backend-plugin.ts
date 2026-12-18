@@ -56,6 +56,14 @@ export interface PluginUsersPage<T extends { id: number }> {
   metadata?: Record<string, unknown>;
 }
 export interface BackendPluginHooks {
+  /** Availability is advisory only. Host RBAC and explicit recipient consent remain authoritative. */
+  notifications?: {
+    channel: 'discord';
+    availableFor(
+      userIds: readonly number[],
+      audience: 'PERSONAL' | 'ADMIN',
+    ): Promise<readonly number[]>;
+  };
   loginSuccess?(userId: number, at: Date): Promise<void>;
   users?: {
     queryKeys: readonly string[];

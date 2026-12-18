@@ -4,6 +4,7 @@
 
 // Panel account. Global roles and service membership are separate access paths.
 model User {
+  acknowledgedAlerts SystemAlertIncident[] @relation("AlertAcknowledgement")
   id        Int     @id @default(autoincrement())
   username  String  @unique
   email     String  @unique
@@ -37,6 +38,7 @@ model User {
   workspaceOperations ServiceWorkspaceOperation[]
   softwareOperations  ServiceSoftwareOperation[]
   notifications       Notification[]
+  notificationPreferences NotificationPreference[]
   services            Service[]
   serviceMemberships  ServiceMember[]
   receivedServiceInvitations ServiceInvitation[] @relation("ServiceInvitationRecipient")

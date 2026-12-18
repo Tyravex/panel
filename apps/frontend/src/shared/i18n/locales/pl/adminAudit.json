@@ -113,7 +113,10 @@
       "PANEL_UPDATE_FINISHED": "Zakończono operację aktualizacji panelu",
       "PANEL_BRANDING_STORAGE_CLEANUP_REQUESTED": "Zlecono sprzątanie grafik marki",
       "PANEL_BRANDING_STORAGE_CLEANED": "Usunięto nieużywane grafiki marki",
-      "PANEL_BRANDING_STORAGE_CLEANUP_FAILED": "Sprzątanie grafik marki nie powiodło się"
+      "PANEL_BRANDING_STORAGE_CLEANUP_FAILED": "Sprzątanie grafik marki nie powiodło się",
+      "SYSTEM_ALERT_ACKNOWLEDGED": "Incydent przyjęty do obsługi",
+      "SYSTEM_ALERT_ACKNOWLEDGEMENT_RELEASED": "Zwolniono potwierdzenie obsługi incydentu",
+      "NOTIFICATION_DELIVERY_RETRIED": "Ponowiono dostarczenie powiadomienia"
     },
     "activityHistory": "Historia aktywności",
     "actorId": "ID administratora",

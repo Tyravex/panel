@@ -11,7 +11,7 @@ import { ServiceIdentityIcon } from "@/features/services/identity/ServiceIdentit
 import { useServiceCardsArtwork } from "@/features/artwork/hooks/useServiceCardsArtwork";
 import { useServiceCardMetrics } from "@/features/services/dashboard/hooks/useServiceCardMetrics";
 import { hasServicePermission } from "@/features/services/workspace/navigation/sectionPermission";
-import { navigationStyles } from '@/shared/ui/navigation/styles';
+import { navigationStyles } from "@/shared/ui/navigation/styles";
 
 const empty: string[] = [];
 export function FavoriteServices({ onNavigate }: { onNavigate?: () => void }) {
@@ -44,7 +44,7 @@ export function FavoriteServices({ onNavigate }: { onNavigate?: () => void }) {
   const artwork = useServiceCardsArtwork();
   const readings = useServiceCardMetrics(visible, userId);
   return (
-    <section className="border-t border-border-subtle pt-2">
+    <section className={navigationStyles.section}>
       <button
         type="button"
         aria-expanded={open}

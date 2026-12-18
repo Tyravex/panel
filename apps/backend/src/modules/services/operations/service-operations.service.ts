@@ -3,6 +3,7 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
@@ -17,6 +18,8 @@ import { AgentWebSocketLifecycle } from '@/modules/nodes/transport/websocket/age
 import { ServiceAccessService } from '../access/service-access.service';
 import { defaultRestartPolicy, restartPolicyInput } from './restart-policy';
 import { setServiceDesiredState } from './restart-policy.store';
+import { inferNotificationMetadata } from '@shared/types';
+import { NotificationEmailService } from '@/modules/notifications/delivery/notification-email.service';
 
 type EventRow = Omit<ServiceRuntimeEvent, 'occurredAt'> & { occurredAt: Date };
 const kinds = [
@@ -50,6 +53,7 @@ export class ServiceOperationsService {
     private readonly access: ServiceAccessService,
     private readonly nodes: NodesService,
     private readonly agent: AgentWebSocketLifecycle,
+    @Optional() private readonly notificationEmail?: NotificationEmailService,
   ) {}
 
   async available(
@@ -292,10 +296,18 @@ export class ServiceOperationsService {
             'START_FAILED',
             'RESTART_EXHAUSTED',
           ].includes(e.kind)
-        )
-          await tx.notification.create({
+        ) {
+          const notification = await tx.notification.create({
             data: {
               userId: service.userId,
+              ...inferNotificationMetadata(
+                'tyravex:runtime:v1:' +
+                  JSON.stringify({
+                    serviceId: e.serviceId,
+                    serviceName: service.name.slice(0, 200),
+                    kind: e.kind,
+                  }),
+              ),
               content:
                 'tyravex:runtime:v1:' +
                 JSON.stringify({
@@ -309,6 +321,8 @@ export class ServiceOperationsService {
                 }),
             },
           });
+          await this.notificationEmail?.enqueue(notification, tx);
+        }
       });
     return { accepted: events.map((e) => e.id) };
   }

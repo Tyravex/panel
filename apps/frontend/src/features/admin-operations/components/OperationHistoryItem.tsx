@@ -102,6 +102,13 @@ export function OperationHistoryItem({
           {t("adminSettings.operations.removedByRetention")}
         </p>
       )}
+      {item.kind === "NOTIFICATION_EMAIL" &&
+        item.status === "SUCCEEDED" &&
+        item.result?.delivered === false && (
+          <p className="mt-3 text-xs text-text-secondary">
+            {label("deliverySkipped")}
+          </p>
+        )}
       <div className="mt-3 flex flex-wrap items-start justify-between gap-3">
         <details className="min-w-0 flex-1 text-xs">
           <summary className="cursor-pointer text-text-secondary">

@@ -33,6 +33,7 @@ export const SYSTEM_OPERATION_KINDS = [
   "EMAIL_VERIFY",
   "MAIL_TEST",
   "SYSTEM_ALERT",
+  "NOTIFICATION_EMAIL",
 ] as const;
 export const SYSTEM_OPERATION_STATUSES = [
   "PENDING",
@@ -59,6 +60,9 @@ export interface SystemOperationHistory {
 }
 export interface SystemAlertTestInput {
   confirmationPassword: string;
+  severity?: import("../notifications/notification.types").NotificationSeverity;
+  channel?: import("../notifications/notification.types").NotificationChannel;
+  category?: import("../notifications/notification.types").NotificationCategory;
 }
 export interface SystemAlertTestResult {
   id: string;

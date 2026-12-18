@@ -19,6 +19,7 @@ const READ_PERMISSIONS: Record<SystemOperationKind, string> = {
   ACCOUNT_RECOVERY: 'mail:read',
   EMAIL_VERIFY: 'mail:read',
   MAIL_TEST: 'mail:read',
+  NOTIFICATION_EMAIL: 'mail:read',
   SYSTEM_ALERT: 'system:read',
 };
 @Injectable()

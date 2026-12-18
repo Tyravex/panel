@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import { PanelLeftClose } from "lucide-react";
+import { LayoutDashboard, PanelLeftClose } from "lucide-react";
 import { BrandMark } from "@/shared/ui/brand/BrandMark";
 import { usePanelBranding } from "@/shared/branding/branding";
 import { PluginSidebarSlots } from "@/features/plugins/sdk/slots";
@@ -44,7 +44,20 @@ export function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
   }, [collapsed]);
   const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
   const sections = useMemo(
-    () => (isAdmin ? [...adminSections, accountSection] : [accountSection]),
+    () =>
+      isAdmin
+        ? [
+            ...adminSections,
+            {
+              ...accountSection,
+              items: accountSection.items.map((item) =>
+                item.path === "/settings/notifications"
+                  ? { ...item, path: "/admin/account/notifications" }
+                  : item,
+              ),
+            },
+          ]
+        : [accountSection],
     [isAdmin],
   );
   const filtered: Section[] = sections
@@ -128,7 +141,7 @@ export function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
             item={{
               path: "/admin",
               label: "Overview",
-              icon: adminSections[0].icon,
+              icon: LayoutDashboard,
             }}
             onNavigate={onNavigate}
           />
@@ -157,7 +170,10 @@ export function Sidebar({ mobile = false, onNavigate }: SidebarProps) {
         className="sidebar-scroll max-h-[45dvh] shrink-0 overflow-y-auto overscroll-contain pb-2"
       >
         <SidebarSection
-          section={accountSection}
+          section={
+            filtered.find((section) => section.id === "account") ??
+            accountSection
+          }
           open={expanded.account ?? false}
           onToggle={() => toggle("account")}
           onNavigate={onNavigate}

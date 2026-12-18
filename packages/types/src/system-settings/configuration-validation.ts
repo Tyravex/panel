@@ -1,10 +1,12 @@
 import {
   DEFAULT_CONFIGURATION,
+  ALERT_RECIPIENT_PERMISSIONS,
   type ConfigurationSection,
   type ConfigurationValues,
   type MaintenanceSettings,
 } from "./system-settings.types";
 import { validatePanelUpdateSettings } from "../panel-updates/settings";
+import { validateAlertManagement } from "../notifications/alert-management.validation";
 
 export const CONFIGURATION_SECTIONS = Object.keys(
   DEFAULT_CONFIGURATION,
@@ -20,7 +22,17 @@ export function validateConfiguration<K extends ConfigurationSection>(
 ): ConfigurationValues[K] {
   if (!raw || typeof raw !== "object" || Array.isArray(raw))
     throw new Error("INVALID_CONFIGURATION");
-  const value = raw as Record<string, unknown>;
+  const value = (
+    section === "alerts"
+      ? {
+          recipientPermissions: ["system:read"],
+          repeatIntervalMinutes: 60,
+          notifyRecovery: true,
+          management: null,
+          ...raw,
+        }
+      : raw
+  ) as Record<string, unknown>;
   const defaults = DEFAULT_CONFIGURATION[section];
   if (
     Object.keys(value).length !== Object.keys(defaults).length ||
@@ -114,10 +126,27 @@ export function validateConfiguration<K extends ConfigurationSection>(
     integer("storageLimitMb", 1024, 10485760, true);
   }
   if (section === "alerts") {
+    if (value.management !== null) validateAlertManagement(value.management);
     integer("offlineMinutes", 1, 1440);
     integer("minFreeDiskPercent", 1, 50);
     integer("certificateWarningDays", 1, 90);
     integer("backupStorageWarningPercent", 50, 99);
+    integer("repeatIntervalMinutes", 5, 1440);
+    if (
+      !Array.isArray(value.recipientPermissions) ||
+      value.recipientPermissions.length < 1 ||
+      value.recipientPermissions.length > ALERT_RECIPIENT_PERMISSIONS.length ||
+      new Set(value.recipientPermissions).size !==
+        value.recipientPermissions.length ||
+      value.recipientPermissions.some(
+        (permission) =>
+          !ALERT_RECIPIENT_PERMISSIONS.includes(
+            permission as (typeof ALERT_RECIPIENT_PERMISSIONS)[number],
+          ),
+      )
+    ) {
+      throw new Error("INVALID_CONFIGURATION");
+    }
   }
   if (section === "operations") integer("historyRetentionDays", 0, 3650);
   if (

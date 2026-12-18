@@ -25,6 +25,15 @@ interface Presentation {
 export function notificationPresentation(
   notification: Notification,
 ): Presentation {
+  const result = legacyNotificationPresentation(notification);
+  return notification.severity && !result.namespace
+    ? { ...result, severity: notification.severity }
+    : result;
+}
+
+function legacyNotificationPresentation(
+  notification: Notification,
+): Presentation {
   if (
     notification.content.startsWith("tyravex:runtime:v1:") &&
     notification.content.length <= 2000
@@ -109,7 +118,10 @@ export function notificationPresentation(
         return {
           kind: "info",
           titleKey: "systemTitle",
-          descriptionKey: `system_${value.event}`,
+          descriptionKey:
+            value.transition === "RECOVERED"
+              ? `center.recovered.${value.event}`
+              : `system_${value.event}`,
           severity: "error",
           serviceId: value.resourceId,
           serviceName: value.resourceName,

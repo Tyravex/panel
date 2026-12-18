@@ -13,6 +13,7 @@ export const RESET_TABLE_GROUPS: Record<PanelResetGroup, readonly string[]> = {
     'AccountApiKey',
     'AccountSshKey',
     'UserServiceOrganization',
+    'NotificationPreference',
   ],
   infrastructure: [
     'Region',
@@ -65,6 +66,8 @@ export const RESET_TABLE_GROUPS: Record<PanelResetGroup, readonly string[]> = {
     'ThemeSettings',
   ],
   history: [
+    'NotificationDeliveryAttempt',
+    'NotificationDelivery',
     'AdminAuditLog',
     'Notification',
     'ConfigurationRevision',
@@ -79,6 +82,8 @@ export const RESET_ALWAYS_TABLES = ['SystemTask', '_prisma_migrations'];
 export const RESET_SETTINGS_TABLES = [
   'PanelSetting',
   'SystemConfiguration',
+  'SystemAlertIncident',
+  'SystemAlertEscalation',
   'PanelMailCredential',
   'PanelInstallation',
   'AuditSettings',
@@ -145,7 +150,14 @@ export function retainedTables(
             changed = true;
           }
     for (const { child, parent, onDelete } of edges)
-      if (onDelete !== 'n' && retained.has(child) && !retained.has(parent)) {
+      if (
+        onDelete !== 'n' &&
+        retained.has(child) &&
+        !retained.has(parent) &&
+        // A per-service preference is derived account data, not a reason to retain the service.
+        // The executor removes these scoped rows before deleting their referenced services.
+        !(child === 'NotificationPreference' && parent === 'Service')
+      ) {
         retained.add(parent);
         changed = true;
       }

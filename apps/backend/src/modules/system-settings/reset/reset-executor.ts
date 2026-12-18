@@ -9,6 +9,7 @@ import { resetInventory, type ResetDb } from './reset-inventory';
 import { removeResetPluginData } from './reset-plugins';
 import { finalizeResetPluginFiles } from './reset-plugin-files';
 import { getPluginStorageRoot } from '@/modules/plugins/storage/plugin-storage.config';
+import { removeResetDerivedPreferences } from './reset-derived-preferences';
 
 export function resetDatabase() {
   return new PrismaClient({
@@ -80,6 +81,12 @@ export async function executeOfflineReset(
         );
         await assertExclusiveProcess(tx);
         await removeResetPluginData(tx, current.plugins);
+        await removeResetDerivedPreferences(
+          tx,
+          current.retained,
+          current.keepOtherAccounts,
+          row.actorId!,
+        );
         for (const name of deletionOrder(
           current.tables
             .filter((table) => !table.retained)

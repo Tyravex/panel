@@ -6,6 +6,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { invalidateNotifications } from '@/modules/notifications/realtime/notification-events';
 import { PrismaService } from '@/prisma/prisma.service';
 import { resolveServiceAccess } from '../access/service-access.service';
 import { assertDelegatable } from './delegation.policy';
@@ -90,7 +91,7 @@ export class ServiceMembersService {
     userId: number,
     permissions: string[],
   ) {
-    return this.prisma.$transaction(async (tx) => {
+    const committed = await this.prisma.$transaction(async (tx) => {
       const access = await this.lock(tx, actorId, serviceId);
       assertDelegatable(access, permissions);
       if (userId === access.ownerId || userId === actorId)
@@ -120,6 +121,9 @@ export class ServiceMembersService {
       await this.audit(tx, actorId, serviceId, 'SERVICE_MEMBER_ADDED', userId);
       return member;
     });
+    // Notify only after commit; refresh both service visibility and aggregate counts.
+    invalidateNotifications({ userId: userId, authorization: true });
+    return committed;
   }
   async update(
     actorId: number,
@@ -127,7 +131,7 @@ export class ServiceMembersService {
     userId: number,
     permissions: string[],
   ) {
-    return this.prisma.$transaction(async (tx) => {
+    const committed = await this.prisma.$transaction(async (tx) => {
       const access = await this.lock(tx, actorId, serviceId);
       const member = await tx.serviceMember.findUnique({
         where: { serviceId_userId: { serviceId, userId } },
@@ -155,9 +159,12 @@ export class ServiceMembersService {
       );
       return result;
     });
+    // Notify only after commit; refresh both service visibility and aggregate counts.
+    invalidateNotifications({ userId: userId, authorization: true });
+    return committed;
   }
   async remove(actorId: number, serviceId: string, userId: number) {
-    return this.prisma.$transaction(async (tx) => {
+    const committed = await this.prisma.$transaction(async (tx) => {
       const access = await this.lock(tx, actorId, serviceId);
       const member = await tx.serviceMember.findUnique({
         where: { serviceId_userId: { serviceId, userId } },
@@ -176,6 +183,9 @@ export class ServiceMembersService {
       );
       return { removed: true };
     });
+    // Notify only after commit; refresh both service visibility and aggregate counts.
+    invalidateNotifications({ userId: userId, authorization: true });
+    return committed;
   }
   private async schema() {
     const rows = await this.prisma.$queryRaw<
@@ -246,7 +256,7 @@ export class ServiceMembersService {
   }
   async accept(actorId: number, id: string) {
     await this.schema();
-    return this.prisma.$transaction(async (tx) => {
+    const committed = await this.prisma.$transaction(async (tx) => {
       const [reference] = await tx.$queryRaw<
         Invitation[]
       >`SELECT * FROM "ServiceInvitation" WHERE "id" = ${id} AND "userId" = ${actorId}`;
@@ -300,6 +310,9 @@ export class ServiceMembersService {
       );
       return { accepted: true, serviceId: invite.serviceId };
     });
+    // Notify only after commit; refresh both service visibility and aggregate counts.
+    invalidateNotifications({ userId: actorId, authorization: true });
+    return committed;
   }
   async decline(actorId: number, id: string) {
     await this.schema();

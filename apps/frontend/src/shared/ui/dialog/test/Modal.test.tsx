@@ -47,3 +47,22 @@ it("prevents dismissal while an operation is active", () => {
       .hasAttribute("disabled"),
   ).toBe(true);
 });
+
+it("keeps footer actions outside the scrolling content and includes them in keyboard navigation", () => {
+  render(
+    <Modal open title="Review" onClose={vi.fn()} footer={<button>Save</button>}>
+      <p>Long comparison</p>
+    </Modal>,
+  );
+  const save = screen.getByRole("button", { name: "Save" });
+  const body = screen.getByText("Long comparison").parentElement!;
+  expect(body.contains(save)).toBe(false);
+  expect(save.closest("footer")?.parentElement).toBe(
+    screen.getByRole("dialog"),
+  );
+  save.focus();
+  fireEvent.keyDown(document, { key: "Tab" });
+  expect(document.activeElement).toBe(
+    screen.getByRole("button", { name: "common.close" }),
+  );
+});

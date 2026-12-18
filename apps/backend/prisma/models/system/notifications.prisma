@@ -7,12 +7,88 @@ model Notification {
   id      Int     @id @default(autoincrement())
   content String
   read    Boolean @default(false)
+  isTest Boolean @default(false)
+  testChannel String? @db.VarChar(16)
 
   userId Int
   user   User @relation(fields: [userId], references: [id])
 
   createdAt DateTime @default(now())
+  audience String @default("PERSONAL") @db.VarChar(16)
+  category String @default("GENERAL") @db.VarChar(24)
+  severity String @default("info") @db.VarChar(16)
+  resourceType String? @db.VarChar(100)
+  resourceId String? @db.VarChar(100)
+  resourceName String? @db.VarChar(200)
+  eventKey String? @db.VarChar(100)
+  occurrences Int @default(1)
+  lastOccurredAt DateTime @default(now())
+  resolvedAt DateTime?
+  relatedNotificationId Int?
+  dedupeKey String? @db.VarChar(200)
+  incidentId String?
+  incident SystemAlertIncident? @relation(fields: [incidentId], references: [id], onDelete: Restrict)
+  sourceRevision Int?
+  deliveryRevision Int @default(1)
+  reminderCount Int @default(0)
+  supersededById Int?
+  supersededBy Notification? @relation("NotificationSupersession", fields: [supersededById], references: [id], onDelete: Restrict)
+  supersededNotifications Notification[] @relation("NotificationSupersession")
+  deliveries NotificationDelivery[]
 
   @@index([userId, createdAt, id])
   @@index([userId, id])
+  @@index([userId, audience, id])
+  @@index([userId, read, audience, severity])
+  @@index([userId, dedupeKey, lastOccurredAt])
+  @@index([incidentId, userId])
+  @@index([userId, supersededById, audience, read])
+  @@index([read, lastOccurredAt, id])
+}
+
+// Delivery acceptance is independent of the recipient's read state and the incident lifecycle.
+model NotificationDelivery {
+  id String @id @default(uuid())
+  notificationId Int
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  channel String @db.VarChar(16)
+  deliveryRevision Int
+  status String @default("QUEUED") @db.VarChar(16)
+  attempts Int @default(0)
+  leaseToken String?
+  leaseUntil DateTime?
+  lastErrorCode String? @db.VarChar(100)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  history NotificationDeliveryAttempt[]
+  @@unique([notificationId, channel, deliveryRevision])
+  @@index([status, createdAt, id])
+  @@index([status, updatedAt, id])
+}
+
+model NotificationDeliveryAttempt {
+  id String @id @default(uuid())
+  deliveryId String
+  delivery NotificationDelivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  attempt Int
+  status String @db.VarChar(16)
+  errorCode String? @db.VarChar(100)
+  startedAt DateTime @default(now())
+  finishedAt DateTime?
+  @@unique([deliveryId, attempt])
+}
+
+// Preferences belong to one account; service scopes only customize that account's delivery.
+model NotificationPreference {
+  id String @id @default(cuid())
+  userId Int
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scopeKey String @db.VarChar(110)
+  serviceId String?
+  service Service? @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  value Json
+  inherit Boolean @default(false)
+  version Int @default(1)
+  updatedAt DateTime @updatedAt
+  @@unique([userId, scopeKey])
 }

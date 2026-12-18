@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, LogOut } from "lucide-react";
 import { useAuthStore } from "@/app/store/auth.store";
@@ -16,9 +16,14 @@ export const ProfileMenu = () => {
   const { logout } = useLogout();
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const administrative = useLocation().pathname.startsWith("/admin");
   const go = (path: string) => {
     setIsOpen(false);
-    navigate(path);
+    navigate(
+      administrative && path === "/settings/notifications"
+        ? "/admin/account/notifications"
+        : path,
+    );
   };
   const role = user?.roles?.[0];
   const roleKey = role

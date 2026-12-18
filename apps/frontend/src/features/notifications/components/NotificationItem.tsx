@@ -1,48 +1,239 @@
-import { useState } from 'react';
-import { Bell, Check, Circle, ExternalLink, LoaderCircle, Package, UserPlus } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import type { Notification } from '../model/notifications.store';
-import { notificationPresentation, notificationTime } from '../lib/notificationPresentation';
-import { notificationStatusClasses } from '../lib/notificationStatus';
+import { useId, useState } from "react";
+import {
+  AlertTriangle,
+  Bell,
+  CheckCircle2,
+  ChevronDown,
+  Info,
+  Package,
+  UserPlus,
+} from "lucide-react";
+import { useTranslation } from "react-i18next";
+import type { Notification } from "../model/notifications.store";
+import type { NotificationAudienceFilter } from "../lib/notificationEntries";
+import {
+  notificationPresentation,
+  notificationTime,
+} from "../lib/notificationPresentation";
+import { notificationStatusClasses } from "../lib/notificationStatus";
+import {
+  notificationContext,
+  notificationInstant,
+} from "../lib/notificationContext";
+import { NotificationItemActions } from "./NotificationItemActions";
+import { NotificationItemDetails } from "./NotificationItemDetails";
 
-export function NotificationItem({ notification, now, pending, disabled, onRead, onNavigate, groupCount = 1 }: {
-  notification: Notification; now: number; pending: boolean; disabled: boolean;
-  onRead: (id: number) => Promise<void>; onNavigate: () => void;
+export function NotificationItem({
+  notification,
+  now,
+  pending,
+  disabled,
+  onRead,
+  onUnread,
+  onNavigate,
+  groupCount = 1,
+  history = false,
+  audience = "all",
+}: {
+  notification: Notification;
+  now: number;
+  pending: boolean;
+  disabled: boolean;
+  onRead: (id: number) => Promise<void>;
+  onUnread?: () => Promise<void>;
+  onNavigate: () => void;
   groupCount?: number;
+  history?: boolean;
+  audience?: NotificationAudienceFilter;
 }) {
-  const { t, i18n } = useTranslation(); const label = (key: string) => t(`Navbar.Notifications.${key}`);
+  const { t, i18n } = useTranslation();
+  const tr = (key: string) => t(`Navbar.Notifications.${key}`);
   const [expanded, setExpanded] = useState(false);
+  const detailsId = useId();
   const presentation = notificationPresentation(notification);
+  const context = notificationContext(notification);
   const colors = notificationStatusClasses[presentation.severity];
-  const Icon = presentation.kind === 'installation' ? Package : presentation.kind === 'invitation' ? UserPlus : Bell;
-  const time = notificationTime(notification.createdAt, i18n.resolvedLanguage ?? i18n.language ?? 'en', now);
-  const title = presentation.namespace ? t(presentation.titleKey, { ns: presentation.namespace }) : label(presentation.titleKey);
-  const content = presentation.descriptionKey ? (presentation.namespace ? t(presentation.descriptionKey, { ns: presentation.namespace }) : label(presentation.descriptionKey)) : notification.content;
-  return <li className={`relative border-b border-border-subtle/70 px-4 py-4 last:border-0 ${notification.read ? '' : 'bg-primary/[0.06]'}`}>
-    {!notification.read && <span aria-hidden="true" className="absolute inset-y-4 left-0 w-0.5 rounded-full bg-primary" />}
-    <div className="flex gap-3">
-      <div className={`mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl border ${colors.icon}`}><Icon size={17} aria-hidden="true" /></div>
-      <div className="min-w-0 flex-1 space-y-1.5">
-        <div className="flex items-start justify-between gap-3"><h3 className={`text-sm leading-5 ${notification.read ? 'font-medium text-text-secondary' : 'font-semibold text-text-primary'}`}>{title}</h3>
-          {!notification.read && <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" aria-label={label('unread')} />}
-        </div>
-        {presentation.serviceName && <p className="break-words text-sm font-semibold text-text-primary">{presentation.serviceName}{presentation.serviceId && presentation.serviceId !== presentation.serviceName && <span className="break-all text-xs font-normal text-text-secondary"> — {presentation.serviceId}</span>}</p>}
-        {presentation.reference && <p className="break-all font-mono text-[11px] text-text-secondary">{presentation.reference}</p>}
-        {groupCount > 1 && <p className="text-xs font-medium text-primary">{t('Navbar.Notifications.repeated', { count: groupCount })}</p>}
-        {presentation.action && <p className="break-words text-xs text-text-secondary">{presentation.scheduleName ? `${presentation.scheduleName} · ` : ''}{label(`action_${presentation.action}`)} · <span className={colors.text}>{label(`status_${presentation.status}`)}</span></p>}
-        <p className={`break-words text-sm leading-6 text-text-secondary ${expanded ? 'whitespace-pre-wrap' : 'line-clamp-3'}`}>{content}</p>
-        {presentation.errorCode && <p className="break-words text-xs text-text-secondary">{t(`services.live.errors.${presentation.errorCode}`, { defaultValue: label('scheduleReasonUnknown') })}</p>}
-        {content.length > 160 && <button type="button" onClick={() => setExpanded(!expanded)} aria-expanded={expanded} className="text-xs font-medium text-primary">{label(expanded ? 'less' : 'more')}</button>}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-text-secondary">
-          <time dateTime={notification.createdAt} title={time.full} className="space-y-0.5"><span className="block">{time.text}</span><span className="block text-[10px]">{time.full}</span></time>
-          {notification.read ? <span className="inline-flex items-center gap-1"><Check size={12} aria-hidden="true" />{label('read')}</span>
-            : <button type="button" disabled={disabled || pending} onClick={() => void onRead(notification.id)} className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-primary hover:bg-primary/10 disabled:opacity-40">
-              {pending ? <LoaderCircle size={13} className="animate-spin" aria-hidden="true" /> : <Circle size={12} aria-hidden="true" />}{label('markRead')}
-            </button>}
-        </div>
-        {presentation.href && <Link to={presentation.href} onClick={() => { void onRead(notification.id); onNavigate(); }} className="inline-flex items-center gap-1.5 pt-1 text-xs font-medium text-primary">{presentation.namespace ? t('open', { ns: presentation.namespace }) : label(presentation.action ? 'openScheduleHistory' : 'openService')}<ExternalLink size={12} aria-hidden="true" /></Link>}
+  const Icon =
+    presentation.kind === "installation"
+      ? Package
+      : presentation.kind === "invitation"
+        ? UserPlus
+        : presentation.severity === "success"
+          ? CheckCircle2
+          : presentation.severity === "warning" ||
+              presentation.severity === "error" ||
+              presentation.severity === "critical"
+            ? AlertTriangle
+            : presentation.severity === "info"
+              ? Info
+              : Bell;
+  const timestamp = history
+    ? notification.createdAt
+    : notificationInstant(notification);
+  const locale = i18n.resolvedLanguage ?? i18n.language ?? "en";
+  const time = notificationTime(timestamp, locale, now);
+  const translate = (key: string) =>
+    presentation.namespace ? t(key, { ns: presentation.namespace }) : tr(key);
+  const content = presentation.descriptionKey
+    ? translate(presentation.descriptionKey)
+    : notification.content;
+  // Structured events already have a localized outcome; expose that instead of a generic system heading.
+  const title =
+    ["systemTitle", "runtimeTitle"].includes(presentation.titleKey) &&
+    presentation.descriptionKey
+      ? content
+      : presentation.action
+        ? `${tr(`action_${presentation.action}`)} · ${tr(`status_${presentation.status}`)}`
+        : translate(presentation.titleKey);
+  const resourceName = context.resourceName || presentation.serviceName;
+  const resourceId = context.resourceId || presentation.serviceId;
+  const openLabel = presentation.namespace
+    ? t("open", { ns: presentation.namespace })
+    : tr(
+        context.audience === "ADMIN"
+          ? "center.openAdministration"
+          : presentation.action
+            ? "openScheduleHistory"
+            : "openService",
+      );
+  const navigate = () => {
+    if (!notification.read && !disabled && !pending)
+      void onRead(notification.id);
+    onNavigate();
+  };
+  return (
+    <li className="grid min-w-0 grid-cols-[44px_minmax(0,1fr)] gap-3">
+      <div className="relative border-r border-border-subtle pr-2 pt-3 text-right">
+        <time
+          dateTime={timestamp}
+          title={time.full}
+          className="text-[10px] tabular-nums text-text-secondary"
+        >
+          {new Date(timestamp).toLocaleTimeString(locale, {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false,
+          })}
+        </time>
+        <span
+          aria-hidden="true"
+          className={`absolute -right-[4px] top-[19px] size-[7px] rounded-full ring-[3px] ring-surface ${colors.badge}`}
+        />
       </div>
-    </div>
-  </li>;
+      <article
+        className={`min-w-0 rounded-xl border p-2.5 ${notification.read ? "border-transparent bg-background/25" : "border-primary/15 bg-primary/[0.05]"}`}
+      >
+        <div className="flex min-w-0 items-start gap-1">
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={detailsId}
+            onClick={() => setExpanded(!expanded)}
+            className="flex min-w-0 flex-1 items-start gap-2 rounded-lg text-left focus-visible:outline focus-visible:outline-primary"
+          >
+            <span
+              className={`flex size-7 shrink-0 items-center justify-center rounded-lg border ${colors.icon}`}
+            >
+              <Icon size={15} aria-hidden="true" />
+            </span>
+            <span className="min-w-0 flex-1 space-y-1">
+              <span
+                className={`${expanded ? "block" : "line-clamp-2"} break-words text-xs leading-5 ${notification.read ? "font-medium text-text-secondary" : "font-semibold text-text-primary"}`}
+              >
+                {title}
+              </span>
+              {resourceName && (
+                <span
+                  className="block min-w-0 truncate text-xs text-text-secondary"
+                  title={resourceName}
+                >
+                  <span>{resourceName}</span>
+                  {resourceId && resourceId !== resourceName && (
+                    <span
+                      title={resourceId}
+                      className="ml-1 font-mono text-[10px] opacity-70"
+                    >
+                      —{" "}
+                      {resourceId.length > 12
+                        ? `${resourceId.slice(0, 8)}…${resourceId.slice(-4)}`
+                        : resourceId}
+                    </span>
+                  )}
+                </span>
+              )}
+              {presentation.scheduleName && (
+                <span className="block truncate text-[11px] text-text-secondary">
+                  {presentation.scheduleName}
+                </span>
+              )}
+              {!expanded && content !== title && !presentation.action && (
+                <span className="line-clamp-2 break-words text-xs leading-5 text-text-secondary">
+                  {content}
+                </span>
+              )}
+            </span>
+            <ChevronDown
+              size={12}
+              aria-hidden="true"
+              className={`mt-1 shrink-0 text-text-secondary transition-transform ${expanded ? "rotate-180" : ""}`}
+            />
+          </button>
+          <NotificationItemActions
+            title={title}
+            read={notification.read}
+            pending={pending}
+            disabled={disabled}
+            expanded={expanded}
+            href={presentation.href}
+            openLabel={openLabel}
+            onRead={() => void onRead(notification.id)}
+            onUnread={onUnread ? () => void onUnread() : undefined}
+            onDetails={() => setExpanded(!expanded)}
+            onNavigate={navigate}
+          />
+        </div>
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[10px] text-text-secondary">
+          {!notification.read && (
+            <span
+              aria-label={tr("unread")}
+              className="size-1.5 rounded-full bg-primary"
+            />
+          )}
+          <span>{tr(`center.category.${context.category}`)}</span>
+          {audience === "all" && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>
+                {tr(
+                  `center.audience.${context.audience === "ADMIN" ? "admin" : "personal"}`,
+                )}
+              </span>
+            </>
+          )}
+          {notification.resolvedAt && (
+            <span className="text-status-success">
+              · {tr("center.resolved")}
+            </span>
+          )}
+          {groupCount > 1 && (
+            <span className="ml-auto rounded bg-primary/10 px-1.5 text-primary">
+              {t("Navbar.Notifications.repeated", { count: groupCount })}
+            </span>
+          )}
+        </div>
+        {expanded && (
+          <NotificationItemDetails
+            id={detailsId}
+            notification={notification}
+            content={content === title ? "" : content}
+            resourceId={resourceId}
+            href={presentation.href}
+            openLabel={openLabel}
+            onNavigate={navigate}
+            now={now}
+          />
+        )}
+      </article>
+    </li>
+  );
 }

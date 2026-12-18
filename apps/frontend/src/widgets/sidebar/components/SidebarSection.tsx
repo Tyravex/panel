@@ -16,7 +16,7 @@ export function SidebarSection({ section, open, onToggle, onNavigate }: Props) {
   const Icon = section.icon;
   if (!section.items.length) return null;
   return (
-    <section className="border-t border-border-subtle pt-2 lg:pt-1.5">
+    <section className={navigationStyles.section}>
       <button
         type="button"
         aria-expanded={open}
@@ -32,9 +32,16 @@ export function SidebarSection({ section, open, onToggle, onNavigate }: Props) {
       </button>
       {open && (
         <SidebarGroups items={section.items}>
-          <div id={`sidebar-${section.id}`} className="ml-3 mt-1 flex flex-col gap-1 border-l border-border-subtle/50 pl-1">
+          <div
+            id={`sidebar-${section.id}`}
+            className="ml-3 mt-1 flex flex-col gap-1 border-l border-border-subtle/50 pl-1"
+          >
             {section.items.map((item) => (
-              <SidebarNavItem key={item.path ?? item.label} item={item} onNavigate={onNavigate} />
+              <SidebarNavItem
+                key={item.path ?? item.label}
+                item={item}
+                onNavigate={onNavigate}
+              />
             ))}
           </div>
         </SidebarGroups>

@@ -2,6 +2,7 @@ import {
   DEFAULT_PANEL_UPDATE_SETTINGS,
   type PanelUpdateSettings,
 } from "../panel-updates/settings";
+import type { AlertManagementConfiguration } from "../notifications/alert-management.types";
 
 export type ConfigurationSection =
   | "updates"
@@ -60,7 +61,19 @@ export interface AlertSettings {
   minFreeDiskPercent: number;
   certificateWarningDays: number;
   backupStorageWarningPercent: number;
+  recipientPermissions?: AlertRecipientPermission[];
+  repeatIntervalMinutes?: number;
+  notifyRecovery?: boolean;
+  management?: AlertManagementConfiguration | null;
 }
+export const ALERT_RECIPIENT_PERMISSIONS = [
+  "system:read",
+  "node:read",
+  "backup:read",
+  "mail:read",
+] as const;
+export type AlertRecipientPermission =
+  (typeof ALERT_RECIPIENT_PERMISSIONS)[number];
 export interface ResourcePreset {
   id: string;
   name: string;
@@ -179,6 +192,10 @@ export const DEFAULT_CONFIGURATION: ConfigurationValues = {
     minFreeDiskPercent: 10,
     certificateWarningDays: 14,
     backupStorageWarningPercent: 90,
+    recipientPermissions: ["system:read"],
+    repeatIntervalMinutes: 60,
+    management: null,
+    notifyRecovery: true,
   },
   operations: { historyRetentionDays: 0 },
   resources: { presets: [] },

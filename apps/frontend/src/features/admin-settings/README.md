@@ -13,6 +13,10 @@ This feature owns global configuration policy, its navigation and versioned edit
 
 Category visibility does not grant access to every section inside it. Mount queries only when the corresponding section read permission is present. Configuration updates retain the existing expected-version check, change preview and password confirmation. Restoring a generic configuration version fills a draft; it does not save automatically.
 
+`system/components/ConfigurationPreviewDialog.tsx` is the shared review flow for edits and activation. It keeps password confirmation outside the scrolling comparison using the optional footer of `shared/ui/dialog/Modal`. Presentation helpers compare alert rules by event identity, resolve names from the permission-scoped directory and retain unknown identifiers. Raw JSON stays collapsed and sensitive fields are redacted; the API preview and its original configuration version remain authoritative.
+
+`notifications/management/components/AlertOverview.tsx` owns the overview draft controls. `AlertMonitoringRules.tsx` is reused by the read-only settings summary. Rule switches preserve thresholds and recipient policy, synchronize legacy failure flags, and never persist until the normal preview/password flow completes. A configured rule is displayed as paused when the global alert switch is off.
+
 Branding uploads and writes are aborted when the account/session changes. Each asynchronous step must recheck the session before issuing the next request or updating the global branding cache. Reconnecting a configuration query must preserve an unsaved draft and its original CAS version; discard or an explicit successful save can adopt the new snapshot.
 
 Branding history and storage are loaded only when their disclosures open. A branding

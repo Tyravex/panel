@@ -27,6 +27,10 @@ import { PanelResetService } from './reset/panel-reset.service';
 import { SystemOperationsController } from './operations/system-operations.controller';
 import { SystemOperationHistoryService } from './operations/system-operation-history.service';
 import { SystemAlertsController } from './alerts/system-alerts.controller';
+import { AlertManagementController } from './alerts/management/alert-management.controller';
+import { AlertManagementService } from './alerts/management/alert-management.service';
+import { AlertDeliveryHistoryController } from './alerts/management/alert-delivery-history.controller';
+import { AlertDeliveryHistoryService } from './alerts/management/alert-delivery-history.service';
 
 @Module({
   imports: [
@@ -47,11 +51,15 @@ import { SystemAlertsController } from './alerts/system-alerts.controller';
     PanelResetProgressController,
     SystemOperationsController,
     SystemAlertsController,
+    AlertManagementController,
+    AlertDeliveryHistoryController,
   ],
   providers: [
     PanelResetService,
     SystemTaskWorker,
     SystemOperationHistoryService,
+    AlertManagementService,
+    AlertDeliveryHistoryService,
     { provide: APP_GUARD, useClass: MaintenanceGuard },
   ],
 })

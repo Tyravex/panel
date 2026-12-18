@@ -32,6 +32,10 @@
         "advanced": {
           "title": "Zaawansowane",
           "help": "Reinstalacja, odzyskiwanie i operacje wymagające dodatkowej uwagi."
+        },
+        "notifications": {
+          "title": "Powiadomienia",
+          "help": "Wybierz swoje preferencje dostarczania powiadomień dla tej usługi."
         }
       }
     },

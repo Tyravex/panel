@@ -5,6 +5,7 @@ import type { ConfigurationSection } from "@shared/types";
 import { useAuthStore } from "@/app/store/auth.store";
 import { AdminSettingsLayout } from "@/features/admin-settings/components/AdminSettingsLayout";
 import { ConfigurationEditor } from "@/features/admin-settings/system/components/ConfigurationEditor";
+import { AlertManagementFields } from "@/features/admin-settings/notifications/management/AlertManagementFields";
 import {
   configurationOverviewPath,
   configurationTab,
@@ -39,6 +40,9 @@ export function AdminConfigurationEditorPage({
         </Link>
         <ConfigurationEditor
           section={section}
+          renderFields={
+            section === "alerts" ? AlertManagementFields : undefined
+          }
           fields={view ? securityViewFields[view] : undefined}
           titleKey={
             view ? `adminSettings.overview.security.${view}.title` : undefined

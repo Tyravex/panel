@@ -8,6 +8,144 @@
       "appearance": "Wygląd",
       "session": "Sesja",
       "egg-tags": "Tagi Eggs"
+    },
+    "notificationPreferences": {
+      "title": "Preferencje powiadomień",
+      "help": "Wybierz zdarzenia, o których chcesz wiedzieć, oraz sposób ich dostarczania.",
+      "serviceTitle": "Twoje powiadomienia dla tej usługi",
+      "serviceHelp": "Te ustawienia dotyczą tylko Twojego konta. Pozostali współużytkownicy mają własne preferencje.",
+      "historyHelp": "Preferencje dostarczania nie zmieniają globalnego generowania zdarzeń ani nie usuwają historii. Zdarzenia bezpieczeństwa zawsze pozostają w historii.",
+      "inherit": "Używaj preferencji konta",
+      "inheritHelp": "Wyłącz dziedziczenie, aby wybrać inne ustawienia dostarczania dla tej usługi.",
+      "showSuccess": "Uwzględniaj udane operacje",
+      "showSuccessHelp": "Wyłącz tę opcję, aby pozostawić ostrzeżenia, błędy i informacje bez komunikatów o sukcesach.",
+      "category": "Kategoria",
+      "delivery": "Dostarczaj",
+      "securityHelp": "Historia bezpieczeństwa pozostaje dostępna również po wyłączeniu dostarczania.",
+      "channelsTitle": "Kanały dostarczania",
+      "soundHelp": "Wymaga zgody przeglądarki na dźwięk i interakcji ze stroną.",
+      "saved": "Preferencje powiadomień zostały zapisane.",
+      "unsaved": "Masz niezapisane preferencje.",
+      "unchanged": "Brak niezapisanych zmian.",
+      "discard": "Odrzuć zmiany",
+      "openHistory": "Otwórz historię powiadomień",
+      "loadFailed": "Nie udało się wczytać preferencji powiadomień.",
+      "saveFailed": "Nie udało się zapisać preferencji. Twoje zmiany pozostały w formularzu.",
+      "conflict": "Preferencje zostały zmienione w innej sesji. Twoje zmiany pozostały w formularzu; wczytaj najnowsze ustawienia przed ponowną próbą.",
+      "reloadDiscard": "Wczytaj najnowsze ustawienia i odrzuć zmiany",
+      "retry": "Spróbuj ponownie",
+      "categories": {
+        "ACCOUNT": "Konto",
+        "SERVICE": "Usługi",
+        "INFRASTRUCTURE": "Infrastruktura",
+        "BACKUP": "Kopie zapasowe",
+        "UPDATE": "Aktualizacje",
+        "SECURITY": "Bezpieczeństwo",
+        "PLUGIN": "Pluginy",
+        "GENERAL": "Ogólne"
+      },
+      "channels": {
+        "panel": "Panel",
+        "toast": "Komunikaty toast",
+        "email": "E-mail",
+        "discord": "Discord",
+        "sound": "Dźwięk"
+      },
+      "unavailable": {
+        "email": "Osobiste powiadomienia e-mail nie są dostępne w tym wdrożeniu.",
+        "discord": "Osobiste powiadomienia Discord nie są dostępne w tym wdrożeniu."
+      },
+      "experience": {
+        "presets": {
+          "title": "Szybkie ustawienia",
+          "all": "Wszystkie zdarzenia",
+          "important": "Błędy i ostrzeżenia",
+          "quiet": "Tryb cichy",
+          "help": "Presety zmieniają tylko formularz. Wszystkie i ważne zdarzenia włączają panel oraz toasty. Tryb cichy wyłącza toasty i dźwięk. Preset nigdy nie włącza poczty ani Discorda.",
+          "custom": "Własne ustawienia"
+        },
+        "severity": {
+          "title": "Pozostałe rodzaje zdarzeń"
+        },
+        "sound": {
+          "title": "Dźwięk powiadomień",
+          "tone": "Sygnał",
+          "volume": "Głośność",
+          "soft": "Delikatny",
+          "chime": "Dwuton",
+          "pulse": "Krótki puls",
+          "preview": "Odsłuchaj",
+          "help": "Odsłuch odtwarza krótki lokalny dźwięk, również w cichych godzinach. Zwykłe sygnały wymagają włączenia kanału Dźwięk i interakcji z przeglądarką. Przy 0% dźwięk nie jest odtwarzany.",
+          "ping": "Krótki sygnał",
+          "bell": "Dzwonek",
+          "sparkle": "Iskra",
+          "digital": "Cyfrowy",
+          "droplet": "Kropla",
+          "marimba": "Marimba"
+        },
+        "quiet": {
+          "title": "Ciche godziny",
+          "enabled": "Włącz ciche godziny",
+          "help": "Wycisz toasty i dźwięk w wybranych przedziałach. Zdarzenia pozostają w historii i pod dzwonkiem. Poczta i Discord zachowują własne ustawienia dostarczania.",
+          "start": "Od",
+          "end": "Do",
+          "days": "Dni rozpoczęcia cichych godzin",
+          "day1": "Pon",
+          "day2": "Wt",
+          "day3": "Śr",
+          "day4": "Czw",
+          "day5": "Pt",
+          "day6": "Sob",
+          "day7": "Nd",
+          "overnight": "Dni określają początek wyciszenia, np. piątek 22:00 → sobota 07:00. Jednakowe godziny oznaczają 24 godziny. Obowiązuje wybrana strefa czasowa, również po zmianie czasu.",
+          "active": "Ciche godziny są teraz aktywne: toasty i dźwięk są wyciszone."
+        },
+        "privacy": {
+          "title": "Ukrywaj treść toastów",
+          "help": "Pokaż tytuł zdarzenia bez nazwy zasobu i szczegółów. Tryb prywatności również ukrywa tę treść. Historia powiadomień pozostaje dostępna."
+        },
+        "preview": {
+          "title": "Podgląd powiadomienia",
+          "help": "Sprawdź, jak obecny formularz zmienia wygląd powiadomień.",
+          "view": "Format podglądu",
+          "toast": "Toast",
+          "inbox": "Skrzynka",
+          "email": "E-mail",
+          "sampleTitle": "Ostrzeżenie usługi",
+          "sampleResource": "Przykładowa usługa — example-01",
+          "sampleBody": "Przykładowa usługa wymaga uwagi. Otwórz szczegóły, aby sprawdzić zdarzenie.",
+          "hidden": "Treść ukryta",
+          "administrative": "Administracyjne",
+          "noSend": "Wyłącznie przykładowe dane. Podgląd nie zapisuje ustawień, nie wysyła poczty i nie powiadamia innych kont.",
+          "emailTitle": "Powiadomienie Tyravex",
+          "emailBody": "Nowe zdarzenie jest dostępne w Twojej historii powiadomień.",
+          "emailLink": "Otwórz historię powiadomień w panelu. Wiadomości e-mail nie zawierają surowych szczegółów zdarzenia.",
+          "discord": "Discord",
+          "hiddenResource": "Nazwa usługi ukryta"
+        }
+      },
+      "management": {
+        "adminTitle": "Moje powiadomienia administracyjne",
+        "tabsLabel": "Ustawienia powiadomień",
+        "tabs": {
+          "general": "Ogólne",
+          "categories": "Kategorie",
+          "channels": "Kanały dostarczania",
+          "sound": "Dźwięk i cisza",
+          "privacy": "Prywatność"
+        },
+        "subscriptions": "Subskrypcje",
+        "hideServiceName": "Ukrywaj nazwę usługi w podglądzie i toastach",
+        "hideTechnicalDetails": "Ukrywaj identyfikatory techniczne w toastach",
+        "categoryOptions": "Opcje kategorii",
+        "categoryOverrideHelp": "Dziedzicz ustawienia ogólne albo określ kanały i ważność dla tej kategorii. Dostępność integracji i reguły administracyjne nadal obowiązują.",
+        "channels": "Kanały",
+        "severities": "Ważność",
+        "inherit": "Dziedzicz",
+        "on": "Włącz",
+        "off": "Wyłącz",
+        "inheritCategory": "Przywróć dziedziczenie kategorii"
+      }
     }
   }
 }

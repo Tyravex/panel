@@ -10,6 +10,7 @@ export function Modal({
   busy = false,
   onClose,
   children,
+  footer,
 }: {
   open: boolean;
   title: string;
@@ -17,6 +18,7 @@ export function Modal({
   busy?: boolean;
   onClose: () => void;
   children: ReactNode;
+  footer?: ReactNode;
 }) {
   const { t } = useTranslation();
   const titleId = useId();
@@ -55,6 +57,11 @@ export function Modal({
         </button>
       </header>
       <div className="min-h-0 overflow-y-auto p-5">{children}</div>
+      {footer && (
+        <footer className="shrink-0 border-t border-border-subtle bg-surface p-4 sm:p-5">
+          {footer}
+        </footer>
+      )}
     </DialogFrame>
   );
 }

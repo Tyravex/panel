@@ -17,6 +17,7 @@ describe('Operation history and private alert delivery on isolated PostgreSQL', 
     users: number[] = [];
   const marker = randomUUID(),
     previous = process.env.DATABASE_URL;
+  let testRoleId: string;
   beforeAll(async () => {
     process.env.DATABASE_URL = database;
     db = new PrismaService();
@@ -41,12 +42,27 @@ describe('Operation history and private alert delivery on isolated PostgreSQL', 
           })
         ).id,
       );
+    testRoleId = (
+      await db.role.create({
+        data: {
+          name: `operation_test_${marker}`,
+          permissions: {
+            connectOrCreate: ['system:read', 'system:manage'].map((name) => ({
+              where: { name },
+              create: { name },
+            })),
+          },
+          users: { create: { userId: users[0] } },
+        },
+      })
+    ).id;
   });
   afterAll(async () => {
     try {
       await db.notification.deleteMany({ where: { userId: { in: users } } });
       await db.systemTask.deleteMany({ where: { id: { in: ids } } });
       await db.user.deleteMany({ where: { id: { in: users } } });
+      await db.role.deleteMany({ where: { id: testRoleId } });
       await db.$disconnect();
     } finally {
       if (previous === undefined) delete process.env.DATABASE_URL;

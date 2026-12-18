@@ -1,9 +1,7 @@
 import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Popover, PopoverButton, PopoverPanel } from "@headlessui/react";
-
-export const sidebarRailButton =
-  "flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary";
+import { navigationStyles } from "@/shared/ui/navigation/styles";
 
 export function SidebarRailPopover({
   label,
@@ -23,7 +21,7 @@ export function SidebarRailPopover({
       <PopoverButton
         aria-label={label}
         title={label}
-        className={`${sidebarRailButton} ${active ? "bg-primary/15 text-primary" : "text-text-secondary hover:bg-white/5 hover:text-text-primary"} data-open:bg-primary/15 data-open:text-primary`}
+        className={`${navigationStyles.railItem} ${active ? navigationStyles.active : navigationStyles.inactive} data-open:bg-primary/15 data-open:text-primary`}
       >
         <Icon size={18} aria-hidden="true" />
       </PopoverButton>

@@ -5,9 +5,11 @@ import {
   Variable,
   Globe,
   ShieldAlert,
+  Bell,
 } from "lucide-react";
 export const settingsSections = [
   { id: "general", icon: Settings2 },
+  { id: "notifications", icon: Bell },
   { id: "appearance", icon: Image },
   { id: "software", icon: Boxes },
   { id: "environment", icon: Variable },
@@ -18,6 +20,7 @@ export type SettingsSection = (typeof settingsSections)[number]["id"];
 export function settingsAccessSection(
   section: SettingsSection,
 ): import("../workspace/service-workspace.types").ServiceSection {
+  if (section === "notifications") return "notifications";
   return ["software", "environment", "appearance", "network"].includes(section)
     ? (section as "software" | "environment" | "appearance" | "network")
     : "settings";

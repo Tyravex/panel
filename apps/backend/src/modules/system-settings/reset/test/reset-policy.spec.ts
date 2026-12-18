@@ -5,6 +5,7 @@ import {
 } from '../reset-catalog';
 import { resetSelection } from '../reset-input';
 import { signalPanelReset, waitForPanelReset } from '../reset-lifecycle';
+import { removeResetDerivedPreferences } from '../reset-derived-preferences';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, basename, sep } from 'node:path';
@@ -14,6 +15,66 @@ import {
 } from '@/modules/setup/setup-token-file';
 
 describe('panel reset policies', () => {
+  it('does not retain services or plugins through derived notification preferences', () => {
+    const edges = [
+      { child: 'NotificationPreference', parent: 'User', onDelete: 'c' },
+      { child: 'NotificationPreference', parent: 'Service', onDelete: 'c' },
+      { child: 'Service', parent: 'ArtworkChoice', onDelete: 'r' },
+      { child: 'ArtworkChoice', parent: 'Plugin', onDelete: 'r' },
+    ];
+    for (const keep of [[], ['accounts']] as 'accounts'[][]) {
+      const retained = retainedTables('selective', keep, edges);
+      expect(retained.has('User')).toBe(true);
+      expect(retained.has('NotificationPreference')).toBe(true);
+      expect(retained.has('Service')).toBe(false);
+      expect(retained.has('Plugin')).toBe(false);
+    }
+    expect(
+      retainedTables('selective', ['services'], edges).has('Service'),
+    ).toBe(true);
+  });
+  it('cleans only derived scopes whose service or account will be removed', async () => {
+    const deleteMany = jest.fn();
+    const db = { notificationPreference: { deleteMany } } as never;
+    await removeResetDerivedPreferences(
+      db,
+      new Set(['NotificationPreference', 'User']),
+      false,
+      7,
+    );
+    expect(deleteMany).toHaveBeenLastCalledWith({
+      where: { OR: [{ serviceId: { not: null } }, { userId: { not: 7 } }] },
+    });
+    await removeResetDerivedPreferences(
+      db,
+      new Set(['NotificationPreference', 'User']),
+      true,
+      7,
+    );
+    expect(deleteMany).toHaveBeenLastCalledWith({
+      where: { OR: [{ serviceId: { not: null } }] },
+    });
+    deleteMany.mockClear();
+    await removeResetDerivedPreferences(
+      db,
+      new Set(['NotificationPreference', 'User', 'Service']),
+      true,
+      7,
+    );
+    await removeResetDerivedPreferences(db, new Set(), false, 7);
+    expect(deleteMany).not.toHaveBeenCalled();
+  });
+  it('clears alert incident state with system settings even when account/history groups are retained', () => {
+    expect(RESET_KNOWN_TABLES.has('SystemAlertIncident')).toBe(true);
+    expect(
+      retainedTables('selective', ['accounts', 'history'], []).has(
+        'SystemAlertIncident',
+      ),
+    ).toBe(false);
+    expect(retainedTables('full', [], []).has('SystemAlertIncident')).toBe(
+      false,
+    );
+  });
   it('keeps branding snapshots with appearance and clears them during a full reset', () => {
     expect(RESET_KNOWN_TABLES.has('PanelBrandingHistory')).toBe(true);
     expect(

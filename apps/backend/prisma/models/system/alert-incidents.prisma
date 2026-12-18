@@ -1,0 +1,37 @@
+// Shared source state prevents cross-worker duplicates and records only verified recoveries.
+model SystemAlertIncident {
+  id              String    @id @default(cuid())
+  sourceKey       String    @unique @db.VarChar(240)
+  event           String    @db.VarChar(40)
+  resourceId      String    @db.VarChar(100)
+  resourceName    String    @db.VarChar(200)
+  active          Boolean   @default(true)
+  occurrenceCount Int       @default(1)
+  revision        Int       @default(1)
+  openedAt        DateTime  @default(now())
+  lastObservedAt  DateTime  @default(now())
+  lastNotifiedAt  DateTime?
+  recoveredAt     DateTime?
+  updatedAt       DateTime  @updatedAt
+  notifications Notification[]
+  acknowledgedById Int?
+  acknowledgedBy User? @relation("AlertAcknowledgement", fields: [acknowledgedById], references: [id], onDelete: SetNull)
+  acknowledgedAt DateTime?
+  acknowledgementNote String? @db.VarChar(500)
+  acknowledgementVersion Int @default(0)
+  escalatedSeverity String? @db.VarChar(16)
+  escalations SystemAlertEscalation[]
+
+  @@index([active, event])
+  @@index([active, recoveredAt, id])
+}
+
+// Every escalation step is queued at most once per episode, across all collector processes.
+model SystemAlertEscalation {
+  id String @id @default(cuid())
+  incidentId String
+  incident SystemAlertIncident @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  stepId String @db.VarChar(100)
+  queuedAt DateTime @default(now())
+  @@unique([incidentId, stepId])
+}

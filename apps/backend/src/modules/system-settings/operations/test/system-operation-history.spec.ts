@@ -52,7 +52,10 @@ describe('System operation history access and projection', () => {
     expect(db.systemTask.findMany).not.toHaveBeenCalled();
   });
   it.each([
-    ['mail:read', ['ACCOUNT_RECOVERY', 'EMAIL_VERIFY', 'MAIL_TEST']],
+    [
+      'mail:read',
+      ['ACCOUNT_RECOVERY', 'EMAIL_VERIFY', 'MAIL_TEST', 'NOTIFICATION_EMAIL'],
+    ],
     ['backup:read', ['PANEL_BACKUP', 'BACKUP_VERIFY']],
     ['system:read', ['SYSTEM_ALERT']],
   ])(

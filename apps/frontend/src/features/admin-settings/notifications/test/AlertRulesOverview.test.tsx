@@ -54,7 +54,9 @@ function show(manage = false) {
 }
 it("distinguishes configured rules paused by the global switch from disabled individual rules", async () => {
   show();
-  const table = await screen.findByRole("table");
+  const table = await screen.findByRole("region", {
+    name: "adminSettings.changePreview.monitoringRules",
+  });
   expect(
     within(table).getAllByText("adminSettings.workspace.configuredPaused"),
   ).toHaveLength(6);
@@ -70,6 +72,20 @@ it("distinguishes configured rules paused by the global switch from disabled ind
       .getByRole("link", { name: "adminSettings.overview.details" })
       .getAttribute("href"),
   ).toBe("/admin/settings/alerts/edit");
+  expect(
+    screen.getByText("adminSettings.configuration.fields.recipientPermissions"),
+  ).toBeTruthy();
+  expect(
+    screen.getByText("adminSettings.alertRules.recipients.system"),
+  ).toBeTruthy();
+  expect(
+    screen.getByText(
+      "adminSettings.configuration.fields.repeatIntervalMinutes",
+    ),
+  ).toBeTruthy();
+  expect(
+    screen.getByText("adminSettings.configuration.fields.notifyRecovery"),
+  ).toBeTruthy();
 });
 it("confirms a test independently of activation and exposes queued operation history", async () => {
   vi.mocked(alertTestApi.send).mockResolvedValue({
@@ -77,7 +93,9 @@ it("confirms a test independently of activation and exposes queued operation his
     status: "PENDING",
   });
   show(true);
-  await screen.findByRole("table");
+  await screen.findByRole("region", {
+    name: "adminSettings.changePreview.monitoringRules",
+  });
   fireEvent.click(
     screen.getByRole("button", { name: "adminSettings.workspace.testAlert" }),
   );
@@ -98,7 +116,11 @@ it("confirms a test independently of activation and exposes queued operation his
     within(dialog).getByRole("button", { name: "common.confirm" }),
   );
   await waitFor(() =>
-    expect(alertTestApi.send).toHaveBeenCalledWith("test-password"),
+    expect(alertTestApi.send).toHaveBeenCalledWith("test-password", {
+      severity: "info",
+      channel: "panel",
+      category: "GENERAL",
+    }),
   );
   await screen.findByText("adminSettings.workspace.testQueued");
   expect(
@@ -113,7 +135,9 @@ it("clears the password after a failed test without claiming delivery", async ()
     new Error("PASSWORD_CONFIRMATION_INCORRECT"),
   );
   show(true);
-  await screen.findByRole("table");
+  await screen.findByRole("region", {
+    name: "adminSettings.changePreview.monitoringRules",
+  });
   fireEvent.click(
     screen.getByRole("button", { name: "adminSettings.workspace.testAlert" }),
   );

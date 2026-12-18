@@ -1,7 +1,10 @@
 import { useTranslation } from "react-i18next";
 import { useId } from "react";
 import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
-import type { ResourcePreset } from "@shared/types";
+import {
+  ALERT_RECIPIENT_PERMISSIONS,
+  type ResourcePreset,
+} from "@shared/types";
 import { ResourcePresetsEditor } from "./ResourcePresetsEditor";
 import { SettingsStatusBadge } from "../../components/SettingsStatusBadge";
 import { formStyles } from "@/shared/ui/form/styles";
@@ -45,7 +48,8 @@ export function ConfigurationFields({
       {Object.entries(value)
         .filter(
           ([field]) =>
-            field !== "mfaRequiredSince" && (!fields || fields.includes(field)),
+            !["mfaRequiredSince", "management"].includes(field) &&
+            (!fields || fields.includes(field)),
         )
         .map(([field, current]) => (
           <div
@@ -83,7 +87,34 @@ export function ConfigurationFields({
                 )}
               </SettingsStatusBadge>
             )}
-            {field === "mode" ? (
+            {field === "recipientPermissions" && Array.isArray(current) ? (
+              <div className="space-y-2 rounded-xl border border-border-subtle p-3">
+                {ALERT_RECIPIENT_PERMISSIONS.map((permission) => (
+                  <label
+                    key={permission}
+                    className="flex items-center gap-2 text-sm"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={current.includes(permission)}
+                      onChange={(event) =>
+                        onChange(
+                          field,
+                          event.target.checked
+                            ? [...current, permission]
+                            : current.filter((value) => value !== permission),
+                        )
+                      }
+                    />
+                    <span>
+                      {t(
+                        `adminSettings.alertRules.recipients.${permission.split(":")[0]}`,
+                      )}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            ) : field === "mode" ? (
               <select
                 id={`${id}-${field}`}
                 className={control}

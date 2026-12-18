@@ -19,6 +19,7 @@ import { PanelMailService } from '../../mail/panel-mail.service';
 import type { SystemOperationHistory } from '@shared/types';
 
 describe('System operations HTTP access contract', () => {
+  const previousCors = process.env.CORS_ORIGIN;
   let app: INestApplication<Server>;
   let actor: { id: number; username: string; permissions: string[] } | null;
   const db = {
@@ -29,6 +30,7 @@ describe('System operations HTTP access contract', () => {
     sensitive = { verifyPassword: jest.fn() };
   const mailService = { readiness: jest.fn(), verifyConnection: jest.fn() };
   beforeAll(async () => {
+    process.env.CORS_ORIGIN = 'https://panel.example.test';
     const module = await Test.createTestingModule({
       controllers: [
         SystemOperationsController,
@@ -75,7 +77,11 @@ describe('System operations HTTP access contract', () => {
     mailService.readiness.mockResolvedValue({ enabled: false, ready: false });
     mailService.verifyConnection.mockResolvedValue({ verified: true });
   });
-  afterAll(() => app.close());
+  afterAll(async () => {
+    await app.close();
+    if (previousCors === undefined) delete process.env.CORS_ORIGIN;
+    else process.env.CORS_ORIGIN = previousCors;
+  });
   it('requires authentication and exposes no operations with unrelated account permissions', async () => {
     actor = null;
     await request(app.getHttpServer())
@@ -83,6 +89,7 @@ describe('System operations HTTP access contract', () => {
       .expect(401);
     await request(app.getHttpServer())
       .post('/admin/system/alerts/test')
+      .set('Origin', 'https://panel.example.test')
       .send({ confirmationPassword: 'fixture' })
       .expect(401);
     actor = { id: 7, username: 'admin', permissions: ['user:read'] };
@@ -118,6 +125,7 @@ describe('System operations HTTP access contract', () => {
       'ACCOUNT_RECOVERY',
       'EMAIL_VERIFY',
       'MAIL_TEST',
+      'NOTIFICATION_EMAIL',
     ]);
   });
   it.each([
@@ -137,6 +145,7 @@ describe('System operations HTTP access contract', () => {
   it('does not allow read-only administrators to test alerts', async () => {
     await request(app.getHttpServer())
       .post('/admin/system/alerts/test')
+      .set('Origin', 'https://panel.example.test')
       .send({ confirmationPassword: 'fixture' })
       .expect(403);
     expect(sensitive.verifyPassword).not.toHaveBeenCalled();
@@ -149,17 +158,19 @@ describe('System operations HTTP access contract', () => {
     { confirmationPassword: 'fixture', recipientId: 99 },
     { confirmationPassword: 'fixture', allAdministrators: true },
   ])('rejects malformed tests and recipient injection: %j', async (body) => {
-    actor!.permissions = ['system:manage'];
+    actor!.permissions = ['system:manage', 'system:read'];
     await request(app.getHttpServer())
       .post('/admin/system/alerts/test')
+      .set('Origin', 'https://panel.example.test')
       .send(body)
       .expect(400);
     expect(tasks.enqueue).not.toHaveBeenCalled();
   });
   it('queues a password-confirmed test bound to the authenticated actor only', async () => {
-    actor!.permissions = ['system:manage'];
+    actor!.permissions = ['system:manage', 'system:read'];
     await request(app.getHttpServer())
       .post('/admin/system/alerts/test')
+      .set('Origin', 'https://panel.example.test')
       .send({ confirmationPassword: 'fixture-password' })
       .expect(201)
       .expect({ id: 'private-test', status: 'PENDING' });

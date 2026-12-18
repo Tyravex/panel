@@ -154,7 +154,9 @@ export function ConfigurationTransfer({
                   />
                   <span className="min-w-0">
                     <span className="font-medium">
-                      {t(`adminSettings.configuration.fields.${field}`)}
+                      {field === "management"
+                        ? t("adminSettings.alertManagement.navigation")
+                        : t(`adminSettings.configuration.fields.${field}`)}
                     </span>
                     <span className="mt-1 block break-all text-xs text-text-secondary">
                       {JSON.stringify(current[field])} → {JSON.stringify(value)}

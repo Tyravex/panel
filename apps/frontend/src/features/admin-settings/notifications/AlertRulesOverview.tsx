@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Bell, Eye, Pencil } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { AlertSettings } from "@shared/types";
+import { AlertMonitoringRules } from "./management/components/AlertMonitoringRules";
 import { useConfiguration } from "../system/hooks/useConfiguration";
 import { configurationEditPath } from "../system/config/configurationViews";
 import { ConfigurationActivation } from "../system/components/ConfigurationActivation";
@@ -22,49 +22,6 @@ export function AlertRulesOverview({
   const canManage = permissions.includes("system:manage");
   const record = query.data,
     value = record?.value;
-  const rows: {
-    field: keyof AlertSettings;
-    enabled: boolean;
-    condition: string;
-  }[] = value
-    ? [
-        {
-          field: "offlineMinutes",
-          enabled: true,
-          condition: t("adminSettings.workspace.afterMinutes", {
-            count: value.offlineMinutes,
-          }),
-        },
-        ...(["jobFailures", "backupFailures", "smtpFailures"] as const).map(
-          (field) => ({
-            field,
-            enabled: value[field],
-            condition: t("adminSettings.workspace.onFailure"),
-          }),
-        ),
-        {
-          field: "minFreeDiskPercent",
-          enabled: true,
-          condition: t("adminSettings.workspace.belowPercent", {
-            value: value.minFreeDiskPercent,
-          }),
-        },
-        {
-          field: "certificateWarningDays",
-          enabled: true,
-          condition: t("adminSettings.workspace.withinDays", {
-            count: value.certificateWarningDays,
-          }),
-        },
-        {
-          field: "backupStorageWarningPercent",
-          enabled: true,
-          condition: t("adminSettings.workspace.abovePercent", {
-            value: value.backupStorageWarningPercent,
-          }),
-        },
-      ]
-    : [];
   return (
     <section
       className={`space-y-4 ${settingsStyles.card}`}
@@ -114,52 +71,49 @@ export function AlertRulesOverview({
               {t("adminSettings.workspace.alertsPaused")}
             </p>
           )}
-          <div className="overflow-x-auto rounded-xl border border-border-subtle">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-background/50 text-xs text-text-secondary">
-                <tr>
-                  <th scope="col" className="p-3">
-                    {t("adminSettings.workspace.rule")}
-                  </th>
-                  <th scope="col" className="p-3">
-                    {t("adminSettings.workspace.condition")}
-                  </th>
-                  <th scope="col" className="p-3">
-                    {t("adminSettings.workspace.currentState")}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border-subtle">
-                {rows.map((row) => (
-                  <tr key={row.field}>
-                    <th scope="row" className="p-3 font-medium">
-                      {t(`adminSettings.configuration.fields.${row.field}`)}
-                    </th>
-                    <td className="p-3 text-text-secondary">{row.condition}</td>
-                    <td className="p-3">
-                      <SettingsStatusBadge
-                        tone={
-                          !row.enabled
-                            ? "negative"
-                            : value?.enabled
-                              ? "positive"
-                              : "warning"
-                        }
-                      >
-                        {t(
-                          !row.enabled
-                            ? "adminSettings.overview.disabled"
-                            : value?.enabled
-                              ? "adminSettings.overview.enabled"
-                              : "adminSettings.workspace.configuredPaused",
-                        )}
-                      </SettingsStatusBadge>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {value && (
+            <dl className="grid gap-3 rounded-xl border border-border-subtle bg-background/30 p-3 text-sm sm:grid-cols-3">
+              <div>
+                <dt className="text-xs text-text-secondary">
+                  {t("adminSettings.configuration.fields.recipientPermissions")}
+                </dt>
+                <dd className="mt-1">
+                  {(value.recipientPermissions ?? ["system:read"])
+                    .map((permission) =>
+                      t(
+                        `adminSettings.alertRules.recipients.${permission.split(":")[0]}`,
+                      ),
+                    )
+                    .join(", ")}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-text-secondary">
+                  {t(
+                    "adminSettings.configuration.fields.repeatIntervalMinutes",
+                  )}
+                </dt>
+                <dd className="mt-1">
+                  {t("adminSettings.workspace.afterMinutes", {
+                    count: value.repeatIntervalMinutes ?? 60,
+                  })}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-text-secondary">
+                  {t("adminSettings.configuration.fields.notifyRecovery")}
+                </dt>
+                <dd className="mt-1">
+                  {t(
+                    (value.notifyRecovery ?? true)
+                      ? "adminSettings.overview.enabled"
+                      : "adminSettings.overview.disabled",
+                  )}
+                </dd>
+              </div>
+            </dl>
+          )}
+          {value && <AlertMonitoringRules settings={value} />}
           {record && (
             <footer className="flex flex-wrap items-start gap-2 border-t border-border-subtle pt-3">
               <Link

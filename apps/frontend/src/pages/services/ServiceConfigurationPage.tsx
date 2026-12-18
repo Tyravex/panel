@@ -29,6 +29,7 @@ import { useActiveServiceInstallJob } from "@/features/services/hooks/useActiveS
 import { useOwnerInstallationReadiness } from "@/features/services/installation/hooks/useOwnerInstallationReadiness";
 import { OwnerInstallationReadiness } from "@/features/services/installation/components/OwnerInstallationReadiness";
 import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
+import { ServiceNotificationSettings } from "@/features/notifications/components/ServiceNotificationSettings";
 
 const GeneralServiceConfigurationPage = () => {
   const { id = "" } = useParams(),
@@ -141,6 +142,12 @@ export function ServiceConfigurationPage() {
   const { id = "" } = useParams();
   const [params] = useSearchParams();
   const location = useLocation();
+  if (params.get("tab") === "notifications")
+    return (
+      <ServiceSettingsShell id={id} section="notifications">
+        <ServiceNotificationSettings key={id} serviceId={id} />
+      </ServiceSettingsShell>
+    );
   if (params.get("edit") === "setup") return <ServiceSoftwareSetup id={id} />;
   const tab =
     location.hash === "#service-artwork" ? "appearance" : params.get("tab");
