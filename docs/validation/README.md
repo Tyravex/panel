@@ -6,6 +6,7 @@ the current checkout or another deployment has passed the same checks.
 
 | Record | Scope |
 | --- | --- |
+| [Notifications and ownership, 2026-12-18](notification-ownership-audit-2026-12-18.md) | Full local tests, sound migration, optional-hook diagnostics and repository boundaries |
 | [Performance, 2026-11-22](performance-validation-2026-11-22.md) | Isolated load and datastore verification |
 | [Prisma modularization, 2026-11-22](prisma-modularization-validation-2026-11-22.md) | Schema organization and migration checks |
 | [Service model cutover](service-model-cutover.md) | Canonical Service/ServiceMember migration and archival behavior |

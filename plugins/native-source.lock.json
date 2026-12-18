@@ -111,6 +111,14 @@
       "sha256": "f9f8818f84470f95e13acaa90dddc6952de44005c2e5f5a93adead03fdc9bf58"
     },
     {
+      "path": "apps/backend/src/plugins/discord-notifications/runtime/events/channel-availability.ts",
+      "sha256": "72a6aa2e3e6bb920dab91bc829b5ca828f9f82e811055b22f4d2aa87a2d7dfb5"
+    },
+    {
+      "path": "apps/backend/src/plugins/discord-notifications/runtime/events/channel-availability.ts",
+      "sha256": "3f844c1e743b574e65f65f69ea4d88f30f4c129d3a34da36033f28ec535e27c0"
+    },
+    {
       "path": "apps/backend/src/plugins/discord-notifications/runtime/events/discord-feed.ts",
       "sha256": "2934734353212dbdd8ea6fe6b841f0a5d812af52d209adc80088b325c48800a0"
     },
@@ -243,6 +251,14 @@
       "sha256": "8bc4b030667712a5b11ed006aee39600b30cdbea268d131e7dad67bfe3b6b00f"
     },
     {
+      "path": "apps/backend/src/plugins/discord-notifications/runtime/test/channel-availability.spec.ts",
+      "sha256": "a01b2367c5f160c66c92bd33474cdfb7357291fa3c86135799389ef2128bf3b5"
+    },
+    {
+      "path": "apps/backend/src/plugins/discord-notifications/runtime/test/channel-availability.spec.ts",
+      "sha256": "6204a7ea281b7c6510795f2baac4b6e9cf0ec80195ec91b5fdf46275f0b637df"
+    },
+    {
       "path": "apps/backend/src/plugins/discord-notifications/runtime/test/discord-controller.http.spec.ts",
       "sha256": "07f97aedb16ed345ce306bdd45e1388ec93e5433f33eae0d9694b99a2ac55cd4"
     },
@@ -321,6 +337,10 @@
     {
       "path": "apps/backend/src/plugins/user-last-seen/plugin.manifest.json",
       "sha256": "76857ded9cd4c52109bd17bcd16f5e3f2655a5cbbcaaf0a989334c97bf3ad72e"
+    },
+    {
+      "path": "apps/backend/src/plugins/user-last-seen/runtime/test/auth-user-last-seen.spec.ts",
+      "sha256": "46e9599a2c29dbb3c99899ebbc3cd1e3ab7e24ef415b588da305888cd71b85ba"
     },
     {
       "path": "apps/backend/src/plugins/user-last-seen/runtime/test/user-last-seen.service.spec.ts",
@@ -985,7 +1005,7 @@
         "apps/backend/src/plugins/user-last-seen",
         "apps/frontend/src/plugins/user-last-seen"
       ],
-      "snapshotSha256": "4d3b69708228ca7465922271989d763ae00b0df0c92f939e811869d95fcef5a7",
+      "snapshotSha256": "82b18c08ef31a731bba592c5c81edb4406a833aa2d247d7de660bc6ef2517b92",
       "files": [
         {
           "path": "apps/backend/src/plugins/user-last-seen/contracts/index.ts",
@@ -1021,7 +1041,7 @@
         },
         {
           "path": "apps/backend/src/plugins/user-last-seen/runtime/test/auth-user-last-seen.spec.ts",
-          "sha256": "46e9599a2c29dbb3c99899ebbc3cd1e3ab7e24ef415b588da305888cd71b85ba"
+          "sha256": "8595af1e7841da0dd106031ef7834cb5613fd071581b81b229ce8deb8cf1a9b4"
         },
         {
           "path": "apps/backend/src/plugins/user-last-seen/runtime/test/user-last-seen.database.spec.ts",
@@ -1169,7 +1189,7 @@
         "apps/backend/src/plugins/discord-notifications",
         "apps/frontend/src/plugins/discord-notifications"
       ],
-      "snapshotSha256": "c961dd183b0814637b9e8203d61b0cd9737a2273fc160ed1045a0099c0556dd9",
+      "snapshotSha256": "8e48fcc6c933218518aa4a68c5ce21aa1ac1e67310a32d798a34de3a4650c1e1",
       "files": [
         {
           "path": "apps/backend/src/plugins/discord-notifications/contracts/template.ts",
@@ -1225,7 +1245,7 @@
         },
         {
           "path": "apps/backend/src/plugins/discord-notifications/runtime/events/channel-availability.ts",
-          "sha256": "72a6aa2e3e6bb920dab91bc829b5ca828f9f82e811055b22f4d2aa87a2d7dfb5"
+          "sha256": "c8e61a2c887d5cb28344520942688157c0fb03083add963f72113ad617580365"
         },
         {
           "path": "apps/backend/src/plugins/discord-notifications/runtime/events/discord-feed.ts",
@@ -1250,6 +1270,10 @@
         {
           "path": "apps/backend/src/plugins/discord-notifications/runtime/storage/discord-store.ts",
           "sha256": "69cbd397f2f8ebe1fdb0236ec6c3c1832a51be4b070c1ca3a7db1a9e93873942"
+        },
+        {
+          "path": "apps/backend/src/plugins/discord-notifications/runtime/test/channel-availability.spec.ts",
+          "sha256": "64de051279e4003569406e956bb8c079f5a87734bb481f9544557e20671e6a07"
         },
         {
           "path": "apps/backend/src/plugins/discord-notifications/runtime/test/discord-controller.http.spec.ts",

@@ -5,6 +5,7 @@ import {
   Injectable,
   Logger,
   Optional,
+  HttpException,
 } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
 import { backendPlugins } from '@/plugins/generated';
@@ -26,7 +27,7 @@ export const BACKEND_PLUGIN_ENTRIES = Symbol('BACKEND_PLUGIN_ENTRIES');
 export class PluginRuntimeService {
   private readonly hooks: Array<{ id: string; hooks: BackendPluginHooks }>;
   private readonly logger = new Logger(PluginRuntimeService.name);
-  private lastWarning = 0;
+  private readonly lastWarnings = new Map<string, number>();
   private readonly pending = new Map<string, number>();
   private readonly fieldOwners = new Map<string, string>();
   constructor(
@@ -50,10 +51,8 @@ export class PluginRuntimeService {
               },
             ]
           : [];
-      } catch {
-        this.logger.warn(
-          'A plugin provider could not initialize; its capabilities are unavailable.',
-        );
+      } catch (error) {
+        this.warnUnavailable(entry.definition.manifest.id, 'initialize', error);
         return [];
       }
     });
@@ -63,6 +62,34 @@ export class PluginRuntimeService {
         ...(hooks.users?.metadataFields ?? []),
       ])
         if (!this.fieldOwners.has(field)) this.fieldOwners.set(field, id);
+  }
+  private warnUnavailable(pluginId: string, hook: string, error: unknown) {
+    const key = `${pluginId}:${hook}`;
+    const previous = this.lastWarnings.get(key);
+    if (previous !== undefined && Date.now() - previous < 60_000) return;
+    this.lastWarnings.set(key, Date.now());
+    // Exceptions may contain SQL parameters or webhook secrets. Emit only known diagnostic codes.
+    const code =
+      error instanceof Error && error.message === 'OPTIONAL_PLUGIN_TIMEOUT'
+        ? 'OPTIONAL_PLUGIN_TIMEOUT'
+        : error instanceof HttpException &&
+            ['SECURITY_KEY_REQUIRED', 'SECURITY_SECRET_UNAVAILABLE'].includes(
+              error.message,
+            )
+          ? error.message
+          : error &&
+              typeof error === 'object' &&
+              'code' in error &&
+              typeof error.code === 'string' &&
+              /^(?:P\d{4}|\d{5})$/.test(error.code)
+            ? error.code
+            : 'PLUGIN_HOOK_FAILED';
+    this.logger.warn({
+      event: 'optional_plugin_hook_unavailable',
+      pluginId,
+      hook,
+      code,
+    });
   }
   private async optional<T>(
     key: string,
@@ -90,13 +117,13 @@ export class PluginRuntimeService {
           );
         }),
       ]);
-    } catch {
-      if (Date.now() - this.lastWarning > 60_000) {
-        this.lastWarning = Date.now();
-        this.logger.warn(
-          'An optional plugin hook is unavailable; enrichment was skipped.',
-        );
-      }
+    } catch (error) {
+      const separator = key.lastIndexOf(':');
+      this.warnUnavailable(
+        key.slice(0, separator),
+        key.slice(separator + 1),
+        error,
+      );
       return null;
     } finally {
       if (timer) clearTimeout(timer);

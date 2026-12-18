@@ -100,6 +100,60 @@ describe('optional plugin runtime boundaries', () => {
     await expect(host.loginSuccess(7, new Date())).resolves.toBeUndefined();
   });
 
+  it('identifies failed hooks independently without logging exception contents', async () => {
+    const host = runtime(
+      entry({
+        loginSuccess: () => Promise.reject(new Error('SECRET_WEBHOOK_URL')),
+        users: {
+          queryKeys: [],
+          fields: [],
+          metadataFields: [],
+          page: () => Promise.reject(new Error('SECRET_SQL_PARAMETERS')),
+          detail: () => Promise.reject(new Error('SECRET_SQL_PARAMETERS')),
+        },
+      }),
+    );
+    await host.loginSuccess(7, new Date());
+    await host.loginSuccess(7, new Date());
+    await host.userDetail(7, []);
+    const warn = jest.spyOn(Logger.prototype, 'warn');
+    expect(warn).toHaveBeenCalledTimes(2);
+    expect(warn).toHaveBeenCalledWith({
+      event: 'optional_plugin_hook_unavailable',
+      pluginId: 'example.optional',
+      hook: 'login',
+      code: 'PLUGIN_HOOK_FAILED',
+    });
+    expect(warn).toHaveBeenCalledWith(
+      expect.objectContaining({ hook: 'detail' }),
+    );
+    expect(JSON.stringify(warn.mock.calls)).not.toContain('SECRET_');
+  });
+
+  it('reports a timeout and permits another diagnostic only after the cooldown', async () => {
+    jest.useFakeTimers();
+    const host = runtime(entry({ loginSuccess: () => new Promise(() => {}) }));
+    const first = host.loginSuccess(7, new Date());
+    await jest.advanceTimersByTimeAsync(2001);
+    await first;
+    const second = host.loginSuccess(7, new Date());
+    await jest.advanceTimersByTimeAsync(2001);
+    await second;
+    const warn = jest.spyOn(Logger.prototype, 'warn');
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(
+      expect.objectContaining({
+        hook: 'login',
+        code: 'OPTIONAL_PLUGIN_TIMEOUT',
+      }),
+    );
+    await jest.advanceTimersByTimeAsync(60_000);
+    const third = host.loginSuccess(7, new Date());
+    await jest.advanceTimersByTimeAsync(2001);
+    await third;
+    expect(warn).toHaveBeenCalledTimes(2);
+  });
+
   it('bounds actual unfinished login work even after its callers reach their deadlines', async () => {
     jest.useFakeTimers();
     let finish!: () => void;

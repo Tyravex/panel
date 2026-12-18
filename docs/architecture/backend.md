@@ -25,4 +25,12 @@ Authenticated agent sessions advertise supported runtime/workspace capabilities.
 
 ## Testing
 
+Optional plugin enrichments use the shared SDK runtime in
+`src/modules/plugins/sdk`. A timed-out promise still counts toward the per-hook
+unfinished-work limit; do not free that slot merely because its caller stopped
+waiting. Diagnostics identify the plugin and hook, with a separate cooldown for
+each hook and allowlisted error codes only. Provider exception text can contain
+secrets or SQL parameters and must not enter logs. Authorization providers remain
+fail-closed; optional channel readiness does not grant access or deliver messages.
+
 Run relevant Jest unit tests and backend build. Database integration tests use the guarded isolated runners; the preferred temporary runner creates PostgreSQL and Redis for one run. Never point them at development or production data. See [Testing](../testing/README.md).
