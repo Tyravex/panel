@@ -56,6 +56,8 @@ export interface PluginUsersPage<T extends { id: number }> {
   metadata?: Record<string, unknown>;
 }
 export interface BackendPluginHooks {
+  /** Authentication is authoritative and fail-closed; never run it through optional enrichment. */
+  authentication?: AuthenticationProvider;
   /** Availability is advisory only. Host RBAC and explicit recipient consent remain authoritative. */
   notifications?: {
     channel: 'discord';
@@ -82,6 +84,39 @@ export interface BackendPluginHooks {
     ): Promise<Record<string, unknown> | null>;
   };
   workspace?: WorkspaceAuthorizationProvider;
+}
+export interface ExternalIdentityProof {
+  subject: string;
+  label: string;
+}
+export interface AuthenticationProvider {
+  name: string;
+  configuration(
+    tx?: Prisma.TransactionClient,
+  ): Promise<import('@shared/types').OAuthProviderConfiguration>;
+  configure(
+    input: {
+      enabled: boolean;
+      clientId: string;
+      clientSecret?: string;
+      revision: number;
+    },
+    actorId: number,
+  ): Promise<void>;
+  authorize(input: {
+    state: string;
+    verifier: string;
+    nonce: string;
+    redirectUri: string;
+  }): Promise<string>;
+  verify(input: {
+    state: string;
+    verifier: string;
+    nonce: string;
+    redirectUri: string;
+    code: string;
+    issuer?: string;
+  }): Promise<ExternalIdentityProof>;
 }
 export interface BackendPluginEntry {
   definition: NativePluginDefinition;

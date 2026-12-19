@@ -224,7 +224,10 @@
           "ACCOUNT_API_KEY_CREATED": "Utworzono klucz API",
           "ACCOUNT_API_KEY_REVOKED": "Unieważniono klucz API",
           "ACCOUNT_SSH_KEY_CREATED": "Dodano klucz SSH",
-          "ACCOUNT_SSH_KEY_REVOKED": "Unieważniono klucz SSH"
+          "ACCOUNT_SSH_KEY_REVOKED": "Unieważniono klucz SSH",
+          "ACCOUNT_PASSKEY_ADDED": "Dodano klucz dostępu",
+          "ACCOUNT_IDENTITY_LINKED": "Połączono dostawcę logowania",
+          "ACCOUNT_LOGIN_METHOD_REMOVED": "Usunięto metodę logowania"
         }
       },
       "errors": {

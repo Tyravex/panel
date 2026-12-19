@@ -96,10 +96,13 @@ export class SetupChecksService {
             ? 'warning'
             : 'failed',
     });
-    const nodeMajor = Number(process.versions.node.split('.')[0]);
+    const [nodeMajor, nodeMinor] = process.versions.node.split('.').map(Number);
     checks.push({
       key: 'runtime',
-      status: nodeMajor >= 22 ? 'passed' : 'failed',
+      status:
+        nodeMajor > 22 || (nodeMajor === 22 && nodeMinor >= 12)
+          ? 'passed'
+          : 'failed',
     });
     let freeBytes: number | null = null;
     try {

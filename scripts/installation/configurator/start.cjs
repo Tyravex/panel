@@ -20,7 +20,8 @@ function openBrowser(url) {
   child.on('error', () => undefined); child.unref();
 }
 async function main(args = process.argv.slice(2)) {
-  if (Number(process.versions.node.split('.')[0]) < 22) throw new Error('NODE_22_REQUIRED');
+  const [major, minor] = process.versions.node.split('.').map(Number);
+  if (major < 22 || (major === 22 && minor < 12)) throw new Error('NODE_22_12_REQUIRED');
   const selected = options(args), session = createSession();
   const server = createHostSetupServer({ session });
   try {

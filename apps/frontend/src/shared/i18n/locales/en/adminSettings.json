@@ -418,7 +418,8 @@
       },
       "manual": "Manual",
       "automatic": "Automatic",
-      "storage": "Backup storage"
+      "storage": "Backup storage",
+      "runtimeSummary": "Node.js {{node}} · Uptime: {{minutes}} min · RAM: {{memory}} MiB"
     },
     "defaultRoleOverview": {
       "edit": "Edit",

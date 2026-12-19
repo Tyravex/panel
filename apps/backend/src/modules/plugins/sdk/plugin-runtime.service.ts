@@ -30,12 +30,14 @@ export class PluginRuntimeService {
   private readonly lastWarnings = new Map<string, number>();
   private readonly pending = new Map<string, number>();
   private readonly fieldOwners = new Map<string, string>();
+  private readonly definitions: readonly BackendPluginEntry[];
   constructor(
     private readonly prisma: PrismaService,
     @Optional()
     @Inject(BACKEND_PLUGIN_ENTRIES)
     entries: readonly BackendPluginEntry[] = backendPlugins,
   ) {
+    this.definitions = entries;
     this.hooks = entries.flatMap((entry) => {
       if (
         !pluginHostCompatibility(entry.definition.manifest.compatibility)
@@ -62,6 +64,27 @@ export class PluginRuntimeService {
         ...(hooks.users?.metadataFields ?? []),
       ])
         if (!this.fieldOwners.has(field)) this.fieldOwners.set(field, id);
+  }
+  async authenticationProviders(tx: Prisma.TransactionClient = this.prisma) {
+    const active = await tx.plugin.findMany({
+      where: { status: 'INSTALLED', type: 'INTEGRATION' },
+      select: { id: true, version: true, storagePath: true },
+    });
+    return this.hooks.flatMap((entry) => {
+      const definition = this.definitions.find(
+        (item) => item.definition.manifest.id === entry.id,
+      )?.definition.manifest;
+      return entry.hooks.authentication &&
+        definition &&
+        active.some(
+          (row) =>
+            row.id === entry.id &&
+            row.storagePath === `native/${entry.id}` &&
+            acceptedNativePluginVersions(definition).includes(row.version),
+        )
+        ? [{ id: entry.id, provider: entry.hooks.authentication }]
+        : [];
+    });
   }
   private warnUnavailable(pluginId: string, hook: string, error: unknown) {
     const key = `${pluginId}:${hook}`;

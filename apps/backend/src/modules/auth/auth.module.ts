@@ -1,4 +1,13 @@
 import { PluginRuntimeModule } from '@/modules/plugins/sdk/plugin-runtime.module';
+import { MethodChallengesService } from './methods/method-challenges.service';
+import { MethodSettingsService } from './methods/method-settings.service';
+import { MethodLoginService } from './methods/method-login.service';
+import { PasskeysService } from './methods/passkeys.service';
+import { OAuthLoginService } from './methods/oauth-login.service';
+import { AccountMethodsService } from './methods/account-methods.service';
+import { PublicMethodsController } from './methods/public-methods.controller';
+import { AccountMethodsController } from './methods/account-methods.controller';
+import { AdminMethodsController } from './methods/admin-methods.controller';
 import { CredentialCoreModule } from '@/modules/account/credentials/credential-core.module';
 import { EmailChangeService } from './security/email-change/email-change.service';
 import {
@@ -54,6 +63,9 @@ import {
     }),
   ],
   controllers: [
+    PublicMethodsController,
+    AccountMethodsController,
+    AdminMethodsController,
     EmailChangeController,
     EmailChangeConfirmationController,
     AuthController,
@@ -66,6 +78,12 @@ import {
     EmailVerificationController,
   ],
   providers: [
+    MethodChallengesService,
+    MethodSettingsService,
+    MethodLoginService,
+    PasskeysService,
+    OAuthLoginService,
+    AccountMethodsService,
     EmailChangeService,
     AccountRecoveryService,
     MfaService,

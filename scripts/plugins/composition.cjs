@@ -9,6 +9,8 @@ const reviewed = Object.freeze([
   { id: 'tyravex.support-center', key: 'support-center' },
   { id: 'tyravex.user-last-seen', key: 'user-last-seen' },
   { id: 'tyravex.discord-notifications', key: 'discord-notifications' },
+  { id: 'tyravex.auth-discord', key: 'auth-discord' },
+  { id: 'tyravex.auth-google', key: 'auth-google' },
 ]);
 // Text source hashes are portable across Git LF/CRLF checkout settings.
 const hash = (value) => crypto.createHash('sha256').update(value.toString().replace(/\r\n/g, '\n')).digest('hex');

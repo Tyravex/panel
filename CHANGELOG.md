@@ -6,6 +6,47 @@ This project intends to follow the [Keep a Changelog](https://keepachangelog.com
 
 ## [Unreleased]
 
+## [1.0.0-rc.7] - 2026-12-19
+
+### Added
+
+- Account passkeys and explicit account linking through optional Discord and
+  Google native providers, with shared session admission and two-factor checks.
+- Administrative login-method settings, profile credential controls, browser
+  regressions and an additive account-login-methods database migration.
+- Shared authentication contracts and English documentation for configuring
+  login providers. External providers remain disabled until configured.
+
+### Changed
+
+- Include reviewed authentication plugin sources in the panel composition and
+  native source-package validation. Support Center 0.4.1 adds a missing translated
+  owner label while accepting existing 0.4.0 installations.
+- Complete PL/EN login, setup and diagnostics labels and update the German
+  translation source draft to 1.2.27. This does not publish a new language ZIP
+  to the Marketplace.
+- Require Node.js 22.12 or newer for the new authentication dependencies.
+
+### Fixed
+
+- Abort obsolete database-view requests and prevent state updates after unmount.
+- Remove browser-fixture shutdown timers and exit listeners after completion.
+- Update development-only glob/minimatch dependencies and keep the structure
+  checks independent of uninstalled frontend dependencies.
+
+### Validation and limitations
+
+- Local regression: 420 backend suites / 3653 tests, 308 frontend suites /
+  1469 tests, 65 isolated database suites / 327 tests, and 27 shared-contract tests.
+- Agent tests, static analysis, isolated Docker console/SFTP/file installation
+  and panel update/rollback checks passed. Dependency audits reported no known
+  advisories in the checked lockfile.
+- This remains a release candidate. Repository-wide lint, long-running workload
+  validation and acceptance with real external-provider credentials remain open.
+  Existing Docker deployments are not automatically upgraded by publication.
+
+## Earlier release preparation
+
 ### Preparing stable 1.0.0
 
 - Add confirmed email changes, scoped and expiring account API keys, account SSH

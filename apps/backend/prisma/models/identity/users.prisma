@@ -26,6 +26,9 @@ model User {
   roles     UserRole[]
   sessions  Session[]
   mfa       UserMfa?
+  passkeys UserPasskey[]
+  externalIdentities UserExternalIdentity[]
+  loginMethodChallenges LoginMethodChallenge[]
   authenticationChallenges AuthenticationChallenge[]
   accountApiKeys AccountApiKey[]
   accountSshKeys AccountSshKey[]

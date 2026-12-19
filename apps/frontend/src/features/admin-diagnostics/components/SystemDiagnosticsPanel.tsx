@@ -14,6 +14,11 @@ export function SystemDiagnosticsPanel({ sessionKey }: { sessionKey: string }) {
   });
   const data = query.data,
     readiness = (value: boolean) => label(value ? "ready" : "missing");
+  const formatGiB = (bytes: string) =>
+    (Number(bytes) / 1073741824).toLocaleString(i18n.language, {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    });
   return (
     <div className="space-y-6">
       <header className="flex items-center justify-between gap-4">
@@ -58,14 +63,21 @@ export function SystemDiagnosticsPanel({ sessionKey }: { sessionKey: string }) {
           <section className="space-y-3 rounded-2xl border border-border-subtle bg-surface p-5 text-sm">
             <h3 className="font-semibold">{label("runtime")}</h3>
             <p>
-              Node.js {data.process.nodeVersion} · {label("uptime")}:{" "}
-              {Math.floor(data.process.uptimeSeconds / 60)} min · RAM:{" "}
-              {(data.process.memoryBytes / 1048576).toFixed(1)} MiB
+              {t("adminSettings.operations.runtimeSummary", {
+                node: data.process.nodeVersion,
+                minutes: Math.floor(
+                  data.process.uptimeSeconds / 60,
+                ).toLocaleString(i18n.language),
+                memory: (data.process.memoryBytes / 1048576).toLocaleString(
+                  i18n.language,
+                  { minimumFractionDigits: 1, maximumFractionDigits: 1 },
+                ),
+              })}
             </p>
             <p>
               {label("disk")}:{" "}
               {data.disk
-                ? `${(Number(data.disk.availableBytes) / 1073741824).toFixed(1)} / ${(Number(data.disk.totalBytes) / 1073741824).toFixed(1)} GiB`
+                ? `${formatGiB(data.disk.availableBytes)} / ${formatGiB(data.disk.totalBytes)} GiB`
                 : label("unavailable")}
             </p>
             <p>
@@ -79,7 +91,10 @@ export function SystemDiagnosticsPanel({ sessionKey }: { sessionKey: string }) {
             <p>
               {label("queue")}:{" "}
               {data.queue
-                .map((item) => `${item.status}: ${item._count._all}`)
+                .map(
+                  (item) =>
+                    `${t(`services.jobs.statuses.${item.status}`, { defaultValue: label("unavailable") })}: ${item._count._all.toLocaleString(i18n.language)}`,
+                )
                 .join(" · ") || "0"}
             </p>
           </section>
@@ -127,7 +142,10 @@ export function SystemDiagnosticsPanel({ sessionKey }: { sessionKey: string }) {
             <h3 className="font-semibold">{label("plugins")}</h3>
             {data.plugins.map((plugin) => (
               <p key={plugin.id} className="break-all text-sm">
-                {plugin.id} · {plugin.version} · {plugin.status}
+                {plugin.id} · {plugin.version} ·{" "}
+                {t(`adminPlugins.statuses.${plugin.status}`, {
+                  defaultValue: label("unavailable"),
+                })}
               </p>
             ))}
           </section>

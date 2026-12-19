@@ -1,0 +1,46 @@
+// Public credentials and identity bindings belong to the host, independent of provider plugin lifetime.
+model UserPasskey {
+  id String @id @default(uuid())
+  userId Int
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  credentialId String @unique @db.VarChar(1400)
+  publicKey Bytes
+  counter BigInt @default(0)
+  transports String[]
+  name String @db.VarChar(64)
+  createdAt DateTime @default(now())
+  lastUsedAt DateTime?
+  @@index([userId])
+}
+model UserExternalIdentity {
+  id String @id @default(uuid())
+  userId Int
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  providerId String @db.VarChar(100)
+  subject String @db.VarChar(255)
+  label String @db.VarChar(120)
+  createdAt DateTime @default(now())
+  @@unique([providerId, subject])
+  @@unique([userId, providerId])
+}
+model LoginMethodChallenge {
+  id String @id @default(uuid())
+  tokenHash String @unique @db.VarChar(64)
+  bindingHash String @db.VarChar(64)
+  purpose String @db.VarChar(24)
+  userId Int?
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId String?
+  providerId String? @db.VarChar(100)
+  context Json
+  expiresAt DateTime
+  consumedAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([expiresAt])
+}
+model AuthenticationMethodSettings {
+  id Int @id @default(1)
+  passkeysEnabled Boolean @default(false)
+  version Int @default(0)
+  updatedAt DateTime @updatedAt
+}

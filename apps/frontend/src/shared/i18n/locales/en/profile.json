@@ -220,7 +220,10 @@
           "ACCOUNT_API_KEY_CREATED": "API key created",
           "ACCOUNT_API_KEY_REVOKED": "API key revoked",
           "ACCOUNT_SSH_KEY_CREATED": "SSH key added",
-          "ACCOUNT_SSH_KEY_REVOKED": "SSH key revoked"
+          "ACCOUNT_SSH_KEY_REVOKED": "SSH key revoked",
+          "ACCOUNT_PASSKEY_ADDED": "Passkey added",
+          "ACCOUNT_IDENTITY_LINKED": "Login provider linked",
+          "ACCOUNT_LOGIN_METHOD_REMOVED": "Login method removed"
         }
       },
       "errors": {

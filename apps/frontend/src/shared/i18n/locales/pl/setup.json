@@ -164,7 +164,7 @@
       "redis": "Sprawdza połączenie używane do pamięci podręcznej i koordynowania zadań w tle.",
       "storage": "Sprawdza możliwość odczytu i zapisu w katalogu danych panelu.",
       "https": "Publiczna instalacja wymaga HTTPS. HTTP jest dozwolone przy lokalnym testowaniu na localhost.",
-      "runtime": "Sprawdza środowisko Node.js, w którym działa backend panelu.",
+      "runtime": "Sprawdza środowisko backendu panelu. Wymagany jest Node.js 22.12 lub nowszy.",
       "disk": "Wolne miejsce na systemie plików katalogu danych panelu. Jego brak może uniemożliwić wgrywanie plików i tworzenie kopii."
     }
   }

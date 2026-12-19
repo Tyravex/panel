@@ -13,6 +13,9 @@ export const AUDIT_MODULE_TARGETS: Record<AuditModule, readonly string[]> = {
 
 const groups: Record<AuditModule, readonly string[]> = {
   accounts: [
+    "ACCOUNT_PASSKEY_ADDED",
+    "ACCOUNT_IDENTITY_LINKED",
+    "ACCOUNT_LOGIN_METHOD_REMOVED",
     "AUTH_LOGIN_FAILED",
     "AUTH_LOGIN_BLOCKED",
     "ACCOUNT_MFA_ENABLED",
@@ -105,6 +108,7 @@ const groups: Record<AuditModule, readonly string[]> = {
     "EGG_TAGS_UPDATED",
   ],
   plugins: [
+    "LOGIN_PROVIDER_UPDATED",
     "PLUGIN_UPDATED",
     "PLUGIN_LOCAL_INSTALLED",
     "PLUGIN_LOCAL_UNINSTALLED",
@@ -124,6 +128,7 @@ const groups: Record<AuditModule, readonly string[]> = {
     "THEME_DEFAULT_CHANGED",
   ],
   system: [
+    "LOGIN_METHOD_POLICY_UPDATED",
     "PANEL_UPDATE_CHECKED",
     "PANEL_UPDATE_REQUESTED",
     "PANEL_UPDATE_FINISHED",

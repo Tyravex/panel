@@ -1,6 +1,7 @@
 import { loginApi, meApi, mfaVerifyApi } from "../api/auth.api";
 import { useAuthStore } from "@/app/store/auth.store";
 import { useUser } from "@/shared/store/user";
+import { api } from "@/shared/api/client";
 
 import type { AuthLoginRequest } from "@shared/types";
 
@@ -41,5 +42,15 @@ export const useAuth = () => {
     await mfaVerifyApi({ challengeToken, code });
     return hydrate(version);
   };
-  return { login: handleLogin, completeMfa };
+  const completeMethodMfa = async (challengeToken: string, code: string) => {
+    const version = useAuthStore.getState().sessionVersion;
+    await api.post("/auth/methods/mfa", { challengeToken, code });
+    return hydrate(version);
+  };
+  return {
+    login: handleLogin,
+    completeMfa,
+    completeMethodMfa,
+    restoreMethodSession: () => hydrate(useAuthStore.getState().sessionVersion),
+  };
 };

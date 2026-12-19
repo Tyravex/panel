@@ -76,7 +76,12 @@ export class AuthService {
 
   async login(
     user: UserDTO,
-    context?: { ipAddress?: string; userAgent?: string; mfaVerifiedAt?: Date },
+    context?: {
+      ipAddress?: string;
+      userAgent?: string;
+      mfaVerifiedAt?: Date;
+      authorize?: (tx: Prisma.TransactionClient) => Promise<void>;
+    },
   ): Promise<AuthTokenResponse> {
     if (!process.env.JWT_REFRESH_SECRET) {
       throw new Error('JWT_REFRESH_SECRET missing');
@@ -101,6 +106,7 @@ export class AuthService {
       },
       policy?.maxConcurrentSessions ?? null,
       !!this.configuration,
+      context?.authorize,
     );
     revokedIds.forEach((id) => this.notificationsGateway.disconnectSession(id));
 

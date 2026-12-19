@@ -9,6 +9,8 @@ import { AuthHeader } from "@/features/auth/components/AuthHeader";
 import { AuthInput } from "@/features/auth/components/AuthInput";
 import { AuthSubmitButton } from "@/features/auth/components/AuthSubmitButton";
 import { api } from "@/shared/api/client";
+import { AlternativeLogin } from "@/features/auth/methods/AlternativeLogin";
+import type { MethodLoginResult } from "@shared/types";
 
 type LoginNavigationState = {
   sessionExpired?: boolean;
@@ -20,7 +22,19 @@ export const LoginPage = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
-  const { login, completeMfa } = useAuth();
+  const { login, completeMfa, completeMethodMfa, restoreMethodSession } =
+    useAuth();
+  const [methodMfa, setMethodMfa] = useState(false);
+  const methodResult = async (result: MethodLoginResult) => {
+    if (result.mfaRequired && result.challengeToken) {
+      setMethodMfa(true);
+      setChallenge(result.challengeToken);
+      setPassword("");
+      return;
+    }
+    if (result.success && (await restoreMethodSession()))
+      navigate("/dashboard", { replace: true });
+  };
   const [challenge, setChallenge] = useState<string | null>(null),
     [code, setCode] = useState("");
 
@@ -64,7 +78,7 @@ export const LoginPage = () => {
 
     try {
       const authenticated = challenge
-        ? await completeMfa(challenge, code)
+        ? await (methodMfa ? completeMethodMfa : completeMfa)(challenge, code)
         : await login({
             usernameOrEmail,
             password,
@@ -152,6 +166,7 @@ export const LoginPage = () => {
               className="text-sm text-primary"
               onClick={() => {
                 setChallenge(null);
+                setMethodMfa(false);
                 setCode("");
               }}
             >
@@ -202,6 +217,7 @@ export const LoginPage = () => {
           submittingLabel={t("auth.login.submitting")}
         />
       </form>
+      {!challenge && <AlternativeLogin onResult={methodResult} />}
 
       {registrationEnabled && (
         <div className="mt-6 border-t border-border-subtle pt-6 text-center text-sm text-text-secondary">

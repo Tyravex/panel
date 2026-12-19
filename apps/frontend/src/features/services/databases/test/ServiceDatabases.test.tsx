@@ -122,6 +122,27 @@ afterEach(() => {
 });
 
 describe("Database credential scope isolation", () => {
+  it("aborts an unfinished access check on unmount without requesting the overview", async () => {
+    let finish!: (value: {
+      data: { access: { permissions: string[] } };
+    }) => void;
+    mocks.get.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const page = render(tree());
+    await waitFor(() => expect(mocks.get).toHaveBeenCalledTimes(1));
+    const signal = mocks.get.mock.calls[0][1].signal as AbortSignal;
+    expect(signal.aborted).toBe(false);
+    page.unmount();
+    expect(signal.aborted).toBe(true);
+    await act(async () => {
+      finish({ data: { access: { permissions: [...originalGrants] } } });
+    });
+    expect(mocks.get).toHaveBeenCalledTimes(1);
+  });
   it.each(["service", "actor", "session", "admin", "global grants"])(
     "discards a credential response that finishes after %s changes",
     async (change) => {

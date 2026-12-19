@@ -2,5 +2,7 @@
 import { backendPluginModule as plugin0 } from './support-center/module';
 import { backendPluginModule as plugin1 } from './user-last-seen/module';
 import { backendPluginModule as plugin2 } from './discord-notifications/module';
+import { backendPluginModule as plugin3 } from './auth-discord/module';
+import { backendPluginModule as plugin4 } from './auth-google/module';
 
-export const backendPluginModules = [plugin0, plugin1, plugin2];
+export const backendPluginModules = [plugin0, plugin1, plugin2, plugin3, plugin4];

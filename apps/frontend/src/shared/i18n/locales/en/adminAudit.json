@@ -116,7 +116,12 @@
       "PANEL_BRANDING_STORAGE_CLEANUP_FAILED": "Branding image cleanup failed",
       "SYSTEM_ALERT_ACKNOWLEDGED": "Incident acknowledged",
       "SYSTEM_ALERT_ACKNOWLEDGEMENT_RELEASED": "Incident acknowledgement released",
-      "NOTIFICATION_DELIVERY_RETRIED": "Notification delivery retried"
+      "NOTIFICATION_DELIVERY_RETRIED": "Notification delivery retried",
+      "ACCOUNT_PASSKEY_ADDED": "Passkey added",
+      "ACCOUNT_IDENTITY_LINKED": "Login provider linked",
+      "ACCOUNT_LOGIN_METHOD_REMOVED": "Login method removed",
+      "LOGIN_METHOD_POLICY_UPDATED": "Login method policy updated",
+      "LOGIN_PROVIDER_UPDATED": "Login provider configuration updated"
     },
     "activityHistory": "Activity history",
     "actorId": "Actor ID",

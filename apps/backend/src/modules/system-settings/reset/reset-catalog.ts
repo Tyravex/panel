@@ -10,6 +10,8 @@ export const RESET_TABLE_GROUPS: Record<PanelResetGroup, readonly string[]> = {
     '_PermissionToRole',
     'RbacSettings',
     'UserMfa',
+    'UserPasskey',
+    'UserExternalIdentity',
     'AccountApiKey',
     'AccountSshKey',
     'UserServiceOrganization',
@@ -90,6 +92,8 @@ export const RESET_SETTINGS_TABLES = [
   'Session',
   'AuthenticationChallenge',
   'AccountEmailChange',
+  'LoginMethodChallenge',
+  'AuthenticationMethodSettings',
 ];
 export const RESET_KNOWN_TABLES = new Set([
   ...Object.values(RESET_TABLE_GROUPS).flat(),

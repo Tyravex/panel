@@ -116,7 +116,12 @@
       "PANEL_BRANDING_STORAGE_CLEANUP_FAILED": "Sprzątanie grafik marki nie powiodło się",
       "SYSTEM_ALERT_ACKNOWLEDGED": "Incydent przyjęty do obsługi",
       "SYSTEM_ALERT_ACKNOWLEDGEMENT_RELEASED": "Zwolniono potwierdzenie obsługi incydentu",
-      "NOTIFICATION_DELIVERY_RETRIED": "Ponowiono dostarczenie powiadomienia"
+      "NOTIFICATION_DELIVERY_RETRIED": "Ponowiono dostarczenie powiadomienia",
+      "ACCOUNT_PASSKEY_ADDED": "Dodano klucz dostępu",
+      "ACCOUNT_IDENTITY_LINKED": "Połączono dostawcę logowania",
+      "ACCOUNT_LOGIN_METHOD_REMOVED": "Usunięto metodę logowania",
+      "LOGIN_METHOD_POLICY_UPDATED": "Zmieniono zasady metod logowania",
+      "LOGIN_PROVIDER_UPDATED": "Zmieniono konfigurację dostawcy logowania"
     },
     "activityHistory": "Historia aktywności",
     "actorId": "ID administratora",

@@ -3,5 +3,7 @@ import type { FrontendPluginDefinition } from '../features/plugins/sdk/frontend-
 import { frontendPlugin as plugin0 } from './support-center/entry';
 import { frontendPlugin as plugin1 } from './user-last-seen/entry';
 import { frontendPlugin as plugin2 } from './discord-notifications/entry';
+import { frontendPlugin as plugin3 } from './auth-discord/entry';
+import { frontendPlugin as plugin4 } from './auth-google/entry';
 
-export const frontendPlugins: readonly FrontendPluginDefinition[] = [plugin0, plugin1, plugin2];
+export const frontendPlugins: readonly FrontendPluginDefinition[] = [plugin0, plugin1, plugin2, plugin3, plugin4];

@@ -8,8 +8,9 @@ export async function admitSession(
   data: Prisma.SessionUncheckedCreateInput,
   limit: number | null,
   resolveStoredPolicy = false,
+  authorize?: (tx: Prisma.TransactionClient) => Promise<void>,
 ) {
-  if (limit === null && !resolveStoredPolicy)
+  if (limit === null && !resolveStoredPolicy && !authorize)
     return {
       session: await prisma.session.create({ data }),
       revokedIds: [] as string[],
@@ -34,6 +35,7 @@ export async function admitSession(
         ),
       };
     }
+    await authorize?.(tx);
     if (limit === null)
       return {
         session: await tx.session.create({ data: admittedData }),

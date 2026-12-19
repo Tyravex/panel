@@ -46,7 +46,8 @@ function command(file, args) {
 }
 async function inspect(config, options = {}) {
   const checks = [];
-  checks.push({ key: 'node', status: Number(process.versions.node.split('.')[0]) >= 22 ? 'passed' : 'failed', code: 'NODE_22_REQUIRED' });
+  const [major, minor] = process.versions.node.split('.').map(Number);
+  checks.push({ key: 'node', status: major > 22 || (major === 22 && minor >= 12) ? 'passed' : 'failed', code: 'NODE_22_12_REQUIRED' });
   try { const pm = (options.packageManager || packageManager)(); const version = (options.command || command)(pm.file, [...pm.prefix, '--version']); const pending = !version && pm.prefix.some(part => part.endsWith('corepack.js')); checks.push({ key: 'pnpm', status: /^10\./.test(version || '') ? 'passed' : pending ? 'warning' : 'failed', code: pending ? 'PNPM_DOWNLOAD_PENDING' : 'PNPM_10_REQUIRED' }); } catch { checks.push({ key: 'pnpm', status: 'failed', code: 'PNPM_10_REQUIRED' }); }
   let bytes = 0;
   try { const stat = fs.statfsSync(path.dirname(config.directory)); bytes = Number(stat.bavail) * Number(stat.bsize); } catch {}

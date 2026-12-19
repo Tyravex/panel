@@ -418,7 +418,8 @@
       },
       "manual": "Ręczne",
       "automatic": "Automatyczne",
-      "storage": "Miejsce na kopie"
+      "storage": "Miejsce na kopie",
+      "runtimeSummary": "Node.js {{node}} · Czas działania: {{minutes}} min · RAM: {{memory}} MiB"
     },
     "defaultRoleOverview": {
       "edit": "Edytuj",

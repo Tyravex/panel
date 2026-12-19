@@ -164,7 +164,7 @@
       "redis": "Checks the connection used for caching and coordinating background tasks.",
       "storage": "Checks that the panel can read and write its data directory.",
       "https": "Public deployments require HTTPS. HTTP is allowed for local testing on localhost.",
-      "runtime": "Checks the Node.js runtime running the panel backend.",
+      "runtime": "Checks the panel backend runtime. Node.js 22.12 or newer is required.",
       "disk": "Available space on the filesystem containing the panel data directory. Low space may prevent uploads and backups."
     }
   }

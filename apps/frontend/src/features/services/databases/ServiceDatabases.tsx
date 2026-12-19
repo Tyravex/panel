@@ -80,58 +80,75 @@ function ScopedServiceDatabases({
   const secretGeneration = useRef(0);
   const actionGeneration = useRef(0);
   const currentAccess = useRef<ServiceAccessSummary | undefined>(undefined);
-  const load = useCallback(async () => {
-    const request = ++loadGeneration.current;
-    const current = () => active.current && request === loadGeneration.current;
-    try {
-      // Revalidate the credential grant before committing any later provider response.
-      const access = admin
-        ? undefined
-        : (
-            await api.get<{ access: ServiceAccessSummary }>(
-              `/services/${serviceId}`,
-            )
-          ).data.access;
-      if (!current()) return false;
-      if (
-        JSON.stringify(currentAccess.current?.permissions) !==
-        JSON.stringify(access?.permissions)
-      ) {
-        secretGeneration.current++;
-        setCredential(undefined);
-      }
-      currentAccess.current = access;
-      setAccess(access);
-      if (
-        !admin &&
-        !access?.permissions.includes("service:databases:credentials")
-      )
-        setCredential(undefined);
-      const result = await api.get<ServiceDatabaseOverview>(base);
-      if (!current()) return false;
-      setView(result.data);
-      setPolicy(result.data.policy);
-      return true;
-    } catch (error) {
-      if (!current()) return false;
-      secretGeneration.current++;
-      currentAccess.current = undefined;
-      setCredential(undefined);
-      setAccess(undefined);
-      setView(undefined);
-      setPolicy(undefined);
-      setError(t(serviceDatabaseErrorKey(error)));
-      return false;
-    }
-  }, [base, serviceId, admin, t]);
+  const load = useCallback(
+    (signal?: AbortSignal) => {
+      const request = ++loadGeneration.current;
+      const current = () =>
+        !signal?.aborted &&
+        active.current &&
+        request === loadGeneration.current;
+      // Subscribe to the access request; state changes belong to its completion,
+      // not the effect that starts it. Revalidate before any provider response.
+      const accessRequest = admin
+        ? Promise.resolve(undefined)
+        : api
+            .get<{ access: ServiceAccessSummary }>(`/services/${serviceId}`, {
+              signal,
+            })
+            .then((response) => response.data.access);
+      return accessRequest
+        .then(async (access) => {
+          if (!current()) return false;
+          if (
+            JSON.stringify(currentAccess.current?.permissions) !==
+            JSON.stringify(access?.permissions)
+          ) {
+            secretGeneration.current++;
+            setCredential(undefined);
+          }
+          currentAccess.current = access;
+          setAccess(access);
+          if (
+            !admin &&
+            !access?.permissions.includes("service:databases:credentials")
+          )
+            setCredential(undefined);
+          const result = await api.get<ServiceDatabaseOverview>(base, {
+            signal,
+          });
+          if (!current()) return false;
+          setView(result.data);
+          setPolicy(result.data.policy);
+          return true;
+        })
+        .catch((error: unknown) => {
+          if (!current()) return false;
+          secretGeneration.current++;
+          currentAccess.current = undefined;
+          setCredential(undefined);
+          setAccess(undefined);
+          setView(undefined);
+          setPolicy(undefined);
+          setError(t(serviceDatabaseErrorKey(error)));
+          return false;
+        });
+    },
+    [base, serviceId, admin, t],
+  );
   useEffect(() => {
+    const controller = new AbortController();
+    const loads = loadGeneration;
+    const secrets = secretGeneration;
+    const actions = actionGeneration;
     active.current = true;
-    void load();
+    void load(controller.signal);
     return () => {
+      // Navigation cancels transport work as well as preventing stale state commits.
+      controller.abort();
       active.current = false;
-      loadGeneration.current++;
-      secretGeneration.current++;
-      actionGeneration.current++;
+      loads.current++;
+      secrets.current++;
+      actions.current++;
     };
   }, [load]);
   useEffect(() => {
@@ -302,7 +319,7 @@ function ScopedServiceDatabases({
                     <option value="">{t("serviceDatabases.chooseHost")}</option>
                     {view.hosts.map((host) => (
                       <option key={host.id} value={host.id}>
-                        {host.name} Â· {host.engine}
+                        {host.name} · {host.engine}
                       </option>
                     ))}
                   </select>
@@ -354,7 +371,7 @@ function ScopedServiceDatabases({
                         <PrivateValue
                           value={`${database.hostname}:${database.port}`}
                         />{" "}
-                        Â· {database.engine}
+                        · {database.engine}
                       </p>
                       <code className="text-xs">{database.databaseName}</code>
                     </div>
@@ -402,7 +419,7 @@ function ScopedServiceDatabases({
                         <div>
                           <code>{user.username}</code>
                           <p className="text-xs text-text-secondary">
-                            {t(`serviceDatabases.grants.${user.grant}`)} Â·{" "}
+                            {t(`serviceDatabases.grants.${user.grant}`)} ·{" "}
                             {t(`serviceDatabases.status.${user.status}`)}
                           </p>
                         </div>

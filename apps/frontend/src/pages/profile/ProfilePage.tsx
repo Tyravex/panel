@@ -8,6 +8,7 @@ import { AccountIdentity } from "@/features/profile/account/components/AccountId
 import { AvatarSettings } from "@/features/profile/avatar/components/AvatarSettings";
 import { PasswordChangeForm } from "@/features/profile/security/components/PasswordChangeForm";
 import { MfaSettings } from "@/features/profile/security/components/MfaSettings";
+import { LoginMethodsCard } from "@/features/profile/security/components/LoginMethodsCard";
 import { profileSettingsRedirect } from "@/features/profile/config/profileRedirects";
 
 export const ProfilePage = () => {
@@ -35,6 +36,7 @@ export const ProfilePage = () => {
         <AccountIdentity sessionKey={sessionKey} />
         <PasswordChangeForm />
         <MfaSettings sessionKey={sessionKey} />
+        <LoginMethodsCard />
       </div>
     </AccountPageLayout>
   );

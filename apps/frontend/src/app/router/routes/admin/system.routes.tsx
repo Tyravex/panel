@@ -18,6 +18,7 @@ import { AdminDefaultRolePage } from "@/pages/admin/settings/users/AdminDefaultR
 import { AdminConfigurationEditorPage } from "@/pages/admin/settings/system/AdminConfigurationEditorPage";
 import { AdminEggCatalogSettingsPage } from "@/pages/admin/eggs/AdminEggCatalogSettingsPage";
 import { AdminAccountsPage } from "@/pages/admin/settings/accounts/AdminAccountsPage";
+import { AdminLoginMethodsPage } from "@/pages/admin/settings/accounts/AdminLoginMethodsPage";
 import { AdminBackupSettingsPage } from "@/pages/admin/settings/backups/AdminBackupSettingsPage";
 import { AdminDiagnosticsPage } from "@/pages/admin/diagnostics/AdminDiagnosticsPage";
 import { AdminSystemOperationsPage } from "@/pages/admin/operations/AdminSystemOperationsPage";
@@ -45,6 +46,11 @@ import {
 } from "@/features/admin-settings/config/settingsNavigation";
 
 export const systemRoutes: RouteObject[] = [
+  adminRoute(
+    "/admin/settings/accounts/login-methods",
+    "security:read",
+    <AdminLoginMethodsPage />,
+  ),
   adminRoute(
     "/admin/account/notifications",
     ADMIN_NOTIFICATION_PERMISSIONS,
