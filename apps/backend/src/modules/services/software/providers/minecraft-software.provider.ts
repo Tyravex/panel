@@ -2,19 +2,27 @@ import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { RemoteJsonService } from '@/infrastructure/http/remote-json.service';
 import { object, softwareError, version } from '../software-errors';
 
-export interface SoftwareArtifact {
-  engine: string;
-  version: string;
-  url: string;
-  sha256?: string;
-  bytes?: number;
-  loader?: string;
-  installer?: string;
-}
+import type { MinecraftSoftwareArtifact } from '@shared/types';
+import { MinecraftLoaderProvider } from './minecraft-loader.provider';
+export type SoftwareArtifact = MinecraftSoftwareArtifact;
 @Injectable()
 export class MinecraftSoftwareProvider {
   constructor(private readonly remote: RemoteJsonService) {}
-  async versions(engine: 'paper' | 'fabric'): Promise<string[]> {
+  async versions(engine: string): Promise<string[]> {
+    if (engine === 'spigot') {
+      const manifest = await this.remote.getJson(
+        'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json',
+      );
+      return object(manifest) && Array.isArray(manifest.versions)
+        ? manifest.versions.flatMap((row) =>
+            object(row) && row.type === 'release' && version(row.id)
+              ? [row.id]
+              : [],
+          )
+        : [];
+    }
+    if (!['paper', 'fabric'].includes(engine))
+      return new MinecraftLoaderProvider(this.remote).versions(engine);
     const data = await this.remote.getJson(
       engine === 'paper'
         ? 'https://fill.papermc.io/v3/projects/paper'
@@ -86,7 +94,7 @@ export class MinecraftSoftwareProvider {
       )
         softwareError('SOFTWARE_VERSION_UNAVAILABLE');
       return {
-        engine,
+        engine: 'paper',
         version: String(build.id),
         url: download.url,
         sha256: download.checksums.sha256,
@@ -117,13 +125,17 @@ export class MinecraftSoftwareProvider {
       if (!version(loader) || !object(installer) || !version(installer.version))
         softwareError('SOFTWARE_VERSION_UNAVAILABLE');
       return {
-        engine,
+        engine: 'fabric',
         version: loader,
         loader,
         installer: installer.version,
         url: `https://meta.fabricmc.net/v2/versions/loader/${encodeURIComponent(game)}/${encodeURIComponent(loader)}/${encodeURIComponent(installer.version)}/server/jar`,
       };
     }
-    softwareError('SOFTWARE_ENGINE_UNSUPPORTED');
+    return new MinecraftLoaderProvider(this.remote).resolve(
+      engine,
+      game,
+      requested,
+    );
   }
 }

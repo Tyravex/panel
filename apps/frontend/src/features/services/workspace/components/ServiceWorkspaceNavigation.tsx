@@ -66,7 +66,11 @@ export function ServiceWorkspaceNavigation({
         {t(
           id === "software" && profile.id === "minecraft"
             ? "services.minecraftTools.versionTitle"
-            : `dashboard.workspace.tabs.${id}`,
+            : id === "minecraft-extensions"
+              ? `services.minecraftExtensions.titles.${profile.variant === "plugins" ? "plugin" : "mod"}`
+              : id === "minecraft-modpacks"
+                ? "services.minecraftExtensions.titles.modpack"
+                : `dashboard.workspace.tabs.${id}`,
         )}
         {denied && (
           <LockKeyhole

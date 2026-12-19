@@ -102,7 +102,7 @@ describe('pinned Minecraft providers', () => {
       installer: '1.0.3',
       url: 'https://meta.fabricmc.net/v2/versions/loader/1.21.4/0.16.10/1.0.3/server/jar',
     });
-    await expect(provider.resolve('forge', '1.21.4')).rejects.toThrow(
+    await expect(provider.resolve('unknown-engine', '1.21.4')).rejects.toThrow(
       'SOFTWARE_ENGINE_UNSUPPORTED',
     );
   });

@@ -40,6 +40,9 @@ describe('Minecraft extension plans and authorization', () => {
       revision: 'a'.repeat(64),
       installed: [],
       history: [],
+      detectedEngine: 'fabric',
+      detection: 'DETECTED',
+      localFiles: [],
     });
     execute.mockResolvedValue({ installed: ['mods/test.jar'] });
     resolve.mockResolvedValue({
@@ -65,7 +68,10 @@ describe('Minecraft extension plans and authorization', () => {
       { resolve, search } as unknown as ModrinthProvider,
       {
         isNodeConnected: () => true,
-        getNodeCapabilities: () => ['service.minecraft.extensions.v1'],
+        getNodeCapabilities: () => [
+          'service.minecraft.extensions.v1',
+          'service.minecraft.extensions.v2',
+        ],
       } as unknown as AgentWebSocketLifecycle,
     );
   });
@@ -81,6 +87,108 @@ describe('Minecraft extension plans and authorization', () => {
       'SERVICE_PERMISSION_REQUIRED',
     );
     expect(execute).not.toHaveBeenCalled();
+  });
+  it('plans exact manual JAR management and consumes it before dispatch', async () => {
+    readRuntime.mockResolvedValue({
+      revision: 'a'.repeat(64),
+      installed: [],
+      history: [],
+      detectedEngine: 'fabric',
+      detection: 'DETECTED',
+      localFiles: [
+        {
+          path: 'mods/manual.jar',
+          filename: 'manual.jar',
+          kind: 'mod',
+          size: 12,
+          enabled: true,
+          managed: false,
+        },
+      ],
+    });
+    const plan = await service.manage('s', 7, 'DISABLE', 'mods/manual.jar');
+    expect(plan).toMatchObject({
+      action: 'DISABLE',
+      target: 'mods/manual.jar',
+      files: [],
+      remove: [],
+      backupRequired: true,
+    });
+    await service.apply('s', 7, plan.id, 'Minecraft');
+    const dispatch = execute.mock.calls[0] as unknown[];
+    expect(dispatch[3]).toMatchObject({
+      tool: {
+        extensionPlan: {
+          action: 'DISABLE',
+          target: 'mods/manual.jar',
+          files: [],
+        },
+      },
+    });
+    await expect(service.apply('s', 7, plan.id, 'Minecraft')).rejects.toThrow(
+      'MC_EXTENSION_PLAN_EXPIRED',
+    );
+  });
+  it('refuses management to a read-only collaborator before reading files', async () => {
+    membership.mockResolvedValue({
+      permissions: ['service:view', 'service:minecraft:extensions:view'],
+      user: { isActive: true },
+    });
+    await expect(
+      service.manage('s', 8, 'REMOVE', 'mods/manual.jar'),
+    ).rejects.toThrow('SERVICE_PERMISSION_REQUIRED');
+    expect(readRuntime).not.toHaveBeenCalled();
+  });
+  it('fails closed for legacy helper snapshots and mismatched installed engines', async () => {
+    readRuntime.mockResolvedValue({
+      revision: 'a'.repeat(64),
+      installed: [],
+      history: [],
+    });
+    await expect(service.prepare('s', 7, 'test')).rejects.toThrow(
+      'MC_EXTENSION_AGENT_UPDATE_REQUIRED',
+    );
+    readRuntime.mockResolvedValue({
+      revision: 'a'.repeat(64),
+      installed: [],
+      history: [],
+      localFiles: [],
+      detectedEngine: 'paper',
+      detection: 'DETECTED',
+    });
+    await expect(service.search('s', 7, '')).rejects.toThrow(
+      'MC_EXTENSION_ENGINE_MISMATCH',
+    );
+    expect(resolve).not.toHaveBeenCalled();
+    expect(search).not.toHaveBeenCalled();
+  });
+  it('preserves disabled state when updating a managed project', async () => {
+    readRuntime.mockResolvedValue({
+      revision: 'a'.repeat(64),
+      history: [],
+      localFiles: [],
+      detectedEngine: 'fabric',
+      detection: 'DETECTED',
+      installed: [
+        {
+          projectId: 'test',
+          versionId: 'old',
+          filename: 'old.jar',
+          kind: 'mod',
+          enabled: false,
+        },
+      ],
+    });
+    const plan = await service.prepare('s', 7, 'test', false, [], 'v1');
+    expect(plan.files[0].enabled).toBe(false);
+    expect(plan.remove).toEqual(['mods/old.jar.disabled']);
+    expect(resolve).toHaveBeenCalledWith(
+      'test',
+      'fabric',
+      '1.21.1',
+      '0.16.0',
+      'v1',
+    );
   });
   it('refuses installed extensions, history and catalog searches to a basic viewer', async () => {
     membership.mockResolvedValue({
@@ -214,6 +322,9 @@ describe('Minecraft extension plans and authorization', () => {
     findFirst.mockResolvedValue(row());
     readRuntime.mockResolvedValue({
       revision: 'a'.repeat(64),
+      detectedEngine: 'fabric',
+      detection: 'DETECTED',
+      localFiles: [],
       installed: [
         {
           projectId: 'test',

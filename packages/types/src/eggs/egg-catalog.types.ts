@@ -49,6 +49,7 @@ export interface EggApplicationListing {
 
 export interface EggCatalogOptions {
   minecraft?: {
+    engine?: import("../services/minecraft/minecraft-engine.types").MinecraftInstallEngine;
     versions: import("../services/minecraft/minecraft.types").MinecraftVersionPolicy;
   };
   contractVersion: 2;

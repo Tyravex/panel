@@ -19,6 +19,7 @@ import type { ServiceSection } from "./service-workspace.types";
 export const serviceSectionIcons: Partial<Record<ServiceSection, LucideIcon>> =
   {
     "minecraft-extensions": Puzzle,
+    "minecraft-modpacks": Boxes,
     members: Users,
     databases: Layers,
     operations: Shield,

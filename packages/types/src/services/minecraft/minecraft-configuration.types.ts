@@ -4,6 +4,8 @@ export interface MinecraftServiceConfiguration {
   allocatedPort?: number | null;
   addressId?: string | null;
   addresses?: import("../../network").ServiceAddressOption[];
+  engine?: import("./minecraft-engine.types").MinecraftInstallEngine;
+  engineVersion?: string;
   serviceId: string;
   editable: boolean;
   expectedUpdatedAt: string;
@@ -17,6 +19,7 @@ export interface MinecraftServiceConfiguration {
   } | null;
 }
 export interface SaveMinecraftConfiguration {
+  engineVersion?: string;
   addressId?: string;
   expectedUpdatedAt: string;
   version: string;

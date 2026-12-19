@@ -1,32 +1,13 @@
 export type ServiceSoftwareFamily =
-  | "minecraft"
-  | "steam"
-  | "nodejs"
-  | "python"
-  | "other";
+  "minecraft" | "steam" | "nodejs" | "python" | "other";
 export type MinecraftEngine =
-  | "vanilla"
-  | "paper"
-  | "spigot"
-  | "purpur"
-  | "fabric"
-  | "forge"
-  | "neoforge"
+  | import("../minecraft/minecraft-engine.types").MinecraftInstallEngine
   | "custom";
 export type SoftwareManagement = "MANAGED" | "CUSTOM";
 export type SoftwareAction =
-  | "CHANGE"
-  | "REINSTALL"
-  | "RESET"
-  | "RESTORE"
-  | "ADOPT";
+  "CHANGE" | "REINSTALL" | "RESET" | "RESTORE" | "ADOPT";
 export type SoftwareOperationStatus =
-  | "PREPARED"
-  | "EXECUTING"
-  | "COMPLETED"
-  | "FAILED"
-  | "UNKNOWN"
-  | "CANCELLED";
+  "PREPARED" | "EXECUTING" | "COMPLETED" | "FAILED" | "UNKNOWN" | "CANCELLED";
 
 /** Presentation identity is independent of authorization and installation provenance. */
 export interface ServiceSoftwareIdentity {

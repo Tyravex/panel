@@ -1,0 +1,22 @@
+/** Shared presentation/catalog policy; the agent independently verifies the installed JAR. */
+const support: Record<string, { kind: "plugin" | "mod"; loaders: string[] }> = {
+  paper: { kind: "plugin", loaders: ["paper", "spigot", "bukkit"] },
+  spigot: { kind: "plugin", loaders: ["spigot", "bukkit"] },
+  purpur: { kind: "plugin", loaders: ["purpur", "paper", "spigot", "bukkit"] },
+  fabric: { kind: "mod", loaders: ["fabric"] },
+  forge: { kind: "mod", loaders: ["forge"] },
+  neoforge: { kind: "mod", loaders: ["neoforge"] },
+};
+export function minecraftExtensionSupport(engine?: string | null) {
+  const entry =
+    engine && Object.prototype.hasOwnProperty.call(support, engine)
+      ? support[engine]
+      : null;
+  return entry
+    ? {
+        kind: entry.kind,
+        loaders: [...entry.loaders],
+        modpacks: entry.kind === "mod",
+      }
+    : null;
+}

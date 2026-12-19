@@ -69,6 +69,7 @@ export interface ServiceInstallPayloadV2 {
 }
 
 export interface ServiceMinecraftProject extends MinecraftServerArtifact {
+  softwareArtifact?: import("./minecraft/minecraft-engine.types").MinecraftSoftwareArtifact;
   hostIp?: string;
   kind: "minecraft";
   subdirectory: ".";

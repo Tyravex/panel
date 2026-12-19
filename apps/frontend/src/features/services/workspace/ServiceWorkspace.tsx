@@ -7,6 +7,8 @@ import {
 import { ServicePermissionNotice } from "../access/ServicePermissionNotice";
 import { ServiceAccessContext } from "../access/ServiceAccessContext";
 import { MinecraftExtensions } from "../minecraft/extensions/MinecraftExtensions";
+import { useMinecraftExtensionView } from "../minecraft/extensions/hooks/useMinecraftExtensionView";
+import { minecraftProfile } from "./profiles/minecraft/minecraft.profile";
 import { ServiceInteractiveConsole } from "./console/ServiceInteractiveConsole";
 import { MinecraftPlayerCount } from "../minecraft/tools/components/MinecraftPlayerCount";
 import { MinecraftToolsPanel } from "../minecraft/tools/MinecraftToolsPanel";
@@ -78,12 +80,26 @@ export function ServiceWorkspace({
     service.installStatus === "INSTALLED" &&
       canUseServiceSection(service, "software"),
   );
-  const profile = resolveWorkspaceProfile(
+  const configuredProfile = resolveWorkspaceProfile(
     service.category?.key,
     service.egg?.key,
     software.data?.identity,
     service.isMinecraft,
   );
+  const extensionIdentity = useMinecraftExtensionView(
+    service.id,
+    configuredProfile.id === "minecraft" &&
+      service.installStatus === "INSTALLED" &&
+      canUseServiceSection(service, "minecraft-extensions") &&
+      !canUseServiceSection(service, "software"),
+  );
+  const profile =
+    extensionIdentity.data && configuredProfile.id === "minecraft"
+      ? minecraftProfile(
+          extensionIdentity.data.detectedEngine ??
+            extensionIdentity.data.engine,
+        )
+      : configuredProfile;
   const section = (params.get("section") ?? "overview") as ServiceSection;
   const selected = profile.sections.includes(section) ? section : "overview";
   const consoleView =
@@ -238,8 +254,20 @@ export function ServiceWorkspace({
         </details>
       )}
     </>
-  ) : profile.id === "minecraft" && selected === "minecraft-extensions" ? (
-    <MinecraftExtensions id={service.id} serviceName={service.name} />
+  ) : profile.id === "minecraft" &&
+    ["minecraft-extensions", "minecraft-modpacks"].includes(selected) ? (
+    <MinecraftExtensions
+      key={`${service.id}:${selected}`}
+      id={service.id}
+      serviceName={service.name}
+      kind={
+        selected === "minecraft-modpacks"
+          ? "modpack"
+          : profile.variant === "plugins"
+            ? "plugin"
+            : "mod"
+      }
+    />
   ) : profile.id === "minecraft" &&
     [
       "worlds",

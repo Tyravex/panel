@@ -36,6 +36,7 @@ export const serviceSectionPermissions: Partial<
   "minecraft-identity": "service:minecraft:configuration:view",
   "minecraft-diagnostics": "service:minecraft:diagnostics:view",
   "minecraft-extensions": "service:minecraft:extensions:view",
+  "minecraft-modpacks": "service:minecraft:extensions:view",
 };
 export const sectionWritePermissions: Partial<
   Record<ServiceSection, ServicePermission[]>
@@ -64,6 +65,7 @@ export const sectionWritePermissions: Partial<
   "minecraft-config": ["service:minecraft:manage"],
   "minecraft-identity": ["service:minecraft:manage"],
   "minecraft-extensions": ["service:minecraft:extensions"],
+  "minecraft-modpacks": ["service:minecraft:extensions"],
   "minecraft-diagnostics": ["service:minecraft:manage"],
   domains: ["service:domains:manage"],
   appearance: ["service:appearance:manage"],

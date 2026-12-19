@@ -6,6 +6,36 @@ This project intends to follow the [Keep a Changelog](https://keepachangelog.com
 
 ## [Unreleased]
 
+## [1.0.0-rc.8] - 2026-12-19
+
+### Added
+
+- Installable Minecraft recipes for Paper, Spigot, Purpur, Fabric, Forge and
+  NeoForge, with official artifact resolution and explicit game/loader versions.
+- Engine-aware Minecraft mod and plugin catalogs, Modrinth pack management and
+  local extension inventory with permission checks and reviewed operation plans.
+- Shared engine/artifact contracts and initial-install recipe binding, preserving
+  the installed engine across service restarts and subsequent software changes.
+
+### Fixed
+
+- Detect NeoForge before Forge when both namespaces occur in the same archive.
+- Preserve generated Forge launcher companions and use the matching managed
+  argument files for Forge and NeoForge startup.
+- Select matching Eggs when changing Minecraft engines and keep administrator
+  network allocations outside user-editable installation settings.
+
+### Validation and limitations
+
+- Backend: 426 suites / 3703 tests passed. Frontend: 310 files / 1486 tests passed.
+- All six new engines passed isolated installation, readiness, stop and restart
+  checks on Minecraft 1.21.1; Spigot also passed with 2 GiB RAM / 4 GiB disk.
+- Requires the matching Agent 0.4.5 installation capabilities. The managed Forge
+  launcher supports Minecraft 1.17 and newer; not every historical game version
+  has been exercised. No new database migration is required for these recipes.
+- This remains a release candidate. Publishing source and a tag does not install
+  an update or replace the separately reviewed, signed update-package workflow.
+
 ## [1.0.0-rc.7] - 2026-12-19
 
 ### Added

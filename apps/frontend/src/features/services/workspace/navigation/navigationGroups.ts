@@ -21,6 +21,7 @@ export function workspaceNavigationGroups(
               "minecraft-identity",
               "software",
               "minecraft-extensions",
+              "minecraft-modpacks",
               "minecraft-diagnostics",
             ]
           : [],

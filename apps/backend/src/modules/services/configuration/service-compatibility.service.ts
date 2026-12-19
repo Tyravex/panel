@@ -133,6 +133,8 @@ export class ServiceCompatibilityService {
     }
     if (minecraft) {
       requiredCapabilities.push('service.minecraft.v1');
+      if (catalog?.minecraft?.engine && catalog.minecraft.engine !== 'vanilla')
+        requiredCapabilities.push('service.minecraft.engines.v1');
       const configuration =
         await this.prisma.serviceMinecraftConfiguration.findUnique({
           where: { serviceId },
@@ -215,7 +217,10 @@ export class ServiceCompatibilityService {
       service.userId
     ) {
       try {
-        const runtime = await this.workspace.preflight(service.userId, serviceId);
+        const runtime = await this.workspace.preflight(
+          service.userId,
+          serviceId,
+        );
         if (Array.isArray(runtime.startBlockers))
           startBlockers.push(
             ...runtime.startBlockers.filter(

@@ -167,7 +167,8 @@
         "minecraft-extensions": "Mods and plugins",
         "network": "Network",
         "appearance": "Appearance",
-        "notifications": "Notifications"
+        "notifications": "Notifications",
+        "minecraft-modpacks": "Modpacks"
       }
     },
     "username": "Username",

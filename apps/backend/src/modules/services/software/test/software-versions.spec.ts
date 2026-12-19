@@ -40,7 +40,7 @@ describe('Software version catalog boundaries', () => {
   });
   it('rejects unsupported engines and does not contact external providers', async () => {
     await expect(
-      versions.list('service-1', 'forge', undefined, 7),
+      versions.list('service-1', 'unknown-engine', undefined, 7),
     ).rejects.toThrow('SOFTWARE_ENGINE_UNSUPPORTED');
     expect(provider).not.toHaveBeenCalled();
   });

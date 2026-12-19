@@ -31,6 +31,7 @@ export function MinecraftConfigurationForm({
   const privateAddresses = usePrivateValue();
   const [data, setData] = useState<MinecraftServiceConfiguration | null>(null);
   const [version, setVersion] = useState("");
+  const [engineVersion, setEngineVersion] = useState("");
   const [port, setPort] = useState("25565");
   const [addressId, setAddressId] = useState("");
   const networkReadOnly = networkManaged || !admin;
@@ -49,7 +50,8 @@ export function MinecraftConfigurationForm({
   const path = `${admin ? "/admin" : ""}/services/${encodeURIComponent(serviceId)}/minecraft`;
   const dirty =
     !!data &&
-    (version !== (data.configuration?.version ?? "") ||
+    (engineVersion !== (data.engineVersion ?? "") ||
+      version !== (data.configuration?.version ?? "") ||
       (!networkReadOnly &&
         port !== String(data.configuration?.hostPort ?? 25565)) ||
       eula);
@@ -66,6 +68,7 @@ export function MinecraftConfigurationForm({
         if (controller.signal.aborted) return;
         setData(response.data);
         setVersion(response.data.configuration?.version ?? "");
+        setEngineVersion(response.data.engineVersion ?? "");
         setPort(String(response.data.configuration?.hostPort ?? 25565));
         setAddressId(response.data.addressId ?? "");
         setEula(false);
@@ -93,6 +96,7 @@ export function MinecraftConfigurationForm({
       const response = await api.patch<MinecraftServiceConfiguration>(path, {
         expectedUpdatedAt: data.expectedUpdatedAt,
         version,
+        ...(engineVersion ? { engineVersion } : {}),
         ...(admin ? { hostPort: selectedPort } : {}),
         eulaAccepted: true,
         ...(!networkReadOnly &&
@@ -105,6 +109,7 @@ export function MinecraftConfigurationForm({
           : {}),
       });
       setData(response.data);
+      setEngineVersion(response.data.engineVersion ?? "");
       setEula(false);
       setSaved(true);
       unsaved.markSaved();
@@ -149,6 +154,7 @@ export function MinecraftConfigurationForm({
                 value={version}
                 onChange={(event) => {
                   setVersion(event.target.value);
+                  setEngineVersion("");
                   setEula(false);
                   setSaved(false);
                 }}
@@ -164,6 +170,23 @@ export function MinecraftConfigurationForm({
                 ))}
               </select>
             </label>
+            {data.engine && data.engine !== "vanilla" && (
+              <label className="space-y-2">
+                <span>
+                  {t("services.minecraft.engineBuild", { engine: data.engine })}
+                </span>
+                <input
+                  className={field}
+                  value={engineVersion}
+                  onChange={(event) => setEngineVersion(event.target.value)}
+                  placeholder={t("services.minecraft.latestCompatible")}
+                  maxLength={80}
+                />
+                <p className="text-xs text-text-secondary">
+                  {t("services.minecraft.engineBuildHelp")}
+                </p>
+              </label>
+            )}
             {!networkReadOnly && (
               <ServiceAddressSelect
                 value={addressId}

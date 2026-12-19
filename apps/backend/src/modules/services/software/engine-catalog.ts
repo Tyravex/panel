@@ -10,7 +10,15 @@ export const MINECRAFT_ENGINES = [
   { id: 'neoforge', name: 'NeoForge', extensions: ['mods'] },
   { id: 'custom', name: 'Custom JAR', extensions: [] },
 ] as const;
-export const executableEngines = new Set(['vanilla', 'paper', 'fabric']);
+export const executableEngines = new Set([
+  'vanilla',
+  'paper',
+  'fabric',
+  'spigot',
+  'purpur',
+  'forge',
+  'neoforge',
+]);
 export function softwareFamily(
   manifest: EggManifest | null,
 ): ServiceSoftwareFamily {
@@ -27,7 +35,10 @@ export function softwareFamily(
 }
 export function eggEngine(key: string, manifest: EggManifest | null): string {
   const family = softwareFamily(manifest);
-  if (family === 'minecraft') return key.split('.').pop() ?? 'vanilla';
+  if (family === 'minecraft')
+    return (
+      manifest?.catalog?.minecraft?.engine ?? key.split('.').pop() ?? 'vanilla'
+    );
   return family === 'steam' ? 'valheim' : family;
 }
 export function validateSoftwareTransition(

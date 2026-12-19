@@ -205,6 +205,9 @@ export class SoftwarePlanService {
         !manifest ||
         manifest.category !== service.category.key ||
         softwareFamily(manifest) !== view.identity.family ||
+        (view.identity.family === 'minecraft' &&
+          manifest.catalog?.minecraft?.engine !== undefined &&
+          manifest.catalog.minecraft.engine !== target.engine) ||
         (view.identity.family !== 'minecraft' &&
           eggEngine(egg.key, manifest) !== target.engine)
       )
@@ -248,11 +251,16 @@ export class SoftwarePlanService {
           target.gameVersion !== view.identity.gameVersion
         )
           warnings.push('SOFTWARE_WORLD_VERSION_CHANGE');
+        if (
+          ['forge', 'neoforge', 'spigot'].includes(target.engine) &&
+          manifest.catalog.minecraft.engine !== target.engine
+        )
+          softwareError('SOFTWARE_EGG_INCOMPATIBLE');
         const game = await this.versions.resolve(
           target.gameVersion,
           manifest.catalog.minecraft.versions,
         );
-        if (![8, 17, 21, 25].includes(game.javaMajor))
+        if (![8, 16, 17, 21, 25].includes(game.javaMajor))
           softwareError('SOFTWARE_JAVA_UNSUPPORTED');
         if (
           !service.portAllocation ||
@@ -287,6 +295,7 @@ export class SoftwarePlanService {
           javaMajor: game.javaMajor,
           hostPort: service.portAllocation.hostPort,
           eulaAccepted: true,
+          ...(artifact ? { softwareArtifact: artifact } : {}),
           ...(service.portAllocation.bindIp &&
           service.portAllocation.bindIp !== '0.0.0.0'
             ? { hostIp: service.portAllocation.bindIp }

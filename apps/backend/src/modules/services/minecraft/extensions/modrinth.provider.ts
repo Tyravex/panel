@@ -7,10 +7,22 @@ import { RemoteJsonService } from '@/infrastructure/http/remote-json.service';
 import type {
   MinecraftExtensionFile,
   MinecraftExtensionSearchHit,
+  MinecraftExtensionCatalog,
+  MinecraftExtensionVersion,
 } from '@shared/types';
+import { minecraftExtensionSupport } from '@shared/types';
 import { fetchModrinthPack, resolveMrpack } from './modrinth-mrpack';
+import {
+  catalogOptions,
+  extensionIcon,
+  extensionIdentifier,
+  type ExtensionCatalogOptions,
+} from './modrinth-catalog';
 
 type Version = {
+  name?: string;
+  version_number?: string;
+  date_published?: string;
   environment?: string;
   version_type?: string;
   id: string;
@@ -30,18 +42,12 @@ type Version = {
     hashes: { sha512?: string };
   }[];
 };
-const identifier = /^[A-Za-z0-9_-]{1,96}$/;
+const identifier = extensionIdentifier;
 export const extensionLoaders = (engine: string): string[] =>
-  engine === 'purpur'
-    ? ['purpur', 'paper', 'spigot', 'bukkit']
-    : engine === 'paper'
-      ? ['paper', 'spigot', 'bukkit']
-      : engine === 'spigot'
-        ? ['spigot', 'bukkit']
-        : [engine];
+  minecraftExtensionSupport(engine)?.loaders ?? [];
 export const extensionKind = (engine: string): 'plugin' | 'mod' => {
-  if (['paper', 'spigot', 'purpur'].includes(engine)) return 'plugin';
-  if (['fabric', 'forge', 'neoforge'].includes(engine)) return 'mod';
+  const support = minecraftExtensionSupport(engine);
+  if (support) return support.kind;
   throw new ConflictException('MC_EXTENSION_ENGINE_REQUIRED');
 };
 
@@ -63,8 +69,9 @@ export function modrinthArtifact(
     !version.game_versions.includes(gameVersion)
   )
     throw new ConflictException('MC_EXTENSION_INCOMPATIBLE');
-  const file =
-    version.files?.find((item) => item.primary) ?? version.files?.[0];
+  const file = Array.isArray(version.files)
+    ? (version.files.find((item) => item?.primary) ?? version.files[0])
+    : undefined;
   if (
     !file ||
     !/^[A-Za-z0-9][A-Za-z0-9._+-]{0,180}\.jar$/.test(file.filename) ||
@@ -74,7 +81,12 @@ export function modrinthArtifact(
     file.size > 256 * 1024 * 1024
   )
     throw new ConflictException('MC_EXTENSION_ARTIFACT_INVALID');
-  const url = new URL(file.url);
+  let url: URL;
+  try {
+    url = new URL(file.url);
+  } catch {
+    throw new ConflictException('MC_EXTENSION_SOURCE_UNTRUSTED');
+  }
   if (
     url.protocol !== 'https:' ||
     url.hostname !== 'cdn.modrinth.com' ||
@@ -105,16 +117,26 @@ export class ModrinthProvider {
     query: string,
     engine: string,
     gameVersion: string,
-  ): Promise<MinecraftExtensionSearchHit[]> {
-    extensionKind(engine);
+    options: ExtensionCatalogOptions = {},
+  ): Promise<MinecraftExtensionCatalog> {
+    const selection = catalogOptions(engine, options);
     if (query.length > 100) throw new BadRequestException('MC_INVALID_REQUEST');
     const params = new URLSearchParams({
       query,
       limit: '20',
+      offset: String(selection.offset),
+      index: selection.sort,
       facets: JSON.stringify([
         extensionLoaders(engine).map((loader) => `categories:${loader}`),
         [`versions:${gameVersion}`],
-        ['project_type:mod', 'project_type:plugin', 'project_type:modpack'],
+        [
+          selection.kind === 'modpack'
+            ? 'project_type:modpack'
+            : 'project_type:mod',
+          ...(selection.kind === 'plugin' ? ['project_type:plugin'] : []),
+        ],
+        ['environment!=client_only'],
+        ['environment!=singleplayer_only'],
       ]),
     });
     const result = (await this.get(`search?${params}`)) as {
@@ -123,17 +145,91 @@ export class ModrinthProvider {
         title: string;
         description: string;
         project_type: string;
+        author?: string;
+        icon_url?: unknown;
+        downloads?: number;
       }[];
+      total_hits?: number;
     };
-    return (result.hits ?? [])
+    if (!result || !Array.isArray(result.hits))
+      throw new ConflictException('MC_EXTENSION_CATALOG_UNAVAILABLE');
+    const hits: MinecraftExtensionSearchHit[] = result.hits
       .slice(0, 20)
-      .filter((hit) => identifier.test(hit.project_id))
+      .filter(
+        (hit) =>
+          hit &&
+          typeof hit.project_id === 'string' &&
+          identifier.test(hit.project_id),
+      )
       .map((hit) => ({
         projectId: hit.project_id,
         title: String(hit.title).slice(0, 180),
         description: String(hit.description).slice(0, 500),
-        kind:
-          hit.project_type === 'modpack' ? 'modpack' : extensionKind(engine),
+        kind: selection.kind,
+        author:
+          typeof hit.author === 'string' ? hit.author.slice(0, 100) : undefined,
+        iconUrl: extensionIcon(hit.icon_url),
+        downloads:
+          Number.isSafeInteger(hit.downloads) && hit.downloads! >= 0
+            ? hit.downloads
+            : undefined,
+      }));
+    return {
+      hits,
+      offset: selection.offset,
+      limit: 20,
+      total:
+        Number.isSafeInteger(result.total_hits) && result.total_hits! >= 0
+          ? result.total_hits!
+          : hits.length,
+    };
+  }
+  async versions(
+    projectId: string,
+    engine: string,
+    gameVersion: string,
+  ): Promise<MinecraftExtensionVersion[]> {
+    if (!identifier.test(projectId))
+      throw new BadRequestException('MC_INVALID_REQUEST');
+    extensionKind(engine);
+    const params = new URLSearchParams({
+      loaders: JSON.stringify(extensionLoaders(engine)),
+      game_versions: JSON.stringify([gameVersion]),
+    });
+    const versions = (await this.get(
+      `project/${encodeURIComponent(projectId)}/version?${params}`,
+    )) as Version[];
+    if (!Array.isArray(versions) || versions.length > 2000)
+      throw new ConflictException('MC_EXTENSION_CATALOG_UNAVAILABLE');
+    return versions
+      .filter(
+        (row) =>
+          row &&
+          identifier.test(row.id) &&
+          row.project_id === projectId &&
+          !['client_only', 'singleplayer_only'].includes(
+            row.environment ?? '',
+          ) &&
+          Array.isArray(row.game_versions) &&
+          Array.isArray(row.loaders) &&
+          row.game_versions.includes(gameVersion) &&
+          row.loaders.some((loader) =>
+            extensionLoaders(engine).includes(loader),
+          ),
+      )
+      .slice(0, 100)
+      .map((row) => ({
+        id: row.id,
+        name: String(row.name ?? row.version_number ?? row.id).slice(0, 180),
+        version: String(row.version_number ?? row.id).slice(0, 100),
+        channel:
+          row.version_type === 'beta' || row.version_type === 'alpha'
+            ? row.version_type
+            : 'release',
+        publishedAt:
+          typeof row.date_published === 'string' ? row.date_published : '',
+        gameVersions: row.game_versions,
+        loaders: row.loaders,
       }));
   }
   async resolve(
@@ -141,6 +237,7 @@ export class ModrinthProvider {
     engine: string,
     gameVersion: string,
     engineVersion?: string | null,
+    requestedVersion?: string,
   ) {
     if (!identifier.test(projectId))
       throw new BadRequestException('MC_INVALID_REQUEST');
@@ -156,10 +253,14 @@ export class ModrinthProvider {
       const versions = (await this.get(
         `project/${encodeURIComponent(id)}/version?${params}`,
       )) as Version[];
-      if (!Array.isArray(versions) || !versions.length)
+      if (
+        !Array.isArray(versions) ||
+        !versions.length ||
+        versions.length > 2000
+      )
         throw new ConflictException('MC_EXTENSION_INCOMPATIBLE');
       return (
-        versions.find((version) => version.version_type === 'release') ??
+        versions.find((version) => version?.version_type === 'release') ??
         versions[0]
       );
     };
@@ -175,7 +276,19 @@ export class ModrinthProvider {
       if (visiting.has(file.projectId))
         throw new ConflictException('MC_EXTENSION_DEPENDENCY_CONFLICT');
       visiting.add(file.projectId);
+      if (
+        version.dependencies !== undefined &&
+        (!Array.isArray(version.dependencies) ||
+          version.dependencies.length > 256)
+      )
+        throw new ConflictException('MC_EXTENSION_DEPENDENCY_LIMIT');
       for (const dependency of version.dependencies ?? []) {
+        if (
+          !dependency ||
+          (dependency.project_id && !identifier.test(dependency.project_id)) ||
+          (dependency.version_id && !identifier.test(dependency.version_id))
+        )
+          throw new ConflictException('MC_EXTENSION_DEPENDENCY_UNRESOLVED');
         if (dependency.dependency_type === 'incompatible') {
           if (dependency.project_id)
             incompatible.push({
@@ -201,18 +314,49 @@ export class ModrinthProvider {
               `version/${encodeURIComponent(dependency.version_id)}`,
             )) as Version)
           : await latest(dependency.project_id!);
+        if (
+          !next ||
+          (dependency.version_id && next.id !== dependency.version_id) ||
+          (dependency.project_id && next.project_id !== dependency.project_id)
+        )
+          throw new ConflictException('MC_EXTENSION_DEPENDENCY_UNRESOLVED');
         await visit(next, depth + 1);
       }
       visiting.delete(file.projectId);
       files.set(file.projectId, file);
     };
-    const root = await latest(projectId);
-    const primary = root.files?.find((file) => file.primary) ?? root.files?.[0];
-    if (primary?.filename.endsWith('.mrpack')) {
+    if (requestedVersion !== undefined && !identifier.test(requestedVersion))
+      throw new BadRequestException('MC_INVALID_REQUEST');
+    const root = requestedVersion
+      ? ((await this.get(
+          `version/${encodeURIComponent(requestedVersion)}`,
+        )) as Version)
+      : await latest(projectId);
+    if (
+      !root ||
+      !identifier.test(root.id) ||
+      root.project_id !== projectId ||
+      (requestedVersion && root.id !== requestedVersion) ||
+      !Array.isArray(root.game_versions) ||
+      !Array.isArray(root.loaders) ||
+      !root.game_versions.includes(gameVersion) ||
+      !root.loaders.some((loader) =>
+        extensionLoaders(engine).includes(loader),
+      ) ||
+      ['client_only', 'singleplayer_only'].includes(root.environment ?? '')
+    )
+      throw new ConflictException('MC_EXTENSION_INCOMPATIBLE');
+    const primary = Array.isArray(root.files)
+      ? (root.files.find((file) => file?.primary) ?? root.files[0])
+      : undefined;
+    if (
+      typeof primary?.filename === 'string' &&
+      primary.filename.endsWith('.mrpack')
+    ) {
       const data = await fetchModrinthPack(
         primary.url,
         primary.size,
-        primary.hashes.sha512 ?? '',
+        primary.hashes?.sha512 ?? '',
       );
       const resolved = await resolveMrpack(
         data,

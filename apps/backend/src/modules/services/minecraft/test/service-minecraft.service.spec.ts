@@ -70,6 +70,10 @@ describe('Minecraft configuration access and installation locks', () => {
         >(),
       },
       serviceEggConfiguration: { upsert: jest.fn() },
+      serviceSoftwareConfiguration: {
+        upsert: jest.fn(),
+        deleteMany: jest.fn(),
+      },
       adminAuditLog: { create: jest.fn() },
       $queryRaw: jest.fn(),
       serviceDomain: { count: jest.fn().mockResolvedValue(0) },

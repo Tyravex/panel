@@ -7,7 +7,10 @@ import {
 } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import type { SoftwareAction, SoftwareChangePreview as Preview } from "@shared/types";
+import type {
+  SoftwareAction,
+  SoftwareChangePreview as Preview,
+} from "@shared/types";
 import { useServiceSoftware } from "@/features/services/software/hooks/useServiceSoftware";
 import { softwareApi } from "@/features/services/software/api/softwareApi";
 import { SoftwareChangePreview } from "@/features/services/software/components/SoftwareChangePreview";
@@ -42,10 +45,20 @@ function SoftwareChangeContent({
         ? params.get("action")
         : "CHANGE"
   ) as SoftwareAction;
-  const [engine, setEngine] = useState("");
+  // Catalog links only prefill the form; the existing plan and backup flow remains mandatory.
+  const [engine, setEngine] = useState(() => {
+    const value = params.get("engine") ?? "";
+    return ["fabric", "forge", "neoforge"].includes(value) ? value : "";
+  });
   const [eggId, setEggId] = useState("");
-  const [gameVersion, setGameVersion] = useState<string | null>(null);
-  const [engineVersion, setEngineVersion] = useState("");
+  const [gameVersion, setGameVersion] = useState<string | null>(() => {
+    const value = params.get("gameVersion") ?? "";
+    return /^[A-Za-z0-9][A-Za-z0-9._+-]{0,99}$/.test(value) ? value : null;
+  });
+  const [engineVersion, setEngineVersion] = useState(() => {
+    const value = params.get("engineVersion") ?? "";
+    return /^[A-Za-z0-9][A-Za-z0-9._+-]{0,99}$/.test(value) ? value : "";
+  });
   const [startAfter, setStartAfter] = useState(false);
   const [confirmation, setConfirmation] = useState("");
   const [preview, setPreview] = useState<Preview | null>(null);
@@ -69,7 +82,11 @@ function SoftwareChangeContent({
     !!view?.active &&
     (action !== "RESTORE" || view.active.status === "EXECUTING");
   const chosenEngine = engine || view?.identity.engine || "";
-  const chosenEgg = eggId || view?.egg?.id || "";
+  const chosenEgg =
+    eggId ||
+    view?.eggs.find((egg) => egg.engine === chosenEngine)?.id ||
+    view?.egg?.id ||
+    "";
   const requestContext = JSON.stringify([
     id,
     admin,
@@ -134,6 +151,11 @@ function SoftwareChangeContent({
                     disabled={busy}
                     onChange={(e) => {
                       setEngine(e.target.value);
+                      setEggId(
+                        view.eggs.find((egg) => egg.engine === e.target.value)
+                          ?.id ?? "",
+                      );
+                      setEngineVersion("");
                       change();
                     }}
                   >
@@ -162,11 +184,13 @@ function SoftwareChangeContent({
                       change();
                     }}
                   >
-                    {view.eggs.map((e) => (
-                      <option key={e.id} value={e.id}>
-                        {e.name} · {e.version}
-                      </option>
-                    ))}
+                    {view.eggs
+                      .filter((e) => !chosenEngine || e.engine === chosenEngine)
+                      .map((e) => (
+                        <option key={e.id} value={e.id}>
+                          {e.name} · {e.version}
+                        </option>
+                      ))}
                   </select>
                 </label>
                 {view.identity.family === "minecraft" && action !== "ADOPT" && (

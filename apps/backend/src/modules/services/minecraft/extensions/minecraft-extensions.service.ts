@@ -10,12 +10,16 @@ import type {
   EggManifest,
   MinecraftExtensionPlan,
   MinecraftExtensionsView,
+  MinecraftExtensionManagerView,
 } from '@shared/types';
+import { minecraftExtensionSupport } from '@shared/types';
 import { PrismaService } from '@/prisma/prisma.service';
 import { ServiceWorkspaceBroker } from '../../workspace/service-workspace.broker';
 import { ModrinthProvider } from './modrinth.provider';
 import { AgentWebSocketLifecycle } from '@/modules/nodes/transport/websocket/agent-websocket.lifecycle';
 import { resolveServiceAccess } from '../../access/service-access.service';
+import type { ExtensionCatalogOptions } from './modrinth-catalog';
+import { extensionManagementPlan } from './extension-management-plan';
 
 @Injectable()
 export class MinecraftExtensionsService {
@@ -57,7 +61,8 @@ export class MinecraftExtensionsService {
       admin &&
       !permissions.includes(
         write ? 'service:minecraft:extensions:any' : 'service:read:any',
-      )
+      ) &&
+      (write || !permissions.includes('service:minecraft:extensions:any'))
     )
       throw new ForbiddenException('MC_PERMISSION_REQUIRED');
     const service = await this.db.service.findFirst({
@@ -107,8 +112,8 @@ export class MinecraftExtensionsService {
     actor: number,
     admin = false,
     permissions: string[] = [],
-  ) {
-    const { engine, gameVersion, canManage } = await this.service(
+  ): Promise<MinecraftExtensionManagerView> {
+    const { service, engine, gameVersion, canManage } = await this.service(
       id,
       actor,
       admin,
@@ -120,7 +125,40 @@ export class MinecraftExtensionsService {
       'minecraft.extensions.read',
       admin,
     );
-    return { ...snapshot, engine, gameVersion, canManage };
+    const data = snapshot as unknown as MinecraftExtensionsView;
+    const detected =
+      data.detection === 'DETECTED' && typeof data.detectedEngine === 'string'
+        ? data.detectedEngine
+        : null;
+    const compatible =
+      detected === engine && !!minecraftExtensionSupport(engine);
+    return {
+      ...data,
+      engine: detected ?? engine,
+      configuredEngine: engine,
+      gameVersion,
+      canManage,
+      managementReady:
+        (data.detection === 'DETECTED' || data.detection === 'UNKNOWN') &&
+        Array.isArray(data.localFiles) &&
+        this.agent
+          .getNodeCapabilities(service.nodeId!)
+          .includes('service.minecraft.extensions.v2'),
+      compatible,
+    };
+  }
+  private async compatibleView(
+    id: string,
+    actor: number,
+    admin: boolean,
+    permissions: string[],
+  ) {
+    const view = await this.view(id, actor, admin, permissions);
+    if (!view.managementReady)
+      throw new ConflictException('MC_EXTENSION_AGENT_UPDATE_REQUIRED');
+    if (!view.compatible)
+      throw new ConflictException('MC_EXTENSION_ENGINE_MISMATCH');
+    return view;
   }
   async search(
     id: string,
@@ -128,16 +166,69 @@ export class MinecraftExtensionsService {
     query: string,
     admin = false,
     permissions: string[] = [],
+    options: ExtensionCatalogOptions = {},
   ) {
-    const { engine, gameVersion } = await this.service(
+    const { engine, gameVersion } = await this.compatibleView(
       id,
       actor,
       admin,
       permissions,
     );
-    const result = await this.provider.search(query, engine, gameVersion);
+    const result = await this.provider.search(
+      query,
+      engine,
+      gameVersion,
+      options,
+    );
     await this.service(id, actor, admin, permissions);
     return result;
+  }
+  async versions(
+    id: string,
+    actor: number,
+    projectId: string,
+    admin = false,
+    permissions: string[] = [],
+  ) {
+    const { engine, gameVersion } = await this.compatibleView(
+      id,
+      actor,
+      admin,
+      permissions,
+    );
+    const result = await this.provider.versions(projectId, engine, gameVersion);
+    await this.service(id, actor, admin, permissions);
+    return result;
+  }
+  async manage(
+    id: string,
+    actor: number,
+    action: unknown,
+    target: unknown,
+    admin = false,
+    permissions: string[] = [],
+  ) {
+    const { service, engine, gameVersion } = await this.service(
+      id,
+      actor,
+      admin,
+      permissions,
+      true,
+    );
+    const snapshot = await this.compatibleView(id, actor, admin, permissions);
+    const change = extensionManagementPlan(snapshot, action, target);
+    const plan: MinecraftExtensionPlan = {
+      ...change,
+      id: randomUUID(),
+      expiresAt: new Date(Date.now() + 10 * 60000).toISOString(),
+      revision: snapshot.revision,
+      engine,
+      gameVersion,
+      backupRequired: true,
+      bytes: 0,
+    };
+    this.remember(actor, id, service.updatedAt.getTime(), plan);
+    return plan;
   }
   async prepare(
     id: string,
@@ -145,8 +236,12 @@ export class MinecraftExtensionsService {
     project: unknown,
     admin = false,
     permissions: string[] = [],
+    requestedVersion?: unknown,
   ) {
-    if (typeof project !== 'string')
+    if (
+      typeof project !== 'string' ||
+      (requestedVersion !== undefined && typeof requestedVersion !== 'string')
+    )
       throw new BadRequestException('MC_INVALID_REQUEST');
     const { service, engine, gameVersion } = await this.service(
       id,
@@ -155,12 +250,7 @@ export class MinecraftExtensionsService {
       permissions,
       true,
     );
-    const snapshot = (await this.workspace.readRuntime(
-      actor,
-      id,
-      'minecraft.extensions.read',
-      admin,
-    )) as unknown as MinecraftExtensionsView;
+    const snapshot = await this.compatibleView(id, actor, admin, permissions);
     if (this.resolving >= 2) throw new ConflictException('MC_EXTENSION_BUSY');
     this.resolving++;
     const resolved = await this.provider
@@ -169,11 +259,24 @@ export class MinecraftExtensionsService {
         engine,
         gameVersion,
         service.softwareConfiguration?.engineVersion,
+        requestedVersion,
       )
       .finally(() => {
         this.resolving--;
       });
     const { files, pack } = resolved;
+    // Updating a disabled extension must not silently enable it again.
+    for (const file of files) {
+      if (
+        snapshot.installed.some(
+          (previous) =>
+            previous.projectId === file.projectId &&
+            previous.enabled === false &&
+            (!pack || previous.destination === file.destination),
+        )
+      )
+        file.enabled = false;
+    }
     await this.service(id, actor, admin, permissions, true);
     const replacing = new Set(files.map((file) => file.projectId));
     const effective = [
@@ -191,8 +294,7 @@ export class MinecraftExtensionsService {
     )
       throw new ConflictException('MC_EXTENSION_DEPENDENCY_CONFLICT');
     const destination = (file: (typeof files)[number]) =>
-      file.destination ??
-      `${file.kind === 'plugin' ? 'plugins' : 'mods'}/${file.filename}`;
+      `${file.destination ?? `${file.kind === 'plugin' ? 'plugins' : 'mods'}/${file.filename}`}${file.kind !== 'config' && file.enabled === false ? '.disabled' : ''}`;
     const remove = snapshot.installed
       .filter(
         (file) =>
@@ -222,6 +324,7 @@ export class MinecraftExtensionsService {
     )
       throw new ConflictException('MC_EXTENSION_UP_TO_DATE');
     const plan: MinecraftExtensionPlan = {
+      action: 'INSTALL',
       id: randomUUID(),
       expiresAt: new Date(Date.now() + 10 * 60000).toISOString(),
       revision: snapshot.revision,
@@ -233,6 +336,15 @@ export class MinecraftExtensionsService {
       backupRequired: true,
       bytes: files.reduce((total, file) => total + file.size, 0),
     };
+    this.remember(actor, id, service.updatedAt.getTime(), plan);
+    return plan;
+  }
+  private remember(
+    actor: number,
+    id: string,
+    updatedAt: number,
+    plan: MinecraftExtensionPlan,
+  ) {
     for (const [key, value] of this.plans)
       if (Date.parse(value.plan.expiresAt) <= Date.now())
         this.plans.delete(key);
@@ -243,10 +355,9 @@ export class MinecraftExtensionsService {
     this.plans.set(plan.id, {
       actor,
       serviceId: id,
-      updatedAt: service.updatedAt.getTime(),
+      updatedAt,
       plan,
     });
-    return plan;
   }
   async apply(
     id: string,
@@ -278,9 +389,19 @@ export class MinecraftExtensionsService {
       throw new ConflictException('MC_EXTENSION_PLAN_EXPIRED');
     if (confirmed !== service.name)
       throw new ConflictException('MC_CONFIRMATION_REQUIRED');
+    await this.compatibleView(id, actor, admin, permissions);
     // Consume before dispatch: an unknown result must never replay automatically.
     this.plans.delete(stored.plan.id);
-    const { engine, gameVersion, files, remove, revision, pack } = stored.plan;
+    const {
+      engine,
+      gameVersion,
+      files,
+      remove,
+      revision,
+      pack,
+      action,
+      target,
+    } = stored.plan;
     return this.workspace.execute(
       actor,
       id,
@@ -288,7 +409,15 @@ export class MinecraftExtensionsService {
       {
         tool: {
           revision,
-          extensionPlan: { engine, gameVersion, files, remove, pack },
+          extensionPlan: {
+            engine,
+            gameVersion,
+            files,
+            remove,
+            pack,
+            action,
+            target,
+          },
         },
       },
       admin,

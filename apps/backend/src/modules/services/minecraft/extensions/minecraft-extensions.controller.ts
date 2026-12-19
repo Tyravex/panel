@@ -11,6 +11,10 @@ import {
 } from '@nestjs/common';
 import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { MinecraftExtensionsService } from './minecraft-extensions.service';
+import type {
+  MinecraftExtensionKind,
+  MinecraftExtensionSort,
+} from '@shared/types';
 type Actor = { user: { id: number; permissions?: string[] } };
 
 @Controller([
@@ -38,6 +42,9 @@ export class MinecraftExtensionsController {
     @Param('id') id: string,
     @Query('q') query: string,
     @Req() request: Actor,
+    @Query('kind') kind?: MinecraftExtensionKind,
+    @Query('offset') offset?: string,
+    @Query('sort') sort?: MinecraftExtensionSort,
   ) {
     return this.extensions.search(
       id,
@@ -45,11 +52,41 @@ export class MinecraftExtensionsController {
       typeof query === 'string' ? query : '',
       this.admin(request),
       request.user.permissions,
+      { kind, offset: offset === undefined ? 0 : Number(offset), sort },
+    );
+  }
+  @Get('projects/:projectId/versions')
+  @Header('Cache-Control', 'no-store')
+  versions(
+    @Param('id') id: string,
+    @Param('projectId') projectId: string,
+    @Req() request: Actor,
+  ) {
+    return this.extensions.versions(
+      id,
+      request.user.id,
+      projectId,
+      this.admin(request),
+      request.user.permissions,
+    );
+  }
+  @Post('management-plan') manage(
+    @Param('id') id: string,
+    @Body() input: { action?: unknown; target?: unknown },
+    @Req() request: Actor,
+  ) {
+    return this.extensions.manage(
+      id,
+      request.user.id,
+      input?.action,
+      input?.target,
+      this.admin(request),
+      request.user.permissions,
     );
   }
   @Post('plan') plan(
     @Param('id') id: string,
-    @Body() input: { projectId?: unknown },
+    @Body() input: { projectId?: unknown; versionId?: unknown },
     @Req() request: Actor,
   ) {
     return this.extensions.prepare(
@@ -58,6 +95,7 @@ export class MinecraftExtensionsController {
       input?.projectId,
       this.admin(request),
       request.user.permissions,
+      input?.versionId,
     );
   }
   @Post('apply') apply(

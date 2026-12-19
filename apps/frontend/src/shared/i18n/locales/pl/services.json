@@ -160,7 +160,10 @@
       "locked": "Zmiana wersji i portu jest dostępna przed rozpoczęciem instalacji.",
       "saved": "Konfiguracja zapisana. Możesz przejść do instalacji usługi.",
       "softwareHelp": "Po instalacji zmienisz wersję gry lub silnik na stronie Oprogramowanie. Zmiana wymaga podglądu planu i zatrzymania serwera przed wykonaniem.",
-      "savedSoftwareConfiguration": "Zapisano: Minecraft {{version}}, Java {{java}}."
+      "savedSoftwareConfiguration": "Zapisano: Minecraft {{version}}, Java {{java}}.",
+      "engineBuild": "{{engine}} — kompilacja / wersja loadera",
+      "latestCompatible": "Najnowsze zgodne stabilne wydanie",
+      "engineBuildHelp": "Opcjonalnie. Zapis przypina konkretny oficjalny instalator. Wybierz także wersję gry."
     },
     "status": {
       "installation": "Instalacja",
@@ -1308,7 +1311,11 @@
         "MC_EXTENSION_PLAN_INVALID": "Plan instalacji rozszerzeń jest nieprawidłowy. Odśwież dane i przygotuj nowy plan.",
         "MC_STATUS_INVALID": "Serwer Minecraft zwrócił nieprawidłową odpowiedź o stanie. Odśwież odczyt.",
         "MC_STATUS_UNAVAILABLE": "Nie można odczytać stanu Minecraft. Sprawdź, czy serwer działa i agent jest połączony.",
-        "MC_RCON_INVALID": "Serwer zwrócił nieprawidłową odpowiedź sterowania Minecraft. Sprawdź diagnostykę i połączenie z serwerem."
+        "MC_RCON_INVALID": "Serwer zwrócił nieprawidłową odpowiedź sterowania Minecraft. Sprawdź diagnostykę i połączenie z serwerem.",
+        "MC_EXTENSION_CATALOG_UNAVAILABLE": "Katalog rozszerzeń jest chwilowo niedostępny. Spróbuj ponownie.",
+        "MC_EXTENSION_FILE_MISSING": "Wybranego JAR-a już nie ma. Odśwież listę plików.",
+        "MC_EXTENSION_ENGINE_MISMATCH": "Zainstalowany JAR nie odpowiada wybranemu silnikowi. Sprawdź „Wersja i silnik” przed zmianą rozszerzeń.",
+        "MC_EXTENSION_AGENT_UPDATE_REQUIRED": "Zaktualizuj agenta węzła i jego helper, aby korzystać z zarządzania rozszerzeniami v2."
       },
       "options": {
         "1": "Poziom 1",
@@ -1445,12 +1452,12 @@
       "title": "Rozszerzenia Minecraft",
       "help": "Pluginy, mody i paczki Modrinth zgodne z silnikiem oraz wersją Twojej usługi. Najpierw sprawdź plan zmian i zależności.",
       "safety": "Zatrzymaj usługę przed instalacją. Agent utworzy i sprawdzi kopię bezpieczeństwa, pobierze przypięte pliki ze zweryfikowanymi sumami SHA-512 i zachowa historię. Instalacja nie uruchamia serwera. Modpack wymaga zgodnej wersji loadera; porty, server.properties i pliki świata nie są nadpisywane przez paczkę.",
-      "searchPlaceholder": "Szukaj pluginu, moda lub modpacka w Modrinth",
+      "searchPlaceholder": "Szukaj projektów w Modrinth",
       "prepare": "Sprawdź plan",
       "plan": "Plan instalacji i zależności",
       "expires": "Plan ważny do {{at}}. Zmiana plików unieważnia plan.",
       "replaced": "Zastępowane lub wycofywane pliki",
-      "install": "Wykonaj plan i utwórz kopię",
+      "install": "Zastosuj sprawdzony plan",
       "installed": "Zainstalowane przez panel",
       "checkUpdate": "Sprawdź aktualizację",
       "empty": "Panel nie zarządza jeszcze żadnym rozszerzeniem. Ręcznie wgrane pliki pozostają w Plikach.",
@@ -1460,7 +1467,62 @@
         "mod": "Mod",
         "modpack": "Modpack",
         "config": "Konfiguracja paczki"
-      }
+      },
+      "titles": {
+        "plugin": "Pluginy",
+        "mod": "Mody",
+        "modpack": "Modpacki"
+      },
+      "tabs": {
+        "catalog": "Przeglądaj",
+        "installed": "Zainstalowane pliki",
+        "history": "Historia"
+      },
+      "actions": {
+        "INSTALL": "Instalacja / aktualizacja",
+        "REMOVE": "Usuń",
+        "ENABLE": "Włącz",
+        "DISABLE": "Wyłącz"
+      },
+      "channels": {
+        "release": "Stabilna",
+        "beta": "Beta",
+        "alpha": "Alfa"
+      },
+      "sorts": {
+        "relevance": "Trafność",
+        "downloads": "Najczęściej pobierane",
+        "newest": "Najnowsze",
+        "updated": "Ostatnio aktualizowane"
+      },
+      "sort": "Sortowanie projektów",
+      "navigation": "Rozszerzenia Minecraft",
+      "catalogHelp": "Przeglądaj zgodne projekty i zarządzaj plikami serwera w jednym miejscu.",
+      "downloads": "Pobrania: {{value}}",
+      "catalogInstalled": "Zainstalowano",
+      "chooseVersion": "Wybierz wersję",
+      "project": "Strona projektu",
+      "noVersions": "Brak wersji zgodnych z tym serwerem.",
+      "compatibleVersions": "Wersje zgodne z tym serwerem",
+      "modpackHelp": "Modpack wymaga dokładnej wersji Minecraft i loadera. Plan pokaże pliki oraz zależności. W razie potrzeby najpierw zmień silnik lub loader w „Wersja i silnik” — instalator nie zmienia ich automatycznie.",
+      "manualHelp": "Lista obejmuje również pliki wgrane ręcznie. Aktualizacja z katalogu jest dostępna dla projektów zainstalowanych przez panel. Wyłączenie zmienia nazwę JAR-a na .jar.disabled i zachowuje jego konfigurację.",
+      "inventoryEmpty": "Nie znaleziono plików JAR rozszerzeń dla tego silnika.",
+      "managed": "Zarządzany przez panel",
+      "manual": "Wgrany ręcznie",
+      "enabled": "Włączony",
+      "disabled": "Wyłączony",
+      "packLoader": "Wymagana wersja loadera: {{version}}",
+      "backupBefore": "Przed zmianami agent utworzy i sprawdzi kopię bezpieczeństwa. Światy i ustawienia sieci zostaną zachowane.",
+      "planFiles": "Pliki: {{files}} · Wycofywane pliki: {{removed}}",
+      "agentUpdate": "Ten menedżer wymaga aktualnego agenta i helpera z obsługą zarządzania rozszerzeniami v2 oraz rozpoznanych metadanych JAR-a.",
+      "engineMismatch": "Wykryty silnik ({{detected}}) jest nieobsługiwany lub różni się od konfiguracji ({{configured}}). Przed zmianą rozszerzeń sprawdź i zatwierdź właściwy silnik.",
+      "openSoftware": "Otwórz „Wersja i silnik”",
+      "stopBefore": "Serwer działa. Możesz przeglądać projekty; przed zmianą plików zatrzymaj go i odśwież widok.",
+      "filtered": "Wyniki dla {{engine}} i Minecraft {{version}}. Projekty przeznaczone wyłącznie dla klienta są pomijane.",
+      "noResults": "Brak zgodnych projektów pasujących do wyszukiwania.",
+      "noHistory": "Brak zapisanych operacji na rozszerzeniach.",
+      "requirements": "Ta paczka wymaga {{engine}}, Minecraft {{game}} i loadera {{loader}}.",
+      "requirementsHelp": "Najpierw sprawdź osobny plan zmiany oprogramowania. Otwarcie formularza nie zmienia silnika, wersji gry ani plików. Wróć do paczki po pomyślnej zmianie oprogramowania."
     },
     "access": {
       "menuDenied": "Brak uprawnień",

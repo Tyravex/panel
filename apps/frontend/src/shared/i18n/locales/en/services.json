@@ -160,7 +160,10 @@
       "locked": "The version and port can be changed before installation starts.",
       "saved": "Configuration saved. You can proceed to service installation.",
       "softwareHelp": "After installation, change the game version or engine on the Software page. Preview the plan and stop the server before applying it.",
-      "savedSoftwareConfiguration": "Saved: Minecraft {{version}}, Java {{java}}."
+      "savedSoftwareConfiguration": "Saved: Minecraft {{version}}, Java {{java}}.",
+      "engineBuild": "{{engine}} build / loader version",
+      "latestCompatible": "Latest compatible stable release",
+      "engineBuildHelp": "Optional. Saving resolves and pins the exact official installer. A game version must also be selected."
     },
     "status": {
       "installation": "Installation",
@@ -1308,7 +1311,11 @@
         "MC_EXTENSION_PLAN_INVALID": "The extension installation plan is invalid. Refresh and prepare a new plan.",
         "MC_STATUS_INVALID": "The Minecraft server returned an invalid status response. Refresh the reading.",
         "MC_STATUS_UNAVAILABLE": "Cannot read Minecraft status. Check that the server is running and the agent is connected.",
-        "MC_RCON_INVALID": "The server returned an invalid Minecraft control response. Check diagnostics and the server connection."
+        "MC_RCON_INVALID": "The server returned an invalid Minecraft control response. Check diagnostics and the server connection.",
+        "MC_EXTENSION_CATALOG_UNAVAILABLE": "The extension catalog is temporarily unavailable. Try again.",
+        "MC_EXTENSION_FILE_MISSING": "The selected JAR is no longer present. Refresh the inventory.",
+        "MC_EXTENSION_ENGINE_MISMATCH": "The installed JAR does not match the selected engine. Review Version and engine before changing extensions.",
+        "MC_EXTENSION_AGENT_UPDATE_REQUIRED": "Update the node agent and its workspace helper to use extension management v2."
       },
       "options": {
         "1": "Level 1",
@@ -1445,12 +1452,12 @@
       "title": "Minecraft extensions",
       "help": "Modrinth plugins, mods and modpacks compatible with your service engine and version. Review the change plan and dependencies before installing.",
       "safety": "Stop the service before installing. The agent creates and verifies a backup, downloads pinned files with SHA-512 verification, and records the operation. Installation does not start the server. Modpacks require the matching loader version; packs cannot overwrite ports, server.properties or world files.",
-      "searchPlaceholder": "Search Modrinth for a plugin, mod or modpack",
+      "searchPlaceholder": "Search projects on Modrinth",
       "prepare": "Review plan",
       "plan": "Installation and dependency plan",
       "expires": "Plan valid until {{at}}. File changes invalidate the plan.",
       "replaced": "Files to replace or retire",
-      "install": "Apply plan and create backup",
+      "install": "Apply verified plan",
       "installed": "Installed through the panel",
       "checkUpdate": "Check for update",
       "empty": "The panel does not manage any extensions yet. Manually uploaded files remain available in Files.",
@@ -1460,7 +1467,62 @@
         "mod": "Mod",
         "modpack": "Modpack",
         "config": "Pack configuration"
-      }
+      },
+      "titles": {
+        "plugin": "Plugins",
+        "mod": "Mods",
+        "modpack": "Modpacks"
+      },
+      "tabs": {
+        "catalog": "Browse",
+        "installed": "Installed files",
+        "history": "History"
+      },
+      "actions": {
+        "INSTALL": "Install / update",
+        "REMOVE": "Remove",
+        "ENABLE": "Enable",
+        "DISABLE": "Disable"
+      },
+      "channels": {
+        "release": "Stable",
+        "beta": "Beta",
+        "alpha": "Alpha"
+      },
+      "sorts": {
+        "relevance": "Relevance",
+        "downloads": "Most downloaded",
+        "newest": "Newest",
+        "updated": "Recently updated"
+      },
+      "sort": "Sort projects",
+      "navigation": "Minecraft extensions",
+      "catalogHelp": "Browse compatible projects and manage the server files in one place.",
+      "downloads": "{{value}} downloads",
+      "catalogInstalled": "Installed",
+      "chooseVersion": "Choose version",
+      "project": "Project page",
+      "noVersions": "No compatible versions are available.",
+      "compatibleVersions": "Versions compatible with this server",
+      "modpackHelp": "A modpack requires its exact Minecraft and loader versions. The plan will list its files and dependencies. Change the engine or loader through Version and engine first if needed; this installer does not change it silently.",
+      "manualHelp": "Files uploaded manually are included. Catalog updates are available only for projects installed through the panel. Disabling renames a JAR to .jar.disabled without deleting its configuration.",
+      "inventoryEmpty": "No extension JAR files were found for this engine.",
+      "managed": "Managed by the panel",
+      "manual": "Uploaded manually",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "packLoader": "Required loader version: {{version}}",
+      "backupBefore": "The agent creates and verifies a backup before applying changes. Existing worlds and network settings are preserved.",
+      "planFiles": "Files: {{files}} · Retired files: {{removed}}",
+      "agentUpdate": "This manager requires an updated agent and workspace helper with extension management v2 and recognized JAR metadata.",
+      "engineMismatch": "The detected engine ({{detected}}) is unsupported or differs from the configuration ({{configured}}). Review and adopt the correct engine before changing extensions.",
+      "openSoftware": "Open Version and engine",
+      "stopBefore": "The server is running. You can browse projects; stop it and refresh before applying file changes.",
+      "filtered": "Filtered for {{engine}} and Minecraft {{version}}. Client-only projects are excluded.",
+      "noResults": "No compatible projects match your search.",
+      "noHistory": "No extension operations have been recorded.",
+      "requirements": "This pack requires {{engine}}, Minecraft {{game}} and loader {{loader}}.",
+      "requirementsHelp": "First review a separate software change plan. No engine, game version or files are changed by opening the form. Return to this pack after the software change succeeds."
     },
     "access": {
       "menuDenied": "Permission required",

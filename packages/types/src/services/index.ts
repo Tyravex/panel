@@ -1,5 +1,6 @@
 export * from "./service-install-contract.types";
 export * from "./minecraft/minecraft.types";
+export * from "./minecraft/minecraft-engine.types";
 export * from "./minecraft/minecraft-configuration.types";
 export * from "./steam/steam.types";
 export * from "./service-membership.types";
@@ -20,6 +21,7 @@ export * from "./operations";
 export * from "./sftp";
 export * from "./workspace/console.types";
 export * from "./minecraft/minecraft-extensions.types";
+export * from "./minecraft/minecraft-extension-policy";
 export * from "./databases/service-databases.types";
 
 export * from "./admin-service.types";

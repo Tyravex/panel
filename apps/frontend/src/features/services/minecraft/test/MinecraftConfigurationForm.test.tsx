@@ -33,6 +33,32 @@ beforeEach(() => {
   vi.mocked(api.patch).mockResolvedValue({ data });
 });
 afterEach(cleanup);
+it("saves an explicit loader version without exposing or changing the allocated port", async () => {
+  vi.mocked(api.get).mockResolvedValue({ data: { ...data, engine: "fabric" } });
+  vi.mocked(api.patch).mockResolvedValue({
+    data: { ...data, engine: "fabric", engineVersion: "0.16.10" },
+  });
+  render(<MinecraftConfigurationForm serviceId="service-1" />);
+  fireEvent.change(
+    await screen.findByRole("combobox", { name: "services.minecraft.version" }),
+    { target: { value: "1.21.4" } },
+  );
+  fireEvent.change(
+    screen.getByPlaceholderText("services.minecraft.latestCompatible"),
+    { target: { value: "0.16.10" } },
+  );
+  fireEvent.click(screen.getByRole("checkbox"));
+  fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+  await waitFor(() =>
+    expect(api.patch).toHaveBeenCalledWith("/services/service-1/minecraft", {
+      expectedUpdatedAt: data.expectedUpdatedAt,
+      version: "1.21.4",
+      engineVersion: "0.16.10",
+      eulaAccepted: true,
+    }),
+  );
+  expect(screen.queryByRole("spinbutton")).toBeNull();
+});
 it("requires a chosen version and explicit EULA acceptance before saving", async () => {
   render(<MinecraftConfigurationForm serviceId="service-1" />);
   const version = await screen.findByRole("combobox", {

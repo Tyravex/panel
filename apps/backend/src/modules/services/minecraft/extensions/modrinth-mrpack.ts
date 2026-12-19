@@ -170,10 +170,19 @@ export async function resolveMrpack(
   const loaderVersion = loaderKey && manifest.dependencies[loaderKey];
   if (
     !loaderVersion ||
-    !identity.engineVersion ||
-    loaderVersion !== identity.engineVersion
+    typeof loaderVersion !== 'string' ||
+    !/^[A-Za-z0-9][A-Za-z0-9._+-]{0,99}$/.test(loaderVersion)
   )
-    throw new ConflictException('MC_MODPACK_LOADER_VERSION_REQUIRED');
+    throw new ConflictException('MC_MODPACK_INVALID');
+  if (!identity.engineVersion || loaderVersion !== identity.engineVersion)
+    throw new ConflictException({
+      message: 'MC_MODPACK_LOADER_VERSION_REQUIRED',
+      requirements: {
+        engine: identity.engine,
+        gameVersion: identity.gameVersion,
+        loaderVersion,
+      },
+    });
   const files = new Map<string, MinecraftExtensionFile>();
   for (const entry of manifest.files) {
     if (

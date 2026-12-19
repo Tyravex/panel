@@ -125,6 +125,14 @@ export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
       )
         required.push('service.minecraft.v1');
       if (
+        (
+          job.installConfig as {
+            project?: { softwareArtifact?: unknown };
+          } | null
+        )?.project?.softwareArtifact
+      )
+        required.push('service.minecraft.engines.v1');
+      if (
         (job.installConfig as { project?: { kind?: string } } | null)?.project
           ?.kind === 'steam'
       )

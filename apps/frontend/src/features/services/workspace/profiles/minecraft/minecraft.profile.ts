@@ -1,4 +1,5 @@
 import { Blocks } from "lucide-react";
+import { minecraftExtensionSupport } from "@shared/types";
 import { type MinecraftVariant, type WorkspaceProfile } from "../profile.types";
 const variants: Record<string, MinecraftVariant> = {
   vanilla: "vanilla",
@@ -10,6 +11,7 @@ const variants: Record<string, MinecraftVariant> = {
   neoforge: "modded",
 };
 export function minecraftProfile(engine?: string | null): WorkspaceProfile {
+  const extensions = minecraftExtensionSupport(engine);
   return {
     id: "minecraft",
     icon: Blocks,
@@ -30,7 +32,8 @@ export function minecraftProfile(engine?: string | null): WorkspaceProfile {
       "settings",
       "appearance",
       "network",
-      "minecraft-extensions",
+      ...(extensions ? ["minecraft-extensions" as const] : []),
+      ...(extensions?.modpacks ? ["minecraft-modpacks" as const] : []),
       "members",
       "databases",
       "operations",

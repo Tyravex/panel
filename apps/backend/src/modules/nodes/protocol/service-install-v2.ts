@@ -1,5 +1,6 @@
 import {
   VALHEIM_RUNTIME_IMAGE,
+  isMinecraftSoftwareArtifact,
   type ServiceInstallPayloadV2,
 } from '@shared/types';
 import { validateCatalogOptions } from '@/modules/eggs/catalog/egg-catalog-options';
@@ -123,8 +124,13 @@ export function isServiceInstallPayloadV2(
         'hostPort',
         'hostIp',
         'eulaAccepted',
+        'softwareArtifact',
       ]) ||
       project.subdirectory !== '.' ||
+      (project.softwareArtifact !== undefined &&
+        (!isMinecraftSoftwareArtifact(project.softwareArtifact) ||
+          (project.softwareArtifact.gameVersion !== undefined &&
+            project.softwareArtifact.gameVersion !== project.version))) ||
       project.eulaAccepted !== true ||
       !text(project.version, 100) ||
       typeof project.sha1 !== 'string' ||
@@ -231,21 +237,16 @@ export function isServiceInstallPayloadV2(
   } catch {
     return false;
   }
-  if (
-    !(
-      catalog.profileId === null ||
-      (text(catalog.profileId, 64) &&
-        /^[a-z][a-z0-9-]*$/.test(catalog.profileId))
-    )
-  )
+  if (!(
+    catalog.profileId === null ||
+    (text(catalog.profileId, 64) && /^[a-z][a-z0-9-]*$/.test(catalog.profileId))
+  ))
     return false;
-  if (
-    !(
-      catalog.runtimeVersion === null ||
-      (text(catalog.runtimeVersion, 20) &&
-        /^(?:[0-9]+|3\.(?:11|12|13))$/.test(catalog.runtimeVersion))
-    )
-  )
+  if (!(
+    catalog.runtimeVersion === null ||
+    (text(catalog.runtimeVersion, 20) &&
+      /^(?:[0-9]+|3\.(?:11|12|13))$/.test(catalog.runtimeVersion))
+  ))
     return false;
   if (!Array.isArray(value.variables) || value.variables.length > 64)
     return false;

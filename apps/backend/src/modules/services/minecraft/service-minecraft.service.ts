@@ -13,6 +13,7 @@ import {
 } from '@shared/types';
 import { PrismaService } from '@/prisma/prisma.service';
 import { MinecraftVersionsService } from './minecraft-versions.service';
+import { MinecraftSoftwareProvider } from '../software/providers/minecraft-software.provider';
 import { eggDigest } from '@/modules/eggs/catalog/egg-source';
 import { assertDomainAllocationChange } from '@/modules/domains/policy/domain-allocation-lock';
 import { allocatePortGroup } from '@/modules/node-network/service-port-allocator';
@@ -25,6 +26,7 @@ export class ServiceMinecraftService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly versions: MinecraftVersionsService,
+    private readonly software?: MinecraftSoftwareProvider,
   ) {}
   private async service(
     id: string,
@@ -43,6 +45,7 @@ export class ServiceMinecraftService {
       include: {
         egg: true,
         minecraftConfiguration: true,
+        softwareConfiguration: true,
         portAllocation: true,
       },
     });
@@ -52,6 +55,17 @@ export class ServiceMinecraftService {
     if (!service || catalog?.install.mode !== 'minecraft' || !catalog.minecraft)
       throw new NotFoundException('Minecraft service not found');
     return { service, catalog, access };
+  }
+  private async availableVersions(
+    catalog: NonNullable<EggManifest['catalog']>,
+  ) {
+    const versions = await this.versions.list(catalog.minecraft!.versions);
+    const engine = catalog.minecraft?.engine ?? 'vanilla';
+    if (engine === 'vanilla') return versions;
+    if (!this.software)
+      throw new BadRequestException('SOFTWARE_INSTALLER_UNAVAILABLE');
+    const supported = new Set(await this.software.versions(engine));
+    return versions.filter((row) => supported.has(row.id));
   }
   async get(
     id: string,
@@ -67,6 +81,8 @@ export class ServiceMinecraftService {
       },
     });
     const result: MinecraftServiceConfiguration = {
+      engine: catalog.minecraft?.engine ?? 'vanilla',
+      engineVersion: service.softwareConfiguration?.engineVersion ?? undefined,
       serviceId: id,
       networkAllocated:
         !!service.portAllocation &&
@@ -105,7 +121,7 @@ export class ServiceMinecraftService {
         : {}),
       editable: service.installStatus === 'DRAFT' && !active,
       expectedUpdatedAt: service.updatedAt.toISOString(),
-      versions: await this.versions.list(catalog.minecraft!.versions),
+      versions: await this.availableVersions(catalog),
       ...(ownerId === undefined
         ? {
             portOptions: await minecraftPortOptions(
@@ -167,6 +183,7 @@ export class ServiceMinecraftService {
         (key) =>
           ![
             'expectedUpdatedAt',
+            'engineVersion',
             'version',
             'hostPort',
             'eulaAccepted',
@@ -196,6 +213,31 @@ export class ServiceMinecraftService {
         original.service.nodeId,
         { ...input, hostPort },
       );
+    // Reject stale or installed configurations before any potentially expensive upstream download.
+    if (
+      original.service.installStatus !== 'DRAFT' ||
+      original.service.updatedAt.toISOString() !== input.expectedUpdatedAt
+    )
+      throw new ConflictException(
+        'Service changed; reload Minecraft configuration',
+      );
+    if (
+      input.engineVersion !== undefined &&
+      (typeof input.engineVersion !== 'string' ||
+        !/^[A-Za-z0-9_.+\-]{1,80}$/.test(input.engineVersion))
+    )
+      throw new BadRequestException('SOFTWARE_VERSION_INVALID');
+    const engine = original.catalog.minecraft?.engine ?? 'vanilla';
+    if (engine !== 'vanilla' && !this.software)
+      throw new BadRequestException('SOFTWARE_INSTALLER_UNAVAILABLE');
+    const softwareArtifact =
+      engine === 'vanilla'
+        ? null
+        : await this.software!.resolve(
+            engine,
+            input.version,
+            input.engineVersion,
+          );
     const artifact = await this.versions.resolve(
       input.version,
       original.catalog.minecraft!.versions,
@@ -312,6 +354,37 @@ export class ServiceMinecraftService {
           create: { serviceId: id, ...configuration },
           update: configuration,
         });
+        // Initial recipes share the software identity store, but never pretend to be installed runtime snapshots.
+        if (softwareArtifact)
+          await tx.serviceSoftwareConfiguration.upsert({
+            where: { serviceId: id },
+            create: {
+              serviceId: id,
+              family: 'minecraft',
+              engine,
+              gameVersion: artifact.version,
+              engineVersion: softwareArtifact.version,
+              javaMajor: artifact.javaMajor,
+              runtime: {
+                initialEggId: service.eggId,
+                initialArtifact: softwareArtifact,
+              } as unknown as Prisma.InputJsonValue,
+            },
+            update: {
+              engine,
+              gameVersion: artifact.version,
+              engineVersion: softwareArtifact.version,
+              javaMajor: artifact.javaMajor,
+              runtime: {
+                initialEggId: service.eggId,
+                initialArtifact: softwareArtifact,
+              } as unknown as Prisma.InputJsonValue,
+            },
+          });
+        else
+          await tx.serviceSoftwareConfiguration.deleteMany({
+            where: { serviceId: id },
+          });
         await tx.serviceEggConfiguration.upsert({
           where: { serviceId: id },
           create: {

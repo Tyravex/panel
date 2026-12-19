@@ -166,12 +166,43 @@ export function minecraftToolInput(
       typeof plan.engine !== 'string' ||
       typeof plan.gameVersion !== 'string' ||
       !Array.isArray(plan.files) ||
-      plan.files.length < 1 ||
+      (plan.files.length < 1 &&
+        !(
+          typeof plan.action === 'string' &&
+          ['REMOVE', 'ENABLE', 'DISABLE'].includes(plan.action)
+        )) ||
       plan.files.length > 256 ||
       !Array.isArray(plan.remove) ||
       plan.remove.length > 256
     )
       fail();
+    if (
+      plan!.action !== undefined &&
+      (typeof plan!.action !== 'string' ||
+        !['INSTALL', 'REMOVE', 'ENABLE', 'DISABLE'].includes(plan!.action))
+    )
+      fail();
+    const action = plan!.action;
+    if (
+      typeof action === 'string' &&
+      ['REMOVE', 'ENABLE', 'DISABLE'].includes(action)
+    ) {
+      if (
+        (plan!.files as unknown[]).length !== 0 ||
+        typeof plan!.target !== 'string' ||
+        !/^(?:plugins|mods)\/[A-Za-z0-9][A-Za-z0-9._+-]{0,180}\.jar(?:\.disabled)?$/.test(
+          plan!.target,
+        )
+      )
+        fail();
+      const removals = plan!.remove as unknown[];
+      if (
+        plan!.action === 'REMOVE'
+          ? removals.length !== 1 || removals[0] !== plan!.target
+          : removals.length !== 0
+      )
+        fail();
+    } else if (plan!.target !== undefined) fail();
     const destination = (name: unknown) =>
       typeof name === 'string' &&
       name.length <= 240 &&
@@ -193,6 +224,7 @@ export function minecraftToolInput(
         typeof file !== 'object' ||
         !['plugin', 'mod', 'config'].includes(String(file.kind)) ||
         typeof file.filename !== 'string' ||
+        (file.enabled !== undefined && typeof file.enabled !== 'boolean') ||
         (file.kind !== 'config' &&
           !/^[A-Za-z0-9][A-Za-z0-9._+-]{0,180}\.jar$/.test(file.filename)) ||
         (file.destination !== undefined && !destination(file.destination)) ||

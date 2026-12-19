@@ -24,6 +24,7 @@ export type ServiceSection =
   | "operations"
   | "sftp"
   | "minecraft-extensions"
+  | "minecraft-modpacks"
   | "worlds"
   | "minecraft-config"
   | "minecraft-identity"

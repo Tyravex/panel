@@ -48,6 +48,15 @@ export class SoftwareViewService {
     private readonly agent: AgentWebSocketLifecycle,
     private readonly workspace: ServiceWorkspaceBroker,
   ) {}
+  async versionEgg(id: string) {
+    return this.db.egg.findFirst({
+      where: {
+        id,
+        isEnabled: true,
+        repository: { status: 'ENABLED', archivedAt: null },
+      },
+    });
+  }
   async service(
     id: string,
     ownerId?: number,
@@ -213,13 +222,20 @@ export class SoftwareViewService {
               name: row.name,
               family,
               extensions: [...row.extensions],
-              available: executableEngines.has(row.id) && eggs.length > 0,
+              available:
+                executableEngines.has(row.id) &&
+                eggs.some((egg) => egg.engine === row.id) &&
+                (row.id === 'vanilla' ||
+                  caps.includes('service.minecraft.engines.v1')),
               reason: !executableEngines.has(row.id)
                 ? 'SOFTWARE_INSTALLER_UNAVAILABLE'
-                : !eggs.length
+                : !eggs.some((egg) => egg.engine === row.id)
                   ? 'SOFTWARE_EGG_REQUIRED'
-                  : undefined,
-              eggIds: eggs.map((e) => e.id),
+                  : row.id !== 'vanilla' &&
+                      !caps.includes('service.minecraft.engines.v1')
+                    ? 'SOFTWARE_INSTALLER_UNAVAILABLE'
+                    : undefined,
+              eggIds: eggs.filter((e) => e.engine === row.id).map((e) => e.id),
             }))
           : [
               {

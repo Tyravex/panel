@@ -2,7 +2,6 @@ import JSZip from 'jszip';
 import { createHash } from 'node:crypto';
 import { resolveMrpack, safePackDestination } from '../modrinth-mrpack';
 import { modrinthArtifact, ModrinthProvider } from '../modrinth.provider';
-import { RemoteJsonService } from '@/infrastructure/http/remote-json.service';
 
 const identity = {
   engine: 'fabric',
@@ -72,6 +71,18 @@ describe('Modrinth server modpack planning', () => {
     await expect(
       resolveMrpack(data, { ...identity, engineVersion: '0.15.0' }, 'p', 'v'),
     ).rejects.toThrow('MC_MODPACK_LOADER_VERSION_REQUIRED');
+    await expect(
+      resolveMrpack(data, { ...identity, engineVersion: '0.15.0' }, 'p', 'v'),
+    ).rejects.toMatchObject({
+      response: {
+        message: 'MC_MODPACK_LOADER_VERSION_REQUIRED',
+        requirements: {
+          engine: 'fabric',
+          gameVersion: '1.21.1',
+          loaderVersion: '0.16.0',
+        },
+      },
+    });
     await expect(
       resolveMrpack(data, { ...identity, gameVersion: '1.20.1' }, 'p', 'v'),
     ).rejects.toThrow('MC_MODPACK_INCOMPATIBLE');
@@ -177,9 +188,7 @@ describe('Modrinth artifacts and recursive dependency pins', () => {
         ),
       ),
     };
-    const provider = new ModrinthProvider(
-      remote as unknown as RemoteJsonService,
-    );
+    const provider = new ModrinthProvider(remote);
     const result = await provider.resolve('root', 'fabric', '1.21.1');
     expect(result.files.map((file) => file.projectId)).toEqual([
       'dependency',
