@@ -1,6 +1,7 @@
 import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { rm } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { spawn, type ChildProcess } from 'node:child_process';
 import type { Server } from 'node:http';
 import { randomUUID } from 'node:crypto';
@@ -37,9 +38,8 @@ browserTest(
       server: Server | undefined,
       child: ChildProcess | undefined,
       socket: WebSocket | undefined;
-    const profile = mkdtempSync(
-      resolve(process.cwd(), '../../local-data/tyravex-passkey-browser-'),
-    );
+    // Fresh CI checkouts have no ignored local-data directory; own a unique OS temp profile.
+    const profile = mkdtempSync(join(tmpdir(), 'tyravex-passkey-browser-'));
     const sleep = (ms: number) =>
       new Promise((resolve) => setTimeout(resolve, ms));
     const complete = jest
