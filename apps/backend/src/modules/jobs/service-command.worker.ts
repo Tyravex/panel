@@ -118,6 +118,11 @@ export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
       const forcedStop =
         job.type === 'STOP' &&
         (job.installConfig as { force?: unknown } | null)?.force === true;
+      if (
+        (job.installConfig as { project?: { kind?: string } } | null)?.project
+          ?.kind === 'minecraft-proxy'
+      )
+        required.push('service.minecraft.proxy.v1');
       if (forcedStop) required.push('service.kill.v1');
       if (
         (job.installConfig as { project?: { kind?: string } } | null)?.project

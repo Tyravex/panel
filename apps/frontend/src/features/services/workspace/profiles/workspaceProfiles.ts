@@ -2,6 +2,7 @@ import type { ServiceSoftwareIdentity } from "@shared/types";
 import { getServiceKind } from "../../lib/serviceKind";
 import { botProfiles } from "./bots/bot.profiles";
 import { gameProfiles } from "./games/game.profiles";
+import { minecraftProxyProfile } from "./minecraft/minecraft-proxy.profile";
 import { minecraftProfile } from "./minecraft/minecraft.profile";
 export type { WorkspaceProfile, WorkspaceProfileId } from "./profile.types";
 export const workspaceProfiles = {
@@ -17,10 +18,16 @@ export function resolveWorkspaceProfile(
   minecraft = false,
 ) {
   const category = categoryKey?.trim().toLowerCase();
+  if (
+    software?.family === "minecraft-proxy" ||
+    /^tyravex\.minecraft\.proxy\.(velocity|bungeecord)$/.test(eggKey ?? "")
+  )
+    return minecraftProxyProfile;
   if (category === "discord_bot") return workspaceProfiles.discord;
   if (category === "telegram_bot") return workspaceProfiles.telegram;
   if (
-    minecraft || software?.family === "minecraft" ||
+    minecraft ||
+    software?.family === "minecraft" ||
     category === "minecraft" ||
     category === "minecraft_server" ||
     (getServiceKind(category) === "game" &&

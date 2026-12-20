@@ -1,6 +1,8 @@
 import {
   VALHEIM_RUNTIME_IMAGE,
   isMinecraftSoftwareArtifact,
+  isMinecraftProxyArtifact,
+  isMinecraftProxySettings,
   type ServiceInstallPayloadV2,
 } from '@shared/types';
 import { validateCatalogOptions } from '@/modules/eggs/catalog/egg-catalog-options';
@@ -86,13 +88,17 @@ export function isServiceInstallPayloadV2(
   if (
     !isOptionalHostIp(value.project.hostIp) ||
     (value.project.hostIp !== undefined &&
-      !['minecraft', 'steam'].includes(String(value.project.kind)))
+      !['minecraft', 'minecraft-proxy', 'steam'].includes(
+        String(value.project.kind),
+      ))
   )
     return false;
   if (
     value.network !== undefined &&
     (!isServicePortBindings(value.network) ||
-      ['minecraft', 'steam'].includes(String(value.project.kind)))
+      ['minecraft', 'minecraft-proxy', 'steam'].includes(
+        String(value.project.kind),
+      ))
   )
     return false;
   if (value.project.kind === 'steam') {
@@ -145,6 +151,30 @@ export function isServiceInstallPayloadV2(
       !Number.isSafeInteger(project.hostPort) ||
       Number(project.hostPort) < 1024 ||
       Number(project.hostPort) > 65535
+    )
+      return false;
+  } else if (value.project.kind === 'minecraft-proxy') {
+    const p = value.project;
+    if (
+      !keys(p, [
+        'kind',
+        'subdirectory',
+        'javaMajor',
+        'hostPort',
+        'hostIp',
+        'artifact',
+        'proxy',
+      ]) ||
+      p.subdirectory !== '.' ||
+      p.javaMajor !== 25 ||
+      !Number.isSafeInteger(p.hostPort) ||
+      Number(p.hostPort) < 1024 ||
+      Number(p.hostPort) > 65535 ||
+      !isMinecraftProxyArtifact(p.artifact) ||
+      !isMinecraftProxySettings(p.proxy) ||
+      p.artifact.engine !== p.proxy.engine ||
+      value.egg.key !== 'tyravex.minecraft.proxy.' + p.proxy.engine ||
+      value.network !== undefined
     )
       return false;
   } else if (value.project.kind === 'files') {
@@ -211,6 +241,13 @@ export function isServiceInstallPayloadV2(
   )
     return false;
   const catalog = value.catalog;
+  if (
+    (value.project.kind === 'minecraft-proxy') !==
+      (object(catalog.install) && catalog.install.mode === 'minecraft-proxy') ||
+    (value.project.kind === 'minecraft-proxy' &&
+      catalog.runtimeVersion !== '25')
+  )
+    return false;
   if (
     (value.project.kind === 'steam') !==
       (object(catalog.install) && catalog.install.mode === 'steamcmd') ||

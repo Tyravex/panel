@@ -24,6 +24,7 @@ export const serviceSectionIcons: Partial<Record<ServiceSection, LucideIcon>> =
     databases: Layers,
     operations: Shield,
     sftp: Folder,
+    "proxy-config": Settings2,
     software: Boxes,
     worlds: Globe,
     "minecraft-config": Settings2,

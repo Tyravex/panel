@@ -4,6 +4,7 @@ export type WorkspaceProfileId =
   | "discord"
   | "telegram"
   | "bot"
+  | "minecraft-proxy"
   | "minecraft"
   | "game"
   | "voice"

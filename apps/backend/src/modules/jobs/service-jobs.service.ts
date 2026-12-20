@@ -17,6 +17,7 @@ import { NotificationsService } from '@/modules/notifications/notifications.serv
 import { NotificationsGateway } from '@/modules/notifications/notifications.gateway';
 import { validateEggManifest } from '../eggs/egg-manifest.validator';
 import { createServiceInstallSnapshotV2 } from './service-install-snapshot';
+import { minecraftProxyProject } from '@/modules/services/minecraft/proxy/minecraft-proxy-project';
 import { minecraftInstallProject } from '@/modules/services/minecraft/minecraft-install-project';
 import { serviceInstallFailureCode, type EggManifest } from '@shared/types';
 import { canCancelUnsentInstallation } from './service-install-cancellation.service';
@@ -533,7 +534,10 @@ export class ServiceJobsService {
               : (egg.manifest as unknown as EggManifest).catalog?.install
                     .mode === 'minecraft'
                 ? await minecraftInstallProject(tx, service.id, service.nodeId)
-                : undefined,
+                : (egg.manifest as unknown as EggManifest).catalog?.install
+                      .mode === 'minecraft-proxy'
+                  ? await minecraftProxyProject(tx, service.id, service.nodeId)
+                  : undefined,
             await serviceNetworkSnapshot(
               tx,
               service,

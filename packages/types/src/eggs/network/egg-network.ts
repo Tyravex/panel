@@ -44,7 +44,10 @@ export function resolveEggNetwork(
 ): EggNetwork {
   if (!egg) return { mode: "none", ports: [], dns: { mode: "none" } };
   if (egg?.network) return egg.network;
-  if (egg?.catalog?.install.mode === "minecraft") return MINECRAFT_NETWORK;
+  if (
+    ["minecraft", "minecraft-proxy"].includes(egg?.catalog?.install.mode ?? "")
+  )
+    return MINECRAFT_NETWORK;
   if (egg?.catalog?.install.mode === "steamcmd") return VALHEIM_NETWORK;
   if (egg?.category === "server")
     return { mode: "required", ports: [], dns: { mode: "address" } };

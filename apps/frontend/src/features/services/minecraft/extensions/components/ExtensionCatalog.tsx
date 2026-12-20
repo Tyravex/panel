@@ -102,10 +102,15 @@ export function ExtensionCatalog({
         </button>
       </form>
       <p className="text-xs text-text-secondary">
-        {t("services.minecraftExtensions.filtered", {
-          engine: view?.engine,
-          version: view?.gameVersion,
-        })}
+        {t(
+          view?.gameVersion === "proxy"
+            ? "services.minecraftExtensions.proxyFiltered"
+            : "services.minecraftExtensions.filtered",
+          {
+            engine: view?.engine,
+            version: view?.gameVersion,
+          },
+        )}
       </p>
       {search.isFetching && (
         <p role="status" className="text-xs text-text-secondary">

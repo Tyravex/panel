@@ -75,8 +75,10 @@ export class MinecraftExtensionsService {
     });
     if (
       !service ||
-      (service.egg?.manifest as unknown as EggManifest)?.catalog?.install
-        .mode !== 'minecraft'
+      ((service.egg?.manifest as unknown as EggManifest)?.catalog?.install
+        .mode !== 'minecraft' &&
+        (service.egg?.manifest as unknown as EggManifest)?.catalog?.install
+          .mode !== 'minecraft-proxy')
     )
       throw new NotFoundException('MC_SERVICE_NOT_FOUND');
     if (service.installStatus !== 'INSTALLED')
@@ -95,7 +97,8 @@ export class MinecraftExtensionsService {
       'vanilla';
     const gameVersion =
       service.softwareConfiguration?.gameVersion ??
-      service.minecraftConfiguration?.version;
+      service.minecraftConfiguration?.version ??
+      (['velocity', 'bungeecord'].includes(engine) ? 'proxy' : undefined);
     if (!gameVersion)
       throw new ConflictException('MC_EXTENSION_VERSION_REQUIRED');
     return {

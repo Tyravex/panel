@@ -48,6 +48,9 @@ export interface EggApplicationListing {
 }
 
 export interface EggCatalogOptions {
+  proxy?: {
+    engine: import("../services/minecraft/minecraft-proxy.types").MinecraftProxyEngine;
+  };
   minecraft?: {
     engine?: import("../services/minecraft/minecraft-engine.types").MinecraftInstallEngine;
     versions: import("../services/minecraft/minecraft.types").MinecraftVersionPolicy;
@@ -55,7 +58,7 @@ export interface EggCatalogOptions {
   contractVersion: 2;
   workingDirectory: "/app";
   install: {
-    mode: "nodejs" | "python" | "minecraft" | "steamcmd";
+    mode: "nodejs" | "python" | "minecraft" | "minecraft-proxy" | "steamcmd";
     packageManager: "npm" | "pnpm" | "pip" | "none";
   };
   startup: EggStartup;

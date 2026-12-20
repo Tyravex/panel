@@ -73,6 +73,7 @@ export function validateCatalogOptions(
     'defaultProfile',
     'profiles',
     'minecraft',
+    'proxy',
   ]);
   if (value.contractVersion !== 2 || value.workingDirectory !== '/app')
     throw new BadRequestException('Unsupported Egg runtime contract');
@@ -80,11 +81,15 @@ export function validateCatalogOptions(
   const minecraft =
     value.install.mode === 'minecraft' &&
     value.install.packageManager === 'none';
+  const proxy =
+    value.install.mode === 'minecraft-proxy' &&
+    value.install.packageManager === 'none';
   const steam =
     value.install.mode === 'steamcmd' &&
     value.install.packageManager === 'none';
   if (
     !minecraft &&
+    !proxy &&
     !steam &&
     !(
       (value.install.mode === 'nodejs' &&
@@ -118,7 +123,22 @@ export function validateCatalogOptions(
       value.defaultProfile !== undefined)
   )
     throw new BadRequestException('Invalid Minecraft catalog');
-  if (!minecraft && value.startup.mode === 'java-jar')
+  if (
+    proxy &&
+    (value.startup.mode !== 'java-jar' ||
+      value.profiles.length ||
+      value.defaultProfile !== undefined)
+  )
+    throw new BadRequestException('Invalid proxy catalog');
+  if (value.proxy !== undefined) {
+    fields(value.proxy, ['engine']);
+    if (
+      !proxy ||
+      !['velocity', 'bungeecord'].includes(String(value.proxy.engine))
+    )
+      throw new BadRequestException('Invalid proxy identity');
+  }
+  if (!minecraft && !proxy && value.startup.mode === 'java-jar')
     throw new BadRequestException('Invalid Java installer');
   if (value.minecraft !== undefined) {
     if (!minecraft)
@@ -260,6 +280,7 @@ export function validateCatalogOptions(
   ]) {
     if (
       !minecraft &&
+      !proxy &&
       !steam &&
       (value.install.mode === 'nodejs') ===
         (configuration.mode === 'python-file')

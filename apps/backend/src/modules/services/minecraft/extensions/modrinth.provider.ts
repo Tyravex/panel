@@ -66,7 +66,8 @@ export function modrinthArtifact(
     !version.loaders.some((loader) =>
       extensionLoaders(engine).includes(loader),
     ) ||
-    !version.game_versions.includes(gameVersion)
+    (!['velocity', 'bungeecord'].includes(engine) &&
+      !version.game_versions.includes(gameVersion))
   )
     throw new ConflictException('MC_EXTENSION_INCOMPATIBLE');
   const file = Array.isArray(version.files)
@@ -128,7 +129,9 @@ export class ModrinthProvider {
       index: selection.sort,
       facets: JSON.stringify([
         extensionLoaders(engine).map((loader) => `categories:${loader}`),
-        [`versions:${gameVersion}`],
+        ...(['velocity', 'bungeecord'].includes(engine)
+          ? []
+          : [[`versions:${gameVersion}`]]),
         [
           selection.kind === 'modpack'
             ? 'project_type:modpack'
@@ -194,7 +197,9 @@ export class ModrinthProvider {
     extensionKind(engine);
     const params = new URLSearchParams({
       loaders: JSON.stringify(extensionLoaders(engine)),
-      game_versions: JSON.stringify([gameVersion]),
+      ...(['velocity', 'bungeecord'].includes(engine)
+        ? {}
+        : { game_versions: JSON.stringify([gameVersion]) }),
     });
     const versions = (await this.get(
       `project/${encodeURIComponent(projectId)}/version?${params}`,
@@ -212,7 +217,8 @@ export class ModrinthProvider {
           ) &&
           Array.isArray(row.game_versions) &&
           Array.isArray(row.loaders) &&
-          row.game_versions.includes(gameVersion) &&
+          (['velocity', 'bungeecord'].includes(engine) ||
+            row.game_versions.includes(gameVersion)) &&
           row.loaders.some((loader) =>
             extensionLoaders(engine).includes(loader),
           ),
@@ -248,7 +254,9 @@ export class ModrinthProvider {
     const latest = async (id: string) => {
       const params = new URLSearchParams({
         loaders: JSON.stringify(extensionLoaders(engine)),
-        game_versions: JSON.stringify([gameVersion]),
+        ...(['velocity', 'bungeecord'].includes(engine)
+          ? {}
+          : { game_versions: JSON.stringify([gameVersion]) }),
       });
       const versions = (await this.get(
         `project/${encodeURIComponent(id)}/version?${params}`,

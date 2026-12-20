@@ -6,6 +6,7 @@ import {
 } from "./navigation/sectionPermission";
 import { ServicePermissionNotice } from "../access/ServicePermissionNotice";
 import { ServiceAccessContext } from "../access/ServiceAccessContext";
+import { MinecraftProxyConfigurationForm } from "../minecraft/proxy/MinecraftProxyConfigurationForm";
 import { MinecraftExtensions } from "../minecraft/extensions/MinecraftExtensions";
 import { useMinecraftExtensionView } from "../minecraft/extensions/hooks/useMinecraftExtensionView";
 import { minecraftProfile } from "./profiles/minecraft/minecraft.profile";
@@ -254,7 +255,12 @@ export function ServiceWorkspace({
         </details>
       )}
     </>
-  ) : profile.id === "minecraft" &&
+  ) : selected === "proxy-config" && profile.id === "minecraft-proxy" ? (
+    <MinecraftProxyConfigurationForm
+      serviceId={service.id}
+      disabled={isServiceSectionReadOnly(service, selected)}
+    />
+  ) : ["minecraft", "minecraft-proxy"].includes(profile.id) &&
     ["minecraft-extensions", "minecraft-modpacks"].includes(selected) ? (
     <MinecraftExtensions
       key={`${service.id}:${selected}`}

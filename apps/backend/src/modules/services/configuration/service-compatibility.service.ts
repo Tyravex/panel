@@ -79,6 +79,15 @@ export class ServiceCompatibilityService {
         ]
       : ['service.install.v1', 'service.disk-quota.v1'];
     const minecraft = catalog?.install.mode === 'minecraft';
+    const proxy = catalog?.install.mode === 'minecraft-proxy';
+    if (proxy) {
+      requiredCapabilities.push('service.minecraft.proxy.v1');
+      const row = await this.prisma.serviceSoftwareConfiguration.findUnique({
+        where: { serviceId },
+      });
+      if (!(row?.runtime as { proxyDefinition?: unknown })?.proxyDefinition)
+        blockers.push('PROXY_CONFIGURATION_REQUIRED');
+    }
     const steam = catalog?.install.mode === 'steamcmd';
     const requirements = resolveEggNetwork(
       service.egg?.manifest as unknown as EggManifest | undefined,
@@ -106,7 +115,7 @@ export class ServiceCompatibilityService {
       )
         blockers.push('AGENT_NETWORK_UNAVAILABLE');
     }
-    if (!minecraft && !steam && service.portAllocation) {
+    if (!minecraft && !proxy && !steam && service.portAllocation) {
       requiredCapabilities.push('service.network.v1');
       if (nodeConnected && !capabilities.includes('service.network.v1'))
         blockers.push('AGENT_NETWORK_UNAVAILABLE');
@@ -184,13 +193,14 @@ export class ServiceCompatibilityService {
       service.eggConfiguration?.projectCommit
         ? 'GIT'
         : 'FILES');
-    if (catalog && !minecraft && !steam && sourceType === 'FILES') {
+    if (catalog && !minecraft && !proxy && !steam && sourceType === 'FILES') {
       requiredCapabilities.push('service.project-files.v1');
       if (nodeConnected && !capabilities.includes('service.project-files.v1'))
         blockers.push('AGENT_FILE_SOURCE_UNAVAILABLE');
     } else if (
       catalog &&
       !minecraft &&
+      !proxy &&
       !steam &&
       !service.eggConfiguration?.projectCommit
     )
@@ -231,7 +241,7 @@ export class ServiceCompatibilityService {
       } catch {
         startBlockers.push('AGENT_WORKSPACE_UNAVAILABLE');
       }
-    } else if (sourceType === 'FILES' && !minecraft && !steam)
+    } else if (sourceType === 'FILES' && !minecraft && !proxy && !steam)
       startBlockers.push(
         ...(this.files
           ? await this.files.blockers(service)

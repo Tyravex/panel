@@ -11,6 +11,13 @@ export function workspaceNavigationGroups(
   ];
   const definitions: { id: string; sections: ServiceSection[] }[] = [
     {
+      id: "proxy",
+      sections:
+        profile.id === "minecraft-proxy"
+          ? ["proxy-config", "minecraft-extensions"]
+          : [],
+    },
+    {
       id: "minecraft",
       sections:
         profile.id === "minecraft"

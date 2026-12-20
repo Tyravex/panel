@@ -5,6 +5,7 @@ import { AdminServiceHeader } from "@/features/services/components/AdminServiceH
 import { useAdminService } from "@/features/services/hooks/useAdminService";
 import { ServiceStatus } from "@/features/services/components/ServiceStatus";
 import type { EggManifest } from "@shared/types";
+import { MinecraftProxyConfigurationForm } from "@/features/services/minecraft/proxy/MinecraftProxyConfigurationForm";
 import { ServiceLinksSettings } from "@/features/services/presentation/ServiceLinksSettings";
 
 export const AdminServiceDetailsPage = () => {
@@ -22,6 +23,14 @@ export const AdminServiceDetailsPage = () => {
       {error && <p role="alert">{error}</p>}
       {service && (
         <>
+          {(service.egg?.manifest as unknown as EggManifest)?.catalog?.install
+            .mode === "minecraft-proxy" && (
+            <MinecraftProxyConfigurationForm
+              serviceId={service.id}
+              admin
+              disabled={!permissions?.includes("service:manage:any")}
+            />
+          )}
           {permissions?.includes("service:manage:any") && (
             <ServiceLinksSettings id={service.id} admin />
           )}

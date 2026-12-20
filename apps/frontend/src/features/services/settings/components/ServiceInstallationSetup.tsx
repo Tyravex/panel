@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { MinecraftProxyConfigurationForm } from "../../minecraft/proxy/MinecraftProxyConfigurationForm";
 import { MinecraftConfigurationForm } from "../../minecraft/MinecraftConfigurationForm";
 import { ServiceSourceConfigurationForm } from "../../configuration/components/ServiceSourceConfigurationForm";
 import { ServiceProjectFilesEditor } from "../../files/ServiceProjectFilesEditor";
@@ -25,6 +26,14 @@ export function ServiceInstallationSetup({
   const canEnvironment = useServicePermission("service:environment:view");
   const { t } = useTranslation(),
     network = useServiceNetwork(configuration.id, false, canNetwork);
+  if (configuration.egg?.catalog?.install.mode === "minecraft-proxy")
+    return (
+      <MinecraftProxyConfigurationForm
+        serviceId={configuration.id}
+        disabled={disabled}
+        onSaved={onSaved}
+      />
+    );
   if (configuration.egg?.catalog?.install.mode === "minecraft")
     return (
       <MinecraftConfigurationForm

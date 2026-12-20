@@ -23,7 +23,14 @@ export function ServiceSettingsOverview({
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {settingsSections
-        .filter((section) => section.id !== "general")
+        .filter(
+          (section) =>
+            section.id !== "general" &&
+            !(
+              /^tyravex\.minecraft\.proxy\./.test(service?.egg?.key ?? "") &&
+              ["environment", "software"].includes(section.id)
+            ),
+        )
         .map(({ id: section, icon: Icon }) => (
           <section
             key={section}

@@ -1,5 +1,5 @@
 export type ServiceSoftwareFamily =
-  "minecraft" | "steam" | "nodejs" | "python" | "other";
+  "minecraft" | "minecraft-proxy" | "steam" | "nodejs" | "python" | "other";
 export type MinecraftEngine =
   | import("../minecraft/minecraft-engine.types").MinecraftInstallEngine
   | "custom";

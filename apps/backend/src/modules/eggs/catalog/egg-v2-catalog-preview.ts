@@ -67,6 +67,7 @@ export async function previewOfficialV2(
         !/^tyravex\.minecraft\.java\.(vanilla|paper|spigot|purpur|fabric|forge|neoforge)$/.test(
           entry.key,
         ) &&
+        !/^tyravex\.minecraft\.proxy\.(velocity|bungeecord)$/.test(entry.key) &&
         entry.key !== 'tyravex.valheim.vanilla'
       )
         continue;

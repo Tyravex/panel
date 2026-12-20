@@ -43,6 +43,12 @@ import { AgentProjectFilesController } from './files/agent-project-files.control
 import { AgentProjectFilesService } from './files/agent-project-files.service';
 import { ServiceProjectFilesService } from './files/service-project-files.service';
 import { ProjectFilesStore } from './files/project-files.store';
+import { MinecraftProxyService } from './minecraft/proxy/minecraft-proxy.service';
+import { MinecraftProxyProvider } from './minecraft/proxy/minecraft-proxy.provider';
+import {
+  MinecraftProxyController,
+  AdminMinecraftProxyController,
+} from './minecraft/proxy/minecraft-proxy.controller';
 import { Module } from '@nestjs/common';
 import { MinecraftVersionsService } from './minecraft/minecraft-versions.service';
 import { ServiceMinecraftService } from './minecraft/service-minecraft.service';
@@ -93,6 +99,8 @@ import {
     ServiceOrganizationModule,
   ],
   controllers: [
+    MinecraftProxyController,
+    AdminMinecraftProxyController,
     ServiceInvitationsController,
     MinecraftExtensionsController,
     ServicePresentationController,
@@ -123,6 +131,8 @@ import {
     ServiceOwnerConfigurationController,
   ],
   providers: [
+    MinecraftProxyService,
+    MinecraftProxyProvider,
     ServiceMembersService,
     MinecraftExtensionsService,
     ModrinthProvider,

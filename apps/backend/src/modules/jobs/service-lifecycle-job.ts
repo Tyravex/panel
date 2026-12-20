@@ -13,6 +13,7 @@ import type { PrismaService } from '@/prisma/prisma.service';
 
 import type { EggManifest } from '@shared/types';
 import { createServiceInstallSnapshotV2 } from './service-install-snapshot';
+import { minecraftProxyProject } from '@/modules/services/minecraft/proxy/minecraft-proxy-project';
 import { minecraftInstallProject } from '@/modules/services/minecraft/minecraft-install-project';
 import { serviceNetworkSnapshot } from '@/modules/node-network/service-network-snapshot';
 import type { ServiceProjectFilesService } from '@/modules/services/files/service-project-files.service';
@@ -128,7 +129,10 @@ export function createServiceLifecycleJob(
           : (service.egg.manifest as unknown as EggManifest).catalog?.install
                 .mode === 'minecraft'
             ? await minecraftInstallProject(tx, service.id, service.nodeId)
-            : undefined,
+            : (service.egg.manifest as unknown as EggManifest).catalog?.install
+                  .mode === 'minecraft-proxy'
+              ? await minecraftProxyProject(tx, service.id, service.nodeId)
+              : undefined,
         await serviceNetworkSnapshot(
           tx,
           service,

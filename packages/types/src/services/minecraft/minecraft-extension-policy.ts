@@ -1,5 +1,7 @@
 /** Shared presentation/catalog policy; the agent independently verifies the installed JAR. */
 const support: Record<string, { kind: "plugin" | "mod"; loaders: string[] }> = {
+  velocity: { kind: "plugin", loaders: ["velocity"] },
+  bungeecord: { kind: "plugin", loaders: ["bungeecord"] },
   paper: { kind: "plugin", loaders: ["paper", "spigot", "bukkit"] },
   spigot: { kind: "plugin", loaders: ["spigot", "bukkit"] },
   purpur: { kind: "plugin", loaders: ["purpur", "paper", "spigot", "bukkit"] },

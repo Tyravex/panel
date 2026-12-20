@@ -218,6 +218,10 @@
         "other": {
           "title": "Usługa",
           "description": "Konsola, zasoby i konfiguracja Twojej usługi."
+        },
+        "minecraft-proxy": {
+          "title": "Minecraft Proxy",
+          "description": "Połączenia z serwerami, konfiguracja proxy, konsola i pluginy."
         }
       },
       "resources": {
@@ -294,7 +298,8 @@
         "data": "Pliki i dane",
         "automation": "Automatyzacja",
         "settings": "Ustawienia",
-        "advanced": "Rozszerzenia"
+        "advanced": "Rozszerzenia",
+        "proxy": "Minecraft Proxy"
       }
     },
     "sources": {
@@ -1522,7 +1527,8 @@
       "noResults": "Brak zgodnych projektów pasujących do wyszukiwania.",
       "noHistory": "Brak zapisanych operacji na rozszerzeniach.",
       "requirements": "Ta paczka wymaga {{engine}}, Minecraft {{game}} i loadera {{loader}}.",
-      "requirementsHelp": "Najpierw sprawdź osobny plan zmiany oprogramowania. Otwarcie formularza nie zmienia silnika, wersji gry ani plików. Wróć do paczki po pomyślnej zmianie oprogramowania."
+      "requirementsHelp": "Najpierw sprawdź osobny plan zmiany oprogramowania. Otwarcie formularza nie zmienia silnika, wersji gry ani plików. Wróć do paczki po pomyślnej zmianie oprogramowania.",
+      "proxyFiltered": "Pluginy zgodne z {{engine}}. Pluginy Bukkit i paczki modów są pomijane."
     },
     "access": {
       "menuDenied": "Brak uprawnień",
@@ -1539,6 +1545,40 @@
         "title": "Dostęp tylko do odczytu",
         "help": "Możesz przeglądać dostępne dane. Działania wymagające dodatkowych uprawnień są zablokowane; poproś właściciela usługi o ich nadanie."
       }
+    },
+    "proxy": {
+      "title": "Minecraft Proxy",
+      "help": "Osobna usługa wejściowa kieruje graczy do serwerów Minecraft. Nie posiada światów ani trybów gry.",
+      "assignedPort": "Port TCP przydzielony przez administratora: {{port}}",
+      "velocitySecurity": "Velocity korzysta z modern forwarding. Ustaw ten sam sekret z forwarding.secret na zgodnych serwerach zaplecza i ogranicz bezpośredni dostęp do ich portów. Sekret pozostaje w plikach proxy; konfigurację zaplecza i zapory należy przygotować przed udostępnieniem sieci graczom.",
+      "bungeeSecurity": "BungeeCord korzysta z legacy forwarding. Włącz odpowiednie ustawienia przekazywania na zapleczu i ogranicz dostęp do jego portów do proxy. Panel nie wyłącza automatycznie uwierzytelniania serwerów zaplecza ani nie zmienia zapory.",
+      "loadError": "Nie udało się wczytać konfiguracji proxy. Sprawdź uprawnienia do podglądu oprogramowania i sieci.",
+      "version": "Wersja proxy",
+      "maxPlayers": "Wyświetlany limit graczy",
+      "backends": "Serwery zaplecza",
+      "addBackend": "Dodaj serwer",
+      "empty": "Nie powiązano serwerów zaplecza. Możesz najpierw zainstalować proxy; połączenie z zapleczem będzie możliwe po jego skonfigurowaniu.",
+      "backendName": "Nazwa w sieci (np. lobby)",
+      "service": "Usługa Minecraft",
+      "selectService": "Wybierz usługę",
+      "remove": "Usuń powiązanie",
+      "defaultServer": "Serwer domyślny / zapasowy",
+      "restartNote": "Konfiguracja zostanie zastosowana przy następnym starcie lub restarcie. Zapis nie restartuje proxy. Wersja zainstalowanego pliku wykonywalnego pozostaje zachowana.",
+      "saved": "Konfiguracja zapisana. Uruchom ponownie proxy, aby ją zastosować.",
+      "errors": {
+        "PROXY_CONFIGURATION_REQUIRED": "Wybierz wersję proxy i przygotuj konfigurację.",
+        "PROXY_INVALID_CONFIGURATION": "Sprawdź nazwy serwerów, kolejność zapasową i wybrane usługi.",
+        "PROXY_CONFIGURATION_CHANGED": "Konfiguracja zmieniła się. Odśwież formularz przed zapisem.",
+        "PROXY_BACKEND_UNAVAILABLE": "Wybierz zainstalowane usługi Minecraft należące do tego samego właściciela.",
+        "PROXY_BACKEND_ADDRESS_REQUIRED": "Zaplecze wymaga osiągalnego adresu węzła. localhost i adresy pętli zwrotnej nie są dostępne z kontenera innej usługi.",
+        "PROXY_PORT_REQUIRED": "Poproś administratora o przydzielenie portu TCP.",
+        "PROXY_RESOURCE_LIMITS": "Proxy wymaga co najmniej 512 MiB RAM i 1024 MiB dysku.",
+        "PROXY_OPERATION_ACTIVE": "Poczekaj na zakończenie trwającej operacji usługi.",
+        "PROXY_REINSTALL_REQUIRED": "Zapis konfiguracji nie zastępuje zainstalowanego pliku proxy.",
+        "PROXY_VERSION_UNAVAILABLE": "Wybrana oficjalna kompilacja proxy jest niedostępna.",
+        "PROXY_PROVIDER_UNAVAILABLE": "Oficjalny katalog wersji proxy jest niedostępny."
+      },
+      "createHelp": "Zapisz usługę, a następnie wybierz wersję proxy i serwery docelowe w jej szczegółach. Panel przydziela port automatycznie."
     }
   }
 }

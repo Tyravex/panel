@@ -168,7 +168,8 @@
         "network": "Network",
         "appearance": "Appearance",
         "notifications": "Notifications",
-        "minecraft-modpacks": "Modpacks"
+        "minecraft-modpacks": "Modpacks",
+        "proxy-config": "Proxy configuration"
       }
     },
     "username": "Username",

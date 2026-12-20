@@ -43,10 +43,16 @@ export function createServiceInstallSnapshotV2(
   },
   egg: { id: string; key: string; version: string },
   manifest: EggManifest,
-  minecraft?: ServiceMinecraftProject | ServiceSteamProject,
+  minecraft?:
+    | ServiceMinecraftProject
+    | ServiceSteamProject
+    | import('@shared/types').ServiceMinecraftProxyProject,
   network?: ServicePortBinding[],
 ) {
   const isMinecraft = manifest.catalog?.install.mode === 'minecraft';
+  const isProxy = manifest.catalog?.install.mode === 'minecraft-proxy';
+  if (isProxy && minecraft?.kind !== 'minecraft-proxy')
+    throw new BadRequestException('PROXY_CONFIGURATION_REQUIRED');
   const isSteam = manifest.catalog?.install.mode === 'steamcmd';
   if (
     isMinecraft &&
@@ -107,7 +113,7 @@ export function createServiceInstallSnapshotV2(
       diskMb: service.diskMb,
     },
     project:
-      isMinecraft || isSteam
+      isMinecraft || isProxy || isSteam
         ? minecraft
         : sourceType === 'FILES'
           ? filesDescriptor(files ?? emptyFilesManifest())
@@ -118,7 +124,9 @@ export function createServiceInstallSnapshotV2(
               subdirectory: configuration.projectSubdirectory ?? '.',
             },
     diskPolicy: 'MONITORED_STOP',
-    ...(!isMinecraft && !isSteam && network?.length ? { network } : {}),
+    ...(!isMinecraft && !isProxy && !isSteam && network?.length
+      ? { network }
+      : {}),
     // Persist variable declarations only; plaintext values do not belong in the durable job snapshot.
     variables: [
       ...resolveEggVariables(manifest, selection.profileId),

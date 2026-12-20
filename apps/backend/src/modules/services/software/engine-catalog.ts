@@ -23,6 +23,7 @@ export function softwareFamily(
   manifest: EggManifest | null,
 ): ServiceSoftwareFamily {
   const mode = manifest?.catalog?.install.mode;
+  if (mode === 'minecraft-proxy') return 'minecraft-proxy';
   return mode === 'minecraft'
     ? 'minecraft'
     : mode === 'steamcmd'
@@ -35,6 +36,8 @@ export function softwareFamily(
 }
 export function eggEngine(key: string, manifest: EggManifest | null): string {
   const family = softwareFamily(manifest);
+  if (family === 'minecraft-proxy')
+    return manifest?.catalog?.proxy?.engine ?? 'velocity';
   if (family === 'minecraft')
     return (
       manifest?.catalog?.minecraft?.engine ?? key.split('.').pop() ?? 'vanilla'

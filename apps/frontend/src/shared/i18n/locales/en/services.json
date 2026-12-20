@@ -218,6 +218,10 @@
         "other": {
           "title": "Service",
           "description": "Console, resources and configuration for your service."
+        },
+        "minecraft-proxy": {
+          "title": "Minecraft Proxy",
+          "description": "Backend connections, proxy configuration, console and plugins."
         }
       },
       "resources": {
@@ -294,7 +298,8 @@
         "data": "Files & data",
         "automation": "Automation",
         "settings": "Settings",
-        "advanced": "Extensions"
+        "advanced": "Extensions",
+        "proxy": "Minecraft Proxy"
       }
     },
     "sources": {
@@ -1522,7 +1527,8 @@
       "noResults": "No compatible projects match your search.",
       "noHistory": "No extension operations have been recorded.",
       "requirements": "This pack requires {{engine}}, Minecraft {{game}} and loader {{loader}}.",
-      "requirementsHelp": "First review a separate software change plan. No engine, game version or files are changed by opening the form. Return to this pack after the software change succeeds."
+      "requirementsHelp": "First review a separate software change plan. No engine, game version or files are changed by opening the form. Return to this pack after the software change succeeds.",
+      "proxyFiltered": "Plugins compatible with {{engine}}. Bukkit plugins and modpacks are excluded."
     },
     "access": {
       "menuDenied": "Permission required",
@@ -1539,6 +1545,40 @@
         "title": "Read-only access",
         "help": "You can view the available data. Actions requiring additional permissions are locked; ask the service owner to grant access."
       }
+    },
+    "proxy": {
+      "title": "Minecraft Proxy",
+      "help": "A separate entry point routes players to backend Minecraft services. It has no worlds or game modes.",
+      "assignedPort": "Administrator-assigned TCP port: {{port}}",
+      "velocitySecurity": "Velocity uses modern forwarding. Configure the same forwarding.secret in each compatible backend and restrict direct access to backend ports. The secret stays in the proxy files; backend security and firewall rules must be configured before opening the network to players.",
+      "bungeeSecurity": "BungeeCord uses legacy forwarding. Enable the matching backend forwarding settings and restrict backend ports to the proxy. The panel does not automatically disable backend authentication or change your firewall.",
+      "loadError": "Unable to load proxy configuration. Check your software and network viewing permissions.",
+      "version": "Proxy version",
+      "maxPlayers": "Displayed player limit",
+      "backends": "Backend services",
+      "addBackend": "Add server",
+      "empty": "No backend services linked. The proxy can be installed first; players cannot join a backend until one is configured.",
+      "backendName": "Network name (for example lobby)",
+      "service": "Minecraft service",
+      "selectService": "Select a service",
+      "remove": "Remove backend",
+      "defaultServer": "Default / fallback server",
+      "restartNote": "Configuration is applied at the next start or restart. Saving does not restart the proxy. Installed executable versions are preserved.",
+      "saved": "Configuration saved. Restart the proxy to apply it.",
+      "errors": {
+        "PROXY_CONFIGURATION_REQUIRED": "Select a proxy version and prepare its configuration.",
+        "PROXY_INVALID_CONFIGURATION": "Check server names, fallback order and selected services.",
+        "PROXY_CONFIGURATION_CHANGED": "Configuration changed. Refresh before saving again.",
+        "PROXY_BACKEND_UNAVAILABLE": "Select installed Minecraft services belonging to the same owner.",
+        "PROXY_BACKEND_ADDRESS_REQUIRED": "The backend needs a routable node address. localhost and loopback addresses cannot be reached from another service container.",
+        "PROXY_PORT_REQUIRED": "Ask the administrator to assign a TCP port.",
+        "PROXY_RESOURCE_LIMITS": "The proxy requires at least 512 MiB RAM and 1024 MiB disk.",
+        "PROXY_OPERATION_ACTIVE": "Wait for the active service operation to finish.",
+        "PROXY_REINSTALL_REQUIRED": "The installed proxy executable cannot be replaced by saving configuration.",
+        "PROXY_VERSION_UNAVAILABLE": "The selected official proxy build is unavailable.",
+        "PROXY_PROVIDER_UNAVAILABLE": "The official proxy version catalog is unavailable."
+      },
+      "createHelp": "Save the service, then select the proxy version and backend services in its details. The panel assigns its port automatically."
     }
   }
 }

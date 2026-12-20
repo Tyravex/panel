@@ -98,6 +98,7 @@ export const AdminServiceEditor = ({ service }: { service?: AdminService }) => {
   const selectedEgg = eggs.find((egg) => egg.id === form.eggId);
   const catalog = selectedEgg?.manifest.catalog;
   const minecraft = catalog?.install.mode === "minecraft";
+  const proxy = catalog?.install.mode === "minecraft-proxy";
   const profile = catalog?.profiles.find(
     (entry) => entry.id === (form.profileId || catalog.defaultProfile),
   );
@@ -300,7 +301,7 @@ export const AdminServiceEditor = ({ service }: { service?: AdminService }) => {
           </select>
         </label>
         {canReadNodes && <ServiceNodeCapabilities nodeId={form.nodeId} />}
-        {!minecraft && (
+        {!minecraft && !proxy && (
           <ProjectSourcePicker
             value={form.sourceType}
             onChange={(sourceType) =>
@@ -343,7 +344,10 @@ export const AdminServiceEditor = ({ service }: { service?: AdminService }) => {
                 eggId,
                 profileId: "",
                 runtimeVersion: "",
-                ...(egg?.manifest.catalog?.install.mode === "minecraft"
+                ...(egg &&
+                ["minecraft", "minecraft-proxy"].includes(
+                  egg?.manifest.catalog?.install.mode ?? "",
+                )
                   ? {
                       sourceType: "FILES" as const,
                       projectRepositoryUrl: "",
@@ -358,12 +362,16 @@ export const AdminServiceEditor = ({ service }: { service?: AdminService }) => {
             })
           }
         />
-        {minecraft && (
+        {(minecraft || proxy) && (
           <p className="rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm md:col-span-2">
-            {t("services.minecraft.createHelp")}
+            {t(
+              proxy
+                ? "services.proxy.createHelp"
+                : "services.minecraft.createHelp",
+            )}
           </p>
         )}
-        {selectedEgg?.manifest.catalog && !minecraft && (
+        {selectedEgg?.manifest.catalog && !minecraft && !proxy && (
           <>
             <ServiceProfilePicker
               catalog={catalog!}

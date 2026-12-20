@@ -59,7 +59,9 @@
       "NETWORK_REQUIRED_BY_EGG": "Ten Egg wymaga portów przychodzących; nie można wyłączyć ich grupy.",
       "NETWORK_DOMAINS_IN_USE": "Usuń przypisane domeny i zakończ czyszczenie DNS przed wyłączeniem portów przychodzących.",
       "AGENT_NETWORK_UNAVAILABLE": "Agent wymaga aktualizacji, aby obsłużyć porty przychodzące tej aplikacji.",
-      "SERVICE_READINESS_DETAILS_RESTRICTED": "Szczegóły konfiguracji są dostępne właścicielowi lub osobie z odpowiednimi uprawnieniami."
+      "SERVICE_READINESS_DETAILS_RESTRICTED": "Szczegóły konfiguracji są dostępne właścicielowi lub osobie z odpowiednimi uprawnieniami.",
+      "PROXY_CONFIGURATION_REQUIRED": "Wybierz wersję proxy i zapisz jego konfigurację.",
+      "PROXY_FILES_REQUIRED": "Brakuje pliku startowego proxy. Sprawdź instalację."
     },
     "jobHistory": "Ostatnie zadania instalacji",
     "backToList": "Wróć do usług",

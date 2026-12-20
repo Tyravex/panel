@@ -6,7 +6,7 @@ import type { ServiceSteamProject } from "./steam/steam.types";
 export interface ServiceInstallCatalog {
   workingDirectory: "/app";
   install: {
-    mode: "nodejs" | "python" | "minecraft" | "steamcmd";
+    mode: "nodejs" | "python" | "minecraft" | "minecraft-proxy" | "steamcmd";
     packageManager: "npm" | "pnpm" | "pip" | "none";
   };
   startup: EggStartup;
@@ -62,6 +62,7 @@ export interface ServiceInstallPayloadV2 {
     | ServiceGitProject
     | ServiceFilesProject
     | ServiceMinecraftProject
+    | import("./minecraft/minecraft-proxy.types").ServiceMinecraftProxyProject
     | ServiceSteamProject;
   diskPolicy: "MONITORED_STOP";
   variables: { key: string; required: boolean }[];

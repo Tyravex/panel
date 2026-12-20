@@ -19,6 +19,7 @@ export const serviceSectionPermissions: Partial<
   notifications: "service:view",
   files: "service:files:read",
   environment: "service:environment:view",
+  "proxy-config": "service:software:view",
   software: "service:software:view",
   backups: "service:backups:view",
   schedules: "service:schedules:view",
@@ -44,6 +45,7 @@ export const sectionWritePermissions: Partial<
   files: ["service:files:write"],
   members: ["service:members:manage"],
   environment: ["service:environment:manage"],
+  "proxy-config": ["service:software:manage"],
   software: ["service:software:manage"],
   backups: [
     "service:backups:create",
@@ -85,6 +87,11 @@ export function canUseServiceSection(
   service: WorkspaceService,
   section: ServiceSection,
 ): boolean {
+  if (
+    section === "proxy-config" &&
+    !hasServicePermission(service, "service:network:view")
+  )
+    return false;
   return hasServicePermission(
     service,
     serviceSectionPermissions[section] ?? "service:view",

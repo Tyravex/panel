@@ -16,6 +16,7 @@ export interface WorkspaceService {
 }
 
 export type ServiceSection =
+  | "proxy-config"
   | "notifications"
   | "appearance"
   | "network"

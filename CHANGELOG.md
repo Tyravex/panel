@@ -6,6 +6,33 @@ This project intends to follow the [Keep a Changelog](https://keepachangelog.com
 
 ## [Unreleased]
 
+## [1.0.0-rc.9] - 2026-12-20
+
+### Added
+
+- Independent Velocity and BungeeCord proxy services with official pinned
+  downloads, managed TCP allocations, backend selection and a dedicated workspace.
+- Proxy-specific plugin catalogs and application stdin console commands, without
+  Minecraft world, EULA or modpack requirements.
+- Proxy configuration permissions, tenant-bound backend validation and PL/EN text,
+  accompanied by the German language pack 1.2.29.
+
+### Fixed
+
+- Recognize the current BungeeCord bootstrap archive and permit its official
+  GitHub release-asset redirect.
+- Set forwarding-secret permissions before transferring file ownership, while
+  preserving the secret across configuration edits and service restarts.
+
+### Validation and limitations
+
+- Backend: 430 suites and 3726 tests; frontend: 311 files and 1488 tests.
+- Agent tests and vet, shared type tests, repository validation and production builds passed.
+- Disposable Docker tests verified both official proxy installers, preflight,
+  stdin commands, plugin inventory and stop/start cycles.
+- Backend forwarding and firewall configuration remain explicit operator steps.
+  Updating an installed proxy executable requires a separate software-change workflow.
+
 ## [1.0.0-rc.8] - 2026-12-19
 
 ### Added

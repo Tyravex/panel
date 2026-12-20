@@ -30,3 +30,4 @@ export * from "./installation/service-job.types";
 export * from "./workspace/backup.types";
 export * from "./workspace/project-files.types";
 export * from "./schedules/schedule.types";
+export * from "./minecraft/minecraft-proxy.types";
