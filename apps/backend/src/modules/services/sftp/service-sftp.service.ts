@@ -14,6 +14,7 @@ import { NodesService } from '@/modules/nodes/nodes.service';
 import { AgentWebSocketLifecycle } from '@/modules/nodes/transport/websocket/agent-websocket.lifecycle';
 import { ServiceAccessService } from '../access/service-access.service';
 import { assertDeferredServiceActor } from '../access/deferred-actor.policy';
+import { assertTransferIdle } from '../transfers/transfer-reservation';
 import {
   sftpEndpoint,
   sftpHash,
@@ -243,6 +244,7 @@ export class ServiceSftpService {
       >`SELECT * FROM "ServiceSftpCredential" WHERE "id"=${v.id}`;
       if (!initial[0]) throw new ForbiddenException();
       await tx.$queryRaw`SELECT "id" FROM "Service" WHERE "id"=${initial[0].serviceId} FOR UPDATE`;
+      await assertTransferIdle(tx,initial[0].serviceId);
       const rows = await tx.$queryRaw<
         Row[]
       >`SELECT * FROM "ServiceSftpCredential" WHERE "id"=${v.id} FOR UPDATE`;

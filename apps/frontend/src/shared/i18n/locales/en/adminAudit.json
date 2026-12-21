@@ -121,7 +121,12 @@
       "ACCOUNT_IDENTITY_LINKED": "Login provider linked",
       "ACCOUNT_LOGIN_METHOD_REMOVED": "Login method removed",
       "LOGIN_METHOD_POLICY_UPDATED": "Login method policy updated",
-      "LOGIN_PROVIDER_UPDATED": "Login provider configuration updated"
+      "LOGIN_PROVIDER_UPDATED": "Login provider configuration updated",
+      "SERVICE_TRANSFER_REQUESTED": "Service migration requested",
+      "SERVICE_TRANSFER_COMPLETED": "Service migration completed",
+      "SERVICE_TRANSFER_CANCELLED": "Service migration cancelled",
+      "SERVICE_TRANSFER_CANCEL_REQUESTED": "Service migration cancellation requested",
+      "SERVICE_TRANSFER_RESUME_REQUESTED": "Service migration recovery requested"
     },
     "activityHistory": "Activity history",
     "actorId": "Actor ID",

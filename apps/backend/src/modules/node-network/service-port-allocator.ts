@@ -16,6 +16,7 @@ export async function allocatePortGroup(
   requirements: EggNetwork,
   requestedPort?: number,
   addressId?: string,
+  preview = false,
 ): Promise<ServicePortBinding[]> {
   if (!requirements.ports.length || requirements.mode === 'none')
     throw new ConflictException('NETWORK_REQUIREMENTS_MISSING');
@@ -135,6 +136,7 @@ export async function allocatePortGroup(
     hostPort: selected + slot.hostOffset,
   }));
   // The surrounding transaction rolls the entire group back on any conflict.
+  if (preview) return bindings;
   await tx.nodePortReservation.deleteMany({
     where: {
       serviceId,

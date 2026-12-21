@@ -34,6 +34,8 @@ model Node {
   location   Location? @relation(fields: [locationId], references: [id], onDelete: Restrict)
 
   services               Service[]
+  outgoingTransfers ServiceTransfer[] @relation("ServiceTransferSource")
+  incomingTransfers ServiceTransfer[] @relation("ServiceTransferTarget")
   servicePortAllocations ServicePortAllocation[]
   portPools              NodePortPool[]
   portReservations       NodePortReservation[]

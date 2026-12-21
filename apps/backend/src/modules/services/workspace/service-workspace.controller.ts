@@ -23,6 +23,8 @@ import { ServiceWorkspaceBroker } from './service-workspace.broker';
 import { validateWorkspaceRequest } from './workspace-contract';
 import type { HttpRequestContext } from '@/infrastructure/observability/http-request-context';
 import { workspaceHttpTiming } from './workspace-http-timing';
+import { BackupDownload } from './backup-download';
+import { agentSessionAuth } from '@/modules/nodes/transport/http/agent-session-auth';
 
 type Actor = { user: { id: number } } & HttpRequestContext;
 const runtimeReads = [
@@ -232,25 +234,30 @@ export class ServiceWorkspaceController {
     @Param('backupId') backupId: string,
     @Res() response: Response,
   ) {
-    let offset = 0;
+    const download = new BackupDownload();
     try {
       while (!response.destroyed) {
         const result = await this.broker.execute(
           req.user.id,
           id,
           'backup.read',
-          { backupId, offset },
+          { backupId, offset: download.offset },
         );
-        if (!offset) {
-          response.setHeader('Content-Type', 'application/gzip');
-          response.attachment(`${backupId}.tar.gz`);
+        const first = download.offset === 0;
+        const chunk = download.accept(result);
+        if (first) {
+          const format = chunk.format;
+          response.setHeader(
+            'Content-Type',
+            format === 'tar' ? 'application/x-tar' : 'application/gzip',
+          );
+          response.attachment(`${backupId}.${format}`);
+          if (chunk.total !== undefined)
+            response.setHeader('Content-Length', chunk.total);
+          if (chunk.checksum)
+            response.setHeader('X-Checksum-SHA256', chunk.checksum);
         }
-        const data = Buffer.from(
-          typeof result.contentBase64 === 'string' ? result.contentBase64 : '',
-          'base64',
-        );
-        if (!data.length) break;
-        if (!response.write(data))
+        if (!response.write(chunk.bytes))
           await new Promise<void>((resolve) => {
             const done = () => {
               response.off('drain', done);
@@ -260,8 +267,7 @@ export class ServiceWorkspaceController {
             response.once('drain', done);
             response.once('close', done);
           });
-        offset += data.length;
-        if (result.eof === true) break;
+        if (chunk.eof) break;
       }
       response.end();
     } catch (error) {
@@ -333,26 +339,7 @@ export class AdminServiceWorkspaceController {
 @Controller('agent/nodes/:nodeId/workspace/:requestId')
 export class AgentWorkspaceController {
   constructor(private readonly broker: ServiceWorkspaceBroker) {}
-  private auth(req: Request, body: unknown) {
-    if (
-      !req.secure ||
-      typeof req.headers.authorization !== 'string' ||
-      !/^Bearer [a-f0-9]{64}$/i.test(req.headers.authorization)
-    )
-      throw new ForbiddenException('Verified Agent HTTPS required');
-    const value = body as Record<string, unknown>;
-    if (
-      !value ||
-      Object.keys(value).some((key) => key !== 'sessionId') ||
-      typeof value.sessionId !== 'string' ||
-      value.sessionId.length > 128
-    )
-      throw new ForbiddenException('Invalid session');
-    return {
-      token: req.headers.authorization.slice(7),
-      sessionId: value.sessionId,
-    };
-  }
+  private auth(req: Request, body: unknown) { return agentSessionAuth(req,body); }
   @Post('request') @Header('Cache-Control', 'no-store') request(
     @Req() req: Request,
     @Param('nodeId') nodeId: string,

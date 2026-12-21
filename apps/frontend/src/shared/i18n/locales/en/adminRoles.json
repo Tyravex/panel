@@ -130,7 +130,8 @@
       "service_minecraft_teleport_any": "Teleport Minecraft players",
       "service_minecraft_gameplay_any": "Change game mode, health and hunger",
       "service_minecraft_give_any": "Give Minecraft items",
-      "service_minecraft_extensions_any": "Install Minecraft mods and plugins"
+      "service_minecraft_extensions_any": "Install Minecraft mods and plugins",
+      "service_migrate_any": "Migrate service between nodes"
     },
     "permissionDescriptions": {
       "service_install_any": "Allows requesting installation for services across users after backend validation.",
@@ -197,7 +198,8 @@
       "service_minecraft_teleport_any": "Allows this administrative operation in Minecraft services across users. Service access is checked separately.",
       "service_minecraft_gameplay_any": "Allows this administrative operation in Minecraft services across users. Service access is checked separately.",
       "service_minecraft_give_any": "Allows this administrative operation in Minecraft services across users. Service access is checked separately.",
-      "service_minecraft_extensions_any": "Allows this administrative operation in Minecraft services across users. Service access is checked separately."
+      "service_minecraft_extensions_any": "Allows this administrative operation in Minecraft services across users. Service access is checked separately.",
+      "service_migrate_any": "Allows reviewing, executing and recovering service transfers between nodes. Does not grant service ownership transfer."
     },
     "editDescription": "Update the role name and permissions. Changes apply to users assigned to this role.",
     "loadingRole": "Loading role...",

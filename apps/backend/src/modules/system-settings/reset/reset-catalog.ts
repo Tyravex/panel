@@ -52,6 +52,8 @@ export const RESET_TABLE_GROUPS: Record<PanelResetGroup, readonly string[]> = {
     'ServiceMember',
     'ServiceSoftwareConfiguration',
     'ServiceSoftwareOperation',
+    'ServiceTransfer',
+    'ServiceTransferCommand',
     'ServiceDomainPolicy',
     'ServiceDomain',
     'Job',

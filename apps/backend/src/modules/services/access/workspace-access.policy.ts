@@ -39,7 +39,7 @@ export function workspacePermissions(
               ? 'service:software:view'
               : operation === 'software.apply'
                 ? 'service:software:manage'
-                : operation === 'backup.list'
+                : ['backup.list', 'backup.check'].includes(operation)
                   ? 'service:backups:view'
                   : operation === 'backup.read'
                     ? 'service:backups:download'
@@ -47,7 +47,7 @@ export function workspacePermissions(
                       ? 'service:backups:create'
                       : operation === 'backup.restore'
                         ? 'service:backups:restore'
-                        : operation === 'backup.remove'
+                        : ['backup.remove', 'backup.prune'].includes(operation)
                           ? 'service:backups:delete'
                           : operation.startsWith('files.')
                             ? [

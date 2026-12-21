@@ -40,6 +40,7 @@ model User {
   scheduleRuns        ServiceScheduleRun[]
   workspaceOperations ServiceWorkspaceOperation[]
   softwareOperations  ServiceSoftwareOperation[]
+  serviceTransfers ServiceTransfer[]
   notifications       Notification[]
   notificationPreferences NotificationPreference[]
   services            Service[]

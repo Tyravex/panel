@@ -31,3 +31,4 @@ export * from "./workspace/backup.types";
 export * from "./workspace/project-files.types";
 export * from "./schedules/schedule.types";
 export * from "./minecraft/minecraft-proxy.types";
+export * from "./transfers/transfer.types";

@@ -383,6 +383,15 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
       )
         throw new ConflictException('SERVICE_CONSOLE_INPUT_UNAVAILABLE');
       if (
+        (['backup.check', 'backup.prune'].includes(operation) ||
+          (operation === 'backup.create' &&
+            args.backupProvider === 'restic')) &&
+        !this.agent
+          .getNodeCapabilities(service.nodeId)
+          .includes('service.backups.storage.v1')
+      )
+        throw new ConflictException('BACKUP_ENGINE_UNAVAILABLE');
+      if (
         operation.startsWith('software.') &&
         !this.agent
           .getNodeCapabilities(service.nodeId)
@@ -506,7 +515,10 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
           operation,
           status: 'SENT',
           expiresAt: new Date(
-            Date.now() + (operation === 'software.apply' ? 960000 : 180000),
+            Date.now() +
+              (operation === 'software.apply' || operation.startsWith('backup.')
+                ? 960000
+                : 180000),
           ),
           requestEncrypted: encryptServiceEnvironment(
             `workspace:${serviceId}`,
@@ -588,12 +600,9 @@ export class ServiceWorkspaceBroker implements OnModuleInit, OnModuleDestroy {
             ),
           );
         },
-        operation === 'software.apply'
+        operation === 'software.apply' || operation.startsWith('backup.')
           ? 920000
-          : operation.startsWith('backup.') ||
-              ['files.copy', 'files.archive', 'files.extract'].includes(
-                operation,
-              )
+          : ['files.copy', 'files.archive', 'files.extract'].includes(operation)
             ? 125000
             : 45000,
       );

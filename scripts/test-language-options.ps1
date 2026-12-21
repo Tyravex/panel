@@ -12,8 +12,12 @@ function Assert-True([bool]$Condition, [string]$Message) {
 }
 
 Write-Host "Checking $base (read-only; no plugin changes)"
-$enabled = @(Invoke-RestMethod -Uri "$base/languages" -Method Get)
-$options = @(Invoke-RestMethod -Uri "$base/languages/available-options" -Method Get)
+# Materialize the JSON array before enumerating it: Invoke-RestMethod can emit
+# an entire array as one pipeline item in PowerShell 7.
+$enabledResponse = Invoke-RestMethod -Uri "$base/languages" -Method Get
+$optionsResponse = Invoke-RestMethod -Uri "$base/languages/available-options" -Method Get
+$enabled = @($enabledResponse)
+$options = @($optionsResponse)
 
 Assert-True ($options.Count -gt 0) 'Language options endpoint returns data'
 Assert-True (@($options | Where-Object { $_.code -eq 'en' -and $_.enabled -eq $true }).Count -eq 1) 'English is enabled'

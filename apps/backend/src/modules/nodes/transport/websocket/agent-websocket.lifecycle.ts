@@ -79,8 +79,8 @@ export class AgentWebSocketLifecycle
     getConnectedNodeIds(): string[] { return this.transport?.getConnectedNodeIds() ?? []; }
 
     getNodeSessionId(nodeId: string): string | null { return this.transport?.getNodeSessionId(nodeId) ?? null; }
-    sendWorkspaceRequest(nodeId: string, sessionId: string, requestId: string, serviceId: string): boolean {
-        return this.transport?.sendWorkspaceRequest(nodeId, sessionId, requestId, serviceId) ?? false;
+    sendWorkspaceRequest(nodeId: string, sessionId: string, requestId: string, serviceId: string, transfer = false): boolean {
+        return this.transport?.sendWorkspaceRequest(nodeId, sessionId, requestId, serviceId, transfer) ?? false;
     }
 
     getNodeCapabilities(nodeId: string): readonly string[] {

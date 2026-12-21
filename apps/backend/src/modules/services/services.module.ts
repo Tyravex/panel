@@ -5,6 +5,7 @@ import { ServiceDatabasesModule } from './databases/service-databases.module';
 import { ServiceOperationsModule } from './operations/service-operations.module';
 import { ServiceSftpModule } from './sftp/service-sftp.module';
 import { ServiceOrganizationModule } from './organization/service-organization.module';
+import { ServiceTransfersModule } from './transfers/service-transfers.module';
 import { ServiceInvitationsController } from './members/service-invitations.controller';
 import { ServiceMembersService } from './members/service-members.service';
 import { MinecraftExtensionsController } from './minecraft/extensions/minecraft-extensions.controller';
@@ -97,6 +98,7 @@ import {
     ServiceOperationsModule,
     ServiceSftpModule,
     ServiceOrganizationModule,
+    ServiceTransfersModule,
   ],
   controllers: [
     MinecraftProxyController,

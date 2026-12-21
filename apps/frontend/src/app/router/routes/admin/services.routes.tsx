@@ -17,8 +17,10 @@ import { AdminServiceMinecraftPage } from "@/pages/admin/services/AdminServiceMi
 import { AdminMinecraftToolsPage } from "@/pages/admin/services/AdminMinecraftToolsPage";
 import { ServiceSoftwarePage } from "@/pages/services/ServiceSoftwarePage";
 import { ServiceSoftwareChangePage } from "@/pages/services/ServiceSoftwareChangePage";
+import { AdminServiceTransfersPage } from "@/pages/admin/services/AdminServiceTransfersPage";
 
 export const servicesRoutes: RouteObject[] = [
+  adminRoute("/admin/services/:id/transfers", ["service:read:any", "service:migrate:any"], <AdminServiceTransfersPage />),
   adminRoute(
     "/admin/database-hosts",
     "service:manage:any",

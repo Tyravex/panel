@@ -13,6 +13,7 @@ export const RBAC_V2_PERMISSION_GROUPS = {
     "service:unsuspend",
     "service:delete:any",
     "service:transfer:any",
+    "service:migrate:any",
     "service:install:any",
     "service:software:manage:any",
     "service:software:reset:any",

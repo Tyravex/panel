@@ -8,11 +8,12 @@ import {
 import { RBAC_V2_DEFAULT_ROLES } from '../rbac-v2.default-roles';
 
 describe('RBAC v2 catalog', () => {
-  it('contains 64 unique active permissions including software and Minecraft controls', () => {
-    expect(RBAC_V2_PERMISSIONS).toHaveLength(64);
-    expect(new Set(RBAC_V2_PERMISSIONS).size).toBe(64);
+  it('contains 65 unique active permissions including node migration, software and Minecraft controls', () => {
+    expect(RBAC_V2_PERMISSIONS).toHaveLength(65);
+    expect(new Set(RBAC_V2_PERMISSIONS).size).toBe(65);
     expect(RBAC_V2_PERMISSIONS).toEqual(
       expect.arrayContaining([
+        'service:migrate:any',
         'service:software:manage:any',
         'service:software:reset:any',
         'service:minecraft:moderate:any',

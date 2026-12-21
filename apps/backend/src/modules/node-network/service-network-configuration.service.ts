@@ -10,6 +10,7 @@ import { ServiceWorkspaceBroker } from '@/modules/services/workspace/service-wor
 import { AgentWebSocketLifecycle } from '@/modules/nodes/transport/websocket/agent-websocket.lifecycle';
 import { resolveEggNetwork, type EggManifest } from '@shared/types';
 import { networkActivity } from './network-activity';
+import { assertTransferIdle } from '@/modules/services/transfers/transfer-reservation';
 import { allocatePortGroup } from './service-port-allocator';
 import { assertDomainPortChange } from '@/modules/domains/policy/domain-allocation-lock';
 import { WORKSPACE_READS } from '@/modules/services/workspace/workspace-contract';
@@ -95,6 +96,7 @@ export class ServiceNetworkConfigurationService {
       throw new ConflictException('NETWORK_CONFIGURATION_LOCKED');
     await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "Service" WHERE "id" = ${serviceId} FOR UPDATE`;
+      await assertTransferIdle(tx,serviceId);
       const service = await tx.service.findUnique({
         where: { id: serviceId },
         include: { egg: true },

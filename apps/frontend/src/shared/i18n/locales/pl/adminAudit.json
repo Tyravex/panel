@@ -121,7 +121,12 @@
       "ACCOUNT_IDENTITY_LINKED": "Połączono dostawcę logowania",
       "ACCOUNT_LOGIN_METHOD_REMOVED": "Usunięto metodę logowania",
       "LOGIN_METHOD_POLICY_UPDATED": "Zmieniono zasady metod logowania",
-      "LOGIN_PROVIDER_UPDATED": "Zmieniono konfigurację dostawcy logowania"
+      "LOGIN_PROVIDER_UPDATED": "Zmieniono konfigurację dostawcy logowania",
+      "SERVICE_TRANSFER_REQUESTED": "Zlecono przeniesienie usługi",
+      "SERVICE_TRANSFER_COMPLETED": "Przeniesienie usługi zakończone",
+      "SERVICE_TRANSFER_CANCELLED": "Przeniesienie usługi anulowane",
+      "SERVICE_TRANSFER_CANCEL_REQUESTED": "Zlecono anulowanie przenoszenia usługi",
+      "SERVICE_TRANSFER_RESUME_REQUESTED": "Zlecono wznowienie przenoszenia usługi"
     },
     "activityHistory": "Historia aktywności",
     "actorId": "ID administratora",

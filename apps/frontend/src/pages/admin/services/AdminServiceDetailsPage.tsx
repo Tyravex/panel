@@ -35,6 +35,7 @@ export const AdminServiceDetailsPage = () => {
             <ServiceLinksSettings id={service.id} admin />
           )}
           <div className="flex flex-wrap gap-3">
+            {permissions?.includes("service:migrate:any") && service.installStatus === "INSTALLED" && <Link className="rounded-xl border border-border-subtle px-4 py-2" to={`/admin/services/${id}/transfers`}>{t("services.transfers.title")}</Link>}
             {permissions?.includes("service:manage:any") &&
               ["databases", "sftp"].map((feature) => (
                 <Link

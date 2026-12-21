@@ -115,6 +115,21 @@ describe('Service workspace ownership and delivery', () => {
     ).rejects.toThrow('path');
     expect(tx.service.findUnique).not.toHaveBeenCalled();
   });
+  it.each(['backup.create', 'backup.check', 'backup.prune'])(
+    'requires backup storage support before dispatching %s',
+    async (operation) => {
+      await expect(
+        broker.execute(
+          7,
+          'service-1',
+          operation,
+          operation === 'backup.create' ? { backupProvider: 'restic' } : {},
+        ),
+      ).rejects.toThrow('BACKUP_ENGINE_UNAVAILABLE');
+      expect(tx.serviceWorkspaceOperation.create).not.toHaveBeenCalled();
+      expect(agent.sendWorkspaceRequest).not.toHaveBeenCalled();
+    },
+  );
   it('journals file contents only as authenticated ciphertext and does not retry a failed dispatch', async () => {
     await expect(
       broker.execute(7, 'service-1', 'files.write', {

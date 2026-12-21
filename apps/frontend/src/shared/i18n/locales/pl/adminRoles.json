@@ -130,7 +130,8 @@
       "service_minecraft_teleport_any": "Teleportacja graczy Minecraft",
       "service_minecraft_gameplay_any": "Zmiana trybu gry, zdrowia i głodu",
       "service_minecraft_give_any": "Nadawanie przedmiotów Minecraft",
-      "service_minecraft_extensions_any": "Instalacja modów i pluginów Minecraft"
+      "service_minecraft_extensions_any": "Instalacja modów i pluginów Minecraft",
+      "service_migrate_any": "Przenoszenie usługi między węzłami"
     },
     "permissionDescriptions": {
       "service_install_any": "Pozwala zlecać instalację usług różnych użytkowników po walidacji backendu.",
@@ -197,7 +198,8 @@
       "service_minecraft_teleport_any": "Pozwala wykonać tę operację administracyjnie w usługach Minecraft innych użytkowników. Dostęp do usługi jest sprawdzany oddzielnie.",
       "service_minecraft_gameplay_any": "Pozwala wykonać tę operację administracyjnie w usługach Minecraft innych użytkowników. Dostęp do usługi jest sprawdzany oddzielnie.",
       "service_minecraft_give_any": "Pozwala wykonać tę operację administracyjnie w usługach Minecraft innych użytkowników. Dostęp do usługi jest sprawdzany oddzielnie.",
-      "service_minecraft_extensions_any": "Pozwala wykonać tę operację administracyjnie w usługach Minecraft innych użytkowników. Dostęp do usługi jest sprawdzany oddzielnie."
+      "service_minecraft_extensions_any": "Pozwala wykonać tę operację administracyjnie w usługach Minecraft innych użytkowników. Dostęp do usługi jest sprawdzany oddzielnie.",
+      "service_migrate_any": "Pozwala sprawdzać, wykonywać i odzyskiwać transfery usług między węzłami. Nie nadaje prawa zmiany właściciela usługi."
     },
     "editDescription": "Zmień nazwę i uprawnienia roli. Zmiany dotyczą użytkowników przypisanych do tej roli.",
     "loadingRole": "Ładowanie roli...",

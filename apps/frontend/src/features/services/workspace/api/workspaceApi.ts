@@ -22,7 +22,9 @@ export async function workspaceCommand<T>(
         timeout:
           operation.startsWith("backup.") ||
           ["files.copy", "files.archive", "files.extract"].includes(operation)
-            ? 140000
+            ? operation.startsWith("backup.")
+              ? 940000
+              : 140000
             : 55000,
       },
     )
@@ -77,13 +79,17 @@ export function nativeDownloadRuntimeFile(
   anchor.rel = "noopener noreferrer";
   anchor.click();
 }
-export async function downloadBackup(id: string, backupId: string) {
+export async function downloadBackup(
+  id: string,
+  backupId: string,
+  format: "tar" | "tar.gz" = "tar.gz",
+) {
   // Cookie-authenticated native downloads stream to disk without a multi-gigabyte JS Blob.
   const anchor = document.createElement("a");
   anchor.href = api.getUri({
     url: `${base(id)}/backup/${encodeURIComponent(backupId)}/download`,
   });
-  anchor.download = `${backupId}.tar.gz`;
+  anchor.download = `${backupId}.${format}`;
   anchor.target = "_blank";
   anchor.rel = "noopener noreferrer";
   anchor.click();

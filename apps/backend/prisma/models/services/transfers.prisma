@@ -1,0 +1,53 @@
+// An explicit node migration owns the service until completion or confirmed cleanup.
+model ServiceTransfer {
+  id String @id @default(uuid())
+  serviceId String
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  actorId Int
+  actor User @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  sourceNodeId String
+  sourceNode Node @relation("ServiceTransferSource", fields: [sourceNodeId], references: [id], onDelete: Restrict)
+  targetNodeId String
+  targetNode Node @relation("ServiceTransferTarget", fields: [targetNodeId], references: [id], onDelete: Restrict)
+  status String @default("PREPARED")
+  phase String @default("PREFLIGHT")
+  expectedRevision DateTime
+  plan Json
+  stateEncrypted String? @db.Text
+  copyBackups Boolean @default(false)
+  copiedBytes BigInt @default(0)
+  totalBytes BigInt?
+  cancelRequested Boolean @default(false)
+  cutoverAt DateTime?
+  errorCode String?
+  workerId String?
+  heartbeatAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  expiresAt DateTime
+  finishedAt DateTime?
+  commands ServiceTransferCommand[]
+
+  @@index([serviceId, createdAt])
+  @@index([status, heartbeatAt])
+}
+
+// Every step is authenticated to one node session. Payloads may contain secret data.
+model ServiceTransferCommand {
+  id String @id @default(uuid())
+  transferId String
+  transfer ServiceTransfer @relation(fields: [transferId], references: [id], onDelete: Cascade)
+  step String
+  nodeId String
+  sessionId String
+  status String @default("SENT")
+  requestEncrypted String @db.Text
+  resultEncrypted String? @db.Text
+  resultHash String?
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  finishedAt DateTime?
+
+  @@unique([transferId, step])
+  @@index([status, expiresAt])
+}

@@ -73,6 +73,7 @@ model Service {
   workspaceOperations    ServiceWorkspaceOperation[]
   softwareConfiguration ServiceSoftwareConfiguration?
   softwareOperations ServiceSoftwareOperation[]
+  transfers ServiceTransfer[]
   runtimePolicy ServiceRuntimePolicy?
   runtimeEvents ServiceRuntimeEvent[]
   sftpCredentials ServiceSftpCredential[]

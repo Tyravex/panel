@@ -97,6 +97,8 @@ export async function resetInventory(
   });
   if (workspace && !blockers.includes('RESET_ACTIVE_OPERATIONS'))
     blockers.push('RESET_ACTIVE_OPERATIONS');
+  if (names.some(table => table.name === 'ServiceTransfer') && await db.serviceTransfer.count({ where: { status: { in: ['QUEUED','RUNNING','UNKNOWN'] } } }))
+    blockers.push('RESET_ACTIVE_OPERATIONS');
   const keepOtherAccounts =
     selection.mode === 'selective' &&
     (selection.keep.includes('accounts') ||

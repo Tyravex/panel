@@ -31,12 +31,13 @@ export const WORKSPACE_WRITES = [
   'files.archive',
   'files.extract',
   'backup.create',
+  'backup.check',
+  'backup.prune',
   'backup.restore',
   'backup.remove',
 ] as const;
 export type WorkspaceOperation =
-  | (typeof WORKSPACE_READS)[number]
-  | (typeof WORKSPACE_WRITES)[number];
+  (typeof WORKSPACE_READS)[number] | (typeof WORKSPACE_WRITES)[number];
 export function isWorkspaceRead(operation: string) {
   return (WORKSPACE_READS as readonly string[]).includes(operation);
 }
@@ -44,6 +45,28 @@ export function validateWorkspaceRequest(
   operation: string,
   args: Record<string, unknown>,
 ) {
+  if (['backup.check', 'backup.prune', 'backup.list'].includes(operation)) {
+    if (
+      !args ||
+      typeof args !== 'object' ||
+      Array.isArray(args) ||
+      Object.keys(args).length
+    )
+      throw new BadRequestException('BACKUP_PROVIDER_INVALID');
+    return;
+  }
+  if (operation === 'backup.create') {
+    if (
+      !args ||
+      typeof args !== 'object' ||
+      Array.isArray(args) ||
+      Object.keys(args).some((key) => key !== 'backupProvider') ||
+      (args.backupProvider !== undefined &&
+        !['archive', 'restic'].includes(args.backupProvider as string))
+    )
+      throw new BadRequestException('BACKUP_PROVIDER_INVALID');
+    return;
+  }
   if (operation === 'runtime.console') {
     if (!args || Object.keys(args).length)
       throw new BadRequestException('CONSOLE_INVALID_REQUEST');

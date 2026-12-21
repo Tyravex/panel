@@ -358,10 +358,11 @@ export class AgentWebSocketServer {
     getNodeSessionId(nodeId: string): string | null {
         return this.isNodeConnected(nodeId) ? this.sessions.get(nodeId)?.sessionId ?? null : null;
     }
-    sendWorkspaceRequest(nodeId: string, sessionId: string, requestId: string, serviceId: string): boolean {
+    sendWorkspaceRequest(nodeId: string, sessionId: string, requestId: string, serviceId: string, transfer = false): boolean {
         const session = this.sessions.get(nodeId);
         if (!session || !this.isCurrentNodeSession(nodeId, sessionId) || !session.capabilities?.includes('service.workspace.v1')) return false;
-        try { session.socket.send(JSON.stringify(createAgentEnvelope('workspace.request', { requestId, serviceId }, randomUUID()))); return true; }
+        if (transfer && !session.capabilities?.includes('service.transfer.v1')) return false;
+        try { session.socket.send(JSON.stringify(createAgentEnvelope('workspace.request', { requestId, serviceId, ...(transfer ? { transfer: true } : {}) }, randomUUID()))); return true; }
         catch { return false; }
     }
 
