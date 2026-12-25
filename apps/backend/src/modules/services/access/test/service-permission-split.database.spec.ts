@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Client } from 'pg';
 import { PrismaClient } from '@prisma/client';
-import { PrismaPg } from '@prisma/adapter-pg';
+import { SerialPrismaPg as PrismaPg } from '@/prisma/serial-prisma-pg';
 import {
   SERVICE_PERMISSIONS,
   withServicePermissionDependencies,

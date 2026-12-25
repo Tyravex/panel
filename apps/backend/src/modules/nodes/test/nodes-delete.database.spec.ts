@@ -1,6 +1,6 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { JobType, PrismaClient } from '@prisma/client';
-import { PrismaPg } from '@prisma/adapter-pg';
+import { SerialPrismaPg as PrismaPg } from '@/prisma/serial-prisma-pg';
 
 import { PrismaService } from '@/prisma/prisma.service';
 import { requireIntegrationDatabase } from '@/test/test-database.guard';
@@ -154,12 +154,13 @@ describe('NodesService DELETE - PostgreSQL integration', () => {
 
     serviceIds.add(assigned.id);
 
-    await expect(
-      service.deleteNode(nodeId, actorId),
-    ).rejects.toBeInstanceOf(ConflictException);
+    await expect(service.deleteNode(nodeId, actorId)).rejects.toBeInstanceOf(
+      ConflictException,
+    );
 
-    expect(await prisma.node.findUnique({ where: { id: nodeId } }))
-      .not.toBeNull();
+    expect(
+      await prisma.node.findUnique({ where: { id: nodeId } }),
+    ).not.toBeNull();
   });
 
   it('returns 409 and preserves a Node with AgentCommand history', async () => {
@@ -194,22 +195,23 @@ describe('NodesService DELETE - PostgreSQL integration', () => {
 
     commandIds.add(command.id);
 
-    await expect(
-      service.deleteNode(nodeId, actorId),
-    ).rejects.toBeInstanceOf(ConflictException);
+    await expect(service.deleteNode(nodeId, actorId)).rejects.toBeInstanceOf(
+      ConflictException,
+    );
 
-    expect(await prisma.node.findUnique({ where: { id: nodeId } }))
-      .not.toBeNull();
+    expect(
+      await prisma.node.findUnique({ where: { id: nodeId } }),
+    ).not.toBeNull();
   });
 
   it('deletes an empty Node and persists exactly one audit entry', async () => {
     const nodeId = await createNode('success');
 
-    await expect(service.deleteNode(nodeId, actorId))
-      .resolves.toEqual({ success: true });
+    await expect(service.deleteNode(nodeId, actorId)).resolves.toEqual({
+      success: true,
+    });
 
-    expect(await prisma.node.findUnique({ where: { id: nodeId } }))
-      .toBeNull();
+    expect(await prisma.node.findUnique({ where: { id: nodeId } })).toBeNull();
 
     const audits = await prisma.adminAuditLog.findMany({
       where: {
@@ -237,8 +239,9 @@ describe('NodesService DELETE - PostgreSQL integration', () => {
       service.deleteNode(nodeId, nonexistentActor),
     ).rejects.toThrow();
 
-    expect(await prisma.node.findUnique({ where: { id: nodeId } }))
-      .not.toBeNull();
+    expect(
+      await prisma.node.findUnique({ where: { id: nodeId } }),
+    ).not.toBeNull();
 
     expect(
       await prisma.adminAuditLog.count({

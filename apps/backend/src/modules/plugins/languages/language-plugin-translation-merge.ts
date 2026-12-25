@@ -7,7 +7,9 @@ import {
 export const mergeLanguageTranslationFiles = (
   resources: unknown[],
 ): LanguagePluginTranslations => {
-  const merged: LanguagePluginTranslations = Object.create(null) as LanguagePluginTranslations;
+  const merged: LanguagePluginTranslations = Object.create(
+    null,
+  ) as LanguagePluginTranslations;
   for (const resource of resources) {
     if (!validateLanguagePluginTranslations(resource)) {
       throw new Error('Invalid language plugin translations.');

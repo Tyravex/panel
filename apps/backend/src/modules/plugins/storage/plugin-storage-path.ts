@@ -1,9 +1,4 @@
-import {
-  isAbsolute,
-  relative,
-  resolve,
-  sep,
-} from 'node:path';
+import { isAbsolute, relative, resolve, sep } from 'node:path';
 
 import { getPluginStorageRoot } from './plugin-storage.config';
 
@@ -16,9 +11,7 @@ import { getPluginStorageRoot } from './plugin-storage.config';
  * This function validates paths lexically.
  * Symlinks must be checked before accessing files.
  */
-export const resolvePluginStoragePath = (
-  relativePath: string,
-): string => {
+export const resolvePluginStoragePath = (relativePath: string): string => {
   if (
     !relativePath ||
     relativePath.includes('\0') ||

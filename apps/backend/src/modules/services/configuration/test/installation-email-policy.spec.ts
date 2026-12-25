@@ -22,7 +22,7 @@ describe('First installation email policy', () => {
     });
     db.user.findUnique.mockResolvedValue({
       emailVerifiedAt: new Date(),
-    } as never);
+    });
     expect(
       await installationEmailMissing(
         db as unknown as Prisma.TransactionClient,

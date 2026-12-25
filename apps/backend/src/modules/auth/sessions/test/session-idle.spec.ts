@@ -1,4 +1,8 @@
-import { assertSessionActive, enforceSessionIdle } from '../session-idle.policy';
+import { testMatch } from '@/common/test/matchers';
+import {
+  assertSessionActive,
+  enforceSessionIdle,
+} from '../session-idle.policy';
 import { SessionIdleService } from '../session-idle.service';
 import type { PrismaService } from '@/prisma/prisma.service';
 describe('Idle session policy', () => {
@@ -24,7 +28,14 @@ describe('Idle session policy', () => {
     ).not.toThrow();
   });
   it('revokes expired sessions permanently', async () => {
-    const prisma = { session: { updateMany: jest.fn() } };
+    const prisma = {
+      session: {
+        updateMany: jest.fn<
+          Promise<unknown>,
+          [{ data: Record<string, unknown> }]
+        >(),
+      },
+    };
     await expect(
       enforceSessionIdle(
         prisma as unknown as PrismaService,
@@ -35,20 +46,43 @@ describe('Idle session policy', () => {
       ),
     ).rejects.toThrow();
     expect(prisma.session.updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: expect.objectContaining({
+      testMatch.objectContaining({
+        where: testMatch.objectContaining({
           id: 'session',
           userId: 42,
           revokedAt: null,
         }),
-        data: { revokedAt: expect.any(Date) },
+        data: { revokedAt: testMatch.any(Date) },
       }),
     );
   });
-  it('accepts a heartbeat committed between the session read and expiration check',async()=>{
-    const prisma={session:{updateMany:jest.fn().mockResolvedValue({count:0}),findFirst:jest.fn().mockResolvedValue({lastActivityAt:new Date()})}};
-    await expect(enforceSessionIdle(prisma as unknown as PrismaService,{lastActivityAt:new Date(0)},15,'session',42)).resolves.toBeUndefined();
-    expect(prisma.session.findFirst).toHaveBeenCalledWith(expect.objectContaining({where:expect.objectContaining({id:'session',userId:42,revokedAt:null})}));
+  it('accepts a heartbeat committed between the session read and expiration check', async () => {
+    const prisma = {
+      session: {
+        updateMany: jest
+          .fn<Promise<unknown>, [{ data: Record<string, unknown> }]>()
+          .mockResolvedValue({ count: 0 }),
+        findFirst: jest.fn().mockResolvedValue({ lastActivityAt: new Date() }),
+      },
+    };
+    await expect(
+      enforceSessionIdle(
+        prisma as unknown as PrismaService,
+        { lastActivityAt: new Date(0) },
+        15,
+        'session',
+        42,
+      ),
+    ).resolves.toBeUndefined();
+    expect(prisma.session.findFirst).toHaveBeenCalledWith(
+      testMatch.objectContaining({
+        where: testMatch.objectContaining({
+          id: 'session',
+          userId: 42,
+          revokedAt: null,
+        }),
+      }),
+    );
   });
   it.each([
     {},
@@ -79,13 +113,14 @@ describe('Idle session policy', () => {
           .mockResolvedValue({ sessionIdleMinutes: 15 }),
       },
       session: {
-        findFirst: jest
-          .fn()
-          .mockResolvedValue({
-            lastActivityAt: new Date(),
-            expiresAt: new Date(Date.now() + 60000),
-          }),
-        updateMany: jest.fn(),
+        findFirst: jest.fn().mockResolvedValue({
+          lastActivityAt: new Date(),
+          expiresAt: new Date(Date.now() + 60000),
+        }),
+        updateMany: jest.fn<
+          Promise<unknown>,
+          [{ data: Record<string, unknown> }]
+        >(),
       },
     };
     await new SessionIdleService(prisma as unknown as PrismaService).read(
@@ -93,8 +128,8 @@ describe('Idle session policy', () => {
       'session',
     );
     expect(prisma.session.findFirst).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: expect.objectContaining({
+      testMatch.objectContaining({
+        where: testMatch.objectContaining({
           id: 'session',
           userId: 42,
           revokedAt: null,
@@ -111,13 +146,14 @@ describe('Idle session policy', () => {
           .mockResolvedValue({ sessionIdleMinutes: 15 }),
       },
       session: {
-        findFirst: jest
-          .fn()
-          .mockResolvedValue({
-            lastActivityAt: new Date(0),
-            expiresAt: new Date(Date.now() + 60000),
-          }),
-        updateMany: jest.fn(),
+        findFirst: jest.fn().mockResolvedValue({
+          lastActivityAt: new Date(0),
+          expiresAt: new Date(Date.now() + 60000),
+        }),
+        updateMany: jest.fn<
+          Promise<unknown>,
+          [{ data: Record<string, unknown> }]
+        >(),
       },
     };
     await expect(
@@ -127,8 +163,8 @@ describe('Idle session policy', () => {
       ),
     ).rejects.toThrow('SESSION_IDLE_EXPIRED');
     expect(prisma.session.updateMany).toHaveBeenCalledTimes(1);
-    expect(prisma.session.updateMany.mock.calls[0][0].data).toHaveProperty(
-      'revokedAt',
-    );
+    expect(
+      (prisma.session.updateMany.mock.calls[0][0] as { data: unknown }).data,
+    ).toHaveProperty('revokedAt');
   });
 });

@@ -15,7 +15,7 @@ import { RegionsController } from '@/modules/regions/regions.controller';
 import { RegionsService } from '@/modules/regions/regions.service';
 
 describe('RBAC v2 endpoint permissions HTTP', () => {
-  let app: INestApplication;
+  let app: INestApplication<import('node:http').Server>;
 
   const auditList = jest.fn();
   const locationsFindAll = jest.fn();
@@ -115,9 +115,7 @@ describe('RBAC v2 endpoint permissions HTTP', () => {
   for (const endpoint of endpoints) {
     describe(`GET ${endpoint.path}`, () => {
       it('returns 401 without authentication', async () => {
-        await request(app.getHttpServer())
-          .get(endpoint.path)
-          .expect(401);
+        await request(app.getHttpServer()).get(endpoint.path).expect(401);
 
         expect(endpoint.service).not.toHaveBeenCalled();
       });

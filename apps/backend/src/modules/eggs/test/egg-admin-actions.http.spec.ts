@@ -7,7 +7,7 @@ import { EggsService } from '../eggs.service';
 import { EggRepositorySyncService } from '../egg-repository-sync.service';
 
 describe('Egg import activation and deletion authorization', () => {
-  let app: INestApplication;
+  let app: INestApplication<import('node:http').Server>;
   let permissions: string[];
   const remove = jest.fn().mockResolvedValue({ removed: true });
   const sync = jest.fn().mockResolvedValue({ imported: 1, skipped: 0 });
@@ -21,8 +21,12 @@ describe('Egg import activation and deletion authorization', () => {
     })
       .overrideGuard(JwtAuthGuard)
       .useValue({
-        canActivate: (context: any) => {
-          context.switchToHttp().getRequest().user = { id: 7, permissions };
+        canActivate: (context: import('@nestjs/common').ExecutionContext) => {
+          context
+            .switchToHttp()
+            .getRequest<
+              import('express').Request & { user?: Record<string, unknown> }
+            >().user = { id: 7, permissions };
           return true;
         },
       })

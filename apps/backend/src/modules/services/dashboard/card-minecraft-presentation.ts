@@ -23,7 +23,7 @@ export function cardPlayers(
   return {
     state: value.state as 'online' | 'stopped',
     online: value.online,
-    max: value.max as number | null,
+    max: value.max,
     measuredAt: new Date(measuredAt).toISOString(),
   };
 }

@@ -1,4 +1,14 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { Permissions } from '@/rbac/decorators/permissions.decorator';
 import { PermissionsGuard } from '@/rbac/guards/permissions.guard';
@@ -10,7 +20,7 @@ import { RegionsService } from './regions.service';
 @UseGuards(JwtAuthGuard, PermissionsGuard)
 @Permissions('region:manage')
 export class RegionsController {
-  constructor(private readonly regionsService: RegionsService) { }
+  constructor(private readonly regionsService: RegionsService) {}
 
   @Get()
   findAll() {
@@ -23,10 +33,7 @@ export class RegionsController {
   }
 
   @Delete(':id')
-  remove(
-    @Param('id') id: string,
-    @Req() req: { user: { id: number } },
-  ) {
+  remove(@Param('id') id: string, @Req() req: { user: { id: number } }) {
     return this.regionsService.deleteRegion(req.user.id, id);
   }
   @Patch(':id')
@@ -38,10 +45,7 @@ export class RegionsController {
     return this.regionsService.updateRegion(req.user.id, id, dto);
   }
   @Post()
-  create(
-    @Body() dto: CreateRegionDto,
-    @Req() req: { user: { id: number } },
-  ) {
+  create(@Body() dto: CreateRegionDto, @Req() req: { user: { id: number } }) {
     return this.regionsService.createRegion(req.user.id, dto);
   }
 }

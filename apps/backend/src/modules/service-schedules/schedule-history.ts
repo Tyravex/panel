@@ -62,9 +62,9 @@ export async function loadScheduleHistory(
     throw new BadRequestException('INVALID_HISTORY_FILTER');
   const where: Prisma.ServiceScheduleRunWhereInput = {
     serviceId,
-    ...(query.status ? { status: query.status as string } : {}),
-    ...(query.action ? { action: query.action as string } : {}),
-    ...(query.scheduleId ? { scheduleId: query.scheduleId as string } : {}),
+    ...(query.status ? { status: query.status } : {}),
+    ...(query.action ? { action: query.action } : {}),
+    ...(query.scheduleId ? { scheduleId: query.scheduleId } : {}),
   };
   if (
     query.cursor &&

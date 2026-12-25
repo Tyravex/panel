@@ -61,6 +61,7 @@ export function ServiceMembers({ serviceId }: { serviceId: string }) {
     }
   }, [serviceId, t]);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- State is committed after awaited network I/O.
     void load();
   }, [load]);
   const action = async (fn: () => Promise<unknown>) => {

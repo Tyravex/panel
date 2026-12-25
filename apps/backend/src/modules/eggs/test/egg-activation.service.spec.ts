@@ -20,7 +20,11 @@ describe('Egg availability without approval', () => {
       $queryRaw: jest.fn().mockResolvedValue([{ id: 'repo' }]),
       adminAuditLog: { create: jest.fn() },
     };
-    const db = { $transaction: jest.fn((callback) => callback(tx)) };
+    const db = {
+      $transaction: jest.fn((callback: (transaction: typeof tx) => unknown) =>
+        callback(tx),
+      ),
+    };
     return { tx, service: new EggsService(db as never) };
   }
   it.each(['PENDING', 'REJECTED', 'APPROVED'])(

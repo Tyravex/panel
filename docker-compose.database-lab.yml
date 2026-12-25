@@ -1,0 +1,95 @@
+# Local workload hosts, separate from the panel's own database.
+# Generate the private environment file with: node apps/backend/scripts/database/lab.cjs up
+name: tyravex-database-lab
+services:
+  postgresql:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tyravex_admin
+      POSTGRES_PASSWORD: ${LAB_POSTGRES_PASSWORD:?Run the database lab helper first}
+      POSTGRES_DB: postgres
+    ports:
+      - "127.0.0.1:15432:5432"
+    volumes:
+      - postgresql:/var/lib/postgresql/data
+    mem_limit: 256m
+    cpus: 1
+    pids_limit: 128
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tyravex_admin -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    labels:
+      dev.tyravex.purpose: database-lab
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${LAB_MYSQL_PASSWORD:?Run the database lab helper first}
+      MYSQL_ROOT_HOST: "%"
+    command: ["--performance-schema=OFF", "--innodb-buffer-pool-size=134217728", "--max-connections=50"]
+    ports:
+      - "127.0.0.1:13306:3306"
+    volumes:
+      - mysql:/var/lib/mysql
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 192
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$${MYSQL_ROOT_PASSWORD}\" mysqladmin ping --host=127.0.0.1 --user=root --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+    labels:
+      dev.tyravex.purpose: database-lab
+  mariadb:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${LAB_MARIADB_PASSWORD:?Run the database lab helper first}
+      MARIADB_ROOT_HOST: "%"
+    command: ["--innodb-buffer-pool-size=134217728", "--max-connections=50"]
+    ports:
+      - "127.0.0.1:13307:3306"
+    volumes:
+      - mariadb:/var/lib/mysql
+    mem_limit: 384m
+    cpus: 1
+    pids_limit: 192
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+    labels:
+      dev.tyravex.purpose: database-lab
+  mongodb:
+    image: mongo:8
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: tyravex_admin
+      MONGO_INITDB_ROOT_PASSWORD: ${LAB_MONGO_PASSWORD:?Run the database lab helper first}
+    command: ["--wiredTigerCacheSizeGB", "0.25", "--bind_ip_all"]
+    ports:
+      - "127.0.0.1:17017:27017"
+    volumes:
+      - mongodb:/data/db
+      - mongodb-config:/data/configdb
+    mem_limit: 512m
+    cpus: 1
+    pids_limit: 192
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --norc --eval 'const c = new Mongo(\"mongodb://\" + encodeURIComponent(process.env.MONGO_INITDB_ROOT_USERNAME) + \":\" + encodeURIComponent(process.env.MONGO_INITDB_ROOT_PASSWORD) + \"@127.0.0.1:27017/admin\"); c.getDB(\"admin\").runCommand({ping:1});'"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+    labels:
+      dev.tyravex.purpose: database-lab
+volumes:
+  postgresql:
+  mysql:
+  mariadb:
+  mongodb:
+  mongodb-config:

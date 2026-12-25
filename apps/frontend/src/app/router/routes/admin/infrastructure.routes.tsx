@@ -1,17 +1,46 @@
+import { lazy } from "react";
 import type { RouteObject } from "react-router-dom";
 import { adminRoute } from "../../routeFactory";
-import { AdminNetworkPage } from "@/pages/admin/network/AdminNetworkPage";
-import { AdminNetworkLandingPage } from "@/pages/admin/network/AdminNetworkLandingPage";
+const AdminNetworkPage = lazy(() =>
+  import("@/pages/admin/network/AdminNetworkPage").then((module) => ({
+    default: module.AdminNetworkPage,
+  })),
+);
+const AdminNetworkLandingPage = lazy(() =>
+  import("@/pages/admin/network/AdminNetworkLandingPage").then((module) => ({
+    default: module.AdminNetworkLandingPage,
+  })),
+);
 import {
   networkPath,
   networkViews,
   NETWORK_READ_PERMISSIONS,
 } from "@/features/admin-network/config/networkNavigation";
-import { AdminRegionsPage } from "@/pages/admin/regions/AdminRegionsPage";
-import { AdminLocationsPage } from "@/pages/admin/locations/AdminLocationsPage";
-import { AdminNodesPage } from "@/pages/admin/nodes/AdminNodesPage";
-import { AdminNodeCreatePage } from "@/pages/admin/nodes/AdminNodeCreatePage";
-import { AdminNodeDetailsPage } from "@/pages/admin/nodes/AdminNodeDetailsPage";
+const AdminRegionsPage = lazy(() =>
+  import("@/pages/admin/regions/AdminRegionsPage").then((module) => ({
+    default: module.AdminRegionsPage,
+  })),
+);
+const AdminLocationsPage = lazy(() =>
+  import("@/pages/admin/locations/AdminLocationsPage").then((module) => ({
+    default: module.AdminLocationsPage,
+  })),
+);
+const AdminNodesPage = lazy(() =>
+  import("@/pages/admin/nodes/AdminNodesPage").then((module) => ({
+    default: module.AdminNodesPage,
+  })),
+);
+const AdminNodeCreatePage = lazy(() =>
+  import("@/pages/admin/nodes/AdminNodeCreatePage").then((module) => ({
+    default: module.AdminNodeCreatePage,
+  })),
+);
+const AdminNodeDetailsPage = lazy(() =>
+  import("@/pages/admin/nodes/AdminNodeDetailsPage").then((module) => ({
+    default: module.AdminNodeDetailsPage,
+  })),
+);
 
 export const infrastructureRoutes: RouteObject[] = [
   adminRoute(

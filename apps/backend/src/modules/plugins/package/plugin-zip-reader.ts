@@ -1,5 +1,8 @@
 import { BadRequestException } from '@nestjs/common';
-import { validateThemePluginManifest, type ThemePluginManifest } from '../../themes/plugin/theme-plugin-manifest';
+import {
+  validateThemePluginManifest,
+  type ThemePluginManifest,
+} from '../../themes/plugin/theme-plugin-manifest';
 import { TextDecoder } from 'node:util';
 import * as yauzl from 'yauzl';
 
@@ -15,12 +18,8 @@ import {
   type LanguagePluginManifest,
 } from '../languages/language-plugin-manifest';
 import { mergeLanguageTranslationFiles } from '../languages/language-plugin-translation-merge';
-import {
-  validatePluginZipLocalHeader,
-} from './plugin-zip-headers';
-import {
-  validatePluginZipLayout,
-} from './plugin-zip-layout';
+import { validatePluginZipLocalHeader } from './plugin-zip-headers';
+import { validatePluginZipLayout } from './plugin-zip-layout';
 
 const MAX_JSON_BYTES = 1024 * 1024;
 
@@ -33,23 +32,17 @@ for (let i = 0; i < 256; i += 1) {
   let value = i;
 
   for (let bit = 0; bit < 8; bit += 1) {
-    value = value & 1
-      ? 0xedb88320 ^ (value >>> 1)
-      : value >>> 1;
+    value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
   }
 
   CRC_TABLE[i] = value >>> 0;
 }
 
-const updateCrc = (
-  previous: number,
-  chunk: Buffer,
-): number => {
+const updateCrc = (previous: number, chunk: Buffer): number => {
   let crc = previous;
 
   for (const byte of chunk) {
-    crc = CRC_TABLE[(crc ^ byte) & 0xff] ^
-      (crc >>> 8);
+    crc = CRC_TABLE[(crc ^ byte) & 0xff] ^ (crc >>> 8);
   }
 
   return crc >>> 0;
@@ -66,9 +59,7 @@ interface CollectedEntries {
   entries: PluginPackageEntry[];
 }
 
-const openArchive = (
-  buffer: Buffer,
-): Promise<yauzl.ZipFile> =>
+const openArchive = (buffer: Buffer): Promise<yauzl.ZipFile> =>
   new Promise((resolve, reject) => {
     yauzl.fromBuffer(
       buffer,
@@ -121,13 +112,9 @@ const collectEntries = (
       try {
         validatePluginZipLocalHeader(archive, entry);
 
-        const path = validatePluginPackagePath(
-          entry.fileName,
-        );
+        const path = validatePluginPackagePath(entry.fileName);
 
-        const collisionKey = path
-          .normalize('NFC')
-          .toLowerCase();
+        const collisionKey = path.normalize('NFC').toLowerCase();
 
         if (seenPaths.has(collisionKey)) {
           throw invalidZip();
@@ -135,8 +122,7 @@ const collectEntries = (
 
         seenPaths.add(collisionKey);
 
-        const isDirectory =
-          entry.fileName.endsWith('/');
+        const isDirectory = entry.fileName.endsWith('/');
 
         if (
           entry.generalPurposeBitFlag !== 0x0800 ||
@@ -145,17 +131,11 @@ const collectEntries = (
           throw invalidZip();
         }
 
-        const unixMode =
-          (entry.externalFileAttributes >>> 16) &
-          0xffff;
+        const unixMode = (entry.externalFileAttributes >>> 16) & 0xffff;
 
         const fileType = unixMode & 0xf000;
 
-        if (
-          fileType !== 0 &&
-          fileType !== 0x8000 &&
-          fileType !== 0x4000
-        ) {
+        if (fileType !== 0 && fileType !== 0x8000 && fileType !== 0x4000) {
           throw invalidZip();
         }
 
@@ -167,19 +147,13 @@ const collectEntries = (
         }
 
         if (
-          !Number.isSafeInteger(
-            entry.uncompressedSize,
-          ) ||
-          !Number.isSafeInteger(
-            entry.compressedSize,
-          ) ||
+          !Number.isSafeInteger(entry.uncompressedSize) ||
+          !Number.isSafeInteger(entry.compressedSize) ||
           entry.uncompressedSize < 0 ||
           entry.compressedSize < 0 ||
-          entry.uncompressedSize >
-          PLUGIN_PACKAGE_LIMITS.maxFileBytes ||
+          entry.uncompressedSize > PLUGIN_PACKAGE_LIMITS.maxFileBytes ||
           (isDirectory &&
-            (entry.uncompressedSize !== 0 ||
-              entry.compressedSize !== 0))
+            (entry.uncompressedSize !== 0 || entry.compressedSize !== 0))
         ) {
           throw invalidZip();
         }
@@ -187,28 +161,20 @@ const collectEntries = (
         const item: PluginPackageEntry = {
           path: entry.fileName,
           size: entry.uncompressedSize,
-          kind: isDirectory
-            ? 'directory'
-            : 'file',
+          kind: isDirectory ? 'directory' : 'file',
         };
 
         entries.push(item);
         zipEntries.push(entry);
 
-        if (
-          entries.length >
-          PLUGIN_PACKAGE_LIMITS.maxFiles
-        ) {
+        if (entries.length > PLUGIN_PACKAGE_LIMITS.maxFiles) {
           throw invalidZip();
         }
 
         if (!isDirectory) {
           declaredBytes += entry.uncompressedSize;
 
-          if (
-            declaredBytes >
-            PLUGIN_PACKAGE_LIMITS.maxExtractedBytes
-          ) {
+          if (declaredBytes > PLUGIN_PACKAGE_LIMITS.maxExtractedBytes) {
             throw invalidZip();
           }
         }
@@ -223,10 +189,7 @@ const collectEntries = (
       if (settled) return;
 
       try {
-        validatePluginZipLayout(
-          archive,
-          zipEntries,
-        );
+        validatePluginZipLayout(archive, zipEntries);
 
         validatePluginPackageEntries(entries);
 
@@ -277,10 +240,7 @@ const readEntry = (
 
         bytesRead += chunk.length;
 
-        if (
-          bytesRead > maxBytes ||
-          bytesRead > entry.uncompressedSize
-        ) {
+        if (bytesRead > maxBytes || bytesRead > entry.uncompressedSize) {
           fail();
           return;
         }
@@ -305,20 +265,17 @@ const readEntry = (
         if (settled) return;
         settled = true;
 
-        const checksum =
-          (crc ^ 0xffffffff) >>> 0;
+        const checksum = (crc ^ 0xffffffff) >>> 0;
 
         if (
           bytesRead !== entry.uncompressedSize ||
-          checksum !== (entry.crc32 >>> 0)
+          checksum !== entry.crc32 >>> 0
         ) {
           reject(invalidZip());
           return;
         }
 
-        resolve(
-          retain ? Buffer.concat(chunks) : null,
-        );
+        resolve(retain ? Buffer.concat(chunks) : null);
       });
     });
   });
@@ -334,9 +291,7 @@ const parseJson = (buffer: Buffer): unknown => {
       ignoreBOM: true,
     });
 
-    return JSON.parse(
-      decoder.decode(buffer),
-    ) as unknown;
+    return JSON.parse(decoder.decode(buffer)) as unknown;
   } catch {
     throw invalidZip();
   }
@@ -356,8 +311,7 @@ export const inspectPluginZip = async (
   if (
     !Buffer.isBuffer(buffer) ||
     buffer.length === 0 ||
-    buffer.length >
-    PLUGIN_PACKAGE_LIMITS.maxArchiveBytes
+    buffer.length > PLUGIN_PACKAGE_LIMITS.maxArchiveBytes
   ) {
     throw invalidZip();
   }
@@ -367,14 +321,9 @@ export const inspectPluginZip = async (
   try {
     zipFile = await openArchive(buffer);
 
-    const collected = await collectEntries(
-      buffer,
-      zipFile,
-    );
+    const collected = await collectEntries(buffer, zipFile);
 
-    const validated = validatePluginPackageEntries(
-      collected.entries,
-    );
+    const validated = validatePluginPackageEntries(collected.entries);
 
     const manifestEntry = collected.zipEntries.find(
       (entry) => entry.fileName === 'manifest.json',
@@ -391,10 +340,7 @@ export const inspectPluginZip = async (
     const countBytes = (count: number) => {
       actualBytes += count;
 
-      if (
-        actualBytes >
-        PLUGIN_PACKAGE_LIMITS.maxExtractedBytes
-      ) {
+      if (actualBytes > PLUGIN_PACKAGE_LIMITS.maxExtractedBytes) {
         throw invalidZip();
       }
     };
@@ -411,31 +357,42 @@ export const inspectPluginZip = async (
       throw invalidZip();
     }
 
-    const manifestData = parseJson(
-      manifestBuffer,
-    );
+    const manifestData = parseJson(manifestBuffer);
 
     if (validateThemePluginManifest(manifestData)) {
       for (const entry of collected.zipEntries) {
         if (entry === manifestEntry || entry.fileName.endsWith('/')) continue;
-        if (!/^(?:README(?:\.md|\.txt)?|LICENSE(?:\.md|\.txt)?)$/i.test(entry.fileName)) throw invalidZip();
-        await readEntry(zipFile,entry,PLUGIN_PACKAGE_LIMITS.maxFileBytes,countBytes,false);
+        if (
+          !/^(?:README(?:\.md|\.txt)?|LICENSE(?:\.md|\.txt)?)$/i.test(
+            entry.fileName,
+          )
+        )
+          throw invalidZip();
+        await readEntry(
+          zipFile,
+          entry,
+          PLUGIN_PACKAGE_LIMITS.maxFileBytes,
+          countBytes,
+          false,
+        );
       }
-      return {manifest:manifestData,entries:validated.entries,totalExtractedBytes:validated.totalExtractedBytes};
+      return {
+        manifest: manifestData,
+        entries: validated.entries,
+        totalExtractedBytes: validated.totalExtractedBytes,
+      };
     }
-    if (
-      !validateLanguagePluginManifest(
-        manifestData,
-      )
-    ) {
+    if (!validateLanguagePluginManifest(manifestData)) {
       throw invalidZip();
     }
 
-    const translationPaths = getLanguageTranslationPaths(manifestData)
-      .map((path) => path.slice(2));
+    const translationPaths = getLanguageTranslationPaths(manifestData).map(
+      (path) => path.slice(2),
+    );
     const referencedPaths = new Set(translationPaths);
     const availableFiles = new Set(
-      collected.zipEntries.filter((entry) => !entry.fileName.endsWith('/'))
+      collected.zipEntries
+        .filter((entry) => !entry.fileName.endsWith('/'))
         .map((entry) => entry.fileName),
     );
     if (translationPaths.some((path) => !availableFiles.has(path))) {
@@ -462,16 +419,17 @@ export const inspectPluginZip = async (
       }
     }
 
-    mergeLanguageTranslationFiles(translationPaths.map((path) => {
-      if (!translationData.has(path)) throw invalidZip();
-      return translationData.get(path);
-    }));
+    mergeLanguageTranslationFiles(
+      translationPaths.map((path) => {
+        if (!translationData.has(path)) throw invalidZip();
+        return translationData.get(path);
+      }),
+    );
 
     return {
       manifest: manifestData,
       entries: validated.entries,
-      totalExtractedBytes:
-        validated.totalExtractedBytes,
+      totalExtractedBytes: validated.totalExtractedBytes,
     };
   } catch {
     throw invalidZip();

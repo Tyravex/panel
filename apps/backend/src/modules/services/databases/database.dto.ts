@@ -12,8 +12,9 @@ import {
   Min,
   MinLength,
 } from 'class-validator';
+import type { DatabaseHostConfiguration } from '@shared/types';
 const engines = ['postgresql', 'mysql', 'mariadb', 'mongodb'];
-export class DatabaseHostDto {
+export class DatabaseHostDto implements DatabaseHostConfiguration {
   @IsString() @MinLength(1) @MaxLength(100) name!: string;
   @IsIn(engines) engine!: 'postgresql' | 'mysql' | 'mariadb' | 'mongodb';
   @IsString() @MaxLength(253) @Matches(/^[a-zA-Z0-9:.-]+$/) hostname!: string;

@@ -338,8 +338,7 @@ export class NodeNetworkService {
       });
       const requirements = resolveEggNetwork(
         reservation?.service.egg?.manifest as unknown as
-          | EggManifest
-          | undefined,
+          EggManifest | undefined,
       );
       if (
         reservation &&

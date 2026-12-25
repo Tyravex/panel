@@ -9,7 +9,7 @@ import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { EggArtworkController } from '../egg-artwork.controller';
 import { EggArtworkImportService } from '../egg-artwork-import.service';
 describe('Egg artwork RBAC', () => {
-  let app: INestApplication;
+  let app: INestApplication<import('node:http').Server>;
   const service = {
     summary: jest.fn().mockResolvedValue({ choices: [] }),
     import: jest.fn().mockResolvedValue({ imported: 1 }),
@@ -22,7 +22,11 @@ describe('Egg artwork RBAC', () => {
       .overrideGuard(JwtAuthGuard)
       .useValue({
         canActivate(context: ExecutionContext) {
-          const req = context.switchToHttp().getRequest();
+          const req = context
+            .switchToHttp()
+            .getRequest<
+              import('express').Request & { user?: Record<string, unknown> }
+            >();
           if (!req.headers['x-role']) throw new UnauthorizedException();
           req.user = {
             id: 7,

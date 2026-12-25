@@ -24,19 +24,46 @@ const choice = (
 });
 describe('Egg artwork inheritance', () => {
   it('shares repository artwork across versions, preferring the latest and preserving administrator overrides', () => {
-    const targets = serviceArtworkTargets({ id: 'service', categoryId: 'bots', egg: { repositoryId: 'repo', key: 'bot', version: '1.0.0' } });
-    const old = choice('old', 'EGG_SOURCE', { targetKey: sourceArtworkTargetKey('repo', 'bot', '1.0.0') });
-    const latest = choice('latest', 'EGG_SOURCE', { targetKey: sourceArtworkTargetKey('repo', 'bot', '1.2.1') });
-    const foreign = choice('foreign', 'EGG_SOURCE', { targetKey: sourceArtworkTargetKey('other-repo', 'bot', '9.0.0') });
-    const eligible = [old, latest, foreign].filter(item => artworkMatchesTargets(item, targets));
+    const targets = serviceArtworkTargets({
+      id: 'service',
+      categoryId: 'bots',
+      egg: { repositoryId: 'repo', key: 'bot', version: '1.0.0' },
+    });
+    const old = choice('old', 'EGG_SOURCE', {
+      targetKey: sourceArtworkTargetKey('repo', 'bot', '1.0.0'),
+    });
+    const latest = choice('latest', 'EGG_SOURCE', {
+      targetKey: sourceArtworkTargetKey('repo', 'bot', '1.2.1'),
+    });
+    const foreign = choice('foreign', 'EGG_SOURCE', {
+      targetKey: sourceArtworkTargetKey('other-repo', 'bot', '9.0.0'),
+    });
+    const eligible = [old, latest, foreign].filter((item) =>
+      artworkMatchesTargets(item, targets),
+    );
     expect(eligible).toHaveLength(2);
     expect(resolveServiceArtwork(eligible, null).effective?.id).toBe('latest');
     const manual = choice('manual', 'EGG', { targetKey: '["repo","bot"]' });
-    expect(resolveServiceArtwork([...eligible, manual], null).effective?.id).toBe('manual');
+    expect(
+      resolveServiceArtwork([...eligible, manual], null).effective?.id,
+    ).toBe('manual');
   });
   it('does not expose artwork from a different application profile', () => {
-    const targets = serviceArtworkTargets({ id: 's', categoryId: 'bots', egg: { repositoryId: 'repo', key: 'bot', version: '1.0.0' }, eggConfiguration: { profileId: 'first' } });
-    expect(artworkMatchesTargets({ targetKind: 'PROFILE_SOURCE', targetKey: sourceArtworkTargetKey('repo', 'bot', '2.0.0', 'second') }, targets)).toBe(false);
+    const targets = serviceArtworkTargets({
+      id: 's',
+      categoryId: 'bots',
+      egg: { repositoryId: 'repo', key: 'bot', version: '1.0.0' },
+      eggConfiguration: { profileId: 'first' },
+    });
+    expect(
+      artworkMatchesTargets(
+        {
+          targetKind: 'PROFILE_SOURCE',
+          targetKey: sourceArtworkTargetKey('repo', 'bot', '2.0.0', 'second'),
+        },
+        targets,
+      ),
+    ).toBe(false);
   });
   it('prefers explicit user choice and inherits its missing channel independently', () => {
     const result = resolveServiceArtwork(

@@ -19,7 +19,7 @@ export class MinecraftProxyProvider {
     const values: unknown[] =
       engine === 'velocity' && object(data) && object(data.versions)
         ? Object.values(data.versions).flatMap((value) =>
-            Array.isArray(value) ? value : [],
+            Array.isArray(value) ? (value as unknown[]) : [],
           )
         : Array.isArray(data)
           ? data.flatMap((row) =>
@@ -65,8 +65,8 @@ export class MinecraftProxyProvider {
       const rows = await this.remote.getJson(
         `https://fill.papermc.io/v3/projects/velocity/versions/${version}/builds`,
       );
-      const row = Array.isArray(rows)
-        ? rows.find(
+      const row: unknown = Array.isArray(rows)
+        ? (rows as unknown[]).find(
             (r) =>
               object(r) &&
               Number.isSafeInteger(r.id) &&
@@ -79,10 +79,13 @@ export class MinecraftProxyProvider {
           ? row.downloads['server:default']
           : null;
       artifact =
-        object(file) && object(file.checksums)
+        object(row) &&
+        typeof row.id === 'number' &&
+        object(file) &&
+        object(file.checksums)
           ? {
               engine,
-              version: `${version}-${row!.id}`,
+              version: `${version}-${row.id}`,
               url: file.url,
               sha256: file.checksums.sha256,
               bytes: file.size,
@@ -92,12 +95,14 @@ export class MinecraftProxyProvider {
       const row = await this.remote.getJson(
         `https://api.github.com/repos/SpigotMC/BungeeCord/releases/tags/build%2F${version}`,
       );
-      const file =
+      const file: unknown =
         object(row) &&
         row.draft === false &&
         row.prerelease === false &&
         Array.isArray(row.assets)
-          ? row.assets.find((a) => object(a) && a.name === 'BungeeCord.jar')
+          ? (row.assets as unknown[]).find(
+              (a) => object(a) && a.name === 'BungeeCord.jar',
+            )
           : null;
       artifact =
         object(file) && typeof file.digest === 'string'

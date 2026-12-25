@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
-import { PrismaPg } from '@prisma/adapter-pg';
+import { SerialPrismaPg as PrismaPg } from '@/prisma/serial-prisma-pg';
 import { requireIntegrationDatabase } from '@/test/test-database.guard';
 import { ServiceWorkspaceBroker } from '../../workspace/service-workspace.broker';
 import { encryptServiceEnvironment } from '../../configuration/service-environment.crypto';

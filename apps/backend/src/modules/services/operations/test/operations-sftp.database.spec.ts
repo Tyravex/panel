@@ -1,3 +1,4 @@
+import { asyncFixture } from '@/common/test/async-fixture';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '@/prisma/prisma.service';
 import { requireIntegrationDatabase } from '@/test/test-database.guard';
@@ -80,8 +81,10 @@ describe('runtime diagnostics and short-lived SFTP grants on isolated PostgreSQL
       },
     });
     const nodes = {
-      authenticateNode: jest.fn(async (n: string, t: string) =>
-        n === node && t === 'test-node-token' ? { id: node } : null,
+      authenticateNode: jest.fn(
+        asyncFixture((n: string, t: string) =>
+          n === node && t === 'test-node-token' ? { id: node } : null,
+        ),
       ),
     } as unknown as NodesService;
     const agent = {

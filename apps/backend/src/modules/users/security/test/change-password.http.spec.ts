@@ -9,7 +9,7 @@ import {
 } from '../change-password.controller';
 import { ChangePasswordService } from '../change-password.service';
 describe('Password change HTTP security', () => {
-  let app: INestApplication;
+  let app: INestApplication<import('node:http').Server>;
   let authenticated: boolean;
   const service = { change: jest.fn() };
   const store = { consume: jest.fn() };
@@ -24,9 +24,13 @@ describe('Password change HTTP security', () => {
     })
       .overrideGuard(JwtAuthGuard)
       .useValue({
-        canActivate(context: any) {
+        canActivate(context: import('@nestjs/common').ExecutionContext) {
           if (!authenticated) return false;
-          context.switchToHttp().getRequest().user = { id: 42 };
+          context
+            .switchToHttp()
+            .getRequest<
+              import('express').Request & { user?: Record<string, unknown> }
+            >().user = { id: 42 };
           return true;
         },
       })

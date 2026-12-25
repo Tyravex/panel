@@ -1,3 +1,4 @@
+import { RouteContent } from "@/shared/ui/loading/RouteContent";
 import { Outlet } from "react-router-dom";
 import { MaintenanceBanner } from "@/features/admin-settings/system/components/MaintenanceBanner";
 import { BrandMark } from "@/shared/ui/brand/BrandMark";
@@ -99,7 +100,9 @@ export const AuthLayout = () => {
           <div className="w-full max-w-md">
             <MaintenanceBanner />
           </div>
-          <Outlet />
+          <RouteContent>
+            <Outlet />
+          </RouteContent>
         </section>
       </main>
       <footer className="relative flex shrink-0 flex-col items-center gap-3 px-5 py-6 text-center">

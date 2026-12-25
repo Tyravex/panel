@@ -9,7 +9,9 @@ describe('RbacService active Owner protection', () => {
     userRole: { findUnique: jest.fn(), count: jest.fn(), delete: jest.fn() },
   };
   const prisma = {
-    $transaction: jest.fn(async (callback: (client: typeof tx) => Promise<unknown>) => callback(tx)),
+    $transaction: jest.fn(
+      async (callback: (client: typeof tx) => Promise<unknown>) => callback(tx),
+    ),
   };
   const service = new RbacService(prisma as never);
 
@@ -18,13 +20,18 @@ describe('RbacService active Owner protection', () => {
     prisma.$transaction.mockImplementation(async (callback) => callback(tx));
     tx.role.findUnique.mockResolvedValue({ id: 'owner-role', name: 'Owner' });
     tx.user.findUnique.mockResolvedValue({ id: 2, isActive: true });
-    tx.userRole.findUnique.mockResolvedValue({ userId: 2, roleId: 'owner-role' });
+    tx.userRole.findUnique.mockResolvedValue({
+      userId: 2,
+      roleId: 'owner-role',
+    });
     tx.userRole.count.mockResolvedValue(1);
     tx.userRole.delete.mockResolvedValue({ userId: 2, roleId: 'owner-role' });
   });
 
   it('protects the last active Owner', async () => {
-    await expect(service.revokeRole(2, 'owner-role')).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.revokeRole(2, 'owner-role')).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
     expect(tx.userRole.delete).not.toHaveBeenCalled();
     expect(tx.userRole.count).toHaveBeenCalledWith({
       where: { role: { name: 'Owner' }, user: { isActive: true } },
@@ -47,7 +54,9 @@ describe('RbacService active Owner protection', () => {
 
   it('rejects missing Owner assignments', async () => {
     tx.userRole.findUnique.mockResolvedValue(null);
-    await expect(service.revokeRole(2, 'owner-role')).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.revokeRole(2, 'owner-role')).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
     expect(tx.userRole.delete).not.toHaveBeenCalled();
   });
 });

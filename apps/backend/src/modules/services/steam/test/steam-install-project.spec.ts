@@ -87,7 +87,7 @@ describe('Valheim UDP pair allocation', () => {
       nodeId: 'node',
       protocol: 'udp',
       hostPort: 2456,
-    } as never);
+    });
     tx.nodePortReservation.findMany.mockImplementation(
       ({ where }: { where: { serviceId: unknown } }) =>
         Promise.resolve(

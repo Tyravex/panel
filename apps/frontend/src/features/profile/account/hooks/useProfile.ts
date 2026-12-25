@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useScopedState } from "@/shared/lib/state/useScopedState";
+import { useState, type FormEvent } from "react";
 import axios from "axios";
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/app/store/auth.store";
@@ -10,8 +11,14 @@ export const useProfile = () => {
   const { t } = useTranslation();
   const user = useAuthStore((state) => state.user);
 
-  const [firstName, setFirstName] = useState(user?.firstName ?? "");
-  const [lastName, setLastName] = useState(user?.lastName ?? "");
+  const [firstName, setFirstName] = useScopedState(
+    [user?.id, user?.firstName, user?.lastName],
+    user?.firstName ?? "",
+  );
+  const [lastName, setLastName] = useScopedState(
+    [user?.id, user?.firstName, user?.lastName],
+    user?.lastName ?? "",
+  );
   const [isSaving, setIsSaving] = useState(false);
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [successKey, setSuccessKey] = useState<string | null>(null);
@@ -19,11 +26,6 @@ export const useProfile = () => {
     firstName !== (user?.firstName ?? "") ||
       lastName !== (user?.lastName ?? ""),
   );
-
-  useEffect(() => {
-    setFirstName(user?.firstName ?? "");
-    setLastName(user?.lastName ?? "");
-  }, [user?.id, user?.firstName, user?.lastName]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

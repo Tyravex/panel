@@ -45,7 +45,7 @@ describe('repository Egg artwork import', () => {
       importer: new EggArtworkImportService(
         db as never,
         artwork as never,
-        download as never,
+        download,
       ),
     };
   }

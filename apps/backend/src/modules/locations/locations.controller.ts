@@ -1,4 +1,14 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { Permissions } from '@/rbac/decorators/permissions.decorator';
 import { PermissionsGuard } from '@/rbac/guards/permissions.guard';
@@ -10,7 +20,7 @@ import { LocationsService } from './locations.service';
 @UseGuards(JwtAuthGuard, PermissionsGuard)
 @Permissions('location:manage')
 export class LocationsController {
-  constructor(private readonly locationsService: LocationsService) { }
+  constructor(private readonly locationsService: LocationsService) {}
 
   @Get()
   findAll() {
@@ -18,17 +28,11 @@ export class LocationsController {
   }
 
   @Post()
-  create(
-    @Body() dto: CreateLocationDto,
-    @Req() req: { user: { id: number } },
-  ) {
+  create(@Body() dto: CreateLocationDto, @Req() req: { user: { id: number } }) {
     return this.locationsService.createLocation(req.user.id, dto);
   }
   @Delete(':id')
-  remove(
-    @Param('id') id: string,
-    @Req() req: { user: { id: number } },
-  ) {
+  remove(@Param('id') id: string, @Req() req: { user: { id: number } }) {
     return this.locationsService.deleteLocation(req.user.id, id);
   }
   @Patch(':id')

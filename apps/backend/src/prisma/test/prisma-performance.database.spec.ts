@@ -1,5 +1,6 @@
 import { PrismaService } from '../prisma.service';
 import { requireIntegrationDatabase } from '@/test/test-database.guard';
+import { randomUUID } from 'node:crypto';
 
 describe('Real PostgreSQL pool and query measurements', () => {
   let prisma: PrismaService;
@@ -41,6 +42,45 @@ describe('Real PostgreSQL pool and query measurements', () => {
       idle: 1,
       waiting: 0,
     });
+  });
+
+  it('loads several relations in a transaction without queueing concurrent driver queries', async () => {
+    const marker = randomUUID();
+    const account = await prisma.user.create({
+      data: {
+        username: `relation_${marker}`,
+        email: `${marker}@example.invalid`,
+        password: 'fixture-hash-only',
+      },
+    });
+    const warnings: string[] = [];
+    const observe = (warning: Error) => {
+      warnings.push(warning.message);
+    };
+    process.on('warning', observe);
+    try {
+      const loaded = await prisma.$transaction((tx) =>
+        tx.user.findUniqueOrThrow({
+          where: { id: account.id },
+          include: { roles: true, sessions: true, services: true },
+        }),
+      );
+      expect(loaded).toMatchObject({
+        id: account.id,
+        roles: [],
+        sessions: [],
+        services: [],
+      });
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      expect(
+        warnings.filter((message) =>
+          message.includes('client is already executing'),
+        ),
+      ).toEqual([]);
+    } finally {
+      process.removeListener('warning', observe);
+      await prisma.user.delete({ where: { id: account.id } });
+    }
   });
 
   it('exposes pool pressure and times out waiting callers without exceeding the limit', async () => {

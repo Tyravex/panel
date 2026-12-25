@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useScopedState } from "@/shared/lib/state/useScopedState";
+import { useEffect, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { toast } from "@/shared/ui/toast";
@@ -22,13 +23,18 @@ export const AdminUserEditPage = () => {
       ? Number(id)
       : null;
 
-  const [form, setForm] = useState<AdminUserFormValues>(emptyAdminUserForm);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
-  const [actionError, setActionError] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [initialForm, setInitialForm] =
-    useState<AdminUserFormValues>(emptyAdminUserForm);
+  const [form, setForm] = useScopedState<AdminUserFormValues>(
+    [userId],
+    emptyAdminUserForm,
+  );
+  const [loading, setLoading] = useScopedState([userId], userId !== null);
+  const [loadError, setLoadError] = useScopedState([userId], userId === null);
+  const [actionError, setActionError] = useScopedState([userId], false);
+  const [busy, setBusy] = useScopedState([userId], false);
+  const [initialForm, setInitialForm] = useScopedState<AdminUserFormValues>(
+    [userId],
+    emptyAdminUserForm,
+  );
   const unsaved = useUnsavedChanges(
     !loading &&
       !loadError &&
@@ -39,14 +45,8 @@ export const AdminUserEditPage = () => {
     const controller = new AbortController();
 
     if (userId === null) {
-      setLoadError(true);
-      setLoading(false);
       return () => controller.abort();
     }
-
-    setLoading(true);
-    setLoadError(false);
-    setActionError(false);
 
     getAdminUser(userId, controller.signal)
       .then((user) => {
@@ -74,7 +74,7 @@ export const AdminUserEditPage = () => {
       });
 
     return () => controller.abort();
-  }, [userId]);
+  }, [setForm, setInitialForm, setLoadError, setLoading, userId]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

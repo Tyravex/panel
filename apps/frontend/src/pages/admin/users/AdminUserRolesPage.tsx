@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useScopedState } from "@/shared/lib/state/useScopedState";
+import { useCallback, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { getAdminUser } from "@/features/admin-users/api/admin-users.api";
@@ -15,21 +16,15 @@ export const AdminUserRolesPage = () => {
       ? Number(id)
       : null;
 
-  const [user, setUser] = useState<AdminUser | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [user, setUser] = useScopedState<AdminUser | null>([userId], null);
+  const [loading, setLoading] = useScopedState([userId], userId !== null);
+  const [error, setError] = useScopedState([userId], userId === null);
 
   const load = useCallback(
     async (signal?: AbortSignal) => {
       if (userId === null) {
-        setUser(null);
-        setError(true);
-        setLoading(false);
         return;
       }
-
-      setLoading(true);
-      setError(false);
 
       try {
         const result = await getAdminUser(userId, signal);
@@ -48,7 +43,7 @@ export const AdminUserRolesPage = () => {
         }
       }
     },
-    [userId],
+    [setError, setLoading, setUser, userId],
   );
 
   useEffect(() => {

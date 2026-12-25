@@ -146,12 +146,10 @@ export class BotIdentityCache {
       request.timer.unref();
     });
     void Promise.race([loading, timeout])
-      .catch(
-        (): BotIdentityResult => ({
-          status: 'SOURCE_UNAVAILABLE',
-          identity: null,
-        }),
-      )
+      .catch((): BotIdentityResult => ({
+        status: 'SOURCE_UNAVAILABLE',
+        identity: null,
+      }))
       .then((result) => {
         if (this.pending.get(key) === request)
           this.store(key, this.completed(result, cached, request.forcedAt));

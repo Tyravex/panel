@@ -10,7 +10,7 @@ export class StatusService {
   ) {}
 
   async getStatus() {
-    let dbStatus = { status: 'ok', latency_ms: 0 };
+    const dbStatus = { status: 'ok', latency_ms: 0 };
     let cacheStatus = { status: 'disabled', latency_ms: 0 };
 
     // Check PostgreSQL connectivity and measure query latency.

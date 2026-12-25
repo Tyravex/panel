@@ -1,3 +1,4 @@
+import { useScopedState } from "@/shared/lib/state/useScopedState";
 import { useEffect, useEffectEvent, useState } from "react";
 import { FilePlus2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -25,19 +26,25 @@ export function EnvironmentFilePanel({
   onBack?: () => void;
 }) {
   const { t } = useTranslation();
-  const [file, setFile] = useState<EnvironmentFileSnapshot | null>(null);
-  const [error, setError] = useState(""),
-    [busy, setBusy] = useState(false),
-    [attempt, setAttempt] = useState(0);
+
+  const [attempt, setAttempt] = useState(0);
+  const [error, setError] = useScopedState(
+    [api, serviceId, readable, attempt],
+    "",
+  );
+  const [busy, setBusy] = useState(false);
   const report = useEffectEvent((cause: unknown) =>
     setError(environmentError(cause, t)),
   );
   const reportError = (cause: unknown) => setError(environmentError(cause, t));
+  const [file, setFile] = useScopedState<EnvironmentFileSnapshot | null>(
+    [api, serviceId, readable, attempt, onEditingChange],
+    null,
+  );
   useEffect(() => {
     if (!readable) return;
     let active = true;
-    setFile(null);
-    setError("");
+
     onEditingChange(true);
     void api
       .read(serviceId)
@@ -54,7 +61,7 @@ export function EnvironmentFilePanel({
       active = false;
       onEditingChange(false);
     };
-  }, [api, serviceId, readable, attempt, onEditingChange]);
+  }, [api, serviceId, readable, attempt, onEditingChange, setFile]);
   if (!readable)
     return (
       <p className="rounded-xl border border-border-subtle p-5 text-sm text-text-secondary">

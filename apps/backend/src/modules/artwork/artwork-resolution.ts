@@ -1,1 +1,8 @@
-export { artworkTargetKey, sourceArtworkTargetKey, serviceArtworkTargets, resolveServiceArtwork, artworkMatchesTargets, artworkQueryTargets } from '@shared/types';
+export {
+  artworkTargetKey,
+  sourceArtworkTargetKey,
+  serviceArtworkTargets,
+  resolveServiceArtwork,
+  artworkMatchesTargets,
+  artworkQueryTargets,
+} from '@shared/types';

@@ -224,7 +224,7 @@ export class ServiceMinecraftService {
     if (
       input.engineVersion !== undefined &&
       (typeof input.engineVersion !== 'string' ||
-        !/^[A-Za-z0-9_.+\-]{1,80}$/.test(input.engineVersion))
+        !/^[A-Za-z0-9_.+-]{1,80}$/.test(input.engineVersion))
     )
       throw new BadRequestException('SOFTWARE_VERSION_INVALID');
     const engine = original.catalog.minecraft?.engine ?? 'vanilla';

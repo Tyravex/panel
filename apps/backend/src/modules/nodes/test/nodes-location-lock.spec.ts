@@ -1,3 +1,5 @@
+import { testMatch } from '@/common/test/matchers';
+import { asyncFixture } from '@/common/test/async-fixture';
 import { BadRequestException } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
 import { NodeTokenService } from '../node-token.service';
@@ -22,25 +24,37 @@ describe('NodesService location locking', () => {
     jest.resetAllMocks();
     events.length = 0;
 
-    queryRaw.mockImplementation(async () => {
-      events.push('lock');
-      return [{ id: 'location-1' }];
-    });
+    queryRaw.mockImplementation(
+      asyncFixture(() => {
+        events.push('lock');
+        return [{ id: 'location-1' }];
+      }),
+    );
 
     regionFindUnique.mockResolvedValue({ id: 'region-1' });
 
-    locationFindUnique.mockImplementation(async () => {
-      events.push('read-location');
-      return { regionId: 'region-1' };
-    });
+    locationFindUnique.mockImplementation(
+      asyncFixture(() => {
+        events.push('read-location');
+        return { regionId: 'region-1' };
+      }),
+    );
 
-    nodeCreate.mockImplementation(async ({ data }) => ({
-      id: 'node-new',
-      name: data.name,
-      status: 'OFFLINE',
-      regionId: data.regionId,
-      locationId: data.locationId,
-    }));
+    nodeCreate.mockImplementation(
+      asyncFixture(
+        ({
+          data,
+        }: {
+          data: Partial<{ name: string; regionId: string; locationId: string }>;
+        }) => ({
+          id: 'node-new',
+          name: data.name,
+          status: 'OFFLINE',
+          regionId: data.regionId,
+          locationId: data.locationId,
+        }),
+      ),
+    );
 
     nodeFindUnique.mockResolvedValue({
       id: 'node-1',
@@ -52,29 +66,39 @@ describe('NodesService location locking', () => {
       automaticAllocationEnabled: false,
     });
 
-    nodeUpdate.mockImplementation(async ({ data }) => ({
-      id: 'node-1',
-      name: 'Node 1',
-      regionId: 'region-1',
-      locationId: 'location-1',
-      status: 'OFFLINE',
-      ...data,
-    }));
+    nodeUpdate.mockImplementation(
+      asyncFixture(
+        ({
+          data,
+        }: {
+          data: Partial<{ name: string; regionId: string; locationId: string }>;
+        }) => ({
+          id: 'node-1',
+          name: 'Node 1',
+          regionId: 'region-1',
+          locationId: 'location-1',
+          status: 'OFFLINE',
+          ...data,
+        }),
+      ),
+    );
 
     auditCreate.mockResolvedValue({ id: 'audit-1' });
 
-    transaction.mockImplementation(async (callback) =>
-      callback({
-        $queryRaw: queryRaw,
-        region: { findUnique: regionFindUnique },
-        location: { findUnique: locationFindUnique },
-        node: {
-          create: nodeCreate,
-          findUnique: nodeFindUnique,
-          update: nodeUpdate,
-        },
-        adminAuditLog: { create: auditCreate },
-      }),
+    transaction.mockImplementation(
+      asyncFixture((callback: (transaction: object) => unknown) =>
+        callback({
+          $queryRaw: queryRaw,
+          region: { findUnique: regionFindUnique },
+          location: { findUnique: locationFindUnique },
+          node: {
+            create: nodeCreate,
+            findUnique: nodeFindUnique,
+            update: nodeUpdate,
+          },
+          adminAuditLog: { create: auditCreate },
+        }),
+      ),
     );
 
     const tokenService = {
@@ -96,8 +120,8 @@ describe('NodesService location locking', () => {
       });
 
       expect(nodeCreate).toHaveBeenCalledWith(
-        expect.objectContaining({
-          data: expect.objectContaining({
+        testMatch.objectContaining({
+          data: testMatch.objectContaining({
             manualAllocationEnabled: true,
             automaticAllocationEnabled: false,
           }),
@@ -116,8 +140,8 @@ describe('NodesService location locking', () => {
       });
 
       expect(nodeCreate).toHaveBeenCalledWith(
-        expect.objectContaining({
-          data: expect.objectContaining({
+        testMatch.objectContaining({
+          data: testMatch.objectContaining({
             manualAllocationEnabled: true,
             automaticAllocationEnabled: false,
           }),
@@ -133,8 +157,8 @@ describe('NodesService location locking', () => {
       });
 
       expect(nodeCreate).toHaveBeenCalledWith(
-        expect.objectContaining({
-          data: expect.objectContaining({
+        testMatch.objectContaining({
+          data: testMatch.objectContaining({
             manualAllocationEnabled: false,
             automaticAllocationEnabled: true,
           }),
@@ -150,8 +174,8 @@ describe('NodesService location locking', () => {
       });
 
       expect(nodeCreate).toHaveBeenCalledWith(
-        expect.objectContaining({
-          data: expect.objectContaining({
+        testMatch.objectContaining({
+          data: testMatch.objectContaining({
             manualAllocationEnabled: true,
             automaticAllocationEnabled: true,
           }),
@@ -198,11 +222,7 @@ describe('NodesService location locking', () => {
   });
 
   it('locks location before checking region on node update', async () => {
-    await service.updateNode(
-      'node-1',
-      { locationId: 'location-1' },
-      42,
-    );
+    await service.updateNode('node-1', { locationId: 'location-1' }, 42);
 
     expect(queryRaw).toHaveBeenCalledTimes(2);
     expect(events).toEqual(['lock', 'lock', 'read-location']);
@@ -211,10 +231,12 @@ describe('NodesService location locking', () => {
   });
 
   it('rejects creation if region changed before location read', async () => {
-    locationFindUnique.mockImplementation(async () => {
-      events.push('read-location');
-      return { regionId: 'region-2' };
-    });
+    locationFindUnique.mockImplementation(
+      asyncFixture(() => {
+        events.push('read-location');
+        return { regionId: 'region-2' };
+      }),
+    );
 
     await expect(
       service.createNode({
@@ -229,17 +251,15 @@ describe('NodesService location locking', () => {
   });
 
   it('rejects update if region changed before location read', async () => {
-    locationFindUnique.mockImplementation(async () => {
-      events.push('read-location');
-      return { regionId: 'region-2' };
-    });
+    locationFindUnique.mockImplementation(
+      asyncFixture(() => {
+        events.push('read-location');
+        return { regionId: 'region-2' };
+      }),
+    );
 
     await expect(
-      service.updateNode(
-        'node-1',
-        { locationId: 'location-1' },
-        42,
-      ),
+      service.updateNode('node-1', { locationId: 'location-1' }, 42),
     ).rejects.toThrow(BadRequestException);
 
     expect(events).toEqual(['lock', 'lock', 'read-location']);

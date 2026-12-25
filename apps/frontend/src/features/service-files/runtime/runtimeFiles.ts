@@ -5,6 +5,7 @@ export function validRuntimePath(path: string) {
   return (
     path.startsWith("/") &&
     path.length <= 512 &&
+    // eslint-disable-next-line no-control-regex -- Block control bytes in untrusted file paths.
     !/[\\\x00-\x1f]/.test(path) &&
     !path.split("/").some((part) => part === "." || part === "..")
   );

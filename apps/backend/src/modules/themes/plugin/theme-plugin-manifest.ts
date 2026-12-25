@@ -45,7 +45,8 @@ export function validateThemePluginManifest(
           ].includes(key),
       ) ||
       value.schemaVersion !== 1 ||
-      (value.compatibility !== undefined && !isPluginCompatibility(value.compatibility)) ||
+      (value.compatibility !== undefined &&
+        !isPluginCompatibility(value.compatibility)) ||
       value.type !== 'theme' ||
       typeof value.id !== 'string' ||
       value.id.length > 80 ||

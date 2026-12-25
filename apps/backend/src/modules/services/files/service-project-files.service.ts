@@ -32,8 +32,7 @@ export class ServiceProjectFilesService {
     id: string,
     administrative = false,
     administrativePermission:
-      | 'service:read:any'
-      | 'service:manage:any' = 'service:read:any',
+      'service:read:any' | 'service:manage:any' = 'service:read:any',
   ): Promise<ProjectFilesState> {
     await resolveServiceAccess(
       this.prisma,

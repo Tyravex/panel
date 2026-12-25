@@ -11,7 +11,7 @@ import { UpdateRegionDto } from './dto/update-region.dto';
 
 @Injectable()
 export class RegionsService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(private readonly prisma: PrismaService) {}
 
   findAll() {
     return this.prisma.region.findMany({
@@ -86,10 +86,7 @@ export class RegionsService {
           throw new NotFoundException('Region not found');
         }
 
-        if (
-          existing._count.locations > 0 ||
-          existing._count.nodes > 0
-        ) {
+        if (existing._count.locations > 0 || existing._count.nodes > 0) {
           throw new ConflictException(
             'Cannot delete region with assigned locations or nodes',
           );
@@ -195,8 +192,7 @@ export class RegionsService {
 
         const changes = Object.fromEntries(
           Object.entries(data).filter(
-            ([key, value]) =>
-              existing[key as keyof typeof existing] !== value,
+            ([key, value]) => existing[key as keyof typeof existing] !== value,
           ),
         );
 

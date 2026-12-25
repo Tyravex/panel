@@ -1,3 +1,4 @@
+import { asyncFixture } from '@/common/test/async-fixture';
 import type { PrismaService } from '@/prisma/prisma.service';
 import { ServiceProjectFilesService } from '../../files/service-project-files.service';
 import { ServiceEnvironmentService } from '../../configuration/service-environment.service';
@@ -38,11 +39,13 @@ describe('Module getters revalidate grants after deferred reads', () => {
       service: {
         findUnique: jest
           .fn()
-          .mockImplementation(async () => ({ userId: ownerId })),
-        findUniqueOrThrow: jest.fn().mockImplementation(async () => ({
-          userId: ownerId,
-          nodeId: 'node',
-        })),
+          .mockImplementation(asyncFixture(() => ({ userId: ownerId }))),
+        findUniqueOrThrow: jest.fn().mockImplementation(
+          asyncFixture(() => ({
+            userId: ownerId,
+            nodeId: 'node',
+          })),
+        ),
         findFirst: jest.fn().mockResolvedValue({
           id: 'service',
           userId: 1,
@@ -53,15 +56,19 @@ describe('Module getters revalidate grants after deferred reads', () => {
         }),
       },
       serviceMember: {
-        findUnique: jest.fn().mockImplementation(async () => ({
-          permissions: [...permissions],
-          user: { isActive: true },
-        })),
+        findUnique: jest.fn().mockImplementation(
+          asyncFixture(() => ({
+            permissions: [...permissions],
+            user: { isActive: true },
+          })),
+        ),
       },
       user: {
         findFirst: jest
           .fn()
-          .mockImplementation(async () => (activeAdmin ? { id: 7 } : null)),
+          .mockImplementation(
+            asyncFixture(() => (activeAdmin ? { id: 7 } : null)),
+          ),
       },
       job: {
         count: jest.fn().mockResolvedValue(0),
@@ -243,17 +250,28 @@ describe('Module getters revalidate grants after deferred reads', () => {
     },
   );
   it('preserves the write controller global permission when projecting a completed project mutation', async () => {
-    db.user.findFirst.mockImplementation(async ({ where }) =>
-      where.AND?.every(
-        (entry: {
-          roles: {
-            some: { role: { permissions: { some: { name: string } } } };
-          };
-        }) =>
-          entry.roles.some.role.permissions.some.name === 'service:manage:any',
-      )
-        ? { id: 7 }
-        : null,
+    db.user.findFirst.mockImplementation(
+      asyncFixture(({ where }: { where: { AND?: unknown } }) =>
+        (
+          where.AND as
+            | {
+                roles: {
+                  some: { role: { permissions: { some: { name: string } } } };
+                };
+              }[]
+            | undefined
+        )?.every(
+          (entry: {
+            roles: {
+              some: { role: { permissions: { some: { name: string } } } };
+            };
+          }) =>
+            entry.roles.some.role.permissions.some.name ===
+            'service:manage:any',
+        )
+          ? { id: 7 }
+          : null,
+      ),
     );
     const service = new ServiceProjectFilesService(
       db as unknown as PrismaService,

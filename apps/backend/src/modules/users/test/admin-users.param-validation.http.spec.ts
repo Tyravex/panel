@@ -10,7 +10,7 @@ import { AdminUsersController } from '../admin-users.controller';
 import { AdminUsersService } from '../admin-users.service';
 
 describe('Admin users HTTP parameter validation', () => {
-  let app: INestApplication;
+  let app: INestApplication<import('node:http').Server>;
   const previousSecret = process.env.JWT_SECRET;
   const secret = 'tyravex-admin-users-parameter-test-secret';
   const get = jest.fn();

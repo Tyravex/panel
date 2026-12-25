@@ -34,16 +34,25 @@ describe('controlled restart settings', () => {
   });
   it('does not create policies or crash before migration', async () => {
     const tx = {
-      $queryRaw: jest.fn().mockResolvedValue([{ ready: false }]),
-      $executeRaw: jest.fn(),
+      $queryRaw: jest
+        .fn<Promise<unknown>, [TemplateStringsArray, ...unknown[]]>()
+        .mockResolvedValue([{ ready: false }]),
+      $executeRaw: jest.fn<
+        Promise<unknown>,
+        [TemplateStringsArray, ...unknown[]]
+      >(),
     };
     await setServiceDesiredState(tx as never, 'svc', 'STOPPED');
     expect(tx.$executeRaw).not.toHaveBeenCalled();
   });
   it('updates configured policies without enabling automatic restarts', async () => {
     const tx = {
-      $queryRaw: jest.fn().mockResolvedValue([{ ready: true }]),
-      $executeRaw: jest.fn().mockResolvedValue(0),
+      $queryRaw: jest
+        .fn<Promise<unknown>, [TemplateStringsArray, ...unknown[]]>()
+        .mockResolvedValue([{ ready: true }]),
+      $executeRaw: jest
+        .fn<Promise<unknown>, [TemplateStringsArray, ...unknown[]]>()
+        .mockResolvedValue(0),
     };
     await setServiceDesiredState(tx as never, 'svc', 'STOPPED');
     const sql = tx.$executeRaw.mock.calls[0][0].join('?');

@@ -1,3 +1,4 @@
+import { testMatch } from '@/common/test/matchers';
 import {
   mkdtemp,
   mkdir,
@@ -109,14 +110,12 @@ describe('post-commit reset package cleanup', () => {
     const tx = {
       $queryRaw: jest.fn().mockResolvedValue([{ count: 0n }]),
       systemTask: {
-        findUnique: jest
-          .fn()
-          .mockImplementation(() => ({
-            kind: 'PANEL_RESET',
-            status: 'RESET_DB_DONE',
-            result: { phase: 'PLUGIN_CLEANUP', pluginFiles: journal() },
-            payload: { selection: { mode: 'selective' } },
-          })),
+        findUnique: jest.fn().mockImplementation(() => ({
+          kind: 'PANEL_RESET',
+          status: 'RESET_DB_DONE',
+          result: { phase: 'PLUGIN_CLEANUP', pluginFiles: journal() },
+          payload: { selection: { mode: 'selective' } },
+        })),
         update: jest
           .fn()
           .mockRejectedValueOnce(new Error('lost acknowledgement'))
@@ -129,8 +128,8 @@ describe('post-commit reset package cleanup', () => {
     );
     await finalizeResetPluginFiles(db as never, id);
     expect(tx.systemTask.update).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
+      testMatch.objectContaining({
+        data: testMatch.objectContaining({
           status: 'RESET_DONE',
           errorCode: null,
         }),

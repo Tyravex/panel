@@ -1,3 +1,4 @@
+import { MemoryRouter } from "react-router-dom";
 // @vitest-environment jsdom
 import {
   act,
@@ -76,20 +77,22 @@ const overview = (id: string) => ({
 });
 function tree(id = "service-a", admin = false, permissions = originalGrants) {
   return (
-    <ServiceAccessContext.Provider
-      value={{
-        id,
-        name: id,
-        access: {
-          serviceId: id,
-          ownerId: 1,
-          isOwner: false,
-          permissions: permissions as ServicePermission[],
-        },
-      }}
-    >
-      <ServiceDatabases serviceId={id} admin={admin} />
-    </ServiceAccessContext.Provider>
+    <MemoryRouter>
+      <ServiceAccessContext.Provider
+        value={{
+          id,
+          name: id,
+          access: {
+            serviceId: id,
+            ownerId: 1,
+            isOwner: false,
+            permissions: permissions as ServicePermission[],
+          },
+        }}
+      >
+        <ServiceDatabases serviceId={id} admin={admin} selectedId="database" />
+      </ServiceAccessContext.Provider>
+    </MemoryRouter>
   );
 }
 beforeEach(() => {
@@ -154,6 +157,7 @@ describe("Database credential scope isolation", () => {
           }),
       );
       const page = render(tree());
+      await openUsers();
       fireEvent.click(
         await screen.findByRole("button", { name: "serviceDatabases.reveal" }),
       );
@@ -185,6 +189,7 @@ describe("Database credential scope isolation", () => {
         }),
     );
     const page = render(tree());
+    await openUsers();
     fireEvent.click(
       await screen.findByRole("button", { name: "serviceDatabases.reveal" }),
     );
@@ -209,6 +214,7 @@ describe("Database credential scope isolation", () => {
         }),
     );
     render(tree());
+    await openUsers();
     fireEvent.click(
       await screen.findByRole("button", { name: "serviceDatabases.reveal" }),
     );
@@ -225,6 +231,7 @@ describe("Database credential scope isolation", () => {
   });
   it("clears an already displayed password immediately when credential access is removed", async () => {
     const page = render(tree());
+    await openUsers();
     fireEvent.click(
       await screen.findByRole("button", { name: "serviceDatabases.reveal" }),
     );
@@ -236,6 +243,7 @@ describe("Database credential scope isolation", () => {
   });
   it("preserves the thirty-second display limit for an authorized password", async () => {
     render(tree());
+    await openUsers();
     const reveal = await screen.findByRole("button", {
       name: "serviceDatabases.reveal",
     });
@@ -272,3 +280,11 @@ describe("Database credential scope isolation", () => {
     expect(screen.getByText("service-b database")).toBeTruthy();
   });
 });
+
+async function openUsers() {
+  fireEvent.click(
+    await screen.findByRole("button", {
+      name: "serviceDatabases.workspace.tabs.users",
+    }),
+  );
+}

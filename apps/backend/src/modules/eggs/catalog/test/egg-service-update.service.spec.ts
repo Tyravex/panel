@@ -1,3 +1,4 @@
+import { testMatch } from '@/common/test/matchers';
 import { EggServiceUpdateService } from '../egg-service-update.service';
 import { TYRAVEX_EGGS_INDEX } from '../egg-source';
 import type { PrismaService } from '@/prisma/prisma.service';
@@ -39,10 +40,10 @@ const serviceRow = () => ({
 });
 
 describe('Official Egg service assignments', () => {
-  let db: any;
-  let updates: EggServiceUpdateService;
-  beforeEach(() => {
-    db = {
+  let db: ReturnType<typeof createDbFixture>;
+  function createDbFixture() {
+    return {
+      $transaction: jest.fn(),
       $queryRaw: jest.fn().mockResolvedValue([{ id: 'repo' }]),
       egg: { findUnique: jest.fn().mockResolvedValue(target) },
       service: {
@@ -55,8 +56,12 @@ describe('Official Egg service assignments', () => {
       serviceWorkspaceOperation: { count: jest.fn().mockResolvedValue(0) },
       adminAuditLog: { create: jest.fn() },
     };
+  }
+  let updates: EggServiceUpdateService;
+  beforeEach(() => {
+    db = createDbFixture();
     db.$transaction = jest.fn((fn: (tx: any) => unknown) => fn(db));
-    updates = new EggServiceUpdateService(db as PrismaService);
+    updates = new EggServiceUpdateService(db as unknown as PrismaService);
   });
   it('updates a draft and records its original and target definitions', async () => {
     expect(await updates.apply(1, 'new')).toEqual({ updated: 1, skipped: [] });
@@ -65,10 +70,10 @@ describe('Official Egg service assignments', () => {
       data: { eggId: 'new', dockerImage: 'node:22-alpine' },
     });
     expect(db.adminAuditLog.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
+      testMatch.objectContaining({
+        data: testMatch.objectContaining({
           action: 'SERVICE_EGG_UPDATED',
-          metadata: expect.objectContaining({
+          metadata: testMatch.objectContaining({
             previousEggId: 'old',
             eggId: 'new',
           }),
@@ -102,16 +107,18 @@ describe('Official Egg service assignments', () => {
       data: { eggId: 'new' },
     });
     expect(db.serviceWorkspaceOperation.count).toHaveBeenCalledWith({
-      where: expect.objectContaining({
+      where: testMatch.objectContaining({
         serviceId: 'service-1',
         operation: {
-          notIn: expect.arrayContaining([
+          notIn: testMatch.arrayContaining([
             'runtime.logs',
             'runtime.console',
             'minecraft.status.read',
           ]),
         },
-        OR: expect.arrayContaining([{ expiresAt: { gt: expect.any(Date) } }]),
+        OR: testMatch.arrayContaining([
+          { expiresAt: { gt: testMatch.any(Date) } },
+        ]),
       }),
     });
   });
@@ -133,7 +140,7 @@ describe('Official Egg service assignments', () => {
     });
     expect(db.service.update).not.toHaveBeenCalled();
   });
-  it.each(['job', 'serviceScheduleRun', 'serviceWorkspaceOperation'])(
+  it.each(['job', 'serviceScheduleRun', 'serviceWorkspaceOperation'] as const)(
     'preserves drafts reserved by %s',
     async (delegate) => {
       db[delegate].count.mockResolvedValue(1);

@@ -94,6 +94,6 @@ export function adaptMinecraftEgg(raw: Record<string, unknown>): EggManifest {
         image: `eclipse-temurin:${version}-${['forge', 'neoforge', 'spigot'].includes(String(engine)) ? 'jdk' : 'jre'}`,
       })),
     },
-    ...(raw.artwork ? { artwork: raw.artwork as EggManifest['artwork'] } : {}),
+    ...(raw.artwork ? { artwork: raw.artwork } : {}),
   };
 }

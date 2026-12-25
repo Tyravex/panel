@@ -1,8 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useCurrentTime } from "@/shared/lib/time/useCurrentTime";
+import { useRequestScope } from "@/shared/lib/state/useRequestScope";
+import { useScopedState } from "@/shared/lib/state/useScopedState";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { KeyRound } from "lucide-react";
-import type { IssuedServiceSftpCredential, ServiceSftpView } from "@shared/types";
+import type {
+  IssuedServiceSftpCredential,
+  ServiceSftpView,
+} from "@shared/types";
 import { api } from "@/shared/api/client";
 import { useAuthStore } from "@/app/store/auth.store";
 import { workspaceError } from "../workspace/lib/workspaceError";
@@ -15,13 +21,13 @@ export function ServiceSftpPanel({
   id: string;
   admin?: boolean;
 }) {
+  const now = useCurrentTime();
   const { t, i18n } = useTranslation();
   const language = i18n?.resolvedLanguage ?? i18n?.language ?? "en";
   const actor = useAuthStore((s) => s.user?.id);
   const sessionVersion = useAuthStore((s) => s.sessionVersion);
   const scope = `${actor}:${sessionVersion}:${id}:${admin}`;
-  const activeScope = useRef(scope);
-  activeScope.current = scope;
+  const activeScope = useRequestScope(scope);
   const endpoint = `${admin ? "/admin" : ""}/services/${encodeURIComponent(id)}/sftp`;
   const query = useQuery({
     queryKey: ["service-sftp", actor, sessionVersion, id, admin],
@@ -33,20 +39,22 @@ export function ServiceSftpPanel({
     gcTime: 0,
   });
   const [label, setLabel] = useState("");
-  const [writable, setWritable] = useState(false);
-  const [secrets, setSecrets] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [issued, setIssued] = useState<IssuedServiceSftpCredential | null>(
-    null,
+  const [writable, setWritable] = useScopedState(
+    [actor, sessionVersion, id],
+    false,
   );
-  useEffect(() => {
-    setIssued(null);
-    setWritable(false);
-    setSecrets(false);
-    setBusy(false);
-    setError("");
-  }, [actor, sessionVersion, id]);
+  const [secrets, setSecrets] = useScopedState(
+    [actor, sessionVersion, id],
+    false,
+  );
+  const [busy, setBusy] = useScopedState([actor, sessionVersion, id], false);
+  const [error, setError] = useScopedState([actor, sessionVersion, id], "");
+  const [issued, setIssued] =
+    useScopedState<IssuedServiceSftpCredential | null>(
+      [actor, sessionVersion, id],
+      null,
+    );
+
   const issue = async () => {
     const requestScope = scope;
     setBusy(true);
@@ -226,7 +234,7 @@ export function ServiceSftpPanel({
                 type="button"
                 className="rounded-lg border border-status-danger/40 px-3 py-2 text-sm text-status-danger disabled:opacity-40"
                 disabled={
-                  busy || !!c.revokedAt || Date.parse(c.expiresAt) < Date.now()
+                  busy || !!c.revokedAt || Date.parse(c.expiresAt) < now
                 }
                 onClick={() => revoke(c.id)}
               >

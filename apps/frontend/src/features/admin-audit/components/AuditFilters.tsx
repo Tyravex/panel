@@ -1,6 +1,11 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useScopedState } from "@/shared/lib/state/useScopedState";
+import { type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { AUDIT_ACTIONS, AUDIT_MODULE_TARGETS, type AuditFilters as Filters } from "@shared/types";
+import {
+  AUDIT_ACTIONS,
+  AUDIT_MODULE_TARGETS,
+  type AuditFilters as Filters,
+} from "@shared/types";
 import { dateBoundary, localDate } from "../lib/auditPresentation";
 import { SurfaceCard } from "@/shared/ui/surface/SurfaceCard";
 
@@ -16,22 +21,18 @@ export function AuditFilters({
   clear: () => void;
 }) {
   const { t } = useTranslation();
-  const [draft, setDraft] = useState(filters);
-  const [from, setFrom] = useState(localDate(filters.from ?? ""));
-  const [to, setTo] = useState(
+  const [draft, setDraft] = useScopedState([filters], filters);
+  const [from, setFrom] = useScopedState(
+    [filters],
+    localDate(filters.from ?? ""),
+  );
+  const [to, setTo] = useScopedState(
+    [filters],
     filters.to && !Number.isNaN(Date.parse(filters.to))
       ? localDate(new Date(Date.parse(filters.to) - 1).toISOString())
       : "",
   );
-  useEffect(() => {
-    setDraft(filters);
-    setFrom(localDate(filters.from ?? ""));
-    setTo(
-      filters.to && !Number.isNaN(Date.parse(filters.to))
-        ? localDate(new Date(Date.parse(filters.to) - 1).toISOString())
-        : "",
-    );
-  }, [filters]);
+
   const set = (key: keyof Filters, value: string) =>
     setDraft((current) => ({ ...current, [key]: value }));
   const submit = (event: FormEvent) => {

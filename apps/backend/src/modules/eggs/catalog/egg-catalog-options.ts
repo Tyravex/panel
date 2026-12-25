@@ -157,7 +157,11 @@ export function validateCatalogOptions(
         'fabric',
         'forge',
         'neoforge',
-      ].includes(String(value.minecraft.engine))
+      ].includes(
+        typeof value.minecraft.engine === 'string'
+          ? value.minecraft.engine
+          : '',
+      )
     )
       throw new BadRequestException('Unsupported Minecraft engine');
   }
@@ -240,7 +244,8 @@ export function validateCatalogOptions(
           app.repositoryUrl,
         ) ||
         !text(app.reference, 160) ||
-        /[\s~^:?*\[\\\x00-\x1f]/.test(app.reference) ||
+        // eslint-disable-next-line no-control-regex -- Reject literal control bytes in untrusted input.
+        /[\s~^:?*[\\\x00-\x1f]/.test(app.reference) ||
         !text(app.subdirectory, 160) ||
         !/^(?:\.|[A-Za-z0-9_-][A-Za-z0-9_./-]*)$/.test(app.subdirectory) ||
         app.subdirectory.split('/').includes('..') ||
@@ -276,7 +281,10 @@ export function validateCatalogOptions(
     throw new BadRequestException('Unknown default Egg profile');
   for (const configuration of [
     value.startup,
-    ...value.profiles.map((profile) => profile.startup),
+    ...(value.profiles as Record<string, unknown>[]).map((profile) => {
+      startup(profile.startup);
+      return profile.startup;
+    }),
   ]) {
     if (
       !minecraft &&

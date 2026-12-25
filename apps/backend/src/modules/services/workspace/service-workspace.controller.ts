@@ -339,7 +339,9 @@ export class AdminServiceWorkspaceController {
 @Controller('agent/nodes/:nodeId/workspace/:requestId')
 export class AgentWorkspaceController {
   constructor(private readonly broker: ServiceWorkspaceBroker) {}
-  private auth(req: Request, body: unknown) { return agentSessionAuth(req,body); }
+  private auth(req: Request, body: unknown) {
+    return agentSessionAuth(req, body);
+  }
   @Post('request') @Header('Cache-Control', 'no-store') request(
     @Req() req: Request,
     @Param('nodeId') nodeId: string,

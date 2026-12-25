@@ -36,6 +36,7 @@ export function credentialLabel(value: unknown) {
     typeof value !== 'string' ||
     value.trim().length < 1 ||
     value.trim().length > 64 ||
+    // eslint-disable-next-line no-control-regex -- Reject literal control bytes in untrusted input.
     /[\x00-\x1f\x7f]/.test(value)
   )
     throw new BadRequestException('ACCOUNT_INPUT_INVALID');

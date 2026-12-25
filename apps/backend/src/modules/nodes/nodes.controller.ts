@@ -28,7 +28,7 @@ export class NodesController {
   constructor(
     private readonly nodesService: NodesService,
     private readonly agentWebSocket: AgentWebSocketLifecycle,
-  ) { }
+  ) {}
 
   @Get()
   @Permissions('node:read')
@@ -52,7 +52,10 @@ export class NodesController {
   @Permissions('node:read')
   async capabilities(@Param('id') id: string) {
     await this.nodesService.findById(id);
-    return { connected: this.agentWebSocket.isNodeConnected(id), capabilities: this.agentWebSocket.getNodeCapabilities(id) };
+    return {
+      connected: this.agentWebSocket.isNodeConnected(id),
+      capabilities: this.agentWebSocket.getNodeCapabilities(id),
+    };
   }
 
   @Patch(':id')
@@ -66,10 +69,7 @@ export class NodesController {
   @Delete(':id')
   @Permissions('node:delete')
   @Header('Cache-Control', 'no-store')
-  async remove(
-    @Param('id') id: string,
-    @Req() req: { user: { id: number } },
-  ) {
+  async remove(@Param('id') id: string, @Req() req: { user: { id: number } }) {
     const result = await this.nodesService.deleteNode(id, req.user.id);
 
     this.agentWebSocket.disconnectNode(id);
@@ -91,7 +91,7 @@ export class NodesController {
 // not by a user session or administrative permissions.
 @Controller('nodes')
 export class NodesHeartbeatController {
-  constructor(private readonly nodesService: NodesService) { }
+  constructor(private readonly nodesService: NodesService) {}
 
   @Post(':id/heartbeat')
   @Header('Cache-Control', 'no-store')

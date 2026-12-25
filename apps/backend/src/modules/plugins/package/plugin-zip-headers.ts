@@ -29,10 +29,7 @@ export const validatePluginZipLocalHeader = (
     throw invalidHeader();
   }
 
-  if (
-    archive.readUInt32LE(offset) !==
-    LOCAL_HEADER_SIGNATURE
-  ) {
+  if (archive.readUInt32LE(offset) !== LOCAL_HEADER_SIGNATURE) {
     throw invalidHeader();
   }
 
@@ -70,16 +67,11 @@ export const validatePluginZipLocalHeader = (
     throw invalidHeader();
   }
 
-  const expectedName = Buffer.from(
-    entry.fileName,
-    'utf8',
-  );
+  const expectedName = Buffer.from(entry.fileName, 'utf8');
 
   if (
     nameLength !== expectedName.length ||
-    !archive.subarray(nameStart, nameEnd).equals(
-      expectedName,
-    )
+    !archive.subarray(nameStart, nameEnd).equals(expectedName)
   ) {
     throw invalidHeader();
   }

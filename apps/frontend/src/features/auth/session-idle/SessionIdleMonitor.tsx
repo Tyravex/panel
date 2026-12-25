@@ -1,3 +1,4 @@
+import { useScopedState } from "@/shared/lib/state/useScopedState";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { SessionIdleWarning } from "./SessionIdleWarning";
@@ -29,16 +30,19 @@ export function SessionIdleMonitor() {
     staleTime: 30000,
     refetchInterval: (query) => (query.state.error ? false : 60000),
   });
-  const [remaining, setRemaining] = useState<number | null>(null);
+
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+
   const deadline = useRef<number | null>(null);
   const pending = useRef(false);
   const announce = useRef<(policy: SessionIdlePolicy) => void>(() => {});
+  const [failed, setFailed] = useScopedState([userId, version], false);
+  const [remaining, setRemaining] = useScopedState<number | null>(
+    [userId, version],
+    null,
+  );
   useEffect(() => {
     deadline.current = query.data ? sessionIdleDeadline(query.data) : null;
-    setFailed(false);
-    setRemaining(null);
   }, [query.data, userId, version]);
   const current = useCallback(
     () =>
@@ -62,7 +66,7 @@ export function SessionIdleMonitor() {
       pending.current = false;
       setBusy(false);
     }
-  }, [client, current, userId, version]);
+  }, [client, current, setFailed, userId, version]);
   useEffect(() => {
     if (!userId) return;
     let stopped = false;
@@ -190,7 +194,7 @@ export function SessionIdleMonitor() {
       window.removeEventListener(sessionIdleChanged, changed);
       document.removeEventListener("visibilitychange", visible);
     };
-  }, [userId, version, client, current, touch]);
+  }, [userId, version, client, current, touch, setRemaining]);
   if (!userId || remaining === null || remaining > 60) return null;
   return (
     <SessionIdleWarning

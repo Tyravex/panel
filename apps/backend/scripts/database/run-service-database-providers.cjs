@@ -97,7 +97,7 @@ async function withHost(engine, image, targetPort, run) {
       throw new Error(
         `${engine} test host did not become ready (${lastCode}).`,
       );
-    return await run(host);
+    return await run({ ...host, testContainer: name });
   } finally {
     const raw = docker(['inspect', name], true);
     if (raw) {
@@ -112,10 +112,11 @@ async function withHost(engine, image, targetPort, run) {
     }
   }
 }
-withTemporaryPostgres(async (url) => {
+if (require.main === module) withTemporaryPostgres(async (url, postgres) => {
   const parsed = new URL(url);
   const postgresql = {
     engine: 'postgresql',
+    testContainer: postgres.containerName,
     hostname: '127.0.0.1',
     port: Number(parsed.port),
     username: parsed.username,

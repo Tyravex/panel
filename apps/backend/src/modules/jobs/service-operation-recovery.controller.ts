@@ -7,7 +7,10 @@ import { ServiceOperationRecoveryService } from './service-operation-recovery.se
 export class ServiceOperationRecoveryController {
   constructor(private readonly recovery: ServiceOperationRecoveryService) {}
   @Post()
-  reconcile(@Req() req: { user: { id: number } }, @Param('serviceId') serviceId: string) {
+  reconcile(
+    @Req() req: { user: { id: number } },
+    @Param('serviceId') serviceId: string,
+  ) {
     return this.recovery.reconcile(req.user.id, serviceId);
   }
 }

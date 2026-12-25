@@ -1,3 +1,4 @@
+import { testMatch } from '@/common/test/matchers';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '@/prisma/prisma.service';
 import { requireIntegrationDatabase } from '@/test/test-database.guard';
@@ -110,7 +111,7 @@ describe('Installer receipts and migration constraints', () => {
       status: 'SUCCEEDED',
       healthVerified: true,
       verifiedCommit: 'a'.repeat(40),
-      completedStages: expect.arrayContaining(['health', 'restart']),
+      completedStages: testMatch.arrayContaining(['health', 'restart']),
     });
     await expect(
       repository.enqueue('INSTALL', '1.0.2', {}, undefined, dedupe),

@@ -3,7 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { accountSecurityApi } from "../api/account-security.api";
 import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
-import { SecurityCard, securityInput, securityButton } from "./SecurityCard";
+import { SecurityCard } from "./SecurityCard";
+import { formStyles } from "@/shared/ui/form/styles";
 export function SessionList({ sessionKey }: { sessionKey: string }) {
   const { t, i18n } = useTranslation();
   const query = useQuery({
@@ -39,7 +40,7 @@ export function SessionList({ sessionKey }: { sessionKey: string }) {
         <input
           type="password"
           autoComplete="current-password"
-          className={securityInput}
+          className={formStyles.input}
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           disabled={busy}
@@ -74,7 +75,7 @@ export function SessionList({ sessionKey }: { sessionKey: string }) {
             {!session.current && (
               <button
                 type="button"
-                className={securityButton}
+                className={formStyles.secondary}
                 disabled={busy || !password}
                 onClick={() => void revoke(session.id)}
               >
@@ -89,7 +90,7 @@ export function SessionList({ sessionKey }: { sessionKey: string }) {
       )}
       <button
         type="button"
-        className={securityButton}
+        className={formStyles.secondary}
         disabled={busy || !password}
         onClick={() => void revoke()}
       >

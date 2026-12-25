@@ -17,7 +17,7 @@ import { MarketplaceCommunityRegistryService } from '../marketplace-community-re
 import { MarketplaceRegistryService } from '../marketplace-registry.service';
 
 describe('Marketplace repository permissions HTTP', () => {
-  let app: INestApplication;
+  let app: INestApplication<import('node:http').Server>;
 
   const services = {
     list: jest.fn(),
@@ -144,12 +144,7 @@ describe('Marketplace repository permissions HTTP', () => {
   });
 
   type RouteName =
-    | 'list'
-    | 'details'
-    | 'plugins'
-    | 'create'
-    | 'update'
-    | 'delete';
+    'list' | 'details' | 'plugins' | 'create' | 'update' | 'delete';
 
   const routes: Array<{
     name: RouteName;

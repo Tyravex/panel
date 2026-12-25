@@ -1,8 +1,6 @@
 import type { ReactNode } from "react";
 import { FormSection } from "@/shared/ui/form/FormSection";
-import { formStyles } from "@/shared/ui/form/styles";
-export const securityInput = formStyles.input;
-export const securityButton = formStyles.secondary;
+
 export function SecurityCard({
   title,
   children,

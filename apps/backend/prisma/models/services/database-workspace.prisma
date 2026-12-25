@@ -1,0 +1,57 @@
+// Database archives are distinct from service volume backups.
+model ServiceDatabaseBackup {
+  id String @id @default(uuid())
+  databaseId String
+  database ServiceDatabase @relation(fields: [databaseId], references: [id], onDelete: Restrict)
+  engine String
+  format String
+  origin String
+  bytes BigInt
+  sha256 String
+  metadataEncrypted String
+  createdAt DateTime @default(now())
+  @@index([databaseId, createdAt])
+}
+model ServiceDatabaseOperation {
+  id String @id @default(uuid())
+  databaseId String
+  serviceId String
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  database ServiceDatabase @relation(fields: [databaseId], references: [id], onDelete: Restrict)
+  actorId Int
+  administrative Boolean @default(false)
+  ownerId Int
+  kind String
+  status String @default("QUEUED")
+  phase String @default("QUEUED")
+  input Json
+  bytes BigInt @default(0)
+  errorCode String?
+  heartbeatAt DateTime?
+  createdAt DateTime @default(now())
+  finishedAt DateTime?
+  @@index([status, createdAt])
+  @@index([databaseId, createdAt])
+}
+model ServiceDatabaseBackupPolicy {
+  serviceId String @id
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  manualLimit Int @default(5)
+  automaticLimit Int @default(7)
+  maxBytes BigInt @default(1073741824)
+}
+model ServiceDatabaseBackupSchedule {
+  databaseId String @id
+  database ServiceDatabase @relation(fields: [databaseId], references: [id], onDelete: Cascade)
+  actorId Int
+  administrative Boolean @default(false)
+  enabled Boolean @default(false)
+  hour Int @default(2)
+  minute Int @default(0)
+  keep Int @default(7)
+  maxBytes BigInt @default(1073741824)
+  userId String
+  nextAt DateTime?
+  updatedAt DateTime @default(now()) @updatedAt
+  @@index([enabled, nextAt])
+}

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { PrismaClient, type Prisma } from '@prisma/client';
-import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '@prisma/client';
+import { SerialPrismaPg as PrismaPg } from '@/prisma/serial-prisma-pg';
 import { requireIntegrationDatabase } from '@/test/test-database.guard';
 import { EggServiceUpdateService } from '../egg-service-update.service';
 import { TYRAVEX_EGGS_INDEX } from '../egg-source';
@@ -320,7 +320,7 @@ describe('Installed compatible Egg definition reservations on PostgreSQL', () =>
         manifest: {
           ...nextManifest,
           runtime: { ...nextManifest.runtime, image: 'node:24-alpine' },
-        } as Prisma.InputJsonValue,
+        },
       },
     });
     expect(await updates.apply(actorId, nextId)).toEqual({

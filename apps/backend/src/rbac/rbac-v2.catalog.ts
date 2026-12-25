@@ -10,10 +10,7 @@ export {
   isRbacV2Permission,
 } from '@shared/types';
 
-export type {
-  RbacV2Permission,
-  RbacV2PermissionGroup,
-} from '@shared/types';
+export type { RbacV2Permission, RbacV2PermissionGroup } from '@shared/types';
 
 export const RBAC_V2_LEGACY_SERVER_PERMISSIONS = [
   'server:create',

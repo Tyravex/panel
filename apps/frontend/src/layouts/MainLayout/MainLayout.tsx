@@ -1,3 +1,4 @@
+import { RouteContent } from "@/shared/ui/loading/RouteContent";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Outlet, useLocation } from "react-router-dom";
@@ -104,7 +105,9 @@ export const MainLayout = () => {
             >
               <MaintenanceBanner />
               <MfaEnrollmentNotice />
-              <Outlet />
+              <RouteContent>
+                <Outlet />
+              </RouteContent>
             </div>
           </main>
 

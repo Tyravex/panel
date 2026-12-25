@@ -125,7 +125,7 @@ describe('immutable software plans on isolated PostgreSQL', () => {
       ),
       serviceId,
       jobId: randomUUID(),
-    } as ServiceInstallPayloadV2;
+    };
     await db.serviceSoftwareConfiguration.create({
       data: {
         serviceId,

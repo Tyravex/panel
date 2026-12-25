@@ -15,7 +15,7 @@ import { PermissionsGuard } from '@/rbac/guards/permissions.guard';
 import { PERMISSIONS_KEY } from '@/rbac/decorators/permissions.decorator';
 
 import { MarketplaceRepositoriesController } from '../marketplace-repositories.controller';
-import { MarketplaceCommunityRegistryService } from '../marketplace-community-registry.service';
+
 import { MarketplaceRegistryService } from '../marketplace-registry.service';
 import { MarketplaceRepositoriesService } from '../marketplace-repositories.service';
 
@@ -73,7 +73,7 @@ describe('MarketplaceRepositoriesController', () => {
 
     controller = new MarketplaceRepositoriesController(
       service as unknown as MarketplaceRepositoriesService,
-      communityRegistryService as unknown as MarketplaceCommunityRegistryService,
+      communityRegistryService,
       officialRegistryService as unknown as MarketplaceRegistryService,
       nativeCatalog as unknown as NativePluginCatalogService,
     );
@@ -201,7 +201,10 @@ describe('MarketplaceRepositoriesController', () => {
   ] as const)(
     '%s has the correct HTTP method and route',
     (methodName, httpMethod, route) => {
-      const handler = MarketplaceRepositoriesController.prototype[methodName];
+      const handler = Object.getOwnPropertyDescriptor(
+        MarketplaceRepositoriesController.prototype,
+        methodName,
+      )?.value as object;
 
       expect(Reflect.getMetadata(METHOD_METADATA, handler)).toBe(httpMethod);
 
@@ -227,7 +230,10 @@ describe('MarketplaceRepositoriesController', () => {
   it.each(['list', 'getById', 'listPlugins'] as const)(
     '%s requires plugin:read',
     (methodName) => {
-      const handler = MarketplaceRepositoriesController.prototype[methodName];
+      const handler = Object.getOwnPropertyDescriptor(
+        MarketplaceRepositoriesController.prototype,
+        methodName,
+      )?.value as object;
 
       expect(Reflect.getMetadata(PERMISSIONS_KEY, handler)).toEqual([
         'plugin:read',
@@ -238,13 +244,19 @@ describe('MarketplaceRepositoriesController', () => {
   it.each(['create', 'update', 'remove'] as const)(
     '%s inherits marketplace:manage',
     (methodName) => {
-      const handler = MarketplaceRepositoriesController.prototype[methodName];
+      const handler = Object.getOwnPropertyDescriptor(
+        MarketplaceRepositoriesController.prototype,
+        methodName,
+      )?.value as object;
 
       expect(Reflect.getMetadata(PERMISSIONS_KEY, handler)).toBeUndefined();
     },
   );
   it('uses HTTP 201 for repository creation', () => {
-    const handler = MarketplaceRepositoriesController.prototype.create;
+    const handler = Object.getOwnPropertyDescriptor(
+      MarketplaceRepositoriesController.prototype,
+      'create',
+    )?.value as object;
 
     expect(Reflect.getMetadata(HTTP_CODE_METADATA, handler)).toBe(
       HttpStatus.CREATED,
@@ -252,7 +264,10 @@ describe('MarketplaceRepositoriesController', () => {
   });
 
   it('uses HTTP 204 for repository deletion', () => {
-    const handler = MarketplaceRepositoriesController.prototype.remove;
+    const handler = Object.getOwnPropertyDescriptor(
+      MarketplaceRepositoriesController.prototype,
+      'remove',
+    )?.value as object;
 
     expect(Reflect.getMetadata(HTTP_CODE_METADATA, handler)).toBe(
       HttpStatus.NO_CONTENT,

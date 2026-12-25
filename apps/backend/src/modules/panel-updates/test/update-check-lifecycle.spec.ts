@@ -1,3 +1,4 @@
+import { asyncFixture } from '@/common/test/async-fixture';
 import { DEFAULT_PANEL_UPDATE_SETTINGS } from '@shared/types';
 import { ConfigurationRepository } from '@/modules/system-settings/configuration/configuration.repository';
 import { PanelUpdateHistoryService } from '../panel-update-history.service';
@@ -21,18 +22,20 @@ const payload = (tag: string, prerelease = true) => ({
 describe('Configurable background panel release checks', () => {
   let service: PanelReleasesService;
   let settings = structuredClone(DEFAULT_PANEL_UPDATE_SETTINGS);
-  let fetcher: jest.Mock;
+  let fetcher: jest.Mock<Promise<Response>, Parameters<typeof fetch>>;
   const record = jest.fn();
   const original = global.fetch;
   beforeEach(() => {
     settings = structuredClone(DEFAULT_PANEL_UPDATE_SETTINGS);
-    fetcher = jest.fn();
+    fetcher = jest.fn<Promise<Response>, Parameters<typeof fetch>>();
     global.fetch = fetcher;
     record.mockReset();
     record.mockResolvedValue(undefined);
     service = new PanelReleasesService(
       {
-        read: jest.fn(async () => ({ value: structuredClone(settings) })),
+        read: jest.fn(
+          asyncFixture(() => ({ value: structuredClone(settings) })),
+        ),
       } as unknown as ConfigurationRepository,
       { record } as unknown as PanelUpdateHistoryService,
     );
@@ -102,7 +105,7 @@ describe('Configurable background panel release checks', () => {
       }),
     );
     await service.get();
-    const signal = fetcher.mock.calls[0][1].signal as AbortSignal;
+    const signal = fetcher.mock.calls[0][1]!.signal as AbortSignal;
     settings.channel = 'testing';
     fetcher.mockResolvedValueOnce(
       new Response(JSON.stringify([payload('v1.0.0-rc.2')])),

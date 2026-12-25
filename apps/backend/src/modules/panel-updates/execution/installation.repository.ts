@@ -39,7 +39,10 @@ export function updateView(row: SystemTask): PanelUpdateInstallation {
     plan: (result.plan as PanelUpdatePlan) ?? null,
     createdAt: row.createdAt.toISOString(),
     finishedAt: row.finishedAt?.toISOString() ?? null,
-    ...updatePresentation(result, String(data.version ?? '')),
+    ...updatePresentation(
+      result,
+      typeof data.version === 'string' ? data.version : '',
+    ),
   };
 }
 @Injectable()
@@ -79,7 +82,7 @@ export class PanelInstallationRepository {
               ...payload,
               operation,
               version,
-            } as Prisma.InputJsonObject,
+            },
             actorId: actor?.id,
             actorName: actor?.username,
             dedupeKey,
@@ -114,8 +117,7 @@ export class PanelInstallationRepository {
       throw new BadRequestException('UPDATE_PLAN_REQUIRED');
     const row = await this.prisma.systemTask.findUnique({ where: { id } });
     const plan = (row?.result as Record<string, unknown> | null)?.plan as
-      | PanelUpdatePlan
-      | undefined;
+      PanelUpdatePlan | undefined;
     if (
       row?.kind !== 'PANEL_UPDATE' ||
       row.status !== 'UPDATE_DONE' ||

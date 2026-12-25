@@ -5,18 +5,9 @@ describe('support workspace agent dispatch', () => {
   const key = process.env.SERVICE_ENVIRONMENT_KEY;
   const ticketId = '11111111-1111-4111-8111-111111111111';
   const grantId = '22222222-2222-4222-8222-222222222222';
-  let tx: any;
-  let db: any;
-  let broker: ServiceWorkspaceBroker;
-  beforeAll(() => {
-    process.env.SERVICE_ENVIRONMENT_KEY = 'ab'.repeat(32);
-  });
-  afterAll(() => {
-    if (key === undefined) delete process.env.SERVICE_ENVIRONMENT_KEY;
-    else process.env.SERVICE_ENVIRONMENT_KEY = key;
-  });
-  beforeEach(() => {
-    tx = {
+  let tx: ReturnType<typeof createTxFixture>;
+  function createTxFixture() {
+    return {
       $queryRaw: jest.fn(),
       $executeRaw: jest.fn(),
       user: { findFirst: jest.fn().mockResolvedValue({ id: 2 }) },
@@ -27,6 +18,23 @@ describe('support workspace agent dispatch', () => {
         updateMany: jest.fn().mockResolvedValue({ count: 1 }),
       },
     };
+  }
+  let db: {
+    $transaction: (fn: (transaction: typeof tx) => unknown) => unknown;
+    serviceWorkspaceOperation: {
+      findUnique: jest.Mock<Promise<Record<string, unknown>>, []>;
+    };
+  };
+  let broker: ServiceWorkspaceBroker;
+  beforeAll(() => {
+    process.env.SERVICE_ENVIRONMENT_KEY = 'ab'.repeat(32);
+  });
+  afterAll(() => {
+    if (key === undefined) delete process.env.SERVICE_ENVIRONMENT_KEY;
+    else process.env.SERVICE_ENVIRONMENT_KEY = key;
+  });
+  beforeEach(() => {
+    tx = createTxFixture();
     const row = {
       id: 'request',
       serviceId: 'service',
@@ -44,13 +52,15 @@ describe('support workspace agent dispatch', () => {
       }),
     };
     db = {
-      $transaction: (fn: any) => fn(tx),
+      $transaction: (fn: (transaction: typeof tx) => unknown) => fn(tx),
       serviceWorkspaceOperation: {
-        findUnique: jest.fn().mockResolvedValue(row),
+        findUnique: jest
+          .fn<Promise<Record<string, unknown>>, []>()
+          .mockResolvedValue(row),
       },
     };
     broker = new ServiceWorkspaceBroker(
-      db,
+      db as unknown as ConstructorParameters<typeof ServiceWorkspaceBroker>[0],
       { authenticateNode: jest.fn().mockResolvedValue(true) } as never,
       { isCurrentNodeSession: jest.fn().mockReturnValue(true) } as never,
     );

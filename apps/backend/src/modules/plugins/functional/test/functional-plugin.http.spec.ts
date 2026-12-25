@@ -12,7 +12,7 @@ import { SupportRoleManagementService as PluginRoleManagementService } from '@/p
 import { SupportRoleManagementController } from '@/plugins/support-center/lifecycle/support-role-management.controller';
 
 describe('local plugin installation HTTP permissions', () => {
-  let app: INestApplication;
+  let app: INestApplication<import('node:http').Server>;
   let permissions: string[] | null;
   const service = {
     localCatalog: jest.fn(),
@@ -37,9 +37,13 @@ describe('local plugin installation HTTP permissions', () => {
     })
       .overrideGuard(JwtAuthGuard)
       .useValue({
-        canActivate: (context: any) => {
+        canActivate: (context: import('@nestjs/common').ExecutionContext) => {
           if (!permissions) throw new UnauthorizedException();
-          context.switchToHttp().getRequest().user = { id: 7, permissions };
+          context
+            .switchToHttp()
+            .getRequest<
+              import('express').Request & { user?: Record<string, unknown> }
+            >().user = { id: 7, permissions };
           return true;
         },
       })

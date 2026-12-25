@@ -13,10 +13,8 @@ export function useLanguageOptions(onLoaded: () => Promise<void>) {
   const [loadError, setLoadError] = useState(false);
   const mounted = useRef(false);
   const version = useRef(0);
-  const refresh = useCallback(async () => {
+  const load = useCallback(async () => {
     const request = ++version.current;
-    setLoading(true);
-    setLoadError(false);
     try {
       const available = await getAvailableLanguageOptions();
       if (!mounted.current || request !== version.current) return;
@@ -36,10 +34,16 @@ export function useLanguageOptions(onLoaded: () => Promise<void>) {
   }, [onLoaded]);
   useEffect(() => {
     mounted.current = true;
-    void refresh();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Only awaited availability results update state.
+    void load();
     return () => {
       mounted.current = false;
     };
-  }, [refresh]);
+  }, [load]);
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setLoadError(false);
+    await load();
+  }, [load]);
   return { options, loading, loadError, refresh };
 }

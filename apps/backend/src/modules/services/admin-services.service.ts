@@ -204,8 +204,7 @@ export class AdminServicesService {
       )
         await assertDomainAllocationChange(tx, previous.id);
       let defaults:
-        | { memoryMb: number; cpuPercent: number; diskMb: number }
-        | undefined;
+        { memoryMb: number; cpuPercent: number; diskMb: number } | undefined;
       let dockerImage: string | null = null;
       let selection: {
         profileId: string | null;
@@ -429,7 +428,7 @@ export class AdminServicesService {
               : 'SERVICE_CREATED',
           targetType: 'SERVICE',
           targetId: service.id,
-          metadata: { eggId, categoryKey, nodeId } as Prisma.InputJsonObject,
+          metadata: { eggId, categoryKey, nodeId },
         },
       });
       return { ...service, eggConfiguration: selection };

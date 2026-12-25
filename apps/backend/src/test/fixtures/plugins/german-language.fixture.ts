@@ -22,36 +22,36 @@ import servers from './german-language/locales/servers.json';
 import sidebar from './german-language/locales/sidebar.json';
 
 const resources = {
-    adminAudit,
-    adminNodes,
-    adminPlugins,
-    adminRoles,
-    adminServices,
-    adminSettings,
-    adminUsers,
-    auth,
-    common,
-    dashboard,
-    language,
-    layout,
-    logout,
-    Navbar: navbar,
-    navigation,
-    profile,
-    section,
-    servers,
-    sidebar,
+  adminAudit,
+  adminNodes,
+  adminPlugins,
+  adminRoles,
+  adminServices,
+  adminSettings,
+  adminUsers,
+  auth,
+  common,
+  dashboard,
+  language,
+  layout,
+  logout,
+  Navbar: navbar,
+  navigation,
+  profile,
+  section,
+  servers,
+  sidebar,
 };
 
 /** Recreates the legacy 1.0.0 package from version-controlled JSON, without local artifacts. */
 export function createGermanLanguageZip(): Buffer {
-    return createTestZip({
-        'manifest.json': JSON.stringify(manifest),
-        ...Object.fromEntries(
-            Object.entries(resources).map(([name, content]) => [
-                `locales/${name}.json`,
-                JSON.stringify(content),
-            ]),
-        ),
-    });
+  return createTestZip({
+    'manifest.json': JSON.stringify(manifest),
+    ...Object.fromEntries(
+      Object.entries(resources).map(([name, content]) => [
+        `locales/${name}.json`,
+        JSON.stringify(content),
+      ]),
+    ),
+  });
 }

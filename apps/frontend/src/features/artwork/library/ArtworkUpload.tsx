@@ -1,3 +1,4 @@
+import { useObjectUrl } from "@/shared/lib/browser/useObjectUrl";
 import { useEffect, useRef, useState } from "react";
 import { UploadCloud, ImagePlus, LoaderCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -17,7 +18,7 @@ export function ArtworkUpload({
   const client = useQueryClient();
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState("");
+  const preview = useObjectUrl(file);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     onBusyChange?.(busy);
@@ -25,15 +26,7 @@ export function ArtworkUpload({
   }, [busy, onBusyChange]);
   const [error, setError] = useState(false);
   const [over, setOver] = useState(false);
-  useEffect(() => {
-    if (!file) {
-      setPreview("");
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+
   function select(files: File[]) {
     const selected = files[0];
     if (

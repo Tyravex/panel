@@ -1,7 +1,6 @@
 import { validateSoftwareTransition } from '../engine-catalog';
 import { MinecraftSoftwareProvider } from '../providers/minecraft-software.provider';
 import { validateWorkspaceRequest } from '../../workspace/workspace-contract';
-import type { RemoteJsonService } from '@/infrastructure/http/remote-json.service';
 
 describe('software transition policy', () => {
   it.each([
@@ -46,7 +45,7 @@ describe('pinned Minecraft providers', () => {
   const getJson = jest.fn();
   const provider = new MinecraftSoftwareProvider({
     getJson,
-  } as unknown as RemoteJsonService);
+  });
   beforeEach(() => getJson.mockReset());
   it('pins a stable Paper build, its exact size and SHA-256', async () => {
     const hash = 'a'.repeat(64);

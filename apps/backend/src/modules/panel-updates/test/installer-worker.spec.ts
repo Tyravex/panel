@@ -1,3 +1,4 @@
+import { testMatch } from '@/common/test/matchers';
 import { DEFAULT_CONFIGURATION } from '@shared/types';
 import { PanelInstallationWorker } from '../execution/installation.worker';
 import { randomUUID } from 'node:crypto';
@@ -69,12 +70,10 @@ describe('Installer dispatch and recovery', () => {
     };
     const lock = { clear: jest.fn() },
       operations = {
-        plan: jest
-          .fn()
-          .mockResolvedValue({
-            previousVersion: '1.0.0',
-            pendingMigrations: [],
-          }),
+        plan: jest.fn().mockResolvedValue({
+          previousVersion: '1.0.0',
+          pendingMigrations: [],
+        }),
         enqueue: jest.fn(),
       };
     const worker = new PanelInstallationWorker(
@@ -107,21 +106,21 @@ describe('Installer dispatch and recovery', () => {
       f.row.id,
       'INSTALL',
       '1.0.1',
-      expect.objectContaining({
-        backup: expect.objectContaining({ verified: true }) as unknown,
+      testMatch.objectContaining({
+        backup: testMatch.objectContaining({ verified: true }),
       }),
     );
   });
   it('never sends when backup verification fails and releases the update lock', async () => {
     const f = fixture();
-    f.backups.verify.mockRejectedValueOnce(
-      Error('UPDATE_BACKUP_FAILED') as never,
-    );
+    f.backups.verify.mockRejectedValueOnce(Error('UPDATE_BACKUP_FAILED'));
     await dispatched(f);
     expect(f.host.send).not.toHaveBeenCalled();
     expect(f.task.updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ status: 'UPDATE_FAILED' }) as unknown,
+      testMatch.objectContaining({
+        data: testMatch.objectContaining({
+          status: 'UPDATE_FAILED',
+        }),
       }),
     );
   });
@@ -137,7 +136,7 @@ describe('Installer dispatch and recovery', () => {
     await f.worker.onModuleDestroy();
     expect(f.host.send).not.toHaveBeenCalled();
     expect(f.task.updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({
+      testMatch.objectContaining({
         data: { status: 'UPDATE_UNKNOWN', errorCode: 'UPDATE_OUTCOME_UNKNOWN' },
       }),
     );
@@ -148,7 +147,7 @@ describe('Installer dispatch and recovery', () => {
       ...f.row,
       status: 'UPDATE_RUNNING',
       result: { phase: 'PREPARING', hostRevision: 1 },
-    } as never);
+    });
     f.host.state.mockReturnValue({
       version: '1.0.1',
       operation: 'INSTALL',
@@ -158,13 +157,13 @@ describe('Installer dispatch and recovery', () => {
       updatedAt: Date.now(),
       completedStages: ['download', 'verify', 'backup'],
       events: [{ phase: 'PREPARING', at: Date.now(), level: 'info' }],
-    } as never);
+    });
     await f.worker.tick();
     await f.worker.onModuleDestroy();
     expect(f.task.updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
-          result: expect.objectContaining({
+      testMatch.objectContaining({
+        data: testMatch.objectContaining({
+          result: testMatch.objectContaining({
             hostRevision: 2,
             completedStages: ['download', 'verify', 'backup'],
           }),
@@ -182,7 +181,7 @@ describe('Installer dispatch and recovery', () => {
       phase: 'SUCCEEDED',
       progress: 100,
       result: { version: 'wrong', commit: 'a'.repeat(40) },
-    } as never);
+    });
     await f.worker.tick();
     await f.worker.onModuleDestroy();
     expect(f.task.updateMany).not.toHaveBeenCalled();

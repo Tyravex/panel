@@ -17,7 +17,12 @@ export function object(
   return input as Record<string, unknown>;
 }
 export function hostname(input: unknown): string {
-  if (typeof input !== 'string' || input.length > 253 || input !== input.trim() || /[\s\/\\?#:@]/.test(input))
+  if (
+    typeof input !== 'string' ||
+    input.length > 253 ||
+    input !== input.trim() ||
+    /[\s/\\?#:@]/.test(input)
+  )
     throw new BadRequestException('DOMAIN_INVALID_HOSTNAME');
   const name = domainToASCII(input.toLowerCase().replace(/\.$/, ''));
   if (
@@ -47,6 +52,7 @@ export function alias(input: unknown): string {
   if (
     typeof input !== 'string' ||
     input.length > 80 ||
+    // eslint-disable-next-line no-control-regex -- Reject literal control bytes in untrusted input.
     /[\u0000-\u001f\u007f]/.test(input)
   )
     throw new BadRequestException('DOMAIN_INVALID_ALIAS');

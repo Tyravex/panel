@@ -1,0 +1,4 @@
+dist/
+src/generated/
+# Native plugin mirrors and composition registries are maintained by the source sync.
+src/plugins/

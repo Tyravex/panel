@@ -39,7 +39,7 @@ describe('Granular service access', () => {
   });
   it('suspends non-administrative membership while the service has no owner', async () => {
     const db = database();
-    db.service.findUnique.mockResolvedValue({ userId: null } as never);
+    db.service.findUnique.mockResolvedValue({ userId: null });
     await expect(
       resolveServiceAccess(db as never, 2, 'service'),
     ).rejects.toThrow('not found');
@@ -50,7 +50,7 @@ describe('Granular service access', () => {
   it('reads current membership on every call and rejects deactivated accounts', async () => {
     const db = database();
     await resolveServiceAccess(db as never, 2, 'service');
-    db.serviceMember.findUnique.mockResolvedValueOnce(null as never);
+    db.serviceMember.findUnique.mockResolvedValueOnce(null);
     await expect(
       resolveServiceAccess(db as never, 2, 'service'),
     ).rejects.toThrow('not found');

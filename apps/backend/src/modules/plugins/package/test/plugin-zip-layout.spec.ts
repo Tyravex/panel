@@ -15,9 +15,7 @@ for (let i = 0; i < 256; i += 1) {
   let value = i;
 
   for (let j = 0; j < 8; j += 1) {
-    value = value & 1
-      ? 0xedb88320 ^ (value >>> 1)
-      : value >>> 1;
+    value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
   }
 
   crcTable[i] = value >>> 0;
@@ -27,8 +25,7 @@ const crc32 = (data: Buffer): number => {
   let crc = 0xffffffff;
 
   for (const byte of data) {
-    crc = crcTable[(crc ^ byte) & 0xff] ^
-      (crc >>> 8);
+    crc = crcTable[(crc ^ byte) & 0xff] ^ (crc >>> 8);
   }
 
   return (crc ^ 0xffffffff) >>> 0;
@@ -57,9 +54,7 @@ const fixtureEntries = (): FixtureEntry[] => [
   },
   {
     name: 'translations/fr.json',
-    data: Buffer.from(
-      JSON.stringify({ welcome: 'Bonjour' }),
-    ),
+    data: Buffer.from(JSON.stringify({ welcome: 'Bonjour' })),
   },
 ];
 
@@ -69,9 +64,7 @@ interface BuiltZip {
   secondLocalOffset: number;
 }
 
-const buildZip = (
-  entries: FixtureEntry[],
-): BuiltZip => {
+const buildZip = (entries: FixtureEntry[]): BuiltZip => {
   const localParts: Buffer[] = [];
   const centralParts: Buffer[] = [];
 
@@ -85,9 +78,7 @@ const buildZip = (
 
     const name = Buffer.from(entry.name, 'utf8');
     const method = entry.method ?? 8;
-    const payload = method === 8
-      ? deflateRawSync(entry.data)
-      : entry.data;
+    const payload = method === 8 ? deflateRawSync(entry.data) : entry.data;
     const checksum = crc32(entry.data);
 
     const local = Buffer.alloc(30);
@@ -119,14 +110,10 @@ const buildZip = (
 
     centralParts.push(central, name);
 
-    offset +=
-      local.length +
-      name.length +
-      payload.length;
+    offset += local.length + name.length + payload.length;
   }
 
-  const centralDirectory =
-    Buffer.concat(centralParts);
+  const centralDirectory = Buffer.concat(centralParts);
 
   const end = Buffer.alloc(22);
 
@@ -137,44 +124,32 @@ const buildZip = (
   end.writeUInt32LE(offset, 16);
 
   return {
-    buffer: Buffer.concat([
-      ...localParts,
-      centralDirectory,
-      end,
-    ]),
+    buffer: Buffer.concat([...localParts, centralDirectory, end]),
     centralOffset: offset,
     secondLocalOffset,
   };
 };
 
-const expectRejected = async (
-  buffer: Buffer,
-): Promise<void> => {
-  await expect(
-    inspectPluginZip(buffer),
-  ).rejects.toBeInstanceOf(BadRequestException);
+const expectRejected = async (buffer: Buffer): Promise<void> => {
+  await expect(inspectPluginZip(buffer)).rejects.toBeInstanceOf(
+    BadRequestException,
+  );
 };
 
 describe('Plugin ZIP layout validation', () => {
   it('accepts a valid DEFLATE archive', async () => {
-    const { buffer } = buildZip(
-      fixtureEntries(),
-    );
+    const { buffer } = buildZip(fixtureEntries());
 
     const result = await inspectPluginZip(buffer);
 
-    expect(result.manifest.id).toBe(
-      'example.language',
-    );
+    expect(result.manifest.id).toBe('example.language');
   });
 
   it('accepts a valid STORE archive', async () => {
-    const entries = fixtureEntries().map(
-      (entry) => ({
-        ...entry,
-        method: 0 as const,
-      }),
-    );
+    const entries = fixtureEntries().map((entry) => ({
+      ...entry,
+      method: 0 as const,
+    }));
 
     const { buffer } = buildZip(entries);
     const result = await inspectPluginZip(buffer);
@@ -183,48 +158,27 @@ describe('Plugin ZIP layout validation', () => {
   });
 
   it('rejects an archive prefix', async () => {
-    const { buffer } = buildZip(
-      fixtureEntries(),
-    );
+    const { buffer } = buildZip(fixtureEntries());
 
-    await expectRejected(
-      Buffer.concat([
-        Buffer.from('hidden'),
-        buffer,
-      ]),
-    );
+    await expectRejected(Buffer.concat([Buffer.from('hidden'), buffer]));
   });
 
   it('rejects trailing bytes', async () => {
-    const { buffer } = buildZip(
-      fixtureEntries(),
-    );
+    const { buffer } = buildZip(fixtureEntries());
 
-    await expectRejected(
-      Buffer.concat([
-        buffer,
-        Buffer.from('hidden'),
-      ]),
-    );
+    await expectRejected(Buffer.concat([buffer, Buffer.from('hidden')]));
   });
 
   it('rejects an archive comment', async () => {
-    const { buffer } = buildZip(
-      fixtureEntries(),
-    );
+    const { buffer } = buildZip(fixtureEntries());
 
-    buffer.writeUInt16LE(
-      1,
-      buffer.length - 2,
-    );
+    buffer.writeUInt16LE(1, buffer.length - 2);
 
     await expectRejected(buffer);
   });
 
   it('rejects a central directory gap', async () => {
-    const { buffer, centralOffset } = buildZip(
-      fixtureEntries(),
-    );
+    const { buffer, centralOffset } = buildZip(fixtureEntries());
 
     const mutated = Buffer.concat([
       buffer.subarray(0, centralOffset),
@@ -234,110 +188,70 @@ describe('Plugin ZIP layout validation', () => {
 
     const endOffset = mutated.length - 22;
 
-    mutated.writeUInt32LE(
-      centralOffset + 1,
-      endOffset + 16,
-    );
+    mutated.writeUInt32LE(centralOffset + 1, endOffset + 16);
 
     await expectRejected(mutated);
   });
 
   it('rejects overlapping local records', async () => {
-    const { buffer, centralOffset } = buildZip(
-      fixtureEntries(),
-    );
+    const { buffer, centralOffset } = buildZip(fixtureEntries());
 
-    const firstNameLength =
-      Buffer.byteLength('manifest.json');
+    const firstNameLength = Buffer.byteLength('manifest.json');
 
     const firstDataStart = 30 + firstNameLength;
 
     // Make the first local record overlap the second.
-    const inflatedCompressedSize =
-      centralOffset - firstDataStart;
+    const inflatedCompressedSize = centralOffset - firstDataStart;
 
-    buffer.writeUInt32LE(
-      inflatedCompressedSize,
-      18,
-    );
+    buffer.writeUInt32LE(inflatedCompressedSize, 18);
 
-    buffer.writeUInt32LE(
-      inflatedCompressedSize,
-      centralOffset + 20,
-    );
+    buffer.writeUInt32LE(inflatedCompressedSize, centralOffset + 20);
 
     await expectRejected(buffer);
   });
 
   it('rejects a ZIP64 size sentinel', async () => {
-    const { buffer, centralOffset } = buildZip(
-      fixtureEntries(),
-    );
+    const { buffer, centralOffset } = buildZip(fixtureEntries());
 
-    buffer.writeUInt32LE(
-      0xffffffff,
-      centralOffset + 20,
-    );
+    buffer.writeUInt32LE(0xffffffff, centralOffset + 20);
 
     await expectRejected(buffer);
   });
 
   it('rejects a ZIP64 offset sentinel', async () => {
-    const { buffer, centralOffset } = buildZip(
-      fixtureEntries(),
-    );
+    const { buffer, centralOffset } = buildZip(fixtureEntries());
 
-    buffer.writeUInt32LE(
-      0xffffffff,
-      centralOffset + 42,
-    );
+    buffer.writeUInt32LE(0xffffffff, centralOffset + 42);
 
     await expectRejected(buffer);
   });
 
   it('rejects a multi-disk archive', async () => {
-    const { buffer } = buildZip(
-      fixtureEntries(),
-    );
+    const { buffer } = buildZip(fixtureEntries());
 
-    buffer.writeUInt16LE(
-      1,
-      buffer.length - 18,
-    );
+    buffer.writeUInt16LE(1, buffer.length - 18);
 
     await expectRejected(buffer);
   });
 
   it('rejects a central entry comment', async () => {
-    const { buffer, centralOffset } = buildZip(
-      fixtureEntries(),
-    );
+    const { buffer, centralOffset } = buildZip(fixtureEntries());
 
-    buffer.writeUInt16LE(
-      1,
-      centralOffset + 32,
-    );
+    buffer.writeUInt16LE(1, centralOffset + 32);
 
     await expectRejected(buffer);
   });
 
   it('rejects a central extra field', async () => {
-    const { buffer, centralOffset } = buildZip(
-      fixtureEntries(),
-    );
+    const { buffer, centralOffset } = buildZip(fixtureEntries());
 
-    buffer.writeUInt16LE(
-      1,
-      centralOffset + 30,
-    );
+    buffer.writeUInt16LE(1, centralOffset + 30);
 
     await expectRejected(buffer);
   });
 
   it('rejects a local extra field', async () => {
-    const { buffer } = buildZip(
-      fixtureEntries(),
-    );
+    const { buffer } = buildZip(fixtureEntries());
 
     buffer.writeUInt16LE(1, 28);
 
@@ -345,42 +259,27 @@ describe('Plugin ZIP layout validation', () => {
   });
 
   it('rejects an invalid second local offset', async () => {
-    const {
-      buffer,
-      centralOffset,
-    } = buildZip(fixtureEntries());
+    const { buffer, centralOffset } = buildZip(fixtureEntries());
 
-    const firstCentralLength =
-      46 + Buffer.byteLength('manifest.json');
+    const firstCentralLength = 46 + Buffer.byteLength('manifest.json');
 
-    const secondCentral =
-      centralOffset + firstCentralLength;
+    const secondCentral = centralOffset + firstCentralLength;
 
-    buffer.writeUInt32LE(
-      0,
-      secondCentral + 42,
-    );
+    buffer.writeUInt32LE(0, secondCentral + 42);
 
     await expectRejected(buffer);
   });
 
   it('rejects invalid central flags', async () => {
-    const { buffer, centralOffset } = buildZip(
-      fixtureEntries(),
-    );
+    const { buffer, centralOffset } = buildZip(fixtureEntries());
 
-    buffer.writeUInt16LE(
-      0,
-      centralOffset + 8,
-    );
+    buffer.writeUInt16LE(0, centralOffset + 8);
 
     await expectRejected(buffer);
   });
 
   it('rejects a modified local file name', async () => {
-    const { buffer } = buildZip(
-      fixtureEntries(),
-    );
+    const { buffer } = buildZip(fixtureEntries());
 
     buffer[30] = 'x'.charCodeAt(0);
 

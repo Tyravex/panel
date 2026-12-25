@@ -14,7 +14,12 @@ import plManifest from "./locales/pl/manifest.json";
 
 // Account profile and user settings keep separate translation sections.
 const translationFiles = import.meta.glob<TranslationTree>(
-  ["./locales/en/*.json", "./locales/pl/*.json"],
+  [
+    "./locales/en/*.json",
+    "./locales/pl/*.json",
+    "!./locales/**/common.legacy.json",
+    "!./locales/**/manifest.json",
+  ],
   {
     eager: true,
     import: "default",

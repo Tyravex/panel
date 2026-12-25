@@ -57,7 +57,9 @@ export function createServiceLifecycleJob(
     );
     if (!service.nodeId || service.installStatus !== 'INSTALLED')
       throw new ConflictException('Service must be installed on a node');
-    await assertSoftwareIdle(tx, serviceId);
+    await assertSoftwareIdle(tx, serviceId, {
+      allowDatabaseStop: type === 'STOP' || type === 'KILL',
+    });
     if (
       await tx.job.findFirst({
         where: {
@@ -154,7 +156,7 @@ export function createServiceLifecycleJob(
             required,
             administrative: !scope,
           },
-        } as import('@prisma/client').Prisma.InputJsonObject,
+        },
         progress: 0,
       },
     });

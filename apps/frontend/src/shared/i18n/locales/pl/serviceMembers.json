@@ -78,7 +78,17 @@
       "service_minecraft_worlds_view": "Podgląd światów Minecraft",
       "service_minecraft_configuration_view": "Podgląd konfiguracji i MOTD Minecraft",
       "service_minecraft_diagnostics_view": "Podgląd diagnostyki Minecraft",
-      "service_minecraft_extensions_view": "Podgląd modów i pluginów Minecraft"
+      "service_minecraft_extensions_view": "Podgląd modów i pluginów Minecraft",
+      "service_databases_delete": "Usuwanie baz danych",
+      "service_databases_data_view": "Przeglądanie danych bazy",
+      "service_databases_export": "Eksport baz danych",
+      "service_databases_import": "Import archiwów baz danych",
+      "service_databases_backups_view": "Podgląd kopii baz i historii",
+      "service_databases_backups_create": "Tworzenie kopii baz danych",
+      "service_databases_backups_download": "Pobieranie kopii baz danych",
+      "service_databases_backups_restore": "Przywracanie kopii baz danych",
+      "service_databases_backups_delete": "Usuwanie kopii baz danych",
+      "service_databases_backups_manage": "Zarządzanie harmonogramami kopii baz"
     },
     "receivedCount_one": "{{count}} oczekujące",
     "receivedCount_few": "{{count}} oczekujące",

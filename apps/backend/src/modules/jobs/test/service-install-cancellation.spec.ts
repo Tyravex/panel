@@ -1,3 +1,4 @@
+import { testMatch } from '@/common/test/matchers';
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import type { PrismaService } from '@/prisma/prisma.service';
 import { ServiceInstallCancellationService } from '../service-install-cancellation.service';
@@ -42,8 +43,8 @@ describe('Unsent installation cancellation', () => {
       cancellation.cancel(1, 'service-1', 'job-1'),
     ).resolves.toMatchObject({ id: 'job-1', status: 'CANCELLED' });
     expect(tx.job.updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ status: 'CANCELLED' }),
+      testMatch.objectContaining({
+        data: testMatch.objectContaining({ status: 'CANCELLED' }),
       }),
     );
     expect(tx.service.updateMany).toHaveBeenCalledWith({
@@ -51,8 +52,8 @@ describe('Unsent installation cancellation', () => {
       data: { installStatus: 'DRAFT' },
     });
     expect(tx.adminAuditLog.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
+      testMatch.objectContaining({
+        data: testMatch.objectContaining({
           actorId: 1,
           action: 'SERVICE_INSTALL_CANCELLED_BEFORE_SEND',
         }),
@@ -64,7 +65,7 @@ describe('Unsent installation cancellation', () => {
     tx.agentCommand.updateMany.mockResolvedValue({ count: 1 });
     await cancellation.cancel(1, 'service-1', 'job-1');
     expect(tx.agentCommand.updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({
+      testMatch.objectContaining({
         where: {
           jobId: 'job-1',
           status: 'PREPARED',

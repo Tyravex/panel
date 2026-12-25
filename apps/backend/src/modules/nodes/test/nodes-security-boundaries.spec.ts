@@ -1,6 +1,6 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
-import { NodeTokenService } from '../node-token.service';
+
 import { NodesService } from '../nodes.service';
 import { NodeHeartbeatMonitorService } from '../services/node-heartbeat-monitor.service';
 
@@ -26,7 +26,7 @@ describe('NodesService security boundaries', () => {
         callback({
           node: { create },
           region: { findUnique: regionFindUnique },
-          $queryRaw: jest.fn().mockResolvedValue([{ id: "location-1" }]),
+          $queryRaw: jest.fn().mockResolvedValue([{ id: 'location-1' }]),
           location: { findUnique: locationFindUnique },
         }),
     );
@@ -43,7 +43,7 @@ describe('NodesService security boundaries', () => {
         generateToken,
         hashToken,
         verifyToken,
-      } as unknown as NodeTokenService,
+      },
       {
         expireStaleNodes,
       } as unknown as NodeHeartbeatMonitorService,

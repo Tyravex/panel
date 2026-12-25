@@ -1,4 +1,5 @@
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useScopedState } from "@/shared/lib/state/useScopedState";
+import { useEffect, useEffectEvent, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import { environmentError } from "../lib/environmentError";
@@ -20,30 +21,28 @@ export function useEnvironmentDraft(
   onSaved?: () => Promise<unknown> | void,
 ) {
   const { t } = useTranslation();
-  const [metadata, setMetadata] = useState<EnvironmentFormMetadata | null>(
-    null,
+
+  const [loading, setLoading] = useScopedState([api, serviceId], true);
+  const [busy, setBusy] = useScopedState([api, serviceId], false);
+  const [error, setError] = useScopedState([api, serviceId], "");
+  const [saved, setSaved] = useScopedState([api, serviceId], false);
+  const [metadata, setMetadata] =
+    useScopedState<EnvironmentFormMetadata | null>([api, serviceId], null);
+  const [values, setValues] = useScopedState<EnvironmentDraft>(
+    [api, serviceId],
+    {},
   );
-  const [values, setValues] = useState<EnvironmentDraft>({});
-  const [custom, setCustom] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true),
-    [busy, setBusy] = useState(false);
-  const [error, setError] = useState(""),
-    [saved, setSaved] = useState(false);
+  const [custom, setCustom] = useScopedState<string[]>([api, serviceId], []);
   const generation = useRef(0);
   const dirty = Object.keys(values).length > 0;
   const guard = useUnsavedChanges(dirty);
   const report = useEffectEvent((cause: unknown) =>
     setError(environmentError(cause, t)),
   );
+
   useEffect(() => {
     const current = ++generation.current;
-    setMetadata(null);
-    setValues({});
-    setCustom([]);
-    setLoading(true);
-    setBusy(false);
-    setError("");
-    setSaved(false);
+
     void api
       .load(serviceId)
       .then((data) => {
@@ -58,7 +57,7 @@ export function useEnvironmentDraft(
     return () => {
       generation.current = current + 1;
     };
-  }, [api, serviceId]);
+  }, [api, serviceId, setLoading, setMetadata]);
   const variables = environmentVariables(metadata, fallback, custom);
   const discard = () => {
     setValues({});

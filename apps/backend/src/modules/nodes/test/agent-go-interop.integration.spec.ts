@@ -25,13 +25,11 @@ describe('Panel <-> real Go Agent WSS interop', () => {
       cert: readFileSync(certFile),
       key: readFileSync(keyFile),
     });
-    const authenticateNode = jest
-      .fn()
-      .mockResolvedValue({
-        id: 'node-1',
-        name: 'Interop node',
-        status: 'OFFLINE',
-      });
+    const authenticateNode = jest.fn().mockResolvedValue({
+      id: 'node-1',
+      name: 'Interop node',
+      status: 'OFFLINE',
+    });
     const heartbeat = jest
       .fn()
       .mockResolvedValue({ ok: true, lastSeenAt: new Date().toISOString() });
@@ -117,13 +115,11 @@ describe('Panel <-> real Go Agent WSS interop', () => {
       cert: readFileSync(certFile),
       key: readFileSync(keyFile),
     });
-    const authenticateNode = jest
-      .fn()
-      .mockResolvedValue({
-        id: 'node-1',
-        name: 'Interop node',
-        status: 'OFFLINE',
-      });
+    const authenticateNode = jest.fn().mockResolvedValue({
+      id: 'node-1',
+      name: 'Interop node',
+      status: 'OFFLINE',
+    });
     const heartbeat = jest
       .fn()
       .mockResolvedValue({ ok: true, lastSeenAt: new Date().toISOString() });
@@ -209,13 +205,11 @@ describe('Panel <-> real Go Agent WSS interop', () => {
       cert: readFileSync(certFile),
       key: readFileSync(keyFile),
     });
-    const authenticateNode = jest
-      .fn()
-      .mockResolvedValue({
-        id: 'node-1',
-        name: 'Interop node',
-        status: 'OFFLINE',
-      });
+    const authenticateNode = jest.fn().mockResolvedValue({
+      id: 'node-1',
+      name: 'Interop node',
+      status: 'OFFLINE',
+    });
     const heartbeat = jest
       .fn()
       .mockResolvedValue({ ok: true, lastSeenAt: new Date().toISOString() });

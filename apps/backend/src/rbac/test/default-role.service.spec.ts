@@ -1,3 +1,4 @@
+import { asyncFixture } from '@/common/test/async-fixture';
 import {
   BadRequestException,
   NotFoundException,
@@ -46,7 +47,11 @@ describe('DefaultRoleService', () => {
     };
 
     prisma = {
-      $transaction: jest.fn(async (callback) => callback(tx)),
+      $transaction: jest.fn(
+        asyncFixture((callback: (transaction: typeof tx) => unknown) =>
+          callback(tx),
+        ),
+      ),
       rbacSettings: {
         findUnique: jest.fn().mockResolvedValue({
           defaultRole: {
@@ -57,9 +62,7 @@ describe('DefaultRoleService', () => {
       },
     };
 
-    service = new DefaultRoleService(
-      prisma as unknown as PrismaService,
-    );
+    service = new DefaultRoleService(prisma as unknown as PrismaService);
   });
 
   it('returns the configured default role', async () => {
@@ -95,9 +98,9 @@ describe('DefaultRoleService', () => {
   });
 
   it('rejects an invalid administrator ID', async () => {
-    await expect(
-      service.setDefaultRole('role-user', 0),
-    ).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.setDefaultRole('role-user', 0)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
 
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
@@ -105,9 +108,9 @@ describe('DefaultRoleService', () => {
   it('rejects a missing role', async () => {
     tx.role.findUnique.mockResolvedValue(null);
 
-    await expect(
-      service.setDefaultRole('missing', 1),
-    ).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.setDefaultRole('missing', 1)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
 
     expect(tx.rbacSettings.upsert).not.toHaveBeenCalled();
   });
@@ -119,9 +122,9 @@ describe('DefaultRoleService', () => {
       permissions: [],
     });
 
-    await expect(
-      service.setDefaultRole('owner', 1),
-    ).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.setDefaultRole('owner', 1)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
 
     expect(tx.rbacSettings.upsert).not.toHaveBeenCalled();
   });
@@ -132,9 +135,9 @@ describe('DefaultRoleService', () => {
       permissions: [{ id: 'permission-1' }],
     });
 
-    await expect(
-      service.setDefaultRole('role-user', 1),
-    ).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.setDefaultRole('role-user', 1)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
 
     expect(tx.rbacSettings.upsert).not.toHaveBeenCalled();
   });
@@ -144,9 +147,7 @@ describe('DefaultRoleService', () => {
       defaultRoleId: 'old-role',
     });
 
-    await expect(
-      service.setDefaultRole('role-user', 7),
-    ).resolves.toEqual({
+    await expect(service.setDefaultRole('role-user', 7)).resolves.toEqual({
       id: 'role-user',
       name: 'User',
     });
@@ -178,9 +179,7 @@ describe('DefaultRoleService', () => {
       defaultRoleId: 'role-user',
     });
 
-    await expect(
-      service.setDefaultRole('role-user', 7),
-    ).resolves.toEqual({
+    await expect(service.setDefaultRole('role-user', 7)).resolves.toEqual({
       id: 'role-user',
       name: 'User',
     });

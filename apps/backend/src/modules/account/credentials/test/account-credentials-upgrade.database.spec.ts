@@ -2,7 +2,7 @@ import { readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
-import { PrismaPg } from '@prisma/adapter-pg';
+import { SerialPrismaPg as PrismaPg } from '@/prisma/serial-prisma-pg';
 import {
   createMigrationDatabase,
   migrationSql,

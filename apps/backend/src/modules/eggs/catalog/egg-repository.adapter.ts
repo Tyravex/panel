@@ -1,5 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
-import type { EggManifest, EggCatalogOptions } from '@shared/types';
+import type { EggManifest } from '@shared/types';
 import {
   fields,
   record,
@@ -124,7 +124,7 @@ export function adaptRepositoryEgg(raw: unknown): EggManifest {
     // Repository v1 has no resource defaults; these are editable panel suggestions.
     resources: { memoryMb: 512, cpuPercent: 100, diskMb: 1024 },
     variables,
-    catalog: catalog as EggCatalogOptions,
+    catalog: catalog,
     ...(raw.artwork !== undefined
       ? { artwork: raw.artwork as EggManifest['artwork'] }
       : {}),

@@ -5,7 +5,7 @@ import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { ArtworkController } from '../artwork.controller';
 import { ArtworkService } from '../artwork.service';
 describe('Artwork HTTP authorization', () => {
-  let app: INestApplication;
+  let app: INestApplication<import('node:http').Server>;
   let actor: { id: number; permissions: string[] } | null;
   const service = {
     library: jest.fn(),

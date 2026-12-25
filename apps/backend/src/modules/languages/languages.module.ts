@@ -7,10 +7,7 @@ import { LanguagesController } from './languages.controller';
 import { LanguagesService } from './languages.service';
 
 @Module({
-  imports: [
-    PrismaModule,
-    PluginsModule,
-  ],
+  imports: [PrismaModule, PluginsModule],
   controllers: [LanguagesController],
   providers: [LanguagesService],
   exports: [LanguagesService],

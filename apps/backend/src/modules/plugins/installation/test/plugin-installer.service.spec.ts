@@ -1,3 +1,4 @@
+import { testMatch } from '@/common/test/matchers';
 import {
   ConflictException,
   InternalServerErrorException,
@@ -21,7 +22,9 @@ import { stagePluginPackage } from '../../package/plugin-package-staging';
 import { PLUGIN_STORAGE_ENV_KEY } from '../../storage/plugin-storage.config';
 
 jest.mock('../../package/plugin-package-staging', () => {
-  const actual = jest.requireActual('../../package/plugin-package-staging');
+  const actual = jest.requireActual<
+    typeof import('../../package/plugin-package-staging')
+  >('../../package/plugin-package-staging');
 
   return {
     ...actual,
@@ -56,7 +59,7 @@ describe('PluginInstallerService', () => {
   const prisma = {
     panelTheme: { create: jest.fn() },
     plugin: {
-      create: jest.fn(),
+      create: jest.fn<Promise<unknown>, [{ data: { storagePath: string } }]>(),
       updateMany: jest.fn(),
       deleteMany: jest.fn(),
     },
@@ -106,7 +109,7 @@ describe('PluginInstallerService', () => {
           entries: [],
           totalExtractedBytes: 0,
         },
-      } as Awaited<ReturnType<typeof stagePluginPackage>>;
+      };
     });
 
     service = new PluginInstallerService(prisma as unknown as PrismaService);
@@ -148,7 +151,7 @@ describe('PluginInstallerService', () => {
       await service.installLanguagePackage(Buffer.from('fixture')),
     ).toMatchObject({ type: 'THEME', status: 'INSTALLED' });
     expect(prisma.panelTheme.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({
+      data: testMatch.objectContaining({
         key: 'plugin.example.theme.aurora',
         source: 'PLUGIN',
         isEnabled: false,
@@ -162,7 +165,7 @@ describe('PluginInstallerService', () => {
       'https://raw.githubusercontent.com/Tyravex/tyravex-plugins/main/registry.json';
     await service.installLanguagePackage(Buffer.from('mock archive'), source);
     expect(prisma.plugin.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({ sourceRepository: source }),
+      data: testMatch.objectContaining({ sourceRepository: source }),
     });
   });
 
@@ -177,13 +180,13 @@ describe('PluginInstallerService', () => {
     });
 
     expect(prisma.plugin.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({
+      data: testMatch.objectContaining({
         id: 'example.language',
         type: 'LANGUAGE',
         version: '1.0.0',
         status: 'INSTALLING',
         sourceRepository: null,
-        storagePath: expect.stringMatching(
+        storagePath: testMatch.stringMatching(
           /^example\.language-[0-9a-f-]+\/package$/,
         ),
       }),

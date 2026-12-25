@@ -8,4 +8,4 @@ import { RegionsService } from './regions.service';
   providers: [RegionsService],
   exports: [RegionsService],
 })
-export class RegionsModule { }
+export class RegionsModule {}

@@ -5,132 +5,124 @@ import { PrismaService } from '@/prisma/prisma.service';
 import { PluginRecoveryLockService } from '../plugin-recovery-lock.service';
 
 describe('PluginRecoveryLockService', () => {
-    const queryRaw = jest.fn();
-    const transaction = jest.fn();
+  const queryRaw = jest.fn();
+  const transaction = jest.fn();
 
-    const tx = {
-        $queryRaw: queryRaw,
-    } as unknown as Prisma.TransactionClient;
+  const tx = {
+    $queryRaw: queryRaw,
+  } as unknown as Prisma.TransactionClient;
 
-    const prisma = {
-        $transaction: transaction,
-    } as unknown as PrismaService;
+  const prisma = {
+    $transaction: transaction,
+  } as unknown as PrismaService;
 
-    const service = new PluginRecoveryLockService(prisma);
+  const service = new PluginRecoveryLockService(prisma);
 
-    beforeEach(() => {
-        jest.resetAllMocks();
+  beforeEach(() => {
+    jest.resetAllMocks();
 
-        transaction.mockImplementation(
-            async (
-                callback: (client: Prisma.TransactionClient) => Promise<unknown>,
-            ) => callback(tx),
-        );
+    transaction.mockImplementation(
+      async (
+        callback: (client: Prisma.TransactionClient) => Promise<unknown>,
+      ) => callback(tx),
+    );
 
-        queryRaw.mockResolvedValue([{ acquired: true }]);
+    queryRaw.mockResolvedValue([{ acquired: true }]);
+  });
+
+  it('executes the operation when the lock is acquired', async () => {
+    const operation = jest.fn().mockResolvedValue('completed');
+
+    const result = await service.withLock(operation);
+
+    expect(result).toEqual({
+      acquired: true,
+      result: 'completed',
     });
 
-    it('executes the operation when the lock is acquired', async () => {
-        const operation = jest.fn().mockResolvedValue('completed');
+    expect(operation).toHaveBeenCalledTimes(1);
+    expect(operation).toHaveBeenCalledWith(tx);
+    expect(queryRaw).toHaveBeenCalledTimes(1);
+  });
 
-        const result = await service.withLock(operation);
+  it('does not execute the operation when the lock is unavailable', async () => {
+    queryRaw.mockResolvedValue([{ acquired: false }]);
 
-        expect(result).toEqual({
-            acquired: true,
-            result: 'completed',
-        });
+    const operation = jest.fn();
 
-        expect(operation).toHaveBeenCalledTimes(1);
-        expect(operation).toHaveBeenCalledWith(tx);
-        expect(queryRaw).toHaveBeenCalledTimes(1);
+    const result = await service.withLock(operation);
+
+    expect(result).toEqual({
+      acquired: false,
     });
 
-    it('does not execute the operation when the lock is unavailable', async () => {
-        queryRaw.mockResolvedValue([{ acquired: false }]);
+    expect(operation).not.toHaveBeenCalled();
+  });
 
-        const operation = jest.fn();
+  it('fails closed when PostgreSQL returns no lock result', async () => {
+    queryRaw.mockResolvedValue([]);
 
-        const result = await service.withLock(operation);
+    const operation = jest.fn();
 
-        expect(result).toEqual({
-            acquired: false,
-        });
+    const result = await service.withLock(operation);
 
-        expect(operation).not.toHaveBeenCalled();
+    expect(result).toEqual({
+      acquired: false,
     });
 
-    it('fails closed when PostgreSQL returns no lock result', async () => {
-        queryRaw.mockResolvedValue([]);
+    expect(operation).not.toHaveBeenCalled();
+  });
 
-        const operation = jest.fn();
+  it('propagates an error from the protected operation', async () => {
+    const error = new Error('Recovery failed');
 
-        const result = await service.withLock(operation);
+    const operation = jest.fn().mockRejectedValue(error);
 
-        expect(result).toEqual({
-            acquired: false,
-        });
+    await expect(service.withLock(operation)).rejects.toThrow(
+      'Recovery failed',
+    );
 
-        expect(operation).not.toHaveBeenCalled();
+    expect(operation).toHaveBeenCalledTimes(1);
+  });
+
+  it('propagates a PostgreSQL query failure', async () => {
+    queryRaw.mockRejectedValue(new Error('Database unavailable'));
+
+    const operation = jest.fn();
+
+    await expect(service.withLock(operation)).rejects.toThrow(
+      'Database unavailable',
+    );
+
+    expect(operation).not.toHaveBeenCalled();
+  });
+
+  it('uses an interactive transaction with bounded timeouts', async () => {
+    const operation = jest.fn().mockResolvedValue(undefined);
+
+    await service.withLock(operation);
+
+    expect(transaction).toHaveBeenCalledWith(expect.any(Function), {
+      maxWait: 5000,
+      timeout: 10000,
+      isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted,
     });
+  });
 
-    it('propagates an error from the protected operation', async () => {
-        const error = new Error('Recovery failed');
+  it('requests a transactional advisory lock', async () => {
+    const operation = jest.fn().mockResolvedValue(undefined);
 
-        const operation = jest.fn().mockRejectedValue(error);
+    await service.withLock(operation);
 
-        await expect(
-            service.withLock(operation),
-        ).rejects.toThrow('Recovery failed');
+    expect(queryRaw).toHaveBeenCalledTimes(1);
 
-        expect(operation).toHaveBeenCalledTimes(1);
-    });
+    const [template, ...values] = queryRaw.mock.calls[0] as [
+      TemplateStringsArray,
+      ...unknown[],
+    ];
 
-    it('propagates a PostgreSQL query failure', async () => {
-        queryRaw.mockRejectedValue(
-            new Error('Database unavailable'),
-        );
+    expect(template.join('?')).toContain('pg_try_advisory_xact_lock');
 
-        const operation = jest.fn();
-
-        await expect(
-            service.withLock(operation),
-        ).rejects.toThrow('Database unavailable');
-
-        expect(operation).not.toHaveBeenCalled();
-    });
-
-    it('uses an interactive transaction with bounded timeouts', async () => {
-        const operation = jest.fn().mockResolvedValue(undefined);
-
-        await service.withLock(operation);
-
-        expect(transaction).toHaveBeenCalledWith(
-            expect.any(Function),
-            {
-                maxWait: 5000,
-                timeout: 10000,
-                isolationLevel:
-                    Prisma.TransactionIsolationLevel.ReadCommitted,
-            },
-        );
-    });
-
-    it('requests a transactional advisory lock', async () => {
-        const operation = jest.fn().mockResolvedValue(undefined);
-
-        await service.withLock(operation);
-
-        expect(queryRaw).toHaveBeenCalledTimes(1);
-
-        const [template, ...values] = queryRaw.mock.calls[0] as [
-            TemplateStringsArray,
-            ...unknown[],
-        ];
-
-        expect(template.join('?')).toContain(
-            'pg_try_advisory_xact_lock',
-        );
-
-        expect(values).toEqual([742010001]);
-    });
+    expect(values).toEqual([742010001]);
+  });
 });

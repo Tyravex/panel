@@ -1,8 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useRequestScope } from "@/shared/lib/state/useRequestScope";
+import { useScopedState } from "@/shared/lib/state/useScopedState";
+
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Activity, RefreshCw } from "lucide-react";
-import type { ServiceOperationsView, ServiceRestartPolicy } from "@shared/types";
+import type {
+  ServiceOperationsView,
+  ServiceRestartPolicy,
+} from "@shared/types";
 import { api } from "@/shared/api/client";
 import { useAuthStore } from "@/app/store/auth.store";
 import { workspaceError } from "../workspace/lib/workspaceError";
@@ -21,11 +26,19 @@ export function ServiceOperationsPanel({
   const language = i18n?.resolvedLanguage ?? i18n?.language ?? "en";
   const actor = useAuthStore((s) => s.user?.id);
   const sessionVersion = useAuthStore((s) => s.sessionVersion);
-  const [cursor, setCursor] = useState<string | null>(null);
-  const [previousCursors, setPreviousCursors] = useState<(string | null)[]>([]);
+
   const scope = `${actor}:${sessionVersion}:${id}:${admin}`;
-  const activeScope = useRef(scope);
-  activeScope.current = scope;
+  const [cursor, setCursor] = useScopedState<string | null>([scope], null);
+  const [previousCursors, setPreviousCursors] = useScopedState<
+    (string | null)[]
+  >([scope], []);
+  const [policy, setPolicy] = useScopedState<ServiceRestartPolicy | null>(
+    [scope],
+    null,
+  );
+  const [busy, setBusy] = useScopedState([scope], false);
+  const [error, setError] = useScopedState([scope], "");
+  const activeScope = useRequestScope(scope);
   const endpoint = `${admin ? "/admin" : ""}/services/${encodeURIComponent(id)}/operations`;
   const query = useQuery({
     queryKey: ["service-operations", actor, sessionVersion, id, admin, cursor],
@@ -41,16 +54,7 @@ export function ServiceOperationsPanel({
     refetchOnWindowFocus: false,
     refetchInterval: cursor ? false : 30000,
   });
-  const [policy, setPolicy] = useState<ServiceRestartPolicy | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    setPolicy(null);
-    setError("");
-    setBusy(false);
-    setCursor(null);
-    setPreviousCursors([]);
-  }, [scope]);
+
   const current = policy ?? query.data?.policy;
   const save = async () => {
     if (!current || !query.data?.canManage) return;

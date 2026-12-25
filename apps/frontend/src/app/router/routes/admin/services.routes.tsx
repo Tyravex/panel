@@ -1,26 +1,128 @@
-import { AdminServiceFilesPage } from "@/pages/admin/services/AdminServiceFilesPage";
-import { AdminDatabaseHostsPage } from "@/pages/admin/databases/AdminDatabaseHostsPage";
-import { ServiceDatabasesPage } from "@/pages/services/ServiceDatabasesPage";
-import { ServiceOperationsPage } from "@/pages/services/ServiceOperationsPage";
-import { ServiceSftpPage } from "@/pages/services/ServiceSftpPage";
-import { ServiceDomainsPage } from "@/pages/services/ServiceDomainsPage";
+import { lazy } from "react";
+const AdminServiceFilesPage = lazy(() =>
+  import("@/pages/admin/services/AdminServiceFilesPage").then((module) => ({
+    default: module.AdminServiceFilesPage,
+  })),
+);
+const AdminDatabaseHostsPage = lazy(() =>
+  import("@/pages/admin/databases/AdminDatabaseHostsPage").then((module) => ({
+    default: module.AdminDatabaseHostsPage,
+  })),
+);
+const AdminDatabaseHostCreatePage = lazy(() =>
+  import("@/pages/admin/databases/AdminDatabaseHostCreatePage").then(
+    (module) => ({ default: module.AdminDatabaseHostCreatePage }),
+  ),
+);
+const AdminDatabaseHostEditPage = lazy(() =>
+  import("@/pages/admin/databases/AdminDatabaseHostEditPage").then(
+    (module) => ({ default: module.AdminDatabaseHostEditPage }),
+  ),
+);
+const ServiceDatabasesPage = lazy(() =>
+  import("@/pages/services/ServiceDatabasesPage").then((module) => ({
+    default: module.ServiceDatabasesPage,
+  })),
+);
+const ServiceOperationsPage = lazy(() =>
+  import("@/pages/services/ServiceOperationsPage").then((module) => ({
+    default: module.ServiceOperationsPage,
+  })),
+);
+const ServiceSftpPage = lazy(() =>
+  import("@/pages/services/ServiceSftpPage").then((module) => ({
+    default: module.ServiceSftpPage,
+  })),
+);
+const ServiceDomainsPage = lazy(() =>
+  import("@/pages/services/ServiceDomainsPage").then((module) => ({
+    default: module.ServiceDomainsPage,
+  })),
+);
 import type { RouteObject } from "react-router-dom";
 import { adminRoute } from "../../routeFactory";
-import { AdminServicesPage } from "@/pages/admin/services/AdminServicesPage";
-import { AdminServiceCreatePage } from "@/pages/admin/services/AdminServiceCreatePage";
-import { AdminServiceDetailsPage } from "@/pages/admin/services/AdminServiceDetailsPage";
-import { AdminServiceEditPage } from "@/pages/admin/services/AdminServiceEditPage";
-import { AdminServiceOwnerPage } from "@/pages/admin/services/AdminServiceOwnerPage";
-import { AdminServiceInstallationPage } from "@/pages/admin/services/AdminServiceInstallationPage";
-import { AdminServiceEnvironmentPage } from "@/pages/admin/services/AdminServiceEnvironmentPage";
-import { AdminServiceMinecraftPage } from "@/pages/admin/services/AdminServiceMinecraftPage";
-import { AdminMinecraftToolsPage } from "@/pages/admin/services/AdminMinecraftToolsPage";
-import { ServiceSoftwarePage } from "@/pages/services/ServiceSoftwarePage";
-import { ServiceSoftwareChangePage } from "@/pages/services/ServiceSoftwareChangePage";
-import { AdminServiceTransfersPage } from "@/pages/admin/services/AdminServiceTransfersPage";
+const AdminServicesPage = lazy(() =>
+  import("@/pages/admin/services/AdminServicesPage").then((module) => ({
+    default: module.AdminServicesPage,
+  })),
+);
+const AdminServiceCreatePage = lazy(() =>
+  import("@/pages/admin/services/AdminServiceCreatePage").then((module) => ({
+    default: module.AdminServiceCreatePage,
+  })),
+);
+const AdminServiceDetailsPage = lazy(() =>
+  import("@/pages/admin/services/AdminServiceDetailsPage").then((module) => ({
+    default: module.AdminServiceDetailsPage,
+  })),
+);
+const AdminServiceEditPage = lazy(() =>
+  import("@/pages/admin/services/AdminServiceEditPage").then((module) => ({
+    default: module.AdminServiceEditPage,
+  })),
+);
+const AdminServiceOwnerPage = lazy(() =>
+  import("@/pages/admin/services/AdminServiceOwnerPage").then((module) => ({
+    default: module.AdminServiceOwnerPage,
+  })),
+);
+const AdminServiceInstallationPage = lazy(() =>
+  import("@/pages/admin/services/AdminServiceInstallationPage").then(
+    (module) => ({ default: module.AdminServiceInstallationPage }),
+  ),
+);
+const AdminServiceEnvironmentPage = lazy(() =>
+  import("@/pages/admin/services/AdminServiceEnvironmentPage").then(
+    (module) => ({ default: module.AdminServiceEnvironmentPage }),
+  ),
+);
+const AdminServiceMinecraftPage = lazy(() =>
+  import("@/pages/admin/services/AdminServiceMinecraftPage").then((module) => ({
+    default: module.AdminServiceMinecraftPage,
+  })),
+);
+const AdminMinecraftToolsPage = lazy(() =>
+  import("@/pages/admin/services/AdminMinecraftToolsPage").then((module) => ({
+    default: module.AdminMinecraftToolsPage,
+  })),
+);
+const ServiceSoftwarePage = lazy(() =>
+  import("@/pages/services/ServiceSoftwarePage").then((module) => ({
+    default: module.ServiceSoftwarePage,
+  })),
+);
+const ServiceSoftwareChangePage = lazy(() =>
+  import("@/pages/services/ServiceSoftwareChangePage").then((module) => ({
+    default: module.ServiceSoftwareChangePage,
+  })),
+);
+const AdminServiceTransfersPage = lazy(() =>
+  import("@/pages/admin/services/AdminServiceTransfersPage").then((module) => ({
+    default: module.AdminServiceTransfersPage,
+  })),
+);
 
 export const servicesRoutes: RouteObject[] = [
-  adminRoute("/admin/services/:id/transfers", ["service:read:any", "service:migrate:any"], <AdminServiceTransfersPage />),
+  adminRoute(
+    "/admin/database-hosts/new",
+    "service:manage:any",
+    <AdminDatabaseHostCreatePage />,
+  ),
+  adminRoute(
+    "/admin/database-hosts/:id/edit",
+    "service:manage:any",
+    <AdminDatabaseHostEditPage />,
+  ),
+  adminRoute(
+    "/admin/services/:id/databases/:databaseId",
+    "service:manage:any",
+    <ServiceDatabasesPage admin />,
+  ),
+  adminRoute(
+    "/admin/services/:id/transfers",
+    ["service:read:any", "service:migrate:any"],
+    <AdminServiceTransfersPage />,
+  ),
   adminRoute(
     "/admin/database-hosts",
     "service:manage:any",

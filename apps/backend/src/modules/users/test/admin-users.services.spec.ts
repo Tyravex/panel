@@ -27,20 +27,14 @@ describe('AdminUsersService account services', () => {
 
     expect(prisma.service.findMany).toHaveBeenCalledWith({
       where: {
-        OR: [
-          { userId: 9 },
-          { members: { some: { userId: 9 } } },
-        ],
+        OR: [{ userId: 9 }, { members: { some: { userId: 9 } } }],
       },
       select: {
         id: true,
         name: true,
         userId: true,
       },
-      orderBy: [
-        { name: 'asc' },
-        { id: 'asc' },
-      ],
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
     });
   });
 

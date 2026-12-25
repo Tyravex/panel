@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useScopedState } from "@/shared/lib/state/useScopedState";
+import { useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type {
@@ -32,42 +33,42 @@ export function useMinecraftProxyConfiguration({
     refetchOnWindowFocus: false,
     staleTime: 30000,
   });
-  const [form, setForm] = useState<SaveMinecraftProxyConfiguration | null>(
-      null,
-    ),
+  const initial: SaveMinecraftProxyConfiguration | null = query.data
+    ? query.data.configuration
+      ? {
+          expectedUpdatedAt: query.data.expectedUpdatedAt,
+          version: query.data.configuration.version,
+          ...(query.data.configuration.build
+            ? { build: query.data.configuration.build }
+            : {}),
+          motd: query.data.configuration.motd,
+          maxPlayers: query.data.configuration.maxPlayers,
+          backends: query.data.configuration.backends,
+          fallback: query.data.configuration.fallback,
+        }
+      : {
+          expectedUpdatedAt: query.data.expectedUpdatedAt,
+          version: query.data.versions[0] ?? "",
+          motd: "Minecraft network",
+          maxPlayers: 100,
+          backends: [],
+          fallback: [],
+        }
+    : null;
+
+  const [form, setForm] =
+      useScopedState<SaveMinecraftProxyConfiguration | null>(
+        [query.data],
+        initial,
+      ),
     [saving, setSaving] = useState(false),
     [error, setError] = useState(""),
     [saved, setSaved] = useState(false);
-  const [baseline, setBaseline] = useState("");
+  const baseline = JSON.stringify(initial);
   const unsaved = useUnsavedChanges(
     !!form && !!baseline && JSON.stringify(form) !== baseline,
   );
-  useEffect(() => {
-    if (query.data) {
-      const next: SaveMinecraftProxyConfiguration = query.data.configuration
-        ? {
-            expectedUpdatedAt: query.data.expectedUpdatedAt,
-            version: query.data.configuration.version,
-            ...(query.data.configuration.build
-              ? { build: query.data.configuration.build }
-              : {}),
-            motd: query.data.configuration.motd,
-            maxPlayers: query.data.configuration.maxPlayers,
-            backends: query.data.configuration.backends,
-            fallback: query.data.configuration.fallback,
-          }
-        : {
-            expectedUpdatedAt: query.data.expectedUpdatedAt,
-            version: query.data.versions[0] ?? "",
-            motd: "Minecraft network",
-            maxPlayers: 100,
-            backends: [],
-            fallback: [],
-          };
-      setForm(next);
-      setBaseline(JSON.stringify(next));
-    }
-  }, [query.data]);
+
   async function save(event: FormEvent) {
     event.preventDefault();
     if (!form) return;

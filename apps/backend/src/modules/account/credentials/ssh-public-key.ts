@@ -7,6 +7,7 @@ export function sshPublicKey(value: unknown) {
     if (
       typeof value !== 'string' ||
       value.length > 4096 ||
+      // eslint-disable-next-line no-control-regex -- Reject literal control bytes in untrusted input.
       /[\r\n\x00]/.test(value)
     )
       throw new Error();

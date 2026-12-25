@@ -182,6 +182,11 @@ export class AdminDatabaseHostsController {
   @Get() @Header('Cache-Control', 'no-store') list() {
     return this.hosts.list();
   }
+  @Get(':id') @Header('Cache-Control', 'no-store') details(
+    @Param('id') id: string,
+  ) {
+    return this.hosts.details(id);
+  }
   @Post() create(@Request() req: Actor, @Body() dto: DatabaseHostDto) {
     return this.hosts.save(req.user.id, dto);
   }

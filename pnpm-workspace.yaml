@@ -9,6 +9,8 @@ overrides:
   'dompurify@>=3.0.0 <3.5.0': 3.5.0
   'semver@>=7.0.0 <7.8.6': 7.8.6
   'effect@>=3.0.0 <3.22.1': 3.22.1
+  # Prisma CLI also carries mysql2; keep its private dependency on the patched major.
+  'mysql2@>=3.0.0 <3.25.0': 3.27.0
   # Build/test tools still pin vulnerable glob majors. The reviewed replacement
   # supports the panel's Node >=22.12 runtime; validate Jest coverage and Nest CLI.
   '@nestjs/cli>glob': 14.0.6

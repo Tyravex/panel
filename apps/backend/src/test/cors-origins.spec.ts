@@ -15,13 +15,8 @@ describe('getCorsOrigins', () => {
 
   it('accepts multiple comma-separated origins', () => {
     expect(
-      getCorsOrigins(
-        'http://localhost:5173,https://panel.example.com',
-      ),
-    ).toEqual([
-      'http://localhost:5173',
-      'https://panel.example.com',
-    ]);
+      getCorsOrigins('http://localhost:5173,https://panel.example.com'),
+    ).toEqual(['http://localhost:5173', 'https://panel.example.com']);
   });
 
   it('trims whitespace and removes duplicates', () => {
@@ -29,10 +24,7 @@ describe('getCorsOrigins', () => {
       getCorsOrigins(
         ' http://localhost:5173 , https://panel.example.com , http://localhost:5173 ',
       ),
-    ).toEqual([
-      'http://localhost:5173',
-      'https://panel.example.com',
-    ]);
+    ).toEqual(['http://localhost:5173', 'https://panel.example.com']);
   });
 
   it('rejects a missing configuration', () => {
@@ -48,9 +40,7 @@ describe('getCorsOrigins', () => {
   });
 
   it('rejects wildcard origins', () => {
-    expect(() => getCorsOrigins('*')).toThrow(
-      'Invalid CORS origin: *',
-    );
+    expect(() => getCorsOrigins('*')).toThrow('Invalid CORS origin: *');
   });
 
   it('rejects unsupported protocols', () => {
@@ -60,9 +50,7 @@ describe('getCorsOrigins', () => {
   });
 
   it('rejects origins containing paths', () => {
-    expect(() =>
-      getCorsOrigins('https://panel.example.com/admin'),
-    ).toThrow(
+    expect(() => getCorsOrigins('https://panel.example.com/admin')).toThrow(
       'Invalid CORS origin: https://panel.example.com/admin',
     );
   });
@@ -70,35 +58,27 @@ describe('getCorsOrigins', () => {
   it('rejects origins containing query parameters', () => {
     expect(() =>
       getCorsOrigins('https://panel.example.com?token=test'),
-    ).toThrow(
-      'Invalid CORS origin: https://panel.example.com?token=test',
-    );
+    ).toThrow('Invalid CORS origin: https://panel.example.com?token=test');
   });
 
   it('rejects origins containing credentials', () => {
     expect(() =>
       getCorsOrigins('https://user:password@panel.example.com'),
-    ).toThrow(
-      'Invalid CORS origin: https://user:password@panel.example.com',
-    );
+    ).toThrow('Invalid CORS origin: https://user:password@panel.example.com');
   });
 
   it('rejects an invalid origin in a list', () => {
-    expect(() =>
-      getCorsOrigins('http://localhost:5173,*'),
-    ).toThrow('Invalid CORS origin: *');
-  });
-
-  it('rejects the literal null origin', () => {
-    expect(() => getCorsOrigins('null')).toThrow(
-      'Invalid CORS origin: null',
+    expect(() => getCorsOrigins('http://localhost:5173,*')).toThrow(
+      'Invalid CORS origin: *',
     );
   });
 
+  it('rejects the literal null origin', () => {
+    expect(() => getCorsOrigins('null')).toThrow('Invalid CORS origin: null');
+  });
+
   it('rejects an origin with a trailing slash', () => {
-    expect(() =>
-      getCorsOrigins('https://panel.example.com/'),
-    ).toThrow(
+    expect(() => getCorsOrigins('https://panel.example.com/')).toThrow(
       'Invalid CORS origin: https://panel.example.com/',
     );
   });

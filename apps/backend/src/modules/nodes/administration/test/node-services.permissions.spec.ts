@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-/* eslint-disable @typescript-eslint/unbound-method -- Nest stores metadata on prototype handlers. */
+
 import { GUARDS_METADATA } from '@nestjs/common/constants';
 import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from '@/rbac/guards/permissions.guard';

@@ -1,3 +1,4 @@
+import { asyncFixture } from '@/common/test/async-fixture';
 import { ConflictException, HttpStatus } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
@@ -15,13 +16,10 @@ describe('Infrastructure transaction conflicts', () => {
   let locations: LocationsService;
 
   const conflict = () =>
-    new Prisma.PrismaClientKnownRequestError(
-      'Transaction conflict',
-      {
-        code: 'P2034',
-        clientVersion: '7.4.0',
-      },
-    );
+    new Prisma.PrismaClientKnownRequestError('Transaction conflict', {
+      code: 'P2034',
+      clientVersion: '7.4.0',
+    });
 
   beforeEach(() => {
     jest.resetAllMocks();
@@ -43,14 +41,14 @@ describe('Infrastructure transaction conflicts', () => {
     );
 
     locations = new LocationsService(prisma);
-    transaction.mockImplementation(async () => {
-      throw conflict();
-    });
+    transaction.mockImplementation(
+      asyncFixture(() => {
+        throw conflict();
+      }),
+    );
   });
 
-  async function expectConflict(
-    operation: Promise<unknown>,
-  ): Promise<void> {
+  async function expectConflict(operation: Promise<unknown>): Promise<void> {
     try {
       await operation;
       throw new Error('Expected transaction conflict');
@@ -68,9 +66,7 @@ describe('Infrastructure transaction conflicts', () => {
   });
 
   it('returns 409 for node update without retry', async () => {
-    await expectConflict(
-      nodes.updateNode('node-1', { name: 'Node 2' }, 42),
-    );
+    await expectConflict(nodes.updateNode('node-1', { name: 'Node 2' }, 42));
     expect(transaction).toHaveBeenCalledTimes(1);
   });
 
@@ -87,9 +83,7 @@ describe('Infrastructure transaction conflicts', () => {
     const original = new Error('Unexpected database error');
     transaction.mockRejectedValue(original);
 
-    await expect(nodes.createNode('Node 1')).rejects.toBe(
-      original,
-    );
+    await expect(nodes.createNode('Node 1')).rejects.toBe(original);
     expect(transaction).toHaveBeenCalledTimes(1);
   });
 

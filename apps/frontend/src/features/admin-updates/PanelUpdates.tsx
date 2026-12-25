@@ -84,21 +84,19 @@ export function PanelUpdates({ compact = false }: { compact?: boolean }) {
         <section className="space-y-5 rounded-2xl border border-border-subtle bg-surface p-5">
           <div
             role="status"
-            className={`flex flex-wrap items-center gap-4 rounded-xl border p-5 ${current ? "border-emerald-500/30 bg-emerald-500/10" : available ? "border-primary/30 bg-primary/10" : "border-border-subtle bg-background/50"}`}
+            className={`grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-xl border p-4 sm:gap-x-4 sm:p-5 ${current ? "border-emerald-500/30 bg-emerald-500/10" : available ? "border-primary/30 bg-primary/10" : "border-border-subtle bg-background/50"}`}
           >
             <span
-              className={`rounded-full p-3 ${current ? "bg-emerald-500/20 text-emerald-400" : "bg-primary/15 text-primary"}`}
+              className={`row-start-1 rounded-full p-2 sm:row-span-2 sm:p-3 ${current ? "bg-emerald-500/20 text-emerald-400" : "bg-primary/15 text-primary"}`}
             >
-              <StatusIcon size={28} />
+              <StatusIcon className="size-6 sm:size-7" />
             </span>
-            <div className="min-w-0 flex-1">
-              <h2 className="text-lg font-semibold">
-                {t(`panelUpdates.workspace.states.${state}`)}
-              </h2>
-              <p className="mt-1 text-sm leading-6 text-text-secondary">
-                {t(`panelUpdates.workspace.stateHelp.${state}`)}
-              </p>
-            </div>
+            <h2 className="col-start-2 row-start-1 min-w-0 text-base font-semibold sm:text-lg">
+              {t(`panelUpdates.workspace.states.${state}`)}
+            </h2>
+            <p className="col-span-2 text-sm leading-6 text-text-secondary sm:col-span-1 sm:col-start-2">
+              {t(`panelUpdates.workspace.stateHelp.${state}`)}
+            </p>
           </div>
           <div className="grid gap-3 md:grid-cols-3">
             {[

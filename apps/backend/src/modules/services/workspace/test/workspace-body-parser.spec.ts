@@ -14,7 +14,7 @@ class ParserFixture {
   }
 }
 describe('Scoped workspace JSON limit', () => {
-  let app: INestApplication;
+  let app: INestApplication<import('node:http').Server>;
   beforeAll(async () => {
     const module = await Test.createTestingModule({
       controllers: [ParserFixture],
@@ -30,7 +30,7 @@ describe('Scoped workspace JSON limit', () => {
       .post('/services/example/workspace/command')
       .send(body)
       .expect(201);
-    expect(result.body.size).toBe(200000);
+    expect((result.body as Record<string, unknown>).size).toBe(200000);
   });
   it('keeps the default small body limit on unrelated routes', async () => {
     await request(app.getHttpServer())

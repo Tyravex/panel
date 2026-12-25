@@ -1,10 +1,4 @@
-import {
-  IsOptional,
-  IsString,
-  Length,
-  Matches,
-  ValidateIf,
-} from 'class-validator';
+import { IsString, Length, Matches, ValidateIf } from 'class-validator';
 import type { CreateLocationRequest } from '@shared/types';
 
 export class CreateLocationDto implements CreateLocationRequest {

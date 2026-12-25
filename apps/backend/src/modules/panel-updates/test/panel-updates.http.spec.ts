@@ -6,7 +6,7 @@ import { PanelUpdatesController } from '../panel-updates.module';
 import { PanelReleasesService } from '../panel-releases.service';
 import { PanelUpdateHistoryService } from '../panel-update-history.service';
 describe('Panel update HTTP permissions', () => {
-  let app: INestApplication;
+  let app: INestApplication<import('node:http').Server>;
   const get = jest.fn().mockResolvedValue({ checking: false });
   const list = jest.fn().mockResolvedValue([]);
   beforeAll(async () => {

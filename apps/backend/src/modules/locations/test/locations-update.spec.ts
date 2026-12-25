@@ -1,7 +1,6 @@
-import {
-  ConflictException,
-  NotFoundException,
-} from '@nestjs/common';
+import { testMatch } from '@/common/test/matchers';
+import { asyncFixture } from '@/common/test/async-fixture';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
 import { LocationsService } from '../locations.service';
 
@@ -36,19 +35,23 @@ describe('LocationsService updateLocation', () => {
     regionFindUnique.mockResolvedValue({ id: 'region-2' });
     auditCreate.mockResolvedValue({ id: 'audit-1' });
 
-    update.mockImplementation(async ({ data }) => ({
-      ...existing,
-      ...data,
-    }));
+    update.mockImplementation(
+      asyncFixture(({ data }: { data: Record<string, unknown> }) => ({
+        ...existing,
+        ...data,
+      })),
+    );
 
-    transaction.mockImplementation(async (callback) =>
-      callback({
-        $queryRaw: queryRaw,
-        location: { findUnique, update },
-        node: { count: nodeCount },
-        region: { findUnique: regionFindUnique },
-        adminAuditLog: { create: auditCreate },
-      }),
+    transaction.mockImplementation(
+      asyncFixture((callback: (transaction: object) => unknown) =>
+        callback({
+          $queryRaw: queryRaw,
+          location: { findUnique, update },
+          node: { count: nodeCount },
+          region: { findUnique: regionFindUnique },
+          adminAuditLog: { create: auditCreate },
+        }),
+      ),
     );
 
     service = new LocationsService({
@@ -90,17 +93,17 @@ describe('LocationsService updateLocation', () => {
     });
 
     expect(auditCreate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
+      testMatch.objectContaining({
+        data: testMatch.objectContaining({
           actorId: 42,
           action: 'LOCATION_UPDATED',
           targetType: 'LOCATION',
           targetId: 'location-1',
-          metadata: expect.objectContaining({
-            before: expect.objectContaining({
+          metadata: testMatch.objectContaining({
+            before: testMatch.objectContaining({
               regionId: 'region-1',
             }),
-            after: expect.objectContaining({
+            after: testMatch.objectContaining({
               regionId: 'region-2',
             }),
           }),
@@ -128,11 +131,9 @@ describe('LocationsService updateLocation', () => {
   it('does not block saving the same region', async () => {
     nodeCount.mockResolvedValue(3);
 
-    const result = await service.updateLocation(
-      42,
-      'location-1',
-      { regionId: 'region-1' },
-    );
+    const result = await service.updateLocation(42, 'location-1', {
+      regionId: 'region-1',
+    });
 
     expect(result).toEqual(existing);
     expect(nodeCount).not.toHaveBeenCalled();

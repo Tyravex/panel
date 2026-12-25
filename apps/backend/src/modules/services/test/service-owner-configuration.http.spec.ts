@@ -11,7 +11,7 @@ import { ServiceOwnerConfigurationController } from '../configuration/service-ow
 import { ServiceOwnerConfigurationService } from '../configuration/service-owner-configuration.service';
 
 describe('Owner configuration HTTP boundaries', () => {
-  let app: INestApplication;
+  let app: INestApplication<import('node:http').Server>;
   const service = { get: jest.fn(), update: jest.fn() };
   beforeAll(async () => {
     const module = await Test.createTestingModule({
@@ -23,7 +23,11 @@ describe('Owner configuration HTTP boundaries', () => {
       .overrideGuard(JwtAuthGuard)
       .useValue({
         canActivate(context: ExecutionContext) {
-          const req = context.switchToHttp().getRequest();
+          const req = context
+            .switchToHttp()
+            .getRequest<
+              import('express').Request & { user?: Record<string, unknown> }
+            >();
           if (req.headers['x-owner'] !== '7') throw new UnauthorizedException();
           req.user = { id: 7, permissions: [] };
           return true;

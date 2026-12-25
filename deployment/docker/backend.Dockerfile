@@ -1,5 +1,11 @@
-FROM node:22-bookworm-slim AS build
-RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates postgresql-client && rm -rf /var/lib/apt/lists/*
+FROM node:22-bookworm-slim AS database-clients
+COPY deployment/docker/install-database-clients.sh /tmp/install-database-clients.sh
+RUN sh /tmp/install-database-clients.sh && rm /tmp/install-database-clients.sh
+ENV SERVICE_DATABASE_MYSQL_PATH=/opt/tyravex-mysql/bin/mysql \
+    SERVICE_DATABASE_MYSQLDUMP_PATH=/opt/tyravex-mysql/bin/mysqldump \
+    SERVICE_DATABASE_POSTGRES_CLIENTS_ROOT=/usr/lib/postgresql \
+    PANEL_POSTGRES_CLIENTS_ROOT=/usr/lib/postgresql
+FROM database-clients AS build
 WORKDIR /app
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./

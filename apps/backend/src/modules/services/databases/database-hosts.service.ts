@@ -15,6 +15,7 @@ import { DatabaseProvidersService } from './providers/database-providers.service
 import type { DatabaseHostConnection } from './providers/database-provider';
 import type { DatabaseHostRecord } from './database-records';
 import type { DatabaseHostDto } from './database.dto';
+import type { AdminDatabaseHostDetails } from '@shared/types';
 
 export function publicDatabaseHost(host: DatabaseHostRecord) {
   return {
@@ -62,6 +63,22 @@ export class DatabaseHostsService {
     if (!row) throw new NotFoundException('DATABASE_HOST_NOT_FOUND');
     return row;
   }
+  async details(id: string): Promise<AdminDatabaseHostDetails> {
+    await this.requireReady();
+    const host = await this.get(id);
+    const credentials = this.connection(host);
+    const [usage] = await this.prisma.$queryRaw<
+      Array<{ count: number }>
+    >`SELECT count(*)::int AS count FROM "ServiceDatabase" WHERE "hostId"=${id}`;
+    // Keep administrative metadata on the guarded edit endpoint, separate from tenant host lists.
+    return {
+      ...publicDatabaseHost({ ...host, databaseCount: usage.count }),
+      username: credentials.username,
+      authDatabase: credentials.authDatabase,
+      serverPublicKey: credentials.serverPublicKey,
+      hasPassword: !!credentials.password,
+    };
+  }
   connection(host: DatabaseHostRecord): DatabaseHostConnection {
     const credentials = decryptServiceEnvironment(
       `database-host:${host.id}`,
@@ -81,28 +98,38 @@ export class DatabaseHostsService {
   async save(actorId: number, dto: DatabaseHostDto, hostId?: string) {
     await this.requireReady();
     const id = hostId || randomUUID();
-    const previous = hostId ? await this.get(hostId) : undefined;
-    const credentials = previous
-      ? decryptServiceEnvironment(
-          `database-host:${id}`,
-          previous.credentialsEncrypted,
-        )
-      : {};
-    if (!dto.password && !credentials.password)
-      throw new BadRequestException('DATABASE_HOST_PASSWORD_REQUIRED');
-    const encrypted = encryptServiceEnvironment(`database-host:${id}`, {
-      username: dto.username,
-      password: dto.password || credentials.password,
-      ...(dto.authDatabase ? { authDatabase: dto.authDatabase } : {}),
-      ...(dto.serverPublicKey || credentials.serverPublicKey
-        ? {
-            serverPublicKey: dto.serverPublicKey || credentials.serverPublicKey,
-          }
-        : {}),
-    });
     await this.prisma.$transaction(async (tx) => {
+      // Read both identity and encrypted credentials after acquiring the provisioning lock.
+      // An earlier snapshot could otherwise revert another administrator's endpoint or password.
+      const previous = hostId
+        ? (
+            await tx.$queryRaw<
+              DatabaseHostRecord[]
+            >`SELECT * FROM "ServiceDatabaseHost" WHERE "id"=${id} FOR UPDATE`
+          )[0]
+        : undefined;
+      if (hostId && !previous)
+        throw new NotFoundException('DATABASE_HOST_NOT_FOUND');
+      const credentials = previous
+        ? decryptServiceEnvironment(
+            `database-host:${id}`,
+            previous.credentialsEncrypted,
+          )
+        : {};
+      if (!dto.password && !credentials.password)
+        throw new BadRequestException('DATABASE_HOST_PASSWORD_REQUIRED');
+      const encrypted = encryptServiceEnvironment(`database-host:${id}`, {
+        username: dto.username,
+        password: dto.password || credentials.password,
+        ...(dto.authDatabase ? { authDatabase: dto.authDatabase } : {}),
+        ...(dto.serverPublicKey || credentials.serverPublicKey
+          ? {
+              serverPublicKey:
+                dto.serverPublicKey || credentials.serverPublicKey,
+            }
+          : {}),
+      });
       if (previous) {
-        await tx.$queryRaw`SELECT "id" FROM "ServiceDatabaseHost" WHERE "id"=${id} FOR UPDATE`;
         const [{ count }] = await tx.$queryRaw<
           Array<{ count: number }>
         >`SELECT count(*)::int AS count FROM "ServiceDatabase" WHERE "hostId"=${id}`;

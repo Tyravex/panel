@@ -2,7 +2,7 @@ import { DialogFrame } from "@/shared/ui/dialog/DialogFrame";
 import { resolvePluginPresentation } from "@shared/types";
 import axios from "axios";
 import { AlertTriangle, Loader2, Trash2, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useScopedState } from "@/shared/lib/state/useScopedState";
 import { useTranslation } from "react-i18next";
 import { NativePluginLifecycleModal } from "../native/NativePluginLifecycleModal";
 import { isNativePlugin } from "../native/nativePlugins";
@@ -63,16 +63,16 @@ const PackageUninstallModal = ({
 }: PluginUninstallModalProps) => {
   const { t, i18n } = useTranslation();
 
-  const [confirmation, setConfirmation] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [errorKey, setErrorKey] = useState<UninstallErrorKey | null>(null);
-  const [cleanupPending, setCleanupPending] = useState(false);
-
-  useEffect(() => {
-    setConfirmation("");
-    setErrorKey(null);
-    setCleanupPending(false);
-  }, [plugin?.id]);
+  const [confirmation, setConfirmation] = useScopedState([plugin?.id], "");
+  const [submitting, setSubmitting] = useScopedState([plugin?.id], false);
+  const [errorKey, setErrorKey] = useScopedState<UninstallErrorKey | null>(
+    [plugin?.id],
+    null,
+  );
+  const [cleanupPending, setCleanupPending] = useScopedState(
+    [plugin?.id],
+    false,
+  );
 
   if (!plugin) {
     return null;

@@ -14,7 +14,9 @@ const booleans = [
   'wrapLines',
   'timestamps',
 ];
-export function validateServiceAppearance(value: unknown): ServiceAppearancePreferences {
+export function validateServiceAppearance(
+  value: unknown,
+): ServiceAppearancePreferences {
   if (!value || typeof value !== 'object' || Array.isArray(value))
     throw new BadRequestException('INVALID_SERVICE_APPEARANCE');
   const fields = value as Record<string, unknown>;

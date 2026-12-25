@@ -5,18 +5,6 @@ import type { ArtworkLibrary } from "@shared/types";
 import { api } from "@/shared/api/client";
 import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 
-export function pendingArtworkEggs(library: ArtworkLibrary) {
-  return library.eggs.filter((egg) =>
-    egg.artwork?.targetKeys.some(
-      (key) =>
-        !library.choices.some(
-          (choice) =>
-            choice.targetKind.endsWith("_SOURCE") && choice.targetKey === key,
-        ),
-    ),
-  );
-}
-
 function ArtworkDownload({
   egg,
   canImport,

@@ -13,7 +13,7 @@ import { ServiceWorkspaceBroker } from '@/modules/services/workspace/service-wor
 import { ServiceJobsService } from '@/modules/jobs/service-jobs.service';
 
 describe('limited client API HTTP boundaries', () => {
-  let app: INestApplication;
+  let app: INestApplication<import('node:http').Server>;
   const principal = {
     id: 'fixture',
     userId: 8,

@@ -11,7 +11,9 @@ const valid = {
 };
 describe('Account service appearance', () => {
   const db = { user: { findUnique: jest.fn(), update: jest.fn() } };
-  const service = new ServiceAppearanceService(db as any);
+  const service = new ServiceAppearanceService(
+    db as unknown as ConstructorParameters<typeof ServiceAppearanceService>[0],
+  );
   beforeEach(() => jest.resetAllMocks());
   it('writes only the authenticated account and validated preferences', async () => {
     await service.save(7, valid);

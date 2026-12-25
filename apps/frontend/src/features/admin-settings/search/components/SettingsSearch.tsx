@@ -42,7 +42,7 @@ export function SettingsSearch({
                     onClick={() => setValue("")}
                     className="block rounded-lg px-3 py-2 text-sm hover:bg-primary/10"
                   >
-                    <span className="font-medium">{t(entry.labelKey)}</span>
+                    <span className="font-medium">{t(entry.labelKey)}</span>{" "}
                     <span className="ml-2 text-xs text-text-secondary">
                       {t(entry.sectionKey)}
                     </span>

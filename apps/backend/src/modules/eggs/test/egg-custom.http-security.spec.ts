@@ -1,4 +1,8 @@
-import { BadRequestException, INestApplication, ValidationPipe } from '@nestjs/common';
+import {
+  BadRequestException,
+  INestApplication,
+  ValidationPipe,
+} from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 
@@ -7,7 +11,7 @@ import { EggStatusController } from '../eggs.controller';
 import { EggsService } from '../eggs.service';
 
 describe('Egg custom and approval HTTP security', () => {
-  let app: INestApplication;
+  let app: INestApplication<import('node:http').Server>;
   let authenticatedUser: Record<string, unknown> | null;
 
   const eggsService = {
@@ -35,7 +39,9 @@ describe('Egg custom and approval HTTP security', () => {
       .compile();
 
     app = moduleRef.createNestApplication();
-    app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+    app.useGlobalPipes(
+      new ValidationPipe({ whitelist: true, transform: true }),
+    );
     await app.init();
   });
 
@@ -53,7 +59,10 @@ describe('Egg custom and approval HTTP security', () => {
   });
 
   it('denies ordinary users custom creation and personal Egg administration', async () => {
-    await request(app.getHttpServer()).post('/eggs/custom').send({key:'example'}).expect(403);
+    await request(app.getHttpServer())
+      .post('/eggs/custom')
+      .send({ key: 'example' })
+      .expect(403);
     await request(app.getHttpServer()).get('/eggs/mine').expect(403);
     expect(eggsService.createCustomEgg).not.toHaveBeenCalled();
   });
@@ -75,7 +84,13 @@ describe('Egg custom and approval HTTP security', () => {
 
   it('uses the authenticated user ID instead of forged ownership metadata', async () => {
     authenticatedUser = { id: 42, permissions: ['egg:import'] };
-    const manifest = { key: 'example', ownerId: 999, sourceType: 'OFFICIAL', approvalStatus: 'APPROVED', isEnabled: true };
+    const manifest = {
+      key: 'example',
+      ownerId: 999,
+      sourceType: 'OFFICIAL',
+      approvalStatus: 'APPROVED',
+      isEnabled: true,
+    };
     eggsService.createCustomEgg.mockResolvedValue({ id: 'egg-1', ownerId: 42 });
 
     await request(app.getHttpServer())
@@ -88,7 +103,9 @@ describe('Egg custom and approval HTTP security', () => {
 
   it('scopes the mine endpoint to the authenticated user', async () => {
     authenticatedUser = { id: 42, permissions: ['egg:read'] };
-    eggsService.listMyEggs.mockResolvedValue([{ id: 'owned-egg', ownerId: 42 }]);
+    eggsService.listMyEggs.mockResolvedValue([
+      { id: 'owned-egg', ownerId: 42 },
+    ]);
     const response = await request(app.getHttpServer())
       .get('/eggs/mine')
       .query({ ownerId: 999 })
@@ -100,13 +117,18 @@ describe('Egg custom and approval HTTP security', () => {
 
   it('removes the obsolete approval endpoint even for administrators', async () => {
     authenticatedUser = { id: 7, permissions: ['egg:manage', 'egg:approve'] };
-    await request(app.getHttpServer()).patch('/eggs/egg-1/approval').send({ status: 'APPROVED' }).expect(404);
+    await request(app.getHttpServer())
+      .patch('/eggs/egg-1/approval')
+      .send({ status: 'APPROVED' })
+      .expect(404);
     expect(eggsService.setEggApproval).not.toHaveBeenCalled();
   });
 
   it('propagates manifest validation errors as HTTP 400', async () => {
     authenticatedUser = { id: 42, permissions: ['egg:import'] };
-    eggsService.createCustomEgg.mockRejectedValue(new BadRequestException('Invalid Egg manifest'));
+    eggsService.createCustomEgg.mockRejectedValue(
+      new BadRequestException('Invalid Egg manifest'),
+    );
     await request(app.getHttpServer())
       .post('/eggs/custom')
       .send({ invalid: true })

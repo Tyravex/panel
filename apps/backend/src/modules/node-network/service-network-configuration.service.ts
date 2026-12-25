@@ -96,7 +96,7 @@ export class ServiceNetworkConfigurationService {
       throw new ConflictException('NETWORK_CONFIGURATION_LOCKED');
     await this.prisma.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "Service" WHERE "id" = ${serviceId} FOR UPDATE`;
-      await assertTransferIdle(tx,serviceId);
+      await assertTransferIdle(tx, serviceId);
       const service = await tx.service.findUnique({
         where: { id: serviceId },
         include: { egg: true },

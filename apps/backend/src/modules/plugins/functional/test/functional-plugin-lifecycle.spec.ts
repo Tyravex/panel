@@ -9,7 +9,9 @@ it('disables only plugin capabilities and revokes consent without changing mixed
     storagePath: 'native/tyravex.support-center',
   };
   const tx = {
-    $queryRaw: jest.fn().mockResolvedValue([]),
+    $queryRaw: jest
+      .fn<Promise<unknown>, [TemplateStringsArray, ...unknown[]]>()
+      .mockResolvedValue([]),
     plugin: {
       findUnique: jest.fn().mockResolvedValue(plugin),
       updateMany: jest.fn().mockResolvedValue({ count: 1 }),
@@ -17,13 +19,16 @@ it('disables only plugin capabilities and revokes consent without changing mixed
         .fn()
         .mockResolvedValue({ ...plugin, status: 'DISABLED' }),
     },
-    $executeRaw: jest.fn(),
+    $executeRaw: jest.fn<
+      Promise<unknown>,
+      [TemplateStringsArray, ...unknown[]]
+    >(),
     adminAuditLog: { create: jest.fn() },
     role: { update: jest.fn() },
     userRole: { deleteMany: jest.fn() },
   };
   const lifecycle = new PluginLifecycleService({
-    $transaction: (fn: any) => fn(tx),
+    $transaction: (fn: (transaction: typeof tx) => unknown) => fn(tx),
   } as never);
   await lifecycle.disable(plugin.id, 1);
   expect(tx.$executeRaw).toHaveBeenCalledTimes(1);

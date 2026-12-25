@@ -1,16 +1,15 @@
+import { testMatch } from '@/common/test/matchers';
 import { FunctionalPluginInstallerService } from '../functional-plugin-installer.service';
 import { supportCenterManifest as manifest } from '@/plugins/support-center/manifest';
 import { NATIVE_PLUGIN_DEFINITIONS } from '../native-plugin-registry';
 
 describe('local functional plugin installation', () => {
-  let tx: any;
-  let prisma: any;
-  let installer: FunctionalPluginInstallerService;
-  beforeEach(() => {
-    tx = {
+  let tx: ReturnType<typeof createTxFixture>;
+  function createTxFixture() {
+    return {
       $queryRaw: jest.fn().mockResolvedValue([]),
       $executeRaw: jest.fn(),
-      $executeRawUnsafe: jest.fn(),
+      $executeRawUnsafe: jest.fn<unknown, [string, ...unknown[]]>(),
       plugin: {
         findUnique: jest.fn().mockResolvedValue(null),
         create: jest.fn().mockResolvedValue({
@@ -23,25 +22,43 @@ describe('local functional plugin installation', () => {
       permission: {
         upsert: jest
           .fn()
-          .mockImplementation(({ create }) => ({ id: create.name })),
+          .mockImplementation(({ create }: { create: { name: string } }) => ({
+            id: create.name,
+          })),
       },
       role: {
         upsert: jest.fn(),
         create: jest.fn().mockResolvedValue({ id: 'new-support' }),
         findUnique: jest
           .fn()
-          .mockImplementation(({ where }) =>
+          .mockImplementation(({ where }: { where: { name: string } }) =>
             where.name === 'Owner' ? { id: 'owner' } : null,
           ),
         update: jest.fn(),
       },
       adminAuditLog: { create: jest.fn() },
     };
-    prisma = {
+  }
+  let prisma: ReturnType<typeof createPrismaFixture>;
+  function createPrismaFixture() {
+    return {
       plugin: { findUnique: jest.fn().mockResolvedValue(null) },
-      $transaction: jest.fn().mockImplementation((fn) => fn(tx)),
+      $transaction: jest
+        .fn()
+        .mockImplementation((fn: (transaction: typeof tx) => unknown) =>
+          fn(tx),
+        ),
     };
-    installer = new FunctionalPluginInstallerService(prisma);
+  }
+  let installer: FunctionalPluginInstallerService;
+  beforeEach(() => {
+    tx = createTxFixture();
+    prisma = createPrismaFixture();
+    installer = new FunctionalPluginInstallerService(
+      prisma as unknown as ConstructorParameters<
+        typeof FunctionalPluginInstallerService
+      >[0],
+    );
   });
   it('listing local plugins does not create schemas or register permissions', async () => {
     expect(await installer.localCatalog()).toMatchObject(
@@ -69,7 +86,7 @@ describe('local functional plugin installation', () => {
       'CREATE SCHEMA IF NOT EXISTS plugin_support_center',
     );
     expect(tx.plugin.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({
+      data: testMatch.objectContaining({
         type: 'INTEGRATION',
         storagePath: `native/${manifest.id}`,
       }),
@@ -87,7 +104,7 @@ describe('local functional plugin installation', () => {
       where: { name: 'Owner' },
     });
     expect(tx.adminAuditLog.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({
+      data: testMatch.objectContaining({
         actorId: 1,
         action: 'PLUGIN_LOCAL_INSTALLED',
       }),
@@ -143,7 +160,7 @@ describe('local functional plugin installation', () => {
     );
     expect(
       tx.$executeRawUnsafe.mock.calls.every(
-        ([sql]: string[]) => !sql.includes('CASCADE'),
+        ([sql]) => !sql.includes('CASCADE'),
       ),
     ).toBe(true);
   });

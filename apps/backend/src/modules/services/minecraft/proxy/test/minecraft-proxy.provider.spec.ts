@@ -1,11 +1,10 @@
 import { MinecraftProxyProvider } from '../minecraft-proxy.provider';
-import type { RemoteJsonService } from '@/infrastructure/http/remote-json.service';
 
 describe('Official Minecraft proxy releases', () => {
   const getJson = jest.fn();
   const provider = new MinecraftProxyProvider({
     getJson,
-  } as unknown as RemoteJsonService);
+  });
   beforeEach(() => jest.resetAllMocks());
   it('pins a recommended Velocity build by URL, digest and length', async () => {
     const sha256 = 'a'.repeat(64);

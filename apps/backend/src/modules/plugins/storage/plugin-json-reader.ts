@@ -5,8 +5,8 @@ import { readPluginFile } from './plugin-file-reader';
 const MAX_PLUGIN_JSON_BYTES = 1024 * 1024;
 
 const utf8Decoder = new TextDecoder('utf-8', {
-    fatal: true,
-    ignoreBOM: true,
+  fatal: true,
+  ignoreBOM: true,
 });
 
 /**
@@ -17,24 +17,21 @@ const utf8Decoder = new TextDecoder('utf-8', {
  * against the expected manifest or translation schema.
  */
 export const readPluginJson = async (
-    relativePath: string,
+  relativePath: string,
 ): Promise<unknown> => {
-    const buffer = await readPluginFile(
-        relativePath,
-        MAX_PLUGIN_JSON_BYTES,
-    );
+  const buffer = await readPluginFile(relativePath, MAX_PLUGIN_JSON_BYTES);
 
-    let content: string;
+  let content: string;
 
-    try {
-        content = utf8Decoder.decode(buffer);
-    } catch {
-        throw new Error('Plugin JSON contains invalid UTF-8.');
-    }
+  try {
+    content = utf8Decoder.decode(buffer);
+  } catch {
+    throw new Error('Plugin JSON contains invalid UTF-8.');
+  }
 
-    try {
-        return JSON.parse(content) as unknown;
-    } catch {
-        throw new Error('Plugin resource contains invalid JSON.');
-    }
+  try {
+    return JSON.parse(content) as unknown;
+  } catch {
+    throw new Error('Plugin resource contains invalid JSON.');
+  }
 };

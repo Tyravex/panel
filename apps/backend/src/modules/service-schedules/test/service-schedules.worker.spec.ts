@@ -1,3 +1,5 @@
+import { testMatch } from '@/common/test/matchers';
+import { asyncFixture } from '@/common/test/async-fixture';
 import { ServiceSchedulesWorker } from '../service-schedules.worker';
 
 describe('Scheduled backup state machine', () => {
@@ -9,7 +11,9 @@ describe('Scheduled backup state machine', () => {
   };
   const jobs = { createScheduledLifecycle: jest.fn() };
   const workspace = { status: jest.fn(), execute: jest.fn() };
-  const notifications = { create: jest.fn() };
+  const notifications = {
+    create: jest.fn<Promise<unknown>, [number, string]>(),
+  };
   const gateway = { sendToUser: jest.fn() };
   let worker: ServiceSchedulesWorker;
   let advance: (run: any) => Promise<void>;
@@ -40,20 +44,30 @@ describe('Scheduled backup state machine', () => {
     db.serviceScheduleRun.updateMany.mockResolvedValue({ count: 1 });
     db.serviceScheduleRun.update.mockResolvedValue({});
     workspace.status.mockResolvedValue({ running: false });
-    workspace.execute.mockImplementation(async (_owner, _service, operation) =>
-      operation === 'backup.list'
-        ? { backups: [], limit: 5 }
-        : { backup: { id: 'backup-1' } },
+    workspace.execute.mockImplementation(
+      asyncFixture((_owner, _service, operation) =>
+        operation === 'backup.list'
+          ? { backups: [], limit: 5 }
+          : { backup: { id: 'backup-1' } },
+      ),
     );
     notifications.create.mockResolvedValue({ id: 'notification' });
     worker = new ServiceSchedulesWorker(
-      db as any,
-      jobs as any,
-      workspace as any,
-      notifications as any,
-      gateway as any,
+      db as unknown as ConstructorParameters<typeof ServiceSchedulesWorker>[0],
+      jobs as unknown as ConstructorParameters<
+        typeof ServiceSchedulesWorker
+      >[1],
+      workspace as unknown as ConstructorParameters<
+        typeof ServiceSchedulesWorker
+      >[2],
+      notifications as unknown as ConstructorParameters<
+        typeof ServiceSchedulesWorker
+      >[3],
+      gateway as unknown as ConstructorParameters<
+        typeof ServiceSchedulesWorker
+      >[4],
     );
-    advance = (worker as any).advance.bind(worker);
+    advance = worker['advance'].bind(worker);
   });
   it('skips a running service unless stopping was explicitly allowed', async () => {
     workspace.status.mockResolvedValue({ running: true });
@@ -62,12 +76,12 @@ describe('Scheduled backup state machine', () => {
       7,
       'service-1',
       'backup.create',
-      expect.anything(),
+      testMatch.anything(),
     );
     expect(jobs.createScheduledLifecycle).not.toHaveBeenCalled();
     const content = notifications.create.mock.calls[0][1];
     expect(JSON.parse(content.slice('tyravex:schedule:v1:'.length))).toEqual(
-      expect.objectContaining({
+      testMatch.objectContaining({
         serviceName: 'Discord Test',
         scheduleName: 'Nightly backup',
         action: 'BACKUP',
@@ -76,8 +90,8 @@ describe('Scheduled backup state machine', () => {
       }),
     );
     expect(db.serviceScheduleRun.updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
+      testMatch.objectContaining({
+        data: testMatch.objectContaining({
           status: 'SKIPPED',
           errorCode: 'STOP_SERVICE_FOR_BACKUP',
         }),
@@ -95,7 +109,7 @@ describe('Scheduled backup state machine', () => {
       7,
       'service-1',
       'STOP',
-      expect.objectContaining({
+      testMatch.objectContaining({
         expectedPhase: 'CLAIMED',
         nextPhase: 'WAIT_STOP',
       }),
@@ -104,7 +118,7 @@ describe('Scheduled backup state machine', () => {
       7,
       'service-1',
       'backup.create',
-      expect.anything(),
+      testMatch.anything(),
     );
   });
   it('creates a backup only after the stop job completed, with the run reservation', async () => {
@@ -139,7 +153,7 @@ describe('Scheduled backup state machine', () => {
       7,
       'service-1',
       'START',
-      expect.objectContaining({
+      testMatch.objectContaining({
         expectedPhase: 'BACKUP_DONE',
         nextPhase: 'WAIT_START',
       }),
@@ -155,8 +169,8 @@ describe('Scheduled backup state machine', () => {
     await advance(run({ wasRunning: true, resumeAfterBackup: true }));
     expect(jobs.createScheduledLifecycle).not.toHaveBeenCalled();
     expect(db.serviceScheduleRun.updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ status: 'UNKNOWN' }),
+      testMatch.objectContaining({
+        data: testMatch.objectContaining({ status: 'UNKNOWN' }),
       }),
     );
   });
@@ -166,8 +180,8 @@ describe('Scheduled backup state machine', () => {
     await advance(run({ stopForBackup: true, resumeAfterBackup: true }));
     expect(jobs.createScheduledLifecycle).not.toHaveBeenCalled();
     expect(db.serviceScheduleRun.updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ errorCode: 'BACKUP_LIMIT_REACHED' }),
+      testMatch.objectContaining({
+        data: testMatch.objectContaining({ errorCode: 'BACKUP_LIMIT_REACHED' }),
       }),
     );
   });
@@ -185,8 +199,8 @@ describe('Scheduled backup state machine', () => {
     expect(jobs.createScheduledLifecycle).not.toHaveBeenCalled();
     expect(workspace.execute).toHaveBeenCalledTimes(1);
     expect(db.serviceScheduleRun.updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ status: 'UNKNOWN' }),
+      testMatch.objectContaining({
+        data: testMatch.objectContaining({ status: 'UNKNOWN' }),
       }),
     );
   });

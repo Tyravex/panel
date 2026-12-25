@@ -1,3 +1,4 @@
+import { pendingArtworkEggs } from "../repository/pendingArtworkEggs";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Plus, Upload } from "lucide-react";
@@ -17,10 +18,7 @@ import {
   targetDetails,
 } from "../assignments/artworkTargets";
 import { RepositoryArtwork } from "../repository/RepositoryArtwork";
-import {
-  pendingArtworkEggs,
-  RepositoryArtworkDownloads,
-} from "../repository/RepositoryArtworkDownloads";
+import { RepositoryArtworkDownloads } from "../repository/RepositoryArtworkDownloads";
 import { ArtworkPreviewDialog } from "../preview/ArtworkPreviewDialog";
 export function ArtworkLibraryScreen() {
   const { t } = useTranslation();

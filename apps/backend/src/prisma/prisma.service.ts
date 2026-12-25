@@ -1,6 +1,6 @@
 import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import { Prisma, PrismaClient } from '@prisma/client';
-import { PrismaPg } from '@prisma/adapter-pg';
+import { SerialPrismaPg as PrismaPg } from './serial-prisma-pg';
 import type { Pool } from 'pg';
 import { DurationHistogram } from '@/infrastructure/observability/duration-histogram';
 import { databasePoolConfig, positiveInteger } from './database-pool.config';

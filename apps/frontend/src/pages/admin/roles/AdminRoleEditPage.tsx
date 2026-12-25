@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useScopedState } from "@/shared/lib/state/useScopedState";
+import { useEffect, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft } from "lucide-react";
@@ -29,21 +30,30 @@ export const AdminRoleEditPage = () => {
   const canManage =
     !!permissions?.includes("role:read") &&
     !!permissions?.includes("role:manage");
-  const [role, setRole] = useState<AdminRole | null>(null);
-  const [name, setName] = useState("");
-  const [selected, setSelected] = useState<string[]>([]);
-  const [catalog, setCatalog] = useState<RolePermission[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const [notFound, setNotFound] = useState(false);
-  const [noChanges, setNoChanges] = useState(false);
-  const [pending, setPending] = useState<{
+  const [role, setRole] = useScopedState<AdminRole | null>(
+    [id, canManage],
+    null,
+  );
+  const [name, setName] = useScopedState([id, canManage], "");
+  const [selected, setSelected] = useScopedState<string[]>([id, canManage], []);
+  const [catalog, setCatalog] = useScopedState<RolePermission[]>(
+    [id, canManage],
+    [],
+  );
+  const [loading, setLoading] = useScopedState(
+    [id, canManage],
+    canManage && !!id?.trim(),
+  );
+  const [saving, setSaving] = useScopedState([id, canManage], false);
+  const [error, setError] = useScopedState([id, canManage], "");
+  const [notFound, setNotFound] = useScopedState([id, canManage], false);
+  const [noChanges, setNoChanges] = useScopedState([id, canManage], false);
+  const [pending, setPending] = useScopedState<{
     roleId: string;
     input: RoleInput;
     changes: RoleChanges;
     usersCount: number;
-  } | null>(null);
+  } | null>([id, canManage], null);
   const isOwner = role?.name.toLowerCase() === "owner";
   // Match loaded data to the current URL before allowing a save.
   const canEdit = canManage && !loading && !!role && role.id === id && !isOwner;
@@ -54,19 +64,10 @@ export const AdminRoleEditPage = () => {
   );
 
   useEffect(() => {
-    setRole(null);
-    setName("");
-    setSelected([]);
-    setError("");
-    setNotFound(false);
-    setPending(null);
-    setNoChanges(false);
     if (!canManage || !id?.trim()) {
-      setLoading(false);
       return;
     }
     const controller = new AbortController();
-    setLoading(true);
     void Promise.all([
       adminRolesApi.get(id, controller.signal),
       adminRolesApi.permissions(controller.signal),
@@ -92,7 +93,17 @@ export const AdminRoleEditPage = () => {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [id, canManage]);
+  }, [
+    id,
+    canManage,
+    setRole,
+    setName,
+    setSelected,
+    setCatalog,
+    setNotFound,
+    setError,
+    setLoading,
+  ]);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

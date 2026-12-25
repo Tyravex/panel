@@ -126,7 +126,16 @@
       "SERVICE_TRANSFER_COMPLETED": "Przeniesienie usługi zakończone",
       "SERVICE_TRANSFER_CANCELLED": "Przeniesienie usługi anulowane",
       "SERVICE_TRANSFER_CANCEL_REQUESTED": "Zlecono anulowanie przenoszenia usługi",
-      "SERVICE_TRANSFER_RESUME_REQUESTED": "Zlecono wznowienie przenoszenia usługi"
+      "SERVICE_TRANSFER_RESUME_REQUESTED": "Zlecono wznowienie przenoszenia usługi",
+      "SERVICE_DATABASE_OPERATION_REQUESTED": "Zlecono operację bazy danych",
+      "SERVICE_DATABASE_OPERATION_COMPLETED": "Zakończono operację bazy danych",
+      "SERVICE_DATABASE_OPERATION_FAILED": "Operacja bazy danych nie powiodła się",
+      "SERVICE_DATABASE_OPERATION_REVIEWED": "Sprawdzono wynik operacji bazy",
+      "SERVICE_DATABASE_IMPORT_UPLOADED": "Wgrano archiwum bazy",
+      "SERVICE_DATABASE_BACKUP_DOWNLOADED": "Pobrano kopię bazy",
+      "SERVICE_DATABASE_BACKUP_DELETED": "Usunięto kopię bazy",
+      "SERVICE_DATABASE_SCHEDULE_UPDATED": "Zmieniono harmonogram kopii bazy",
+      "SERVICE_DATABASE_BACKUP_POLICY_UPDATED": "Zmieniono limity kopii baz"
     },
     "activityHistory": "Historia aktywności",
     "actorId": "ID administratora",

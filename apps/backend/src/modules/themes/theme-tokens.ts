@@ -64,12 +64,11 @@ export function validateThemeTokens(raw: unknown): ThemeTokens {
   if (
     Object.keys(value).length !== themeColors.length + 1 ||
     Object.keys(value).some(
-      (key) => ![...themeColors, 'radius'].includes(key as never),
+      (key) => ![...themeColors, 'radius'].includes(key),
     ) ||
     themeColors.some(
       (key) =>
-        typeof value[key] !== 'string' ||
-        !/^#[a-f0-9]{6}$/i.test(value[key] as string),
+        typeof value[key] !== 'string' || !/^#[a-f0-9]{6}$/i.test(value[key]),
     ) ||
     !Number.isInteger(value.radius) ||
     (value.radius as number) < 0 ||

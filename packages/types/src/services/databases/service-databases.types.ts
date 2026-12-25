@@ -17,6 +17,26 @@ export interface ServiceDatabaseHostSummary {
   maxDatabases: number;
   databaseCount: number;
 }
+/** Administrative edit metadata. Passwords and encrypted credential blobs are never returned. */
+export interface AdminDatabaseHostDetails extends ServiceDatabaseHostSummary {
+  username: string;
+  authDatabase?: string;
+  serverPublicKey?: string;
+  hasPassword: boolean;
+}
+export interface DatabaseHostConfiguration {
+  name: string;
+  engine: ServiceDatabaseEngine;
+  hostname: string;
+  port: number;
+  tls: boolean;
+  enabled: boolean;
+  maxDatabases: number;
+  username: string;
+  password?: string;
+  authDatabase?: string;
+  serverPublicKey?: string;
+}
 export interface ServiceDatabasePolicy {
   databaseLimit: number;
   userLimit: number;
@@ -30,6 +50,8 @@ export interface ServiceDatabaseUserSummary {
   hasCredentials: boolean;
 }
 export interface ServiceDatabaseSummary {
+  tls?: boolean;
+  lastBackupAt?: string | null;
   id: string;
   serviceId: string;
   name: string;

@@ -1,5 +1,5 @@
 import { Prisma, PrismaClient } from '@prisma/client';
-import { PrismaPg } from '@prisma/adapter-pg';
+import { SerialPrismaPg as PrismaPg } from '@/prisma/serial-prisma-pg';
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { PanelBackupStore } from '../backups/panel-backup.store';

@@ -1,3 +1,4 @@
+import { useScopedState } from "@/shared/lib/state/useScopedState";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -23,19 +24,19 @@ export const AdminRoleCreatePage = () => {
   const [name, setName] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
   const [catalog, setCatalog] = useState<RolePermission[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadFailed, setLoadFailed] = useState(false);
+
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const unsaved = useUnsavedChanges(
     canCreate && (name.length > 0 || selected.length > 0),
   );
 
+  const [loading, setLoading] = useScopedState([canCreate], true);
+  const [loadFailed, setLoadFailed] = useScopedState([canCreate], false);
   useEffect(() => {
     if (!canCreate) return;
     const controller = new AbortController();
-    setLoading(true);
-    setLoadFailed(false);
+
     void adminRolesApi
       .permissions(controller.signal)
       .then((result) => {
@@ -51,7 +52,7 @@ export const AdminRoleCreatePage = () => {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [canCreate]);
+  }, [canCreate, setLoadFailed, setLoading]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

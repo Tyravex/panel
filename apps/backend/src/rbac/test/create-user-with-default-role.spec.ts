@@ -91,9 +91,7 @@ describe('createUserWithDefaultRole', () => {
   it('rejects missing RBAC settings without creating an account', async () => {
     tx.rbacSettings.findUnique.mockResolvedValue(null);
 
-    await expect(create()).rejects.toBeInstanceOf(
-      ServiceUnavailableException,
-    );
+    await expect(create()).rejects.toBeInstanceOf(ServiceUnavailableException);
 
     expect(tx.user.create).not.toHaveBeenCalled();
   });
@@ -103,9 +101,7 @@ describe('createUserWithDefaultRole', () => {
       defaultRole: null,
     });
 
-    await expect(create()).rejects.toBeInstanceOf(
-      ServiceUnavailableException,
-    );
+    await expect(create()).rejects.toBeInstanceOf(ServiceUnavailableException);
 
     expect(tx.user.create).not.toHaveBeenCalled();
   });
@@ -119,9 +115,7 @@ describe('createUserWithDefaultRole', () => {
       },
     });
 
-    await expect(create()).rejects.toBeInstanceOf(
-      ServiceUnavailableException,
-    );
+    await expect(create()).rejects.toBeInstanceOf(ServiceUnavailableException);
 
     expect(tx.user.create).not.toHaveBeenCalled();
   });
@@ -134,9 +128,7 @@ describe('createUserWithDefaultRole', () => {
       },
     });
 
-    await expect(create()).rejects.toBeInstanceOf(
-      ServiceUnavailableException,
-    );
+    await expect(create()).rejects.toBeInstanceOf(ServiceUnavailableException);
 
     expect(tx.user.create).not.toHaveBeenCalled();
   });

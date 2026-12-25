@@ -5,7 +5,8 @@ import { api } from "@/shared/api/client";
 import { usePrivateValue } from "@/shared/privacy/model/privacyMode.store";
 import { PrivateField } from "@/shared/privacy/ui/PrivateValue";
 import { accountSecurityApi } from "../api/account-security.api";
-import { SecurityCard, securityInput, securityButton } from "./SecurityCard";
+import { SecurityCard } from "./SecurityCard";
+import { formStyles } from "@/shared/ui/form/styles";
 
 export function MfaSettings({ sessionKey }: { sessionKey: string }) {
   const { t } = useTranslation();
@@ -100,7 +101,7 @@ export function MfaSettings({ sessionKey }: { sessionKey: string }) {
               <div className="flex justify-end">
                 <button
                   type="button"
-                  className={securityButton}
+                  className={formStyles.secondary}
                   aria-expanded={expanded}
                   onClick={() => setExpanded(!expanded)}
                 >
@@ -116,7 +117,7 @@ export function MfaSettings({ sessionKey }: { sessionKey: string }) {
                   <label className="block space-y-2 text-sm">
                     {t("profile.security.password")}
                     <input
-                      className={securityInput}
+                      className={formStyles.input}
                       type="password"
                       autoComplete="current-password"
                       value={password}
@@ -145,7 +146,7 @@ export function MfaSettings({ sessionKey }: { sessionKey: string }) {
                     <label className="block space-y-2 text-sm">
                       {t("auth.security.code")}
                       <input
-                        className={securityInput}
+                        className={formStyles.input}
                         type={privateSecrets ? "password" : "text"}
                         maxLength={128}
                         autoComplete="one-time-code"
@@ -158,7 +159,7 @@ export function MfaSettings({ sessionKey }: { sessionKey: string }) {
                     {!data?.enabled ? (
                       <button
                         type="button"
-                        className={securityButton}
+                        className={formStyles.secondary}
                         disabled={busy || (setup ? !code : !password)}
                         onClick={() => void act(setup ? "confirm" : "setup")}
                       >
@@ -173,7 +174,7 @@ export function MfaSettings({ sessionKey }: { sessionKey: string }) {
                         <button
                           type="button"
                           disabled={busy || !password || !code}
-                          className={securityButton}
+                          className={formStyles.secondary}
                           onClick={() => void act("regenerate")}
                         >
                           {t("profile.security.regenerate")}
@@ -181,7 +182,7 @@ export function MfaSettings({ sessionKey }: { sessionKey: string }) {
                         <button
                           type="button"
                           disabled={busy || !password || !code}
-                          className={securityButton}
+                          className={formStyles.secondary}
                           onClick={() => void act("disable")}
                         >
                           {t("profile.security.disableMfa")}
@@ -208,7 +209,7 @@ export function MfaSettings({ sessionKey }: { sessionKey: string }) {
             </div>
           </PrivateField>
           <button
-            className={securityButton}
+            className={formStyles.secondary}
             type="button"
             onClick={() => setCodes([])}
           >

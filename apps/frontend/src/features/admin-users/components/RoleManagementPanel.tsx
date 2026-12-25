@@ -1,3 +1,4 @@
+import { useScopedState } from "@/shared/lib/state/useScopedState";
 import { useCallback, useEffect, useState } from "react";
 import { PluginRoleHintSlot } from "@/features/plugins/sdk/slots";
 import { refreshCurrentUser } from "@/features/auth/model/refreshCurrentUser";
@@ -73,14 +74,16 @@ export const RoleManagementPanel = ({ user, onChanged }: Props) => {
 
   const [roles, setRoles] = useState<Role[]>([]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
-  const [loading, setLoading] = useState(true);
+
   const [busyRole, setBusyRole] = useState<string | null>(null);
-  const [error, setError] = useState("");
 
   // Keep a removal pending until the administrator confirms it.
   const [pendingRoleRemoval, setPendingRoleRemoval] = useState<Role | null>(
     null,
   );
+
+  const [loading, setLoading] = useScopedState([user.id], true);
+  const [error, setError] = useScopedState([user.id], "");
 
   const load = useCallback(
     async (signal?: AbortSignal) => {
@@ -100,9 +103,7 @@ export const RoleManagementPanel = ({ user, onChanged }: Props) => {
   useEffect(() => {
     const controller = new AbortController();
 
-    setLoading(true);
-    setError("");
-
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- State is committed after awaited network I/O.
     load(controller.signal)
       .catch((reason: unknown) => {
         if (!controller.signal.aborted) {
@@ -116,7 +117,7 @@ export const RoleManagementPanel = ({ user, onChanged }: Props) => {
       });
 
     return () => controller.abort();
-  }, [load]);
+  }, [load, setError, setLoading]);
 
   const changeRole = async (role: Role, assigned: boolean) => {
     if (!canAssignRoles || busyRole) return;

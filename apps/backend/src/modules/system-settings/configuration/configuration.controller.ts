@@ -171,8 +171,7 @@ export class ConfigurationController {
   }
   private updatePermissions(value: unknown, request: ActorRequest) {
     const next = value as
-      | { automaticDownload?: unknown; automaticInstall?: unknown }
-      | undefined;
+      { automaticDownload?: unknown; automaticInstall?: unknown } | undefined;
     if (
       (next?.automaticDownload === true || next?.automaticInstall === true) &&
       !request.user.permissions.includes('system:manage')

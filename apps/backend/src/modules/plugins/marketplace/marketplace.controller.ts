@@ -1,9 +1,4 @@
-import {
-    Controller,
-    Get,
-    Header,
-    UseGuards,
-} from '@nestjs/common';
+import { Controller, Get, Header, UseGuards } from '@nestjs/common';
 
 import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { Permissions } from '@/rbac/decorators/permissions.decorator';
@@ -15,13 +10,11 @@ import { MarketplaceRegistryService } from './marketplace-registry.service';
 @UseGuards(JwtAuthGuard, PermissionsGuard)
 @Permissions('plugin:read')
 export class MarketplaceController {
-    constructor(
-        private readonly registryService: MarketplaceRegistryService,
-    ) { }
+  constructor(private readonly registryService: MarketplaceRegistryService) {}
 
-    @Get()
-    @Header('Cache-Control', 'no-store')
-    list() {
-        return this.registryService.getOfficialRegistry();
-    }
+  @Get()
+  @Header('Cache-Control', 'no-store')
+  list() {
+    return this.registryService.getOfficialRegistry();
+  }
 }

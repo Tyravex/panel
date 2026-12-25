@@ -110,6 +110,9 @@ jobs:
       - name: Check frontend types including tests
         run: pnpm --filter frontend typecheck
 
+      - name: Lint frontend
+        run: pnpm --filter frontend lint
+
       - name: Run frontend tests
         run: pnpm --filter frontend test
 
@@ -150,6 +153,9 @@ jobs:
 
       - name: Check backend types including tests
         run: pnpm --filter backend typecheck
+
+      - name: Lint backend including tests
+        run: pnpm --filter backend lint:check
 
       - name: Run backend tests
         run: pnpm --filter backend exec jest --runInBand

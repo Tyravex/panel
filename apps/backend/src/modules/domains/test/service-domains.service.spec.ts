@@ -119,7 +119,7 @@ describe('service domain authorization and reservations', () => {
         customLimit: 2,
         allowedZoneIds: [],
       },
-    } as never);
+    });
     await expect(
       service.add(
         7,

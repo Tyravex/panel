@@ -11,7 +11,7 @@ import { ServiceJobsService } from '../service-jobs.service';
 import { ServiceInstallCancellationService } from '../service-install-cancellation.service';
 
 describe('Installation cancellation permissions', () => {
-  let app: INestApplication;
+  let app: INestApplication<import('node:http').Server>;
   const cancel = jest.fn();
   beforeAll(async () => {
     const module = await Test.createTestingModule({
@@ -24,7 +24,11 @@ describe('Installation cancellation permissions', () => {
       .overrideGuard(JwtAuthGuard)
       .useValue({
         canActivate(context: ExecutionContext) {
-          const req = context.switchToHttp().getRequest();
+          const req = context
+            .switchToHttp()
+            .getRequest<
+              import('express').Request & { user?: Record<string, unknown> }
+            >();
           if (!req.headers['x-test-permission'])
             throw new UnauthorizedException();
           req.user = { id: 7, permissions: [req.headers['x-test-permission']] };

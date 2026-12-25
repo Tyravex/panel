@@ -1,3 +1,4 @@
+import { testMatch } from '@/common/test/matchers';
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
@@ -9,10 +10,9 @@ describe('Status API (e2e)', () => {
   let app: INestApplication<App>;
 
   beforeAll(async () => {
-    const moduleFixture: TestingModule =
-      await Test.createTestingModule({
-        imports: [AppModule],
-      }).compile();
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
 
     app = moduleFixture.createNestApplication();
     await app.init();
@@ -30,15 +30,15 @@ describe('Status API (e2e)', () => {
       .expect(200);
 
     expect(response.body).toEqual({
-      status: expect.stringMatching(/^(ok|degraded)$/),
-      uptime: expect.any(Number),
+      status: testMatch.stringMatching(/^(ok|degraded)$/),
+      uptime: testMatch.any(Number),
       database: {
-        status: expect.stringMatching(/^(ok|fail)$/),
-        latency_ms: expect.any(Number),
+        status: testMatch.stringMatching(/^(ok|fail)$/),
+        latency_ms: testMatch.any(Number),
       },
       cache: {
-        status: expect.stringMatching(/^(ok|fail|disabled)$/),
-        latency_ms: expect.any(Number),
+        status: testMatch.stringMatching(/^(ok|fail|disabled)$/),
+        latency_ms: testMatch.any(Number),
       },
     });
   });
@@ -49,17 +49,19 @@ describe('Status API (e2e)', () => {
       .expect(200);
 
     expect(response.body).toEqual({
-      healthy: expect.any(Boolean),
+      healthy: testMatch.any(Boolean),
       details: {
-        status: expect.stringMatching(/^(ok|degraded)$/),
-        uptime: expect.any(Number),
-        database: expect.any(Object),
-        cache: expect.any(Object),
+        status: testMatch.stringMatching(/^(ok|degraded)$/),
+        uptime: testMatch.any(Number),
+        database: testMatch.any(Object),
+        cache: testMatch.any(Object),
       },
     });
 
-    expect(response.body.healthy).toBe(
-      response.body.details.status === 'ok',
-    );
+    const body = response.body as {
+      healthy: boolean;
+      details: { status: string };
+    };
+    expect(body.healthy).toBe(body.details.status === 'ok');
   });
 });

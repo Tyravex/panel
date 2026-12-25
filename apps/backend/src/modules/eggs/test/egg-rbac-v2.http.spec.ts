@@ -8,7 +8,7 @@ import { EggsController, EggStatusController } from '../eggs.controller';
 import { EggsService } from '../eggs.service';
 
 describe('Egg administration RBAC v2 HTTP permissions', () => {
-  let app: INestApplication;
+  let app: INestApplication<import('node:http').Server>;
   let authenticatedUser: Record<string, unknown> | null;
 
   const eggsService = {

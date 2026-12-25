@@ -107,6 +107,7 @@ export const validateName = (name: string): string | null => {
   if (
     name.includes("/") ||
     name.includes("\\") ||
+    // eslint-disable-next-line no-control-regex -- Block control bytes in untrusted file paths.
     /[\x00-\x1F\x7F]/.test(name)
   ) {
     return "servers.files.operationMessages.invalidCharacters";

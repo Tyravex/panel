@@ -133,7 +133,11 @@ export function UpdateOperationHistory() {
       )}
       {!query.isPending && !query.isError && rows.length === 0 && (
         <div className="rounded-2xl border border-dashed border-border-subtle p-10 text-center text-sm text-text-secondary">
-          {t("panelUpdates.workspace.history.noMatches")}
+          {t(
+            all.length
+              ? "panelUpdates.workspace.history.noMatches"
+              : "panelUpdates.installer.empty",
+          )}
         </div>
       )}
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">

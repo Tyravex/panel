@@ -54,5 +54,5 @@ export async function createUserWithDefaultRole<T extends Prisma.UserSelect>(
       },
     },
     select,
-  }) as Promise<Prisma.UserGetPayload<{ select: T }>>;
+  });
 }

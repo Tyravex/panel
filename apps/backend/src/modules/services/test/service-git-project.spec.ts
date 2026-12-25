@@ -1,11 +1,8 @@
 import { ServiceGitProjectService } from '../configuration/service-git-project.service';
-import type { RemoteJsonService } from '@/infrastructure/http/remote-json.service';
 
 describe('Public Git project resolution', () => {
   const remote = { getJson: jest.fn() };
-  const resolver = new ServiceGitProjectService(
-    remote as unknown as RemoteJsonService,
-  );
+  const resolver = new ServiceGitProjectService(remote);
   beforeEach(() => remote.getJson.mockReset());
   it('uses the actual default branch and pins its commit', async () => {
     remote.getJson

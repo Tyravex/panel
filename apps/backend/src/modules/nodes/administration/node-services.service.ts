@@ -44,9 +44,7 @@ export class NodeServicesService {
     const search = typeof input.search === 'string' ? input.search.trim() : '';
     const where: Prisma.ServiceWhereInput = {
       nodeId,
-      ...(input.status
-        ? { installStatus: input.status as ServiceInstallStatus }
-        : {}),
+      ...(input.status ? { installStatus: input.status } : {}),
       ...(search
         ? {
             OR: [

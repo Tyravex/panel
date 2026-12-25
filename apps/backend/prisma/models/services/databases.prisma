@@ -21,6 +21,9 @@ model ServiceDatabasePolicy {
  updatedAt DateTime @default(now()) @updatedAt
 }
 model ServiceDatabase {
+ backups ServiceDatabaseBackup[]
+ operations ServiceDatabaseOperation[]
+ backupSchedule ServiceDatabaseBackupSchedule?
  users ServiceDatabaseUser[]
  id String @id @default(uuid())
  serviceId String

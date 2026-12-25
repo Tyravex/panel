@@ -109,7 +109,7 @@ describe('Registration settings - real security contract', () => {
     const response = await http()
       .get('/auth/registration-settings')
       .expect(200, { enabled: true });
-    expect(Object.keys(response.body)).toEqual(['enabled']);
+    expect(Object.keys(response.body as object)).toEqual(['enabled']);
     expect(response.headers['set-cookie']).toBeUndefined();
   });
 
@@ -234,7 +234,7 @@ describe('Registration settings - real security contract', () => {
     const stored = await harness.db.user.findUniqueOrThrow({
       where: { username: data.username },
     });
-    expect(response.body.id).toBe(stored.id);
+    expect((response.body as Record<string, unknown>).id).toBe(stored.id);
     expect(await bcrypt.compare(data.password, stored.password)).toBe(true);
     expect(
       await harness.db.adminAuditLog.findFirst({

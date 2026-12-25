@@ -1,5 +1,10 @@
+import { lazy } from "react";
 import type { RouteObject } from "react-router-dom";
-import { AdminPanelUpdatesPage } from "@/pages/admin/updates/AdminPanelUpdatesPage";
+const AdminPanelUpdatesPage = lazy(() =>
+  import("@/pages/admin/updates/AdminPanelUpdatesPage").then((module) => ({
+    default: module.AdminPanelUpdatesPage,
+  })),
+);
 import { LegacyPanelUpdatesRedirect } from "@/features/admin-updates/LegacyPanelUpdatesRedirect";
 import {
   updateViews,

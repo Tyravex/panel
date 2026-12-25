@@ -83,7 +83,7 @@ export function parseCommunityRegistry(value: unknown): MarketplaceRegistry {
       ...(isPluginPresentation(entry.presentation)
         ? { presentation: copyPluginPresentation(entry.presentation) }
         : {}),
-    } as MarketplacePlugin);
+    });
   }
 
   return {

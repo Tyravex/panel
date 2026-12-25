@@ -10,7 +10,7 @@ import { AdminUsersController } from '../admin-users.controller';
 import { AdminUsersService } from '../admin-users.service';
 
 describe('AdminUsersController HTTP permissions', () => {
-  let app: INestApplication;
+  let app: INestApplication<import('node:http').Server>;
   const originalJwtSecret = process.env.JWT_SECRET;
 
   const list = jest.fn();

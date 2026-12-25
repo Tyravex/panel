@@ -1,9 +1,10 @@
+import { useRequestScope } from "@/shared/lib/state/useRequestScope";
 import { useAuthStore } from "@/app/store/auth.store";
 import { DialogFrame } from "@/shared/ui/dialog/DialogFrame";
 import { resolvePluginPresentation } from "@shared/types";
 import axios from "axios";
 import { Power, PowerOff, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useScopedState } from "@/shared/lib/state/useScopedState";
 import { useTranslation } from "react-i18next";
 import { refreshNativePluginAccess } from "../native/refreshNativePluginAccess";
 import { pluginCompatibility } from "../sdk/compatibility";
@@ -45,8 +46,7 @@ export const PluginToggleModal = ({
   const actor = useAuthStore((state) => state.user);
   const session = useAuthStore((state) => state.sessionVersion);
   const scope = `${actor?.id}:${session}:${plugin?.id}`;
-  const currentScope = useRef(scope);
-  currentScope.current = scope;
+  const currentScope = useRequestScope(scope);
   const canAct =
     !!actor?.permissions.includes("plugin:read") &&
     !!actor.permissions.includes("plugin:manage") &&
@@ -54,15 +54,16 @@ export const PluginToggleModal = ({
       pluginCompatibility(
         getBundledFrontendPlugin(plugin?.id ?? "")?.manifest.compatibility,
       ).compatible);
-  const [submitting, setSubmitting] = useState(false);
-  const [errorKey, setErrorKey] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useScopedState(
+    [scope, plugin?.status],
+    false,
+  );
+  const [errorKey, setErrorKey] = useScopedState<string | null>(
+    [scope, plugin?.status],
+    null,
+  );
 
   const isEnabled = plugin?.status === "INSTALLED";
-
-  useEffect(() => {
-    setErrorKey(null);
-    setSubmitting(false);
-  }, [plugin?.id, plugin?.status, scope]);
 
   if (!plugin) {
     return null;

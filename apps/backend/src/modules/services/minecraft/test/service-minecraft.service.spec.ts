@@ -147,7 +147,7 @@ describe('Minecraft configuration access and installation locks', () => {
       db.serviceMember.findUnique.mockResolvedValue({
         permissions: ['service:view', grant],
         user: { isActive: true },
-      } as never);
+      });
       await expect(service.get('service-1', 99)).rejects.toThrow(
         'SERVICE_PERMISSION_REQUIRED',
       );
@@ -159,7 +159,7 @@ describe('Minecraft configuration access and installation locks', () => {
     db.serviceMember.findUnique.mockResolvedValue({
       permissions: ['service:view', 'service:software:view'],
       user: { isActive: true },
-    } as never);
+    });
     db.service.findFirst.mockResolvedValue({
       ...row(),
       minecraftConfiguration: {
@@ -167,7 +167,7 @@ describe('Minecraft configuration access and installation locks', () => {
         javaMajor: 21,
         eulaAcceptedAt: revision,
       },
-    } as never);
+    });
     const result = await service.get('service-1', 99);
     expect(result.networkAllocated).toBe(true);
     expect(result.configuration).toEqual({
@@ -193,7 +193,7 @@ describe('Minecraft configuration access and installation locks', () => {
         'service:network:view',
       ],
       user: { isActive: true },
-    } as never);
+    });
     const result = await service.get('service-1', 99);
     expect(result.allocatedPort).toBe(25565);
     expect(result.addresses).toBeUndefined();
@@ -204,11 +204,11 @@ describe('Minecraft configuration access and installation locks', () => {
       .mockResolvedValueOnce({
         permissions: ['service:view', 'service:software:view'],
         user: { isActive: true },
-      } as never)
+      })
       .mockResolvedValue({
         permissions: ['service:view'],
         user: { isActive: true },
-      } as never);
+      });
     await expect(service.get('service-1', 99)).rejects.toThrow(
       'SERVICE_PERMISSION_REQUIRED',
     );

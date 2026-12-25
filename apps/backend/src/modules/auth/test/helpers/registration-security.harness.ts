@@ -30,7 +30,7 @@ export class RegistrationSecurityHarness {
   readonly password = 'Contract-Test-Password-2026!';
   readonly db: PrismaService;
   readonly redisUrl: string;
-  app!: INestApplication;
+  app!: INestApplication<import('node:http').Server>;
   adminId = 0;
   adminCookie = '';
   readerCookie = '';
@@ -178,7 +178,7 @@ export class RegistrationSecurityHarness {
       !cookies.every((value) => typeof value === 'string')
     )
       throw new Error('Real login did not issue session cookies.');
-    return (cookies as string[]).map((value) => value.split(';')[0]).join('; ');
+    return cookies.map((value) => value.split(';')[0]).join('; ');
   }
 
   async restart() {

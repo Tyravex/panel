@@ -75,7 +75,7 @@ export class ThemesService {
       throw new BadRequestException('THEME_NOT_AVAILABLE');
     await this.prisma.user.update({
       where: { id: userId },
-      data: { selectedThemeId: body.themeId as string | null },
+      data: { selectedThemeId: body.themeId },
     });
     return this.available(userId);
   }
@@ -114,7 +114,7 @@ export class ThemesService {
     const tokens = validateThemeTokens(body.tokens);
     const data = {
       name: body.name.trim(),
-      description: body.description as string | undefined,
+      description: body.description,
       tokens: tokens as Prisma.InputJsonValue,
       isEnabled: body.isEnabled,
       userSelectable: body.userSelectable,

@@ -1,3 +1,4 @@
+import { useScopedState } from "@/shared/lib/state/useScopedState";
 import { useAuthStore } from "@/app/store/auth.store";
 import { useServicePermission } from "@/features/services/access/ServiceAccessContext";
 import {
@@ -48,8 +49,11 @@ export function useRuntimeFileExplorer(serviceId: string) {
   const tr = (key: string) => t(`services.live.${key}`);
   const v = (key: string) => t(`services.filesV2.${key}`);
   const navigate = useNavigate();
-  const [directory, setDirectory] = useState("/");
-  const [search, setSearch] = useState("");
+  const [directory, setDirectory] = useScopedState(
+    [serviceId, userId, version],
+    "/",
+  );
+  const [search, setSearch] = useScopedState([serviceId, userId, version], "");
   const [filters, setFilters] = useState<
     Omit<ExplorerOptions, "directory" | "query" | "favorites">
   >({ ...initialFilters });
@@ -59,21 +63,27 @@ export function useRuntimeFileExplorer(serviceId: string) {
   const [destination, setDestination] = useState("/");
   const [dropTarget, setDropTarget] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
-  const [clipboard, setClipboard] = useState<{
+  const [clipboard, setClipboard] = useScopedState<{
     action: "move" | "copy";
     entries: RuntimeFile[];
-  } | null>(null);
-  const [context, setContext] = useState<{
+  } | null>([serviceId, userId, version], null);
+  const [context, setContext] = useScopedState<{
     entry: RuntimeFile;
     x: number;
     y: number;
-  } | null>(null);
-  const [preview, setPreview] = useState<{
+  } | null>([serviceId, userId, version], null);
+  const [preview, setPreview] = useScopedState<{
     entry: RuntimeFile;
     binary?: Blob;
-  } | null>(null);
-  const [undo, setUndo] = useState<MoveRecord[]>([]);
-  const [redo, setRedo] = useState<MoveRecord[]>([]);
+  } | null>([serviceId, userId, version], null);
+  const [undo, setUndo] = useScopedState<MoveRecord[]>(
+    [serviceId, userId, version],
+    [],
+  );
+  const [redo, setRedo] = useScopedState<MoveRecord[]>(
+    [serviceId, userId, version],
+    [],
+  );
   const container = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const folderInput = useRef<HTMLInputElement>(null);
@@ -100,7 +110,7 @@ export function useRuntimeFileExplorer(serviceId: string) {
     options,
   ).map((entry) => byPath.get(entry.path)!);
   const selection = useFileSelection(entries);
-  const resetSelection = selection.setSelectedPaths;
+
   const selected = selectedRuntimeRoots(
     selection.selectedPaths
       .map((path) => byPath.get(path))
@@ -109,16 +119,7 @@ export function useRuntimeFileExplorer(serviceId: string) {
   useEffect(() => {
     folderInput.current?.setAttribute("webkitdirectory", "");
   }, []);
-  useEffect(() => {
-    setDirectory("/");
-    setSearch("");
-    setClipboard(null);
-    setUndo([]);
-    setRedo([]);
-    setPreview(null);
-    setContext(null);
-    resetSelection([]);
-  }, [serviceId, userId, version, resetSelection]);
+
   useEffect(() => {
     if (!context) return;
     const pointer = (event: PointerEvent) => {
@@ -133,7 +134,7 @@ export function useRuntimeFileExplorer(serviceId: string) {
       window.removeEventListener("pointerdown", pointer);
       window.removeEventListener("keydown", key);
     };
-  }, [context]);
+  }, [context, setContext]);
   function go(path: string) {
     if (queue.busy) return;
     setDirectory(path);

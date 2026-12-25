@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { api } from "@/shared/api/client";
 import { useAuthStore } from "@/app/store/auth.store";
 import { useAccountEmail } from "../hooks/useAccountEmail";
-import { SecurityCard, securityInput, securityButton } from "./SecurityCard";
+import { SecurityCard } from "./SecurityCard";
+import { formStyles } from "@/shared/ui/form/styles";
 export function EmailVerification({
   sessionKey,
   embedded = false,
@@ -81,11 +82,14 @@ export function EmailVerification({
                   required
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
-                  className={securityInput}
+                  className={formStyles.input}
                 />
               </label>
               <div className="flex justify-end">
-                <button className={securityButton} disabled={busy || !password}>
+                <button
+                  className={formStyles.secondary}
+                  disabled={busy || !password}
+                >
                   {t("profile.security.verifyEmail")}
                 </button>
               </div>

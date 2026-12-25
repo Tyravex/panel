@@ -52,6 +52,7 @@ export function validateSchedule(
     typeof raw.name !== 'string' ||
     !raw.name.trim() ||
     raw.name.trim().length > 100 ||
+    // eslint-disable-next-line no-control-regex -- Reject literal control bytes in untrusted input.
     /[\x00-\x1f]/.test(raw.name)
   )
     throw new BadRequestException('INVALID_SCHEDULE_NAME');
@@ -116,7 +117,13 @@ export function validateSchedule(
         raw.days.some((day) => !Number.isInteger(day) || day < 0 || day > 6)
       )
         throw new BadRequestException('INVALID_SCHEDULE_DAYS');
-      input.days = [...new Set(raw.days)].sort();
+      input.days = [
+        ...new Set(
+          (raw.days as unknown[]).filter(
+            (day): day is number => typeof day === 'number',
+          ),
+        ),
+      ].sort();
     }
   }
   return input;

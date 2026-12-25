@@ -11,13 +11,49 @@ describe('Service readiness connection and capability blockers', () => {
   const prisma = { service: { findUnique: jest.fn() } };
   const environment = { metadata: jest.fn() };
   const agent = { isNodeConnected: jest.fn(), getNodeCapabilities: jest.fn() };
-  const capabilities = ['service.install.v2', 'service.environment.secure.v1', 'service.disk-monitor.v1', 'service.environment-only.v1'];
-  const fixture = () => ({ userId: 1, nodeId: 'node-1', memoryMb: 512, cpuPercent: 100, diskMb: 1024,
-    egg: { manifest: adaptRepositoryEgg(structuredClone(discord)), isEnabled: true, approvalStatus: 'APPROVED', repository: { status: 'ENABLED' } },
-    eggConfiguration: { sourceType: 'GIT', profileId: 'discordjs', runtimeVersion: '22', projectCommit: 'a'.repeat(40) } });
-  const service = new ServiceCompatibilityService(prisma as unknown as PrismaService, environment as unknown as ServiceEnvironmentService, agent as unknown as AgentWebSocketLifecycle);
-  beforeEach(() => { jest.resetAllMocks(); process.env.SERVICE_AGENT_COMMANDS_ENABLED = 'true'; prisma.service.findUnique.mockResolvedValue(fixture()); environment.metadata.mockResolvedValue({ missing: [] }); agent.isNodeConnected.mockReturnValue(true); agent.getNodeCapabilities.mockReturnValue(capabilities); });
-  afterAll(() => { if (previousFlag === undefined) delete process.env.SERVICE_AGENT_COMMANDS_ENABLED; else process.env.SERVICE_AGENT_COMMANDS_ENABLED = previousFlag; });
+  const capabilities = [
+    'service.install.v2',
+    'service.environment.secure.v1',
+    'service.disk-monitor.v1',
+    'service.environment-only.v1',
+  ];
+  const fixture = () => ({
+    userId: 1,
+    nodeId: 'node-1',
+    memoryMb: 512,
+    cpuPercent: 100,
+    diskMb: 1024,
+    egg: {
+      manifest: adaptRepositoryEgg(structuredClone(discord)),
+      isEnabled: true,
+      approvalStatus: 'APPROVED',
+      repository: { status: 'ENABLED' },
+    },
+    eggConfiguration: {
+      sourceType: 'GIT',
+      profileId: 'discordjs',
+      runtimeVersion: '22',
+      projectCommit: 'a'.repeat(40),
+    },
+  });
+  const service = new ServiceCompatibilityService(
+    prisma as unknown as PrismaService,
+    environment as unknown as ServiceEnvironmentService,
+    agent as unknown as AgentWebSocketLifecycle,
+  );
+  beforeEach(() => {
+    jest.resetAllMocks();
+    process.env.SERVICE_AGENT_COMMANDS_ENABLED = 'true';
+    prisma.service.findUnique.mockResolvedValue(fixture());
+    environment.metadata.mockResolvedValue({ missing: [] });
+    agent.isNodeConnected.mockReturnValue(true);
+    agent.getNodeCapabilities.mockReturnValue(capabilities);
+  });
+  afterAll(() => {
+    if (previousFlag === undefined)
+      delete process.env.SERVICE_AGENT_COMMANDS_ENABLED;
+    else process.env.SERVICE_AGENT_COMMANDS_ENABLED = previousFlag;
+  });
   it('reports offline without inventing missing installer capabilities or reading stale capabilities', async () => {
     agent.isNodeConnected.mockReturnValue(false);
     expect((await service.get('service-1')).blockers).toEqual(['NODE_OFFLINE']);
@@ -25,37 +61,83 @@ describe('Service readiness connection and capability blockers', () => {
   });
   it('reports a missing assignment instead of an offline unassigned node', async () => {
     prisma.service.findUnique.mockResolvedValue({ ...fixture(), nodeId: null });
-    expect((await service.get('service-1')).blockers).toEqual(['NODE_REQUIRED']);
+    expect((await service.get('service-1')).blockers).toEqual([
+      'NODE_REQUIRED',
+    ]);
   });
   it('still blocks a connected Agent that lacks the required installer', async () => {
     agent.getNodeCapabilities.mockReturnValue([]);
-    expect((await service.get('service-1')).blockers).toEqual(['AGENT_INSTALL_EXECUTION_UNAVAILABLE']);
+    expect((await service.get('service-1')).blockers).toEqual([
+      'AGENT_INSTALL_EXECUTION_UNAVAILABLE',
+    ]);
   });
   it('keeps the missing Git source blocker after the Agent connects', async () => {
-    prisma.service.findUnique.mockResolvedValue({ ...fixture(), eggConfiguration: { sourceType: 'GIT' } });
-    expect((await service.get('service-1')).blockers).toEqual(['PUBLIC_GIT_PROJECT_REQUIRED']);
+    prisma.service.findUnique.mockResolvedValue({
+      ...fixture(),
+      eggConfiguration: { sourceType: 'GIT' },
+    });
+    expect((await service.get('service-1')).blockers).toEqual([
+      'PUBLIC_GIT_PROJECT_REQUIRED',
+    ]);
   });
   it('checks pnpm support only after a connection is established', async () => {
-    const input = fixture(); input.egg.manifest.catalog!.install.packageManager = 'pnpm'; prisma.service.findUnique.mockResolvedValue(input);
+    const input = fixture();
+    input.egg.manifest.catalog!.install.packageManager = 'pnpm';
+    prisma.service.findUnique.mockResolvedValue(input);
     agent.isNodeConnected.mockReturnValue(false);
     expect((await service.get('service-1')).blockers).toEqual(['NODE_OFFLINE']);
     agent.isNodeConnected.mockReturnValue(true);
-    expect((await service.get('service-1')).blockers).toEqual(['AGENT_PACKAGE_MANAGER_UNAVAILABLE']);
+    expect((await service.get('service-1')).blockers).toEqual([
+      'AGENT_PACKAGE_MANAGER_UNAVAILABLE',
+    ]);
   });
   it('allows an empty environment installation but blocks starting without project files', async () => {
-    prisma.service.findUnique.mockResolvedValue({ ...fixture(), eggConfiguration: { sourceType: 'FILES', filesManifest: null } });
-    agent.getNodeCapabilities.mockReturnValue([...capabilities, 'service.project-files.v1']);
-    expect(await service.get('service-1')).toEqual(expect.objectContaining({ ready: true, blockers: [], startReady: false, startBlockers: ['PROJECT_FILES_REQUIRED'] }));
+    prisma.service.findUnique.mockResolvedValue({
+      ...fixture(),
+      eggConfiguration: { sourceType: 'FILES', filesManifest: null },
+    });
+    agent.getNodeCapabilities.mockReturnValue([
+      ...capabilities,
+      'service.project-files.v1',
+    ]);
+    expect(await service.get('service-1')).toEqual(
+      expect.objectContaining({
+        ready: true,
+        blockers: [],
+        startReady: false,
+        startBlockers: ['PROJECT_FILES_REQUIRED'],
+      }),
+    );
   });
   it('allows a connected compatible Agent when the remaining configuration is complete', async () => {
     expect((await service.get('service-1')).ready).toBe(true);
   });
   it('checks installed startup readiness without fetching console logs or resource usage', async () => {
-    prisma.service.findUnique.mockResolvedValue({ ...fixture(), installStatus: 'INSTALLED' });
-    agent.getNodeCapabilities.mockReturnValue([...capabilities, 'service.workspace.v1']);
-    const workspace = { preflight: jest.fn().mockResolvedValue({ startBlockers: ['PROJECT_FILES_REQUIRED'] }), status: jest.fn(), metrics: jest.fn() };
-    const installed = new ServiceCompatibilityService(prisma as unknown as PrismaService, environment as unknown as ServiceEnvironmentService, agent as unknown as AgentWebSocketLifecycle, undefined, workspace as unknown as ServiceWorkspaceBroker);
-    expect((await installed.get('service-1')).startBlockers).toEqual(['PROJECT_FILES_REQUIRED']);
+    prisma.service.findUnique.mockResolvedValue({
+      ...fixture(),
+      installStatus: 'INSTALLED',
+    });
+    agent.getNodeCapabilities.mockReturnValue([
+      ...capabilities,
+      'service.workspace.v1',
+    ]);
+    const workspace = {
+      preflight: jest
+        .fn()
+        .mockResolvedValue({ startBlockers: ['PROJECT_FILES_REQUIRED'] }),
+      status: jest.fn(),
+      metrics: jest.fn(),
+    };
+    const installed = new ServiceCompatibilityService(
+      prisma as unknown as PrismaService,
+      environment as unknown as ServiceEnvironmentService,
+      agent as unknown as AgentWebSocketLifecycle,
+      undefined,
+      workspace as unknown as ServiceWorkspaceBroker,
+    );
+    expect((await installed.get('service-1')).startBlockers).toEqual([
+      'PROJECT_FILES_REQUIRED',
+    ]);
     expect(workspace.preflight).toHaveBeenCalledWith(1, 'service-1');
     expect(workspace.status).not.toHaveBeenCalled();
     expect(workspace.metrics).not.toHaveBeenCalled();

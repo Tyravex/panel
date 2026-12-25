@@ -1,7 +1,4 @@
-import {
-  INestApplication,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { INestApplication, UnauthorizedException } from '@nestjs/common';
 import type { ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
@@ -16,7 +13,7 @@ import { RbacController } from '../rbac.controller';
 import { RbacService } from '../rbac.service';
 
 describe('RBAC v2 granular endpoint permissions HTTP', () => {
-  let app: INestApplication;
+  let app: INestApplication<import('node:http').Server>;
 
   const listPermissions = jest.fn();
   const listRoles = jest.fn();

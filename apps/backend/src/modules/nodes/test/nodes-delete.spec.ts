@@ -63,8 +63,7 @@ describe('NodesService deleteNode', () => {
     auditCreate.mockResolvedValue({ id: 'audit-1' });
 
     transaction.mockImplementation(
-      async (callback: (client: typeof tx) => Promise<unknown>) =>
-        callback(tx),
+      async (callback: (client: typeof tx) => Promise<unknown>) => callback(tx),
     );
   });
 
@@ -79,9 +78,9 @@ describe('NodesService deleteNode', () => {
   it('returns 404 when Node does not exist', async () => {
     findUnique.mockResolvedValue(null);
 
-    await expect(
-      service.deleteNode(nodeId, actorId),
-    ).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.deleteNode(nodeId, actorId)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
 
     expect(nodeDelete).not.toHaveBeenCalled();
     expect(auditCreate).not.toHaveBeenCalled();
@@ -90,9 +89,9 @@ describe('NodesService deleteNode', () => {
   it('blocks deletion when services are assigned', async () => {
     serviceCount.mockResolvedValue(2);
 
-    await expect(
-      service.deleteNode(nodeId, actorId),
-    ).rejects.toBeInstanceOf(ConflictException);
+    await expect(service.deleteNode(nodeId, actorId)).rejects.toBeInstanceOf(
+      ConflictException,
+    );
 
     expect(commandCount).not.toHaveBeenCalled();
     expect(nodeDelete).not.toHaveBeenCalled();
@@ -102,18 +101,18 @@ describe('NodesService deleteNode', () => {
   it('blocks deletion when Agent command history exists', async () => {
     commandCount.mockResolvedValue(1);
 
-    await expect(
-      service.deleteNode(nodeId, actorId),
-    ).rejects.toBeInstanceOf(ConflictException);
+    await expect(service.deleteNode(nodeId, actorId)).rejects.toBeInstanceOf(
+      ConflictException,
+    );
 
     expect(nodeDelete).not.toHaveBeenCalled();
     expect(auditCreate).not.toHaveBeenCalled();
   });
 
   it('deletes an unused Node and records an audit entry', async () => {
-    await expect(
-      service.deleteNode(nodeId, actorId),
-    ).resolves.toEqual({ success: true });
+    await expect(service.deleteNode(nodeId, actorId)).resolves.toEqual({
+      success: true,
+    });
 
     expect(lock).toHaveBeenCalledTimes(1);
     expect(serviceCount).toHaveBeenCalledWith({
@@ -149,9 +148,9 @@ describe('NodesService deleteNode', () => {
   ])('maps Prisma error %s correctly', async (code, exception) => {
     nodeDelete.mockRejectedValue({ code });
 
-    await expect(
-      service.deleteNode(nodeId, actorId),
-    ).rejects.toBeInstanceOf(exception);
+    await expect(service.deleteNode(nodeId, actorId)).rejects.toBeInstanceOf(
+      exception,
+    );
 
     expect(auditCreate).not.toHaveBeenCalled();
   });

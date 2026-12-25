@@ -83,6 +83,26 @@ function details() {
   return within(section);
 }
 
+it("explains missing saved history without claiming an update was never requested", () => {
+  render(tree());
+  expect(screen.getByText("panelUpdates.installer.empty")).toBeTruthy();
+  expect(
+    screen.queryByText("panelUpdates.workspace.history.noMatches"),
+  ).toBeNull();
+});
+
+it("distinguishes an empty search result from missing saved history", () => {
+  state.operations = [installed];
+  render(tree());
+  fireEvent.change(screen.getByRole("searchbox"), {
+    target: { value: "no-such-version" },
+  });
+  expect(
+    screen.getByText("panelUpdates.workspace.history.noMatches"),
+  ).toBeTruthy();
+  expect(screen.queryByText("panelUpdates.installer.empty")).toBeNull();
+});
+
 it("identifies the selected old failure without confusing it with the latest successful installation", () => {
   state.operations = [installed, failedPlan];
   const view = render(tree());

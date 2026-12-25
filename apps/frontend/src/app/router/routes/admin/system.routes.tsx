@@ -1,33 +1,122 @@
-import { AdminSetupOnboardingPage } from "@/pages/admin/setup/AdminSetupOnboardingPage";
-import { AdminPanelResetPage } from "@/pages/admin/settings/system/AdminPanelResetPage";
+import { lazy } from "react";
+const AdminSetupOnboardingPage = lazy(() =>
+  import("@/pages/admin/setup/AdminSetupOnboardingPage").then((module) => ({
+    default: module.AdminSetupOnboardingPage,
+  })),
+);
+const AdminPanelResetPage = lazy(() =>
+  import("@/pages/admin/settings/system/AdminPanelResetPage").then(
+    (module) => ({ default: module.AdminPanelResetPage }),
+  ),
+);
 import { panelResetPath } from "@/features/admin-settings/reset/ResetEntry";
 import type { RouteObject } from "react-router-dom";
 import { Navigate } from "react-router-dom";
-import { AdminDomainsPage } from "@/pages/admin/domains/AdminDomainsPage";
+const AdminDomainsPage = lazy(() =>
+  import("@/pages/admin/domains/AdminDomainsPage").then((module) => ({
+    default: module.AdminDomainsPage,
+  })),
+);
 import { adminRoute } from "../../routeFactory";
-import { AdminSettingsPage } from "@/pages/admin/settings/AdminSettingsPage";
-import { AdminAuditPage } from "@/pages/admin/audit/AdminAuditPage";
-import { AdminThemesPage } from "@/pages/admin/appearance/AdminThemesPage";
-import { AdminArtworkPage } from "@/pages/admin/appearance/AdminArtworkPage";
-import { AdminArtworkEditorPage } from "@/pages/admin/appearance/AdminArtworkEditorPage";
-import { AdminPersonalizationPage } from "@/pages/admin/settings/personalization/AdminPersonalizationPage";
-import { AdminBrandingPage } from "@/pages/admin/settings/personalization/AdminBrandingPage";
-import { AdminConfigurationPage } from "@/pages/admin/settings/system/AdminConfigurationPage";
-import { AdminSystemPage } from "@/pages/admin/settings/system/AdminSystemPage";
-import { AdminDefaultRolePage } from "@/pages/admin/settings/users/AdminDefaultRolePage";
-import { AdminConfigurationEditorPage } from "@/pages/admin/settings/system/AdminConfigurationEditorPage";
-import { AdminEggCatalogSettingsPage } from "@/pages/admin/eggs/AdminEggCatalogSettingsPage";
-import { AdminAccountsPage } from "@/pages/admin/settings/accounts/AdminAccountsPage";
-import { AdminLoginMethodsPage } from "@/pages/admin/settings/accounts/AdminLoginMethodsPage";
-import { AdminBackupSettingsPage } from "@/pages/admin/settings/backups/AdminBackupSettingsPage";
-import { AdminDiagnosticsPage } from "@/pages/admin/diagnostics/AdminDiagnosticsPage";
-import { AdminSystemOperationsPage } from "@/pages/admin/operations/AdminSystemOperationsPage";
+const AdminSettingsPage = lazy(() =>
+  import("@/pages/admin/settings/AdminSettingsPage").then((module) => ({
+    default: module.AdminSettingsPage,
+  })),
+);
+const AdminAuditPage = lazy(() =>
+  import("@/pages/admin/audit/AdminAuditPage").then((module) => ({
+    default: module.AdminAuditPage,
+  })),
+);
+const AdminThemesPage = lazy(() =>
+  import("@/pages/admin/appearance/AdminThemesPage").then((module) => ({
+    default: module.AdminThemesPage,
+  })),
+);
+const AdminArtworkPage = lazy(() =>
+  import("@/pages/admin/appearance/AdminArtworkPage").then((module) => ({
+    default: module.AdminArtworkPage,
+  })),
+);
+const AdminArtworkEditorPage = lazy(() =>
+  import("@/pages/admin/appearance/AdminArtworkEditorPage").then((module) => ({
+    default: module.AdminArtworkEditorPage,
+  })),
+);
+const AdminPersonalizationPage = lazy(() =>
+  import("@/pages/admin/settings/personalization/AdminPersonalizationPage").then(
+    (module) => ({ default: module.AdminPersonalizationPage }),
+  ),
+);
+const AdminBrandingPage = lazy(() =>
+  import("@/pages/admin/settings/personalization/AdminBrandingPage").then(
+    (module) => ({ default: module.AdminBrandingPage }),
+  ),
+);
+const AdminConfigurationPage = lazy(() =>
+  import("@/pages/admin/settings/system/AdminConfigurationPage").then(
+    (module) => ({ default: module.AdminConfigurationPage }),
+  ),
+);
+const AdminSystemPage = lazy(() =>
+  import("@/pages/admin/settings/system/AdminSystemPage").then((module) => ({
+    default: module.AdminSystemPage,
+  })),
+);
+const AdminDefaultRolePage = lazy(() =>
+  import("@/pages/admin/settings/users/AdminDefaultRolePage").then(
+    (module) => ({ default: module.AdminDefaultRolePage }),
+  ),
+);
+const AdminConfigurationEditorPage = lazy(() =>
+  import("@/pages/admin/settings/system/AdminConfigurationEditorPage").then(
+    (module) => ({ default: module.AdminConfigurationEditorPage }),
+  ),
+);
+const AdminEggCatalogSettingsPage = lazy(() =>
+  import("@/pages/admin/eggs/AdminEggCatalogSettingsPage").then((module) => ({
+    default: module.AdminEggCatalogSettingsPage,
+  })),
+);
+const AdminAccountsPage = lazy(() =>
+  import("@/pages/admin/settings/accounts/AdminAccountsPage").then(
+    (module) => ({ default: module.AdminAccountsPage }),
+  ),
+);
+const AdminLoginMethodsPage = lazy(() =>
+  import("@/pages/admin/settings/accounts/AdminLoginMethodsPage").then(
+    (module) => ({ default: module.AdminLoginMethodsPage }),
+  ),
+);
+const AdminBackupSettingsPage = lazy(() =>
+  import("@/pages/admin/settings/backups/AdminBackupSettingsPage").then(
+    (module) => ({ default: module.AdminBackupSettingsPage }),
+  ),
+);
+const AdminDiagnosticsPage = lazy(() =>
+  import("@/pages/admin/diagnostics/AdminDiagnosticsPage").then((module) => ({
+    default: module.AdminDiagnosticsPage,
+  })),
+);
+const AdminSystemOperationsPage = lazy(() =>
+  import("@/pages/admin/operations/AdminSystemOperationsPage").then(
+    (module) => ({ default: module.AdminSystemOperationsPage }),
+  ),
+);
 import {
   CONFIGURATION_PERMISSIONS,
   ADMIN_NOTIFICATION_PERMISSIONS,
 } from "@shared/types";
-import { NotificationsPage } from "@/pages/notifications/NotificationsPage";
-import { SettingsPage } from "@/pages/settings";
+const NotificationsPage = lazy(() =>
+  import("@/pages/notifications/NotificationsPage").then((module) => ({
+    default: module.NotificationsPage,
+  })),
+);
+const SettingsPage = lazy(() =>
+  import("@/pages/settings").then((module) => ({
+    default: module.SettingsPage,
+  })),
+);
 import {
   configurationEditPath,
   securityViews,

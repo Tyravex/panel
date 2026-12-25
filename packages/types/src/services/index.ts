@@ -23,6 +23,7 @@ export * from "./workspace/console.types";
 export * from "./minecraft/minecraft-extensions.types";
 export * from "./minecraft/minecraft-extension-policy";
 export * from "./databases/service-databases.types";
+export * from "./databases/database-workspace.types";
 
 export * from "./admin-service.types";
 export * from "./configuration/service-configuration.types";

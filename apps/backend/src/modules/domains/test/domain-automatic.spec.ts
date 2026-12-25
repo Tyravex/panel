@@ -10,14 +10,12 @@ describe('automatic address assignment retention', () => {
       serviceDomain: { count: jest.fn().mockResolvedValue(0) },
     };
     const access = {
-      service: jest
-        .fn()
-        .mockResolvedValue({
-          userId: 7,
-          minecraftConfiguration: {},
-          portAllocation: {},
-          domainPolicy: null,
-        }),
+      service: jest.fn().mockResolvedValue({
+        userId: 7,
+        minecraftConfiguration: {},
+        portAllocation: {},
+        domainPolicy: null,
+      }),
     };
     const admin = {
       settings: jest.fn().mockResolvedValue({ enabled: true, managedLimit: 1 }),

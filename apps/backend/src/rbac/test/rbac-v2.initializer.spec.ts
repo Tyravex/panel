@@ -1,3 +1,4 @@
+import { asyncFixture } from '@/common/test/async-fixture';
 import type { PrismaClient } from '@prisma/client';
 
 import {
@@ -52,21 +53,25 @@ function createDatabaseMock() {
         const working = cloneState(state);
 
         const tx = {
-          $queryRaw: jest.fn(async () => {
-            lockCount += 1;
-            return [{ pg_advisory_xact_lock: null }];
-          }),
+          $queryRaw: jest.fn(
+            asyncFixture(() => {
+              lockCount += 1;
+              return [{ pg_advisory_xact_lock: null }];
+            }),
+          ),
 
           permission: {
-            upsert: jest.fn(async ({ where }: { where: { name: string } }) => {
-              working.permissions.add(where.name);
-              return { name: where.name };
-            }),
+            upsert: jest.fn(
+              asyncFixture(({ where }: { where: { name: string } }) => {
+                working.permissions.add(where.name);
+                return { name: where.name };
+              }),
+            ),
           },
 
           role: {
             findUnique: jest.fn(
-              async ({ where }: { where: { name: string } }) => {
+              asyncFixture(({ where }: { where: { name: string } }) => {
                 const role = working.roles.get(where.name);
                 return role
                   ? {
@@ -76,138 +81,144 @@ function createDatabaseMock() {
                         .map((id) => ({ id })),
                     }
                   : null;
-              },
+              }),
             ),
 
             upsert: jest.fn(
-              async ({
-                where,
-                update,
-                create,
-              }: {
-                where: { name: string };
-                update: {
-                  permissions: { connect: { name: string }[] };
-                };
-                create: {
-                  name: string;
-                  permissions: { connect: { name: string }[] };
-                };
-              }) => {
-                const existing = working.roles.get(where.name);
-                const connected = existing
-                  ? update.permissions.connect
-                  : create.permissions.connect;
+              asyncFixture(
+                ({
+                  where,
+                  update,
+                  create,
+                }: {
+                  where: { name: string };
+                  update: {
+                    permissions: { connect: { name: string }[] };
+                  };
+                  create: {
+                    name: string;
+                    permissions: { connect: { name: string }[] };
+                  };
+                }) => {
+                  const existing = working.roles.get(where.name);
+                  const connected = existing
+                    ? update.permissions.connect
+                    : create.permissions.connect;
 
-                for (const permission of connected) {
-                  if (!working.permissions.has(permission.name)) {
-                    throw new Error(`Unknown permission: ${permission.name}`);
+                  for (const permission of connected) {
+                    if (!working.permissions.has(permission.name)) {
+                      throw new Error(`Unknown permission: ${permission.name}`);
+                    }
                   }
-                }
 
-                const role = existing ?? {
-                  id: `role-${where.name}`,
-                  permissions: new Set<string>(),
-                };
+                  const role = existing ?? {
+                    id: `role-${where.name}`,
+                    permissions: new Set<string>(),
+                  };
 
-                for (const permission of connected) {
-                  role.permissions.add(permission.name);
-                }
+                  for (const permission of connected) {
+                    role.permissions.add(permission.name);
+                  }
 
-                working.roles.set(where.name, role);
-                return { id: role.id };
-              },
+                  working.roles.set(where.name, role);
+                  return { id: role.id };
+                },
+              ),
             ),
 
             create: jest.fn(
-              async ({
-                data,
-              }: {
-                data: {
-                  name: string;
-                  permissions: { connect: { name: string }[] };
-                };
-              }) => {
-                if (data.name === failRoleCreation) {
-                  throw new Error(`Simulated failure: ${data.name}`);
-                }
-
-                if (working.roles.has(data.name)) {
-                  throw new Error(`Duplicate role: ${data.name}`);
-                }
-
-                for (const permission of data.permissions.connect) {
-                  if (!working.permissions.has(permission.name)) {
-                    throw new Error(`Unknown permission: ${permission.name}`);
+              asyncFixture(
+                ({
+                  data,
+                }: {
+                  data: {
+                    name: string;
+                    permissions: { connect: { name: string }[] };
+                  };
+                }) => {
+                  if (data.name === failRoleCreation) {
+                    throw new Error(`Simulated failure: ${data.name}`);
                   }
-                }
 
-                working.roles.set(data.name, {
-                  id: `role-${data.name}`,
-                  permissions: new Set(
-                    data.permissions.connect.map(
-                      (permission) => permission.name,
+                  if (working.roles.has(data.name)) {
+                    throw new Error(`Duplicate role: ${data.name}`);
+                  }
+
+                  for (const permission of data.permissions.connect) {
+                    if (!working.permissions.has(permission.name)) {
+                      throw new Error(`Unknown permission: ${permission.name}`);
+                    }
+                  }
+
+                  working.roles.set(data.name, {
+                    id: `role-${data.name}`,
+                    permissions: new Set(
+                      data.permissions.connect.map(
+                        (permission) => permission.name,
+                      ),
                     ),
-                  ),
-                });
+                  });
 
-                return { id: `role-${data.name}` };
-              },
+                  return { id: `role-${data.name}` };
+                },
+              ),
             ),
           },
 
           rbacSettings: {
-            findUnique: jest.fn(async () => {
-              return working.defaultRoleId === null
-                ? null
-                : { defaultRoleId: working.defaultRoleId };
-            }),
+            findUnique: jest.fn(
+              asyncFixture(() => {
+                return working.defaultRoleId === null
+                  ? null
+                  : { defaultRoleId: working.defaultRoleId };
+              }),
+            ),
             create: jest.fn(
-              async ({
-                data,
-              }: {
-                data: { id: number; defaultRoleId: string };
-              }) => {
-                if (data.id !== 1) {
-                  throw new Error('Invalid RBAC settings ID');
-                }
-                if (working.defaultRoleId !== null) {
-                  throw new Error('RBAC settings already exist');
-                }
-                working.defaultRoleId = data.defaultRoleId;
-                return data;
-              },
+              asyncFixture(
+                ({ data }: { data: { id: number; defaultRoleId: string } }) => {
+                  if (data.id !== 1) {
+                    throw new Error('Invalid RBAC settings ID');
+                  }
+                  if (working.defaultRoleId !== null) {
+                    throw new Error('RBAC settings already exist');
+                  }
+                  working.defaultRoleId = data.defaultRoleId;
+                  return data;
+                },
+              ),
             ),
           },
           panelSetting: {
             findUnique: jest.fn(
-              async ({ where }: { where: { key: string } }) => {
+              asyncFixture(({ where }: { where: { key: string } }) => {
                 const value = working.settings.get(where.key);
                 return value === undefined ? null : { booleanValue: value };
-              },
+              }),
             ),
 
             upsert: jest.fn(
-              async ({
-                where,
-                create,
-                update,
-              }: {
-                where: { key: string };
-                create: { booleanValue: boolean };
-                update: { booleanValue: boolean };
-              }) => {
-                const existing = working.settings.get(where.key);
+              asyncFixture(
+                ({
+                  where,
+                  create,
+                  update,
+                }: {
+                  where: { key: string };
+                  create: { booleanValue: boolean };
+                  update: { booleanValue: boolean };
+                }) => {
+                  const existing = working.settings.get(where.key);
 
-                working.settings.set(
-                  where.key,
-                  existing === undefined
-                    ? create.booleanValue
-                    : update.booleanValue,
-                );
+                  working.settings.set(
+                    where.key,
+                    existing === undefined
+                      ? create.booleanValue
+                      : update.booleanValue,
+                  );
 
-                return { key: where.key };
-              },
+                  return { key: where.key };
+                },
+              ),
             ),
           },
         };

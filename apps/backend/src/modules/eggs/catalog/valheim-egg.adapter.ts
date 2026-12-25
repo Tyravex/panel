@@ -107,6 +107,6 @@ export function adaptValheimEgg(raw: Record<string, unknown>): EggManifest {
       versions: [],
       profiles: [],
     },
-    ...(raw.artwork ? { artwork: raw.artwork as EggManifest['artwork'] } : {}),
+    ...(raw.artwork ? { artwork: raw.artwork } : {}),
   };
 }

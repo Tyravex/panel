@@ -11,7 +11,7 @@
         "advanced": "Ustawienia zaawansowane"
       },
       "states": {
-        "current": "Panel jest aktualny",
+        "current": "Masz najnowsze opublikowane wydanie",
         "available": "Dostępne jest nowe wydanie",
         "checking": "Sprawdzanie aktualizacji",
         "unavailable": "Nie można potwierdzić najnowszej wersji",
@@ -20,7 +20,7 @@
         "restricted": "Obowiązuje polityka wydań"
       },
       "stateHelp": {
-        "current": "Ostatnie pomyślne sprawdzenie potwierdza najnowsze wydanie w wybranym kanale.",
+        "current": "Sprawdzamy wydania opublikowane w wybranym kanale GitHub Releases. Sam tag Git nie udostępnia aktualizacji; instalacja wymaga podpisanej paczki.",
         "available": "Zapoznaj się z wydaniem i przygotuj zweryfikowany plan przed instalacją.",
         "checking": "Trwa sprawdzanie oficjalnych wydań. Działający panel pozostaje dostępny.",
         "unavailable": "Poprzedni wynik może być nieaktualny. Ponów sprawdzenie, aby potwierdzić dostępność.",
@@ -144,7 +144,7 @@
     "details": "Zobacz szczegóły",
     "check": "Sprawdź aktualizacje",
     "current": "Obecna wersja",
-    "latest": "Najnowsza wersja",
+    "latest": "Najnowsze opublikowane wydanie",
     "checking": "Sprawdzanie wydania…",
     "changelog": "Zmiany w wydaniu",
     "noNotes": "Brak opisu wydania.",
@@ -272,7 +272,7 @@
       "plan": "Przygotuj plan aktualizacji",
       "review": "Sprawdź i zatwierdź plan",
       "install": "Utwórz kopię i zainstaluj",
-      "empty": "Nie zlecono jeszcze żadnej operacji aktualizacji.",
+      "empty": "Brak zapisanej historii aktualizacji. Reset panelu lub retencja mogły usunąć wcześniejsze wpisy.",
       "planSummary": "{{from}} → {{to}} · Oczekujące migracje: {{count}}",
       "backupHelp": "Przed przełączeniem powstanie sprawdzona, zaszyfrowana kopia. Konfiguracja operatora i poprzednia wersja aplikacji zostaną zachowane. Cofnięcie kodu nie cofa automatycznie migracji bazy.",
       "approveMigrations": "Zatwierdzam dokładnie migracje wymienione w tym planie.",

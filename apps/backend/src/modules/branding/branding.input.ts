@@ -92,6 +92,6 @@ export function brandingInput(value: unknown): UpdatePanelBranding {
     panelName,
     logoHash: body.logoHash === null ? null : brandingHash(body.logoHash),
     iconHash: body.iconHash === null ? null : brandingHash(body.iconHash),
-    expectedUpdatedAt: body.expectedUpdatedAt as string | null,
+    expectedUpdatedAt: body.expectedUpdatedAt,
   };
 }

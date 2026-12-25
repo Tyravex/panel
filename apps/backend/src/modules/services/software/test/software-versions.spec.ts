@@ -2,7 +2,7 @@ import { SoftwareVersionsService } from '../software-versions.service';
 import { SoftwareViewService } from '../software-view.service';
 import { MinecraftVersionsService } from '../../minecraft/minecraft-versions.service';
 import { MinecraftSoftwareProvider } from '../providers/minecraft-software.provider';
-import type { RemoteJsonService } from '@/infrastructure/http/remote-json.service';
+
 describe('Software version catalog boundaries', () => {
   const service = jest.fn(),
     list = jest.fn(),
@@ -65,7 +65,7 @@ describe('Software version catalog boundaries', () => {
       .mockResolvedValueOnce({ broken: true });
     const remote = new MinecraftSoftwareProvider({
       getJson,
-    } as unknown as RemoteJsonService);
+    });
     expect(await remote.versions('paper')).toEqual(['1.21.4', '1.21.3']);
     expect(await remote.versions('fabric')).toEqual(['1.21.4']);
     await expect(remote.versions('paper')).rejects.toThrow(

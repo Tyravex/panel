@@ -1,3 +1,4 @@
+import { testMatch } from '@/common/test/matchers';
 import { Prisma } from '@prisma/client';
 import type { PrismaService } from '@/prisma/prisma.service';
 import { ArtworkService } from '../artwork.service';
@@ -6,22 +7,26 @@ describe('safe artwork library removal', () => {
   function setup() {
     const tx = {
       artworkAsset: {
-        findUnique: jest.fn().mockResolvedValue({ id: 'asset', name: 'Discord banner' }),
+        findUnique: jest
+          .fn()
+          .mockResolvedValue({ id: 'asset', name: 'Discord banner' }),
         delete: jest.fn(),
       },
       artworkChoice: {
         count: jest.fn().mockResolvedValue(0),
-        delete: jest
-          .fn()
-          .mockResolvedValue({
-            name: 'Banner',
-            targetKind: 'EGG_SOURCE',
-            targetKey: 'source',
-          }),
+        delete: jest.fn().mockResolvedValue({
+          name: 'Banner',
+          targetKind: 'EGG_SOURCE',
+          targetKey: 'source',
+        }),
       },
       adminAuditLog: { create: jest.fn() },
     };
-    const prisma = { $transaction: jest.fn((callback) => callback(tx)) };
+    const prisma = {
+      $transaction: jest.fn((callback: (transaction: typeof tx) => unknown) =>
+        callback(tx),
+      ),
+    };
     return {
       tx,
       service: new ArtworkService(
@@ -73,7 +78,7 @@ describe('safe artwork library removal', () => {
   });
   it('does not report a missing image as successfully removed', async () => {
     const { tx, service } = setup();
-    tx.artworkAsset.findUnique.mockResolvedValue(null as never);
+    tx.artworkAsset.findUnique.mockResolvedValue(null);
     await expect(service.removeAsset('missing', 7)).rejects.toThrow(
       'ARTWORK_ASSET_NOT_FOUND',
     );
@@ -89,7 +94,7 @@ describe('safe artwork library removal', () => {
     });
     expect(tx.artworkAsset.delete).not.toHaveBeenCalled();
     expect(tx.adminAuditLog.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({
+      data: testMatch.objectContaining({
         actorId: 7,
         action: 'ARTWORK_CHOICE_REMOVED',
         targetId: 'source',

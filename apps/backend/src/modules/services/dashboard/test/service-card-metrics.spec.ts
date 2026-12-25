@@ -1,5 +1,6 @@
 import type { PrismaService } from '@/prisma/prisma.service';
 import { Logger } from '@nestjs/common';
+import { performance } from 'node:perf_hooks';
 import type { WorkspaceTimingObserver } from '../../workspace/workspace-timing';
 import type { ServiceWorkspaceBroker } from '../../workspace/service-workspace.broker';
 import type { AgentWebSocketLifecycle } from '@/modules/nodes/transport/websocket/agent-websocket.lifecycle';
@@ -576,5 +577,72 @@ describe('Batched service card telemetry', () => {
     resources({ running: false, memoryBytes: 0 });
     await jest.advanceTimersByTimeAsync(0);
     expect(await pending).toHaveLength(12);
+  });
+  it('distinguishes optional queue waits from resource latency in a cold dashboard read', async () => {
+    jest.useFakeTimers();
+    jest.spyOn(performance, 'now').mockImplementation(() => Date.now());
+    const warn = jest
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
+    findMany.mockResolvedValue([
+      {
+        ...record(),
+        egg: { manifest: { catalog: { install: { mode: 'minecraft' } } } },
+      },
+    ]);
+    capabilities.mockReturnValue([
+      'service.workspace.v1',
+      'service.minecraft.tools.v1',
+    ]);
+    status.mockImplementation(
+      (_owner: number, _id: string, observe: WorkspaceTimingObserver) =>
+        new Promise((resolve) => {
+          setTimeout(() => {
+            observe('agentRoundTrip', 950);
+            resolve({ running: true, memoryBytes: 123 });
+          }, 1050);
+        }),
+    );
+    presentation.mockImplementation(
+      (
+        _owner: number,
+        _id: string,
+        operation: string,
+        _admin: boolean,
+        observe: WorkspaceTimingObserver,
+      ) =>
+        new Promise((resolve) => {
+          const duration = operation === 'minecraft.status.read' ? 700 : 200;
+          setTimeout(() => {
+            observe('agentRoundTrip', duration);
+            resolve(
+              operation === 'minecraft.status.read'
+                ? {
+                    state: 'online',
+                    online: 0,
+                    max: 20,
+                    measuredAt: new Date().toISOString(),
+                  }
+                : {},
+            );
+          }, duration);
+        }),
+    );
+    const request = metrics.read(7, { ids: ['service-1'] });
+    await jest.advanceTimersByTimeAsync(0);
+    await jest.advanceTimersByTimeAsync(1051);
+    expect((await request)[0].availability).toBe('available');
+    const entry = JSON.parse(String(warn.mock.calls[0][0])) as Record<
+      string,
+      unknown
+    >;
+    expect(entry).toMatchObject({
+      resourceQueueMaxMs: 0,
+      optionalQueueMaxMs: 700,
+      resourcesAgentMaxMs: 950,
+      minecraftStatusAgentMaxMs: 700,
+      minecraftIconAgentMaxMs: 200,
+      deadlines: 0,
+    });
   });
 });

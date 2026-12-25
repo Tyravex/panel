@@ -97,7 +97,18 @@ export async function resetInventory(
   });
   if (workspace && !blockers.includes('RESET_ACTIVE_OPERATIONS'))
     blockers.push('RESET_ACTIVE_OPERATIONS');
-  if (names.some(table => table.name === 'ServiceTransfer') && await db.serviceTransfer.count({ where: { status: { in: ['QUEUED','RUNNING','UNKNOWN'] } } }))
+  if (names.some((table) => table.name === 'ServiceDatabaseOperation')) {
+    const [activeDatabase] = await db.$queryRaw<
+      Array<{ count: number }>
+    >`SELECT count(*)::int AS count FROM "ServiceDatabaseOperation" WHERE "status" IN ('QUEUED','RUNNING','UNKNOWN')`;
+    if (activeDatabase.count) blockers.push('RESET_ACTIVE_OPERATIONS');
+  }
+  if (
+    names.some((table) => table.name === 'ServiceTransfer') &&
+    (await db.serviceTransfer.count({
+      where: { status: { in: ['QUEUED', 'RUNNING', 'UNKNOWN'] } },
+    }))
+  )
     blockers.push('RESET_ACTIVE_OPERATIONS');
   const keepOtherAccounts =
     selection.mode === 'selective' &&

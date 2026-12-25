@@ -6,7 +6,9 @@ import { ServiceAppearanceController } from '../service-appearance.controller';
 import { ServiceAppearanceService } from '../service-appearance.service';
 import { PrismaService } from '@/prisma/prisma.service';
 describe('Appearance account authentication', () => {
-  let app: any;
+  let app: import('@nestjs/common').INestApplication<
+    import('node:http').Server
+  >;
   const db = { user: { findUnique: jest.fn(), update: jest.fn() } };
   beforeAll(async () => {
     const module = await Test.createTestingModule({
@@ -18,8 +20,12 @@ describe('Appearance account authentication', () => {
     })
       .overrideGuard(JwtAuthGuard)
       .useValue({
-        canActivate(context: any) {
-          const req = context.switchToHttp().getRequest();
+        canActivate(context: import('@nestjs/common').ExecutionContext) {
+          const req = context
+            .switchToHttp()
+            .getRequest<
+              import('express').Request & { user?: Record<string, unknown> }
+            >();
           if (req.headers['x-owner'] !== '7') throw new UnauthorizedException();
           req.user = { id: 7 };
           return true;

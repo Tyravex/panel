@@ -90,8 +90,7 @@ export class EggServiceUpdateService {
           )
             continue;
           let reason:
-            | EggServiceUpdateResult['skipped'][number]['reason']
-            | undefined;
+            EggServiceUpdateResult['skipped'][number]['reason'] | undefined;
           const installed = service.installStatus === 'INSTALLED';
           if (service.installStatus !== 'DRAFT' && !installed)
             reason = 'INSTALLATION_REQUIRES_REVIEW';

@@ -1,7 +1,4 @@
-import {
-  Injectable,
-  OnModuleDestroy,
-} from '@nestjs/common';
+import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import Redis from 'ioredis';
 
@@ -16,22 +13,22 @@ export class RedisService implements OnModuleDestroy {
     // Features that require Redis can check whether it is configured.
     this.client = redisUrl
       ? new Redis(redisUrl, {
-        // Connect only when Redis is first used.
-        lazyConnect: true,
+          // Connect only when Redis is first used.
+          lazyConnect: true,
 
-        // Limit the time spent establishing a TCP connection.
-        connectTimeout: 3000,
+          // Limit the time spent establishing a TCP connection.
+          connectTimeout: 3000,
 
-        // Fail individual commands quickly when Redis is unavailable.
-        maxRetriesPerRequest: 1,
+          // Fail individual commands quickly when Redis is unavailable.
+          maxRetriesPerRequest: 1,
 
-        // Keep reconnecting with a bounded delay.
-        // Temporary Redis outages must not require restarting the API.
-        // BullMQ workers will use a separate connection strategy.
-        retryStrategy: (times) => {
-          return Math.min(times * 200, 3000);
-        },
-      })
+          // Keep reconnecting with a bounded delay.
+          // Temporary Redis outages must not require restarting the API.
+          // BullMQ workers will use a separate connection strategy.
+          retryStrategy: (times) => {
+            return Math.min(times * 200, 3000);
+          },
+        })
       : null;
   }
 
@@ -41,7 +38,7 @@ export class RedisService implements OnModuleDestroy {
     return this.client;
   }
 
-    async ping(): Promise<boolean> {
+  async ping(): Promise<boolean> {
     if (!this.client) {
       return false;
     }

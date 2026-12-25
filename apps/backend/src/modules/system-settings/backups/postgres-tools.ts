@@ -1,5 +1,7 @@
 import { spawn, execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { join } from 'node:path';
+import { postgresServerMajor } from '@/infrastructure/database/postgres-server-version';
 const execute = promisify(execFile);
 export interface PostgresTool {
   source: 'native' | 'docker';
@@ -33,11 +35,18 @@ export async function postgresTool(
     process.env[
       name === 'pg_dump' ? 'PANEL_PG_DUMP_PATH' : 'PANEL_PG_RESTORE_PATH'
     ];
-  const executable = configured || name;
+  const root = process.env.PANEL_POSTGRES_CLIENTS_ROOT;
+  const managedVersion =
+    root && !configured && !process.env.PANEL_POSTGRES_CONTAINER;
+  let executable = configured || name;
   // An explicitly selected database container supplies matching client tools.
   // A configured native tool path remains an intentional operator override.
   if (configured || !process.env.PANEL_POSTGRES_CONTAINER) {
     try {
+      if (managedVersion) {
+        const major = await postgresServerMajor({ connectionString: raw });
+        executable = join(root, major, 'bin', name);
+      }
       await execute(executable, ['--version'], {
         timeout: 5000,
         maxBuffer: 8192,
@@ -50,7 +59,8 @@ export async function postgresTool(
         environment: postgresEnvironment(raw),
       };
     } catch {
-      if (configured) throw new Error('POSTGRES_TOOL_UNAVAILABLE');
+      if (configured || managedVersion)
+        throw new Error('POSTGRES_TOOL_UNAVAILABLE');
     }
   }
   const url = new URL(raw);

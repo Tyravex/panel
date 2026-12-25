@@ -1,3 +1,4 @@
+import { testMatch } from '@/common/test/matchers';
 import { UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '@/prisma/prisma.service';
@@ -69,28 +70,28 @@ describe('AuthService sessions', () => {
     expect(sessionCreate).toHaveBeenCalledWith({
       data: {
         userId: 1,
-        expiresAt: expect.any(Date),
+        expiresAt: testMatch.any(Date),
       },
     });
 
     expect(jwtSign).toHaveBeenCalledWith(
-      expect.objectContaining({
+      testMatch.objectContaining({
         sub: 1,
         sid: 'session-123',
         tokenType: 'access',
       }),
-      expect.objectContaining({
+      testMatch.objectContaining({
         expiresIn: '1h',
       }),
     );
 
     expect(jwtSign).toHaveBeenCalledWith(
-      expect.objectContaining({
+      testMatch.objectContaining({
         sub: 1,
         sid: 'session-123',
         tokenType: 'refresh',
       }),
-      expect.objectContaining({
+      testMatch.objectContaining({
         expiresIn: '7d',
         secret: 'test-only-refresh-secret',
       }),
@@ -107,19 +108,41 @@ describe('AuthService sessions', () => {
       tokenType: 'refresh',
     });
 
-    await expect(
-      service.refreshToken('refresh-token'),
-    ).rejects.toThrow(UnauthorizedException);
+    await expect(service.refreshToken('refresh-token')).rejects.toThrow(
+      UnauthorizedException,
+    );
 
     expect(sessionFindUnique).not.toHaveBeenCalled();
   });
 
-  it('cannot refresh an idle-expired session even with an unexpired refresh token',async()=>{
-    jwtVerify.mockReturnValue({sub:1,email:'test@example.com',sid:'idle-session',tokenType:'refresh'});
-    sessionFindUnique.mockResolvedValue({id:'idle-session',userId:1,expiresAt:new Date(Date.now()+60000),revokedAt:null,lastActivityAt:new Date(Date.now()-16*60000)});
-    userFindUnique.mockResolvedValue({isActive:true,sessionIdleMinutes:15});
-    await expect(service.refreshToken('refresh-token')).rejects.toThrow(UnauthorizedException);
-    expect(jwtSign).not.toHaveBeenCalled();expect(sessionUpdateMany).toHaveBeenCalledWith(expect.objectContaining({where:expect.objectContaining({id:'idle-session',userId:1}),data:{revokedAt:expect.any(Date)}}));
+  it('cannot refresh an idle-expired session even with an unexpired refresh token', async () => {
+    jwtVerify.mockReturnValue({
+      sub: 1,
+      email: 'test@example.com',
+      sid: 'idle-session',
+      tokenType: 'refresh',
+    });
+    sessionFindUnique.mockResolvedValue({
+      id: 'idle-session',
+      userId: 1,
+      expiresAt: new Date(Date.now() + 60000),
+      revokedAt: null,
+      lastActivityAt: new Date(Date.now() - 16 * 60000),
+    });
+    userFindUnique.mockResolvedValue({
+      isActive: true,
+      sessionIdleMinutes: 15,
+    });
+    await expect(service.refreshToken('refresh-token')).rejects.toThrow(
+      UnauthorizedException,
+    );
+    expect(jwtSign).not.toHaveBeenCalled();
+    expect(sessionUpdateMany).toHaveBeenCalledWith(
+      testMatch.objectContaining({
+        where: testMatch.objectContaining({ id: 'idle-session', userId: 1 }),
+        data: { revokedAt: testMatch.any(Date) },
+      }),
+    );
   });
 
   it('rejects refresh tokens for revoked sessions', async () => {
@@ -137,9 +160,9 @@ describe('AuthService sessions', () => {
       revokedAt: new Date(),
     });
 
-    await expect(
-      service.refreshToken('refresh-token'),
-    ).rejects.toThrow(UnauthorizedException);
+    await expect(service.refreshToken('refresh-token')).rejects.toThrow(
+      UnauthorizedException,
+    );
 
     expect(sessionFindUnique).toHaveBeenCalledWith({
       where: { id: 'session-123' },
@@ -163,9 +186,9 @@ describe('AuthService sessions', () => {
       revokedAt: null,
     });
 
-    await expect(
-      service.refreshToken('refresh-token'),
-    ).rejects.toThrow(UnauthorizedException);
+    await expect(service.refreshToken('refresh-token')).rejects.toThrow(
+      UnauthorizedException,
+    );
 
     expect(sessionFindUnique).toHaveBeenCalledWith({
       where: { id: 'session-123' },
@@ -200,7 +223,7 @@ describe('AuthService sessions', () => {
     });
 
     expect(jwtSign).toHaveBeenCalledWith(
-      expect.objectContaining({
+      testMatch.objectContaining({
         sub: 1,
         sid: 'session-123',
         tokenType: 'access',
@@ -246,9 +269,9 @@ describe('AuthService sessions', () => {
       revokedAt: null,
     });
 
-    await expect(
-      service.refreshToken('refresh-token'),
-    ).rejects.toThrow(UnauthorizedException);
+    await expect(service.refreshToken('refresh-token')).rejects.toThrow(
+      UnauthorizedException,
+    );
 
     expect(sessionFindUnique).toHaveBeenCalledWith({
       where: { id: 'session-123' },
@@ -282,7 +305,7 @@ describe('AuthService sessions', () => {
         revokedAt: null,
       },
       data: {
-        revokedAt: expect.any(Date),
+        revokedAt: testMatch.any(Date),
       },
     });
 
@@ -297,9 +320,9 @@ describe('AuthService sessions', () => {
       tokenType: 'refresh',
     });
 
-    await expect(
-      service.logout('refresh-token'),
-    ).rejects.toThrow(UnauthorizedException);
+    await expect(service.logout('refresh-token')).rejects.toThrow(
+      UnauthorizedException,
+    );
 
     expect(sessionUpdateMany).not.toHaveBeenCalled();
     expect(disconnectSession).not.toHaveBeenCalled();
@@ -317,13 +340,13 @@ describe('AuthService sessions', () => {
       count: 0,
     });
 
-    await expect(
-      service.logout('refresh-token'),
-    ).rejects.toThrow(UnauthorizedException);
+    await expect(service.logout('refresh-token')).rejects.toThrow(
+      UnauthorizedException,
+    );
 
     expect(sessionUpdateMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: expect.objectContaining({
+      testMatch.objectContaining({
+        where: testMatch.objectContaining({
           id: 'session-123',
           userId: 1,
         }),
@@ -345,9 +368,9 @@ describe('AuthService sessions', () => {
       new Error('Database connection failed'),
     );
 
-    await expect(
-      service.logout('refresh-token'),
-    ).rejects.toThrow('Database connection failed');
+    await expect(service.logout('refresh-token')).rejects.toThrow(
+      'Database connection failed',
+    );
 
     expect(sessionUpdateMany).toHaveBeenCalledWith({
       where: {
@@ -356,7 +379,7 @@ describe('AuthService sessions', () => {
         revokedAt: null,
       },
       data: {
-        revokedAt: expect.any(Date),
+        revokedAt: testMatch.any(Date),
       },
     });
 
@@ -386,7 +409,7 @@ describe('AuthService sessions', () => {
         revokedAt: null,
       },
       data: {
-        revokedAt: expect.any(Date),
+        revokedAt: testMatch.any(Date),
       },
     });
 
@@ -401,9 +424,9 @@ describe('AuthService sessions', () => {
       tokenType: 'access',
     });
 
-    await expect(
-      service.refreshToken('access-token'),
-    ).rejects.toThrow(UnauthorizedException);
+    await expect(service.refreshToken('access-token')).rejects.toThrow(
+      UnauthorizedException,
+    );
 
     expect(sessionFindUnique).not.toHaveBeenCalled();
     expect(jwtSign).not.toHaveBeenCalled();
@@ -419,9 +442,9 @@ describe('AuthService sessions', () => {
 
     sessionUpdateMany.mockResolvedValue({ count: 1 });
 
-    await expect(
-      service.logout('access-token'),
-    ).rejects.toThrow(UnauthorizedException);
+    await expect(service.logout('access-token')).rejects.toThrow(
+      UnauthorizedException,
+    );
 
     expect(sessionUpdateMany).not.toHaveBeenCalled();
     expect(disconnectSession).not.toHaveBeenCalled();

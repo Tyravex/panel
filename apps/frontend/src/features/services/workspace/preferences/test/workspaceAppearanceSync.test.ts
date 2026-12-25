@@ -1,3 +1,4 @@
+import type { User } from "@/entities/User";
 import { beforeEach, expect, it, vi } from "vitest";
 import { useAuthStore } from "@/app/store/auth.store";
 import { saveWorkspaceAppearance } from "../workspaceAppearanceSync";
@@ -6,7 +7,7 @@ const mocks = vi.hoisted(() => ({ get: vi.fn(), patch: vi.fn() }));
 vi.mock("@/shared/api/client", () => ({ api: mocks }));
 beforeEach(() => {
   vi.resetAllMocks();
-  useAuthStore.setState({ user: { id: 701 } as any, sessionVersion: 3 });
+  useAuthStore.setState({ user: { id: 701 } as User, sessionVersion: 3 });
 });
 it("serializes saves and does not send a queued update after an account switch", async () => {
   let finish!: () => void;
@@ -23,7 +24,7 @@ it("serializes saves and does not send a queued update after an account switch",
   });
   await Promise.resolve();
   await Promise.resolve();
-  useAuthStore.setState({ user: { id: 702 } as any, sessionVersion: 4 });
+  useAuthStore.setState({ user: { id: 702 } as User, sessionVersion: 4 });
   finish();
   await expect(first).rejects.toThrow("APPEARANCE_SESSION_CHANGED");
   await expect(next).rejects.toThrow("APPEARANCE_SESSION_CHANGED");

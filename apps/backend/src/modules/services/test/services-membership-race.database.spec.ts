@@ -1,6 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import { PrismaClient } from '@prisma/client';
-import { PrismaPg } from '@prisma/adapter-pg';
+import { SerialPrismaPg as PrismaPg } from '@/prisma/serial-prisma-pg';
 
 import { PrismaService } from '@/prisma/prisma.service';
 import { requireIntegrationDatabase } from '@/test/test-database.guard';
@@ -21,8 +21,7 @@ describe('ServicesService membership ownership races - PostgreSQL', () => {
   let serviceId: string;
   let categoryId: string;
 
-  const runId =
-    `membership-race-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  const runId = `membership-race-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 
   const delay = (ms: number) =>
     new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -107,9 +106,7 @@ describe('ServicesService membership ownership races - PostgreSQL', () => {
 
     serviceId = created.id;
 
-    service = new ServicesService(
-      secondConnection as unknown as PrismaService,
-    );
+    service = new ServicesService(secondConnection as unknown as PrismaService);
   });
 
   afterAll(async () => {
@@ -201,14 +198,10 @@ describe('ServicesService membership ownership races - PostgreSQL', () => {
 
     await locked;
 
-    const addition = service.addMember(
-      serviceId,
-      oldOwnerId,
-      {
-        userId: memberId,
-        permissions: ['service:view'],
-      },
-    );
+    const addition = service.addMember(serviceId, oldOwnerId, {
+      userId: memberId,
+      permissions: ['service:view'],
+    });
 
     try {
       // Give the second transaction an opportunity to reach the lock.

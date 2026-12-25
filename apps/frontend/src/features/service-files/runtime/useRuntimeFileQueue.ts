@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useScopedState } from "@/shared/lib/state/useScopedState";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/app/store/auth.store";
@@ -15,24 +16,25 @@ export interface RuntimeFileTask {
 export function useRuntimeFileQueue(serviceId: string) {
   const { t } = useTranslation();
   const client = useQueryClient();
-  const [transfers, setTransfers] = useState<UploadTransfer[]>([]);
-  const [open, setOpen] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+
   const lock = useRef(false);
   const counter = useRef(0);
   const epoch = useRef(0);
   const ownerId = useAuthStore((state) => state.user?.id);
   const session = useAuthStore((state) => state.sessionVersion);
+  const [busy, setBusy] = useScopedState([serviceId, ownerId, session], false);
+  const [transfers, setTransfers] = useScopedState<UploadTransfer[]>(
+    [serviceId, ownerId, session],
+    [],
+  );
+  const [open, setOpen] = useScopedState([serviceId, ownerId, session], false);
+  const [error, setError] = useScopedState([serviceId, ownerId, session], "");
   useEffect(() => {
-    epoch.current++;
+    const ticket = ++epoch.current;
     lock.current = false;
-    setBusy(false);
-    setTransfers([]);
-    setOpen(false);
-    setError("");
+
     return () => {
-      epoch.current++;
+      epoch.current = ticket + 1;
     };
   }, [serviceId, ownerId, session]);
   async function execute(tasks: RuntimeFileTask[]) {

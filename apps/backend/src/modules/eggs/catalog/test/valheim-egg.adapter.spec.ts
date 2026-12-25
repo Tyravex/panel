@@ -7,16 +7,29 @@ describe('Valheim SteamCMD recipe', () => {
     const egg = adaptRepositoryEgg(raw);
     expect(egg.catalog?.install.mode).toBe('steamcmd');
     expect(egg.runtime.image).toBe(VALHEIM_RUNTIME_IMAGE);
-    expect(egg.resources).toEqual({ memoryMb: 4096, cpuPercent: 100, diskMb: 10240 });
+    expect(egg.resources).toEqual({
+      memoryMb: 4096,
+      cpuPercent: 100,
+      diskMb: 10240,
+    });
     expect(egg.artwork).toEqual(raw.artwork);
-    expect(egg.variables?.find(variable => variable.name === 'VALHEIM_PASSWORD')).toEqual({ name: 'VALHEIM_PASSWORD', required: true, secret: true });
+    expect(
+      egg.variables?.find((variable) => variable.name === 'VALHEIM_PASSWORD'),
+    ).toEqual({ name: 'VALHEIM_PASSWORD', required: true, secret: true });
   });
-  it.each([{ appId: 123 }, { login: 'account' }, { branch: 'beta' }, { platform: 'windows' }])('rejects unsupported provisioning %j', overrides => {
-    const invalid = structuredClone(raw); Object.assign(invalid.provisioning, overrides);
+  it.each([
+    { appId: 123 },
+    { login: 'account' },
+    { branch: 'beta' },
+    { platform: 'windows' },
+  ])('rejects unsupported provisioning %j', (overrides) => {
+    const invalid = structuredClone(raw);
+    Object.assign(invalid.provisioning, overrides);
     expect(() => adaptRepositoryEgg(invalid)).toThrow();
   });
   it('rejects arbitrary commands in a supported-looking Steam Egg', () => {
-    const invalid = structuredClone(raw); invalid.lifecycle.start.executable = 'sh';
+    const invalid = structuredClone(raw);
+    invalid.lifecycle.start.executable = 'sh';
     expect(() => adaptRepositoryEgg(invalid)).toThrow();
   });
 });

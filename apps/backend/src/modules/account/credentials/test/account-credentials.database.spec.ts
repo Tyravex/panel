@@ -1,3 +1,4 @@
+import { asyncFixture } from '@/common/test/async-fixture';
 import { randomBytes, randomUUID } from 'node:crypto';
 import * as bcrypt from 'bcryptjs';
 import { PrismaService } from '@/prisma/prisma.service';
@@ -38,7 +39,9 @@ describe('account credentials, email confirmation and SFTP on isolated PostgreSQ
     url: process.env.PANEL_PUBLIC_URL,
     sftp: process.env.SERVICE_SFTP_ENDPOINTS,
   };
-  const sendText = jest.fn().mockResolvedValue(undefined);
+  const sendText = jest
+    .fn<Promise<void>, [string, string, string]>()
+    .mockResolvedValue(undefined);
   beforeAll(async () => {
     process.env.DATABASE_URL = url;
     process.env.PANEL_SECURITY_KEY = randomBytes(32).toString('base64');
@@ -105,7 +108,7 @@ describe('account credentials, email confirmation and SFTP on isolated PostgreSQ
       sensitive,
       mfa,
       {
-        readiness: async () => ({ ready: true, publicUrlReady: true }),
+        readiness: asyncFixture(() => ({ ready: true, publicUrlReady: true })),
         sendText,
       } as never,
       new SystemTaskRepository(db),
@@ -121,7 +124,7 @@ describe('account credentials, email confirmation and SFTP on isolated PostgreSQ
     sftp = new ServiceSftpService(
       db,
       access,
-      { authenticateNode: async () => ({ id: node }) } as never,
+      { authenticateNode: asyncFixture(() => ({ id: node })) } as never,
       { getNodeCapabilities: () => ['service.sftp.v1'] } as never,
       store,
     );

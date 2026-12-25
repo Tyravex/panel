@@ -2,6 +2,7 @@ import type { PanelReleaseStatus } from "@shared/types";
 import { ExternalLink, FileText } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { UpdateSurface, updateButton } from "./UpdateSurface";
+import { ReadOnlyMarkdown } from "@/shared/ui/markdown/ReadOnlyMarkdown";
 export function UpdateReleaseNotes({
   release,
 }: {
@@ -40,9 +41,15 @@ export function UpdateReleaseNotes({
               )}
             </time>
           </div>
-          <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-background/50 p-4 font-sans text-sm leading-7 text-text-secondary">
-            {release.notes || t("panelUpdates.noNotes")}
-          </pre>
+          <div className="max-h-96 min-w-0 overflow-auto rounded-xl bg-background/50 p-4">
+            {release.notes ? (
+              <ReadOnlyMarkdown>{release.notes}</ReadOnlyMarkdown>
+            ) : (
+              <p className="text-sm text-text-secondary">
+                {t("panelUpdates.noNotes")}
+              </p>
+            )}
+          </div>
           <a
             className={updateButton}
             href={release.url}

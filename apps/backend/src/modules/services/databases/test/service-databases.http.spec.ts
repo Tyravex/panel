@@ -24,7 +24,12 @@ describe('Database HTTP scope boundaries', () => {
     service: { findUnique: jest.fn() },
     serviceMember: { findUnique: jest.fn() },
   };
-  const hosts = { ready: jest.fn(), requireReady: jest.fn(), list: jest.fn() };
+  const hosts = {
+    ready: jest.fn(),
+    requireReady: jest.fn(),
+    list: jest.fn(),
+    details: jest.fn(),
+  };
   const provider = { for: jest.fn() };
   beforeAll(async () => {
     const module = await Test.createTestingModule({
@@ -97,6 +102,33 @@ describe('Database HTTP scope boundaries', () => {
       .set('x-actor', '2')
       .set('x-admin', 'yes')
       .expect(200);
+  });
+  it('protects edit metadata with global permissions and prevents caching it', async () => {
+    hosts.details.mockResolvedValue({
+      id: 'host',
+      username: 'admin',
+      hasPassword: true,
+    });
+    await request(app.getHttpServer() as Server)
+      .get('/admin/database-hosts/host')
+      .expect(401);
+    await request(app.getHttpServer() as Server)
+      .get('/admin/database-hosts/host')
+      .set('x-actor', '2')
+      .expect(403);
+    expect(hosts.details).not.toHaveBeenCalled();
+    const response = await request(app.getHttpServer() as Server)
+      .get('/admin/database-hosts/host')
+      .set('x-actor', '2')
+      .set('x-admin', 'yes')
+      .expect(200);
+    expect(response.headers['cache-control']).toBe('no-store');
+    expect(hosts.details).toHaveBeenCalledWith('host');
+    expect(response.body).toEqual({
+      id: 'host',
+      username: 'admin',
+      hasPassword: true,
+    });
   });
   it('allows migration status reads but blocks member provisioning without manage', async () => {
     const response = await request(app.getHttpServer() as Server)

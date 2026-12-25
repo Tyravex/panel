@@ -1,9 +1,4 @@
-import {
-  IsString,
-  Length,
-  Matches,
-  ValidateIf,
-} from 'class-validator';
+import { IsString, Length, Matches, ValidateIf } from 'class-validator';
 import type { UpdateLocationRequest } from '@shared/types';
 
 export class UpdateLocationDto implements UpdateLocationRequest {

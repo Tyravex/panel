@@ -1,3 +1,4 @@
+import { testMatch } from '@/common/test/matchers';
 import { ServiceSchedulesService } from '../service-schedules.service';
 
 describe('Schedule ownership and revisions', () => {
@@ -14,8 +15,13 @@ describe('Schedule ownership and revisions', () => {
     serviceScheduleRun: { count: jest.fn() },
     adminAuditLog: { create: jest.fn() },
   };
-  const db = { ...tx, $transaction: (fn: any) => fn(tx) };
-  const service = new ServiceSchedulesService(db as any);
+  const db = {
+    ...tx,
+    $transaction: (fn: (transaction: typeof tx) => unknown) => fn(tx),
+  };
+  const service = new ServiceSchedulesService(
+    db as unknown as ConstructorParameters<typeof ServiceSchedulesService>[0],
+  );
   const input = {
     name: 'Nightly restart',
     action: 'RESTART',
@@ -37,10 +43,12 @@ describe('Schedule ownership and revisions', () => {
     });
     tx.serviceSchedule.count.mockResolvedValue(0);
     tx.serviceScheduleRun.count.mockResolvedValue(0);
-    tx.serviceSchedule.create.mockImplementation(({ data }: any) => ({
-      ...data,
-      id: 'schedule-1',
-    }));
+    tx.serviceSchedule.create.mockImplementation(
+      ({ data }: { data: Record<string, unknown> }) => ({
+        ...data,
+        id: 'schedule-1',
+      }),
+    );
   });
   it('rejects another owner under the service row lock', async () => {
     await expect(service.save(8, 'service-1', input)).rejects.toThrow(
@@ -81,10 +89,10 @@ describe('Schedule ownership and revisions', () => {
     });
     await service.remove(7, 'service-1', 'schedule-1', 2);
     expect(tx.serviceSchedule.update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
+      testMatch.objectContaining({
+        data: testMatch.objectContaining({
           enabled: false,
-          deletedAt: expect.any(Date),
+          deletedAt: testMatch.any(Date),
         }),
       }),
     );
@@ -110,10 +118,10 @@ describe('Schedule ownership and revisions', () => {
         { enabled: false, version: 2 },
         'schedule-1',
       ),
-    ).resolves.toEqual(expect.objectContaining({ enabled: false }));
+    ).resolves.toEqual(testMatch.objectContaining({ enabled: false }));
     expect(tx.serviceSchedule.update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ enabled: false, nextRunAt: null }),
+      testMatch.objectContaining({
+        data: testMatch.objectContaining({ enabled: false, nextRunAt: null }),
       }),
     );
   });

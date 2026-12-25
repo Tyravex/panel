@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
-import { PrismaPg } from '@prisma/adapter-pg';
+import { SerialPrismaPg as PrismaPg } from '@/prisma/serial-prisma-pg';
 import { requireIntegrationDatabase } from '@/test/test-database.guard';
 import { PrismaService } from '@/prisma/prisma.service';
 import { DatabaseHostsService } from '../database-hosts.service';
@@ -115,6 +115,171 @@ describe('Service database quotas and membership on real PostgreSQL', () => {
       if (oldKey === undefined) delete process.env.SERVICE_ENVIRONMENT_KEY;
       else process.env.SERVICE_ENVIRONMENT_KEY = oldKey;
     }
+  });
+  it('returns edit metadata without secrets and preserves the stored password on edit', async () => {
+    const details = await hosts.details(hostId);
+    expect(details).toMatchObject({
+      username: 'provider-test',
+      hasPassword: true,
+      databaseCount: 0,
+    });
+    expect(details).not.toHaveProperty('credentialsEncrypted');
+    expect(details).not.toHaveProperty('password');
+    expect(JSON.stringify(details)).not.toContain('private-host-password');
+    await hosts.save(
+      ownerId,
+      {
+        name: `${prefix}-renamed`,
+        engine: details.engine,
+        hostname: details.hostname,
+        port: details.port,
+        tls: details.tls,
+        enabled: details.enabled,
+        maxDatabases: details.maxDatabases,
+        username: details.username,
+      },
+      hostId,
+    );
+    await hosts.test(ownerId, hostId);
+    expect(provider.test).toHaveBeenCalledWith(
+      expect.objectContaining({
+        username: 'provider-test',
+        password: 'private-host-password',
+      }),
+    );
+    expect(JSON.stringify(await hosts.list())).not.toContain(
+      'private-host-password',
+    );
+    expect(
+      JSON.stringify(
+        await db.adminAuditLog.findMany({ where: { targetId: hostId } }),
+      ),
+    ).not.toContain('private-host-password');
+  });
+  it('keeps in-use host identity and database count consistent with edit restrictions', async () => {
+    await databases.create(ownerId, serviceId, { name: 'host-lock', hostId });
+    const details = await hosts.details(hostId);
+    expect(details.databaseCount).toBe(1);
+    const input = {
+      name: details.name,
+      engine: details.engine,
+      hostname: details.hostname,
+      port: details.port,
+      tls: details.tls,
+      enabled: details.enabled,
+      maxDatabases: details.maxDatabases,
+      username: details.username,
+    };
+    await expect(
+      hosts.save(ownerId, { ...input, port: 5555 }, hostId),
+    ).rejects.toThrow('DATABASE_HOST_IN_USE');
+    await expect(hosts.remove(ownerId, hostId)).rejects.toThrow(
+      'DATABASE_HOST_IN_USE',
+    );
+    expect((await hosts.details(hostId)).port).toBe(details.port);
+  });
+  it('rechecks the host endpoint after waiting for a concurrent edit and allocation', async () => {
+    const details = await hosts.details(hostId);
+    let release!: () => void;
+    let acquired!: () => void;
+    let acquisitionFailed!: (error: unknown) => void;
+    const gate = new Promise<void>((done) => {
+      release = done;
+    });
+    const locked = new Promise<void>((done, failed) => {
+      acquired = done;
+      acquisitionFailed = failed;
+    });
+    const writer = db.$transaction(
+      async (tx) => {
+        await tx.$queryRaw`SELECT "id" FROM "ServiceDatabaseHost" WHERE "id"=${hostId} FOR UPDATE`;
+        await tx.serviceDatabaseHost.update({
+          where: { id: hostId },
+          data: { port: 5556 },
+        });
+        await tx.serviceDatabase.create({
+          data: {
+            serviceId,
+            hostId,
+            ownerId,
+            name: 'concurrent allocation',
+            databaseName: `txd_${randomUUID().replaceAll('-', '').slice(0, 24)}`,
+            engine: 'postgresql',
+            status: 'ACTIVE',
+          },
+        });
+        acquired();
+        await gate;
+      },
+      { timeout: 10000 },
+    );
+    void writer.catch(acquisitionFailed);
+    await locked;
+    const saved = hosts
+      .save(
+        ownerId,
+        {
+          name: details.name,
+          engine: details.engine,
+          hostname: details.hostname,
+          port: details.port,
+          tls: details.tls,
+          enabled: details.enabled,
+          maxDatabases: details.maxDatabases,
+          username: details.username,
+        },
+        hostId,
+      )
+      .then(
+        () => null,
+        (error: unknown) => error,
+      );
+    try {
+      let blocked = false;
+      for (let attempt = 0; attempt < 100; attempt++) {
+        const [row] = await db.$queryRaw<
+          Array<{ count: number }>
+        >`SELECT count(*)::int AS count FROM pg_stat_activity WHERE datname=current_database() AND pid<>pg_backend_pid() AND wait_event_type='Lock' AND query LIKE '%ServiceDatabaseHost%'`;
+        if (row.count > 0) {
+          blocked = true;
+          break;
+        }
+        await new Promise((done) => setTimeout(done, 10));
+      }
+      expect(blocked).toBe(true);
+      release();
+      await writer;
+      expect(await saved).toMatchObject({ message: 'DATABASE_HOST_IN_USE' });
+      expect((await hosts.details(hostId)).port).toBe(5556);
+    } finally {
+      release();
+      await writer;
+      await saved;
+      await db.serviceDatabase.deleteMany({ where: { hostId } });
+      await db.serviceDatabaseHost.update({
+        where: { id: hostId },
+        data: { port: details.port },
+      });
+    }
+  });
+  it('does not recreate a removed host when a stale edit form is submitted', async () => {
+    await expect(
+      hosts.save(
+        ownerId,
+        {
+          name: 'removed',
+          engine: 'postgresql',
+          hostname: '127.0.0.1',
+          port: 5432,
+          tls: false,
+          enabled: false,
+          maxDatabases: 1,
+          username: 'test',
+          password: 'test-only',
+        },
+        randomUUID(),
+      ),
+    ).rejects.toThrow('DATABASE_HOST_NOT_FOUND');
   });
   it('reserves quotas under the service lock for concurrent creates', async () => {
     const result = await Promise.allSettled([

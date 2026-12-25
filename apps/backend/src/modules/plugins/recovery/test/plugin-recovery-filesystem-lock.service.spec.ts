@@ -1,3 +1,4 @@
+import { asyncFixture } from '@/common/test/async-fixture';
 import { expectTestLogs } from '@/test/helpers/expected-test-log';
 import { lstat, mkdir, rmdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -84,9 +85,11 @@ describe('PluginRecoveryFilesystemLockService', () => {
     const error = new Error('Operation failed');
 
     await expect(
-      service.withLock(async () => {
-        throw error;
-      }),
+      service.withLock(
+        asyncFixture(() => {
+          throw error;
+        }),
+      ),
     ).rejects.toThrow('Operation failed');
 
     expect(rmdirMock).toHaveBeenCalledWith(LOCK_DIRECTORY);
@@ -127,7 +130,7 @@ describe('PluginRecoveryFilesystemLockService', () => {
   it('does not silently ignore lock release errors', async () => {
     rmdirMock.mockRejectedValue(new Error('Release failed'));
 
-    await expect(service.withLock(async () => 42)).rejects.toThrow(
+    await expect(service.withLock(asyncFixture(() => 42))).rejects.toThrow(
       'Release failed',
     );
   });
@@ -141,25 +144,29 @@ describe('PluginRecoveryFilesystemLockService', () => {
 
     let locked = false;
 
-    mkdirMock.mockImplementation(async () => {
-      if (locked) {
-        throw existsError();
-      }
+    mkdirMock.mockImplementation(
+      asyncFixture(() => {
+        if (locked) {
+          throw existsError();
+        }
 
-      locked = true;
-      return undefined;
-    });
+        locked = true;
+        return undefined;
+      }),
+    );
 
-    rmdirMock.mockImplementation(async () => {
-      locked = false;
-    });
+    rmdirMock.mockImplementation(
+      asyncFixture(() => {
+        locked = false;
+      }),
+    );
 
     const firstOperation = jest.fn(async () => {
       await firstGate;
       return 'first';
     });
 
-    const secondOperation = jest.fn(async () => 'second');
+    const secondOperation = jest.fn(asyncFixture(() => 'second'));
 
     const first = service.withLock(firstOperation);
 
@@ -190,9 +197,11 @@ describe('PluginRecoveryFilesystemLockService', () => {
     rmdirMock.mockRejectedValue(releaseError);
 
     const result = await service
-      .withLock(async () => {
-        throw operationError;
-      })
+      .withLock(
+        asyncFixture(() => {
+          throw operationError;
+        }),
+      )
       .catch((error: unknown) => error);
 
     expect(result).toBeInstanceOf(AggregateError);

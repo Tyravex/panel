@@ -96,9 +96,9 @@ export class MinecraftLoaderProvider {
     } else if (engine === 'forge') {
       const data = await this.remote.getJson(forgeUrl);
       const promos = object(data) && object(data.promos) ? data.promos : {};
-      selected =
-        requested ??
-        String(promos[`${game}-recommended`] ?? promos[`${game}-latest`] ?? '');
+      const promoted: unknown =
+        promos[`${game}-recommended`] ?? promos[`${game}-latest`];
+      selected = requested ?? (typeof promoted === 'string' ? promoted : '');
       // The managed argument-file launcher is supported by Forge 1.17 and newer.
       if (!version(selected) || Number(selected.split('.')[0]) < 37)
         softwareError('SOFTWARE_VERSION_UNAVAILABLE');

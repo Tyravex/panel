@@ -40,8 +40,21 @@ export class ServiceDatabasesService {
     serviceId: string,
     permission: string | readonly string[],
     administrative: boolean,
+    internalOperationId?: string,
   ) {
     await tx.$queryRaw`SELECT "id" FROM "Service" WHERE "id"=${serviceId} FOR UPDATE`;
+    if (permission !== 'service:databases:credentials') {
+      const [schema] = await tx.$queryRaw<
+        Array<{ ready: boolean }>
+      >`SELECT to_regclass('public."ServiceDatabaseOperation"') IS NOT NULL AS ready`;
+      if (schema?.ready) {
+        const [active] = await tx.$queryRaw<
+          Array<{ count: number }>
+        >`SELECT count(*)::int AS count FROM "ServiceDatabaseOperation" WHERE "serviceId"=${serviceId} AND "status" IN ('QUEUED','RUNNING','UNKNOWN') AND NOT ("id"=${internalOperationId ?? ''} AND "kind"='CLONE' AND "status"='RUNNING' AND "actorId"=${actorId} AND "administrative"=${administrative})`;
+        if (active.count)
+          throw new ConflictException('DATABASE_OPERATION_ACTIVE');
+      }
+    }
     return resolveServiceAccess(
       tx,
       actorId,
@@ -96,17 +109,29 @@ export class ServiceDatabasesService {
       this.policy(this.prisma, serviceId),
       this.prisma.$queryRaw<
         Array<DatabaseRecord & { hostname: string; port: number }>
-      >`SELECT d.*, h."hostname", h."port" FROM "ServiceDatabase" d JOIN "ServiceDatabaseHost" h ON h."id"=d."hostId" WHERE d."serviceId"=${serviceId} ORDER BY d."createdAt"`,
+      >`SELECT d.*, h."hostname", h."port", h."tls" FROM "ServiceDatabase" d JOIN "ServiceDatabaseHost" h ON h."id"=d."hostId" WHERE d."serviceId"=${serviceId} ORDER BY d."createdAt"`,
       this.hosts.list(),
     ]);
     const users = await this.prisma.$queryRaw<
       DatabaseUserRecord[]
     >`SELECT u."id", u."databaseId", u."username", u."grant", u."status" FROM "ServiceDatabaseUser" u JOIN "ServiceDatabase" d ON d."id"=u."databaseId" WHERE d."serviceId"=${serviceId}`;
+    const [backupSchema] = await this.prisma.$queryRaw<
+      Array<{ ready: boolean }>
+    >`SELECT to_regclass('public."ServiceDatabaseBackup"') IS NOT NULL AS ready`;
+    const lastBackups = backupSchema?.ready
+      ? await this.prisma.$queryRaw<
+          Array<{ databaseId: string; createdAt: Date }>
+        >`SELECT b."databaseId",max(b."createdAt") AS "createdAt" FROM "ServiceDatabaseBackup" b JOIN "ServiceDatabase" d ON d."id"=b."databaseId" WHERE d."serviceId"=${serviceId} AND b."origin"<>'upload' GROUP BY b."databaseId"`
+      : [];
     return {
       state: 'ready',
       policy,
       databases: rows.map((row) => ({
         ...row,
+        lastBackupAt:
+          lastBackups
+            .find((backup) => backup.databaseId === row.id)
+            ?.createdAt.toISOString() ?? null,
         users: users
           .filter((user) => user.databaseId === row.id)
           .map((user) => ({ ...user, hasCredentials: true })),
@@ -143,6 +168,7 @@ export class ServiceDatabasesService {
     serviceId: string,
     dto: CreateDatabaseDto,
     administrative = false,
+    internalOperationId?: string,
   ) {
     await this.hosts.requireReady();
     const id = randomUUID();
@@ -154,6 +180,7 @@ export class ServiceDatabasesService {
         serviceId,
         'service:databases:manage',
         administrative,
+        internalOperationId,
       );
       if (access.ownerId === null)
         throw new BadRequestException('SERVICE_OWNER_REQUIRED');
@@ -234,13 +261,23 @@ export class ServiceDatabasesService {
         tx,
         actorId,
         serviceId,
-        'service:databases:manage',
+        'service:databases:delete',
         administrative,
       );
       const record = await this.record(tx, serviceId, id);
       const users = await tx.$queryRaw<
         DatabaseUserRecord[]
       >`SELECT * FROM "ServiceDatabaseUser" WHERE "databaseId"=${id}`;
+      const [schema] = await tx.$queryRaw<
+        Array<{ ready: boolean }>
+      >`SELECT to_regclass('public."ServiceDatabaseBackup"') IS NOT NULL AS ready`;
+      if (schema?.ready) {
+        const [backups] = await tx.$queryRaw<
+          Array<{ count: number }>
+        >`SELECT count(*)::int AS count FROM "ServiceDatabaseBackup" WHERE "databaseId"=${id}`;
+        if (backups.count)
+          throw new ConflictException('DATABASE_BACKUPS_PRESENT');
+      }
       if (
         !['ACTIVE', 'FAILED'].includes(record.status) ||
         users.some((user) => ['PROVISIONING', 'DELETING'].includes(user.status))
@@ -269,6 +306,12 @@ export class ServiceDatabasesService {
       throw new ConflictException('DATABASE_DELETE_FAILED');
     }
     await this.prisma.$transaction(async (tx) => {
+      const [schema] = await tx.$queryRaw<
+        Array<{ ready: boolean }>
+      >`SELECT to_regclass('public."ServiceDatabaseOperation"') IS NOT NULL AS ready`;
+      // The service audit survives deletion; terminal per-database history cannot retain an orphan FK.
+      if (schema?.ready)
+        await tx.$executeRaw`DELETE FROM "ServiceDatabaseOperation" WHERE "databaseId"=${id} AND "status" IN ('COMPLETED','FAILED','SKIPPED')`;
       await tx.$executeRaw`DELETE FROM "ServiceDatabase" WHERE "id"=${id}`;
       await this.audit(tx, actorId, serviceId, 'SERVICE_DATABASE_REMOVED', id);
     });
@@ -280,6 +323,7 @@ export class ServiceDatabasesService {
     id: string,
     grant: DatabaseGrant,
     administrative = false,
+    internalOperationId?: string,
   ) {
     await this.hosts.requireReady();
     const userId = randomUUID();
@@ -292,6 +336,7 @@ export class ServiceDatabasesService {
         serviceId,
         'service:databases:manage',
         administrative,
+        internalOperationId,
       );
       const record = await this.record(tx, serviceId, id);
       if (record.status !== 'ACTIVE')

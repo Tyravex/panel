@@ -1,3 +1,4 @@
+import { useScopedState } from "@/shared/lib/state/useScopedState";
 import { useEffect, useState } from "react";
 import {
   Link,
@@ -64,20 +65,20 @@ function SoftwareChangeContent({
   const [preview, setPreview] = useState<Preview | null>(null);
   const [previewRevision, setPreviewRevision] = useState("");
   const [previewContext, setPreviewContext] = useState("");
-  const [expired, setExpired] = useState(false);
+
   const [busy, setBusy] = useState(false);
   const query = useServiceSoftware(id, true, admin, busy);
   const [error, setError] = useState("");
   const view = query.data;
+  const [expired, setExpired] = useScopedState([preview], false);
   useEffect(() => {
-    setExpired(false);
     if (!preview?.expiresAt) return;
     const timeout = setTimeout(
       () => setExpired(true),
       Math.max(0, Date.parse(preview.expiresAt) - Date.now()),
     );
     return () => clearTimeout(timeout);
-  }, [preview]);
+  }, [preview, setExpired]);
   const blockedByOperation =
     !!view?.active &&
     (action !== "RESTORE" || view.active.status === "EXECUTING");

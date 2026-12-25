@@ -134,9 +134,12 @@ export class PanelBackupStore {
     }
     let toolSource: string | null = null;
     try {
-      toolSource = (
-        await postgresTool('pg_dump', process.env.DATABASE_URL ?? '')
-      ).source;
+      // A backup is only operationally ready when its restore client is available too.
+      const [dump] = await Promise.all([
+        postgresTool('pg_dump', process.env.DATABASE_URL ?? ''),
+        postgresTool('pg_restore', process.env.DATABASE_URL ?? ''),
+      ]);
+      toolSource = dump.source;
     } catch {
       /* Setup explains missing prerequisites. */
     }

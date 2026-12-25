@@ -1,3 +1,4 @@
+import { testMatch } from '@/common/test/matchers';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
@@ -29,17 +30,14 @@ describe('RbacService role creation', () => {
 
     // Restore transaction execution after resetAllMocks().
     transaction.mockImplementation(
-      async (callback: (client: typeof tx) => Promise<unknown>) =>
-        callback(tx),
+      async (callback: (client: typeof tx) => Promise<unknown>) => callback(tx),
     );
 
     auditCreate.mockResolvedValue({ id: 'audit-1' });
   });
 
   it('lists registered permissions', async () => {
-    permissionFindMany.mockResolvedValue([
-      { id: 'p1', name: 'user:read' },
-    ]);
+    permissionFindMany.mockResolvedValue([{ id: 'p1', name: 'user:read' }]);
 
     await expect(service.listPermissions()).resolves.toHaveLength(1);
   });
@@ -54,14 +52,17 @@ describe('RbacService role creation', () => {
     });
 
     await expect(
-      service.createRole({
-        name: ' Support ',
-        permissionIds: ['p1'],
-      }, 7),
+      service.createRole(
+        {
+          name: ' Support ',
+          permissionIds: ['p1'],
+        },
+        7,
+      ),
     ).resolves.toMatchObject({ id: 'r1' });
 
     expect(roleCreate).toHaveBeenCalledWith(
-      expect.objectContaining({
+      testMatch.objectContaining({
         data: {
           name: 'Support',
           permissions: {
@@ -72,7 +73,7 @@ describe('RbacService role creation', () => {
     );
 
     expect(auditCreate).toHaveBeenCalledWith({
-      data: expect.objectContaining({
+      data: testMatch.objectContaining({
         actorId: 7,
         action: 'ROLE_CREATED',
         targetType: 'ROLE',
@@ -123,13 +124,10 @@ describe('RbacService role creation', () => {
     permissionFindMany.mockResolvedValue([]);
 
     roleCreate.mockRejectedValue(
-      new Prisma.PrismaClientKnownRequestError(
-        'Duplicate role',
-        {
-          code: 'P2002',
-          clientVersion: 'test',
-        },
-      ),
+      new Prisma.PrismaClientKnownRequestError('Duplicate role', {
+        code: 'P2002',
+        clientVersion: 'test',
+      }),
     );
 
     await expect(
@@ -151,15 +149,16 @@ describe('RbacService role creation', () => {
       permissions: [],
     });
 
-    auditCreate.mockRejectedValue(
-      new Error('Audit write failed'),
-    );
+    auditCreate.mockRejectedValue(new Error('Audit write failed'));
 
     await expect(
-      service.createRole({
-        name: 'Support',
-        permissionIds: [],
-      }, 7),
+      service.createRole(
+        {
+          name: 'Support',
+          permissionIds: [],
+        },
+        7,
+      ),
     ).rejects.toThrow('Audit write failed');
 
     expect(roleCreate).toHaveBeenCalledTimes(1);

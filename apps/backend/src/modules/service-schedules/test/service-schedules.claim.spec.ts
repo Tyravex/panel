@@ -1,3 +1,4 @@
+import { testMatch } from '@/common/test/matchers';
 import { ServiceSchedulesWorker } from '../service-schedules.worker';
 
 describe('Calendar occurrence claims', () => {
@@ -12,7 +13,9 @@ describe('Calendar occurrence claims', () => {
     job: { count: jest.fn() },
     serviceWorkspaceOperation: { count: jest.fn() },
   };
-  const db = { $transaction: (fn: any) => fn(tx) };
+  const db = {
+    $transaction: (fn: (transaction: typeof tx) => unknown) => fn(tx),
+  };
   let claim: (id: string, service: string) => Promise<void>;
   beforeEach(() => {
     jest.resetAllMocks();
@@ -22,13 +25,13 @@ describe('Calendar occurrence claims', () => {
     tx.serviceWorkspaceOperation.count.mockResolvedValue(0);
     tx.serviceScheduleRun.findUnique.mockResolvedValue(null);
     const worker = new ServiceSchedulesWorker(
-      db as any,
-      {} as any,
-      {} as any,
-      {} as any,
-      {} as any,
+      db as unknown as ConstructorParameters<typeof ServiceSchedulesWorker>[0],
+      {} as unknown as ConstructorParameters<typeof ServiceSchedulesWorker>[1],
+      {} as unknown as ConstructorParameters<typeof ServiceSchedulesWorker>[2],
+      {} as unknown as ConstructorParameters<typeof ServiceSchedulesWorker>[3],
+      {} as unknown as ConstructorParameters<typeof ServiceSchedulesWorker>[4],
     );
-    claim = (worker as any).claim.bind(worker);
+    claim = worker['claim'].bind(worker);
   });
   const schedule = (patch: object = {}) => ({
     id: 'rule-1',
@@ -57,16 +60,16 @@ describe('Calendar occurrence claims', () => {
     );
     await claim('rule-1', 'service-1');
     expect(tx.serviceScheduleRun.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
+      testMatch.objectContaining({
+        data: testMatch.objectContaining({
           status: 'SKIPPED',
           errorCode: 'SCHEDULE_MISSED',
         }),
       }),
     );
     expect(tx.serviceSchedule.update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ enabled: false, nextRunAt: null }),
+      testMatch.objectContaining({
+        data: testMatch.objectContaining({ enabled: false, nextRunAt: null }),
       }),
     );
   });
@@ -84,8 +87,8 @@ describe('Calendar occurrence claims', () => {
     );
     await claim('rule-1', 'service-1');
     expect(tx.serviceScheduleRun.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
+      testMatch.objectContaining({
+        data: testMatch.objectContaining({
           status: 'SKIPPED',
           errorCode: 'SCHEDULE_OWNER_CHANGED',
         }),

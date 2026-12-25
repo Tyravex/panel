@@ -244,7 +244,7 @@ export class ServiceSftpService {
       >`SELECT * FROM "ServiceSftpCredential" WHERE "id"=${v.id}`;
       if (!initial[0]) throw new ForbiddenException();
       await tx.$queryRaw`SELECT "id" FROM "Service" WHERE "id"=${initial[0].serviceId} FOR UPDATE`;
-      await assertTransferIdle(tx,initial[0].serviceId);
+      await assertTransferIdle(tx, initial[0].serviceId);
       const rows = await tx.$queryRaw<
         Row[]
       >`SELECT * FROM "ServiceSftpCredential" WHERE "id"=${v.id} FOR UPDATE`;

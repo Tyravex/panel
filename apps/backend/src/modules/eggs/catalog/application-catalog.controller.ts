@@ -6,5 +6,7 @@ import { ApplicationCatalogService } from './application-catalog.service';
 @UseGuards(JwtAuthGuard)
 export class ApplicationCatalogController {
   constructor(private readonly catalog: ApplicationCatalogService) {}
-  @Get() get() { return this.catalog.get(); }
+  @Get() get() {
+    return this.catalog.get();
+  }
 }

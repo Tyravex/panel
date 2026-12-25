@@ -1,3 +1,4 @@
+import { asyncFixture } from '@/common/test/async-fixture';
 import { ConflictException } from '@nestjs/common';
 import { RbacService } from '../rbac.service';
 import { PrismaService } from '@/prisma/prisma.service';
@@ -39,9 +40,7 @@ describe('RbacService default role protection', () => {
         }),
       },
       permission: {
-        findMany: jest.fn().mockResolvedValue([
-          { id: 'permission-1' },
-        ]),
+        findMany: jest.fn().mockResolvedValue([{ id: 'permission-1' }]),
       },
       rbacSettings: {
         findUnique: jest.fn().mockResolvedValue({
@@ -54,12 +53,14 @@ describe('RbacService default role protection', () => {
     };
 
     prisma = {
-      $transaction: jest.fn(async (callback) => callback(tx)),
+      $transaction: jest.fn(
+        asyncFixture((callback: (transaction: typeof tx) => unknown) =>
+          callback(tx),
+        ),
+      ),
     };
 
-    service = new RbacService(
-      prisma as unknown as PrismaService,
-    );
+    service = new RbacService(prisma as unknown as PrismaService);
   });
 
   it('rejects granting permissions to the default role', async () => {
@@ -85,9 +86,9 @@ describe('RbacService default role protection', () => {
   });
 
   it('rejects deleting the default role', async () => {
-    await expect(
-      service.deleteRole('role-user'),
-    ).rejects.toBeInstanceOf(ConflictException);
+    await expect(service.deleteRole('role-user')).rejects.toBeInstanceOf(
+      ConflictException,
+    );
 
     expect(tx.role.delete).not.toHaveBeenCalled();
   });

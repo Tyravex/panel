@@ -83,7 +83,7 @@ export async function minecraftProxyProject(
       host === '::1' ||
       /^127\./.test(host) ||
       host === '0.0.0.0' ||
-      (isIP(host) === 0 && !/^[A-Za-z0-9][A-Za-z0-9.\-]{0,252}$/.test(host))
+      (isIP(host) === 0 && !/^[A-Za-z0-9][A-Za-z0-9.-]{0,252}$/.test(host))
     )
       throw new BadRequestException('PROXY_BACKEND_ADDRESS_REQUIRED');
     backends.push({

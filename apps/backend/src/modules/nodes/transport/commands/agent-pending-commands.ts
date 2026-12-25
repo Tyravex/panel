@@ -1,184 +1,165 @@
 export type PendingAgentCommand = {
-    commandId: string;
-    nodeId: string;
-    serviceId: string;
-    operation: string;
-    sessionId: string;
-    createdAt: number;
-    installationV2?: boolean;
+  commandId: string;
+  nodeId: string;
+  serviceId: string;
+  operation: string;
+  sessionId: string;
+  createdAt: number;
+  installationV2?: boolean;
 };
 
 type TrackedCommand = PendingAgentCommand & {
-    accepted: boolean;
+  accepted: boolean;
 };
 
 export type AgentCommandResponseStatus =
-    | 'accepted'
-    | 'completed'
-    | 'unknown'
-    | 'wrong-session'
-    | 'duplicate';
+  'accepted' | 'completed' | 'unknown' | 'wrong-session' | 'duplicate';
 
 export class AgentPendingCommands {
-    private readonly commands = new Map<string, TrackedCommand>();
+  private readonly commands = new Map<string, TrackedCommand>();
 
-    register(command: PendingAgentCommand): boolean {
-        if (
-            !command.commandId.trim() ||
-            !command.nodeId.trim() ||
-            !command.serviceId.trim() ||
-            !command.operation.trim() ||
-            !command.sessionId.trim() ||
-            !Number.isSafeInteger(command.createdAt) ||
-            command.createdAt < 0 ||
-            this.commands.has(command.commandId)
-        ) {
-            return false;
-        }
-
-        this.commands.set(command.commandId, {
-            ...command,
-            accepted: false,
-        });
-
-        return true;
+  register(command: PendingAgentCommand): boolean {
+    if (
+      !command.commandId.trim() ||
+      !command.nodeId.trim() ||
+      !command.serviceId.trim() ||
+      !command.operation.trim() ||
+      !command.sessionId.trim() ||
+      !Number.isSafeInteger(command.createdAt) ||
+      command.createdAt < 0 ||
+      this.commands.has(command.commandId)
+    ) {
+      return false;
     }
 
-    find(commandId: string): PendingAgentCommand | null {
-        const command = this.commands.get(commandId);
+    this.commands.set(command.commandId, {
+      ...command,
+      accepted: false,
+    });
 
-        if (!command) {
-            return null;
-        }
+    return true;
+  }
 
-        const {
-            accepted: _accepted,
-            ...pending
-        } = command;
+  find(commandId: string): PendingAgentCommand | null {
+    const command = this.commands.get(commandId);
 
-        return { ...pending };
+    if (!command) {
+      return null;
     }
 
-    accept(
-        commandId: string,
-        sessionId: string,
-    ): AgentCommandResponseStatus {
-        const command = this.commands.get(commandId);
+    const { accepted: _accepted, ...pending } = command;
 
-        if (!command) {
-            return 'unknown';
-        }
+    return { ...pending };
+  }
 
-        if (command.sessionId !== sessionId) {
-            return 'wrong-session';
-        }
+  accept(commandId: string, sessionId: string): AgentCommandResponseStatus {
+    const command = this.commands.get(commandId);
 
-        if (command.accepted) {
-            return 'duplicate';
-        }
-
-        command.accepted = true;
-
-        return 'accepted';
+    if (!command) {
+      return 'unknown';
     }
 
-    complete(
-        commandId: string,
-        sessionId: string,
-    ): AgentCommandResponseStatus {
-        const command = this.commands.get(commandId);
-
-        if (!command) {
-            return 'unknown';
-        }
-
-        if (command.sessionId !== sessionId) {
-            return 'wrong-session';
-        }
-
-        // A result may arrive without a preceding accepted message.
-        // A valid result is terminal for this in-memory command.
-        this.commands.delete(commandId);
-
-        return 'completed';
+    if (command.sessionId !== sessionId) {
+      return 'wrong-session';
     }
 
-    remove(
-        commandId: string,
-        sessionId: string,
-    ): boolean {
-        const command = this.commands.get(commandId);
-
-        if (!command || command.sessionId !== sessionId) {
-            return false;
-        }
-
-        return this.commands.delete(commandId);
+    if (command.accepted) {
+      return 'duplicate';
     }
 
-    /**
-     * Removes commands associated with one WebSocket session
-     * and returns their identities for durable reconciliation.
-     *
-     * Removal from memory does not prove execution failed.
-     */
-    drainSession(sessionId: string): PendingAgentCommand[] {
-        const removed: PendingAgentCommand[] = [];
+    command.accepted = true;
 
-        for (const [commandId, command] of this.commands) {
-            if (command.sessionId !== sessionId) {
-                continue;
-            }
+    return 'accepted';
+  }
 
-            const {
-                accepted: _accepted,
-                ...pending
-            } = command;
+  complete(commandId: string, sessionId: string): AgentCommandResponseStatus {
+    const command = this.commands.get(commandId);
 
-            removed.push({ ...pending });
-            this.commands.delete(commandId);
-        }
-
-        return removed;
+    if (!command) {
+      return 'unknown';
     }
 
-    removeSession(sessionId: string): void {
-        this.drainSession(sessionId);
+    if (command.sessionId !== sessionId) {
+      return 'wrong-session';
     }
 
-    expire(
-        now: number,
-        timeoutMs: number,
-        installationTimeoutMs = timeoutMs,
-    ): PendingAgentCommand[] {
-        if (
-            !Number.isSafeInteger(now) ||
-            !Number.isSafeInteger(timeoutMs) ||
-            timeoutMs <= 0
-        ) {
-            return [];
-        }
+    // A result may arrive without a preceding accepted message.
+    // A valid result is terminal for this in-memory command.
+    this.commands.delete(commandId);
 
-        const expired: PendingAgentCommand[] = [];
+    return 'completed';
+  }
 
-        for (const [commandId, command] of this.commands) {
-            if (now - command.createdAt < (command.installationV2 ? installationTimeoutMs : timeoutMs)) {
-                continue;
-            }
+  remove(commandId: string, sessionId: string): boolean {
+    const command = this.commands.get(commandId);
 
-            const {
-                accepted: _accepted,
-                ...pending
-            } = command;
-
-            expired.push({ ...pending });
-            this.commands.delete(commandId);
-        }
-
-        return expired;
+    if (!command || command.sessionId !== sessionId) {
+      return false;
     }
 
-    clear(): void {
-        this.commands.clear();
+    return this.commands.delete(commandId);
+  }
+
+  /**
+   * Removes commands associated with one WebSocket session
+   * and returns their identities for durable reconciliation.
+   *
+   * Removal from memory does not prove execution failed.
+   */
+  drainSession(sessionId: string): PendingAgentCommand[] {
+    const removed: PendingAgentCommand[] = [];
+
+    for (const [commandId, command] of this.commands) {
+      if (command.sessionId !== sessionId) {
+        continue;
+      }
+
+      const { accepted: _accepted, ...pending } = command;
+
+      removed.push({ ...pending });
+      this.commands.delete(commandId);
     }
+
+    return removed;
+  }
+
+  removeSession(sessionId: string): void {
+    this.drainSession(sessionId);
+  }
+
+  expire(
+    now: number,
+    timeoutMs: number,
+    installationTimeoutMs = timeoutMs,
+  ): PendingAgentCommand[] {
+    if (
+      !Number.isSafeInteger(now) ||
+      !Number.isSafeInteger(timeoutMs) ||
+      timeoutMs <= 0
+    ) {
+      return [];
+    }
+
+    const expired: PendingAgentCommand[] = [];
+
+    for (const [commandId, command] of this.commands) {
+      if (
+        now - command.createdAt <
+        (command.installationV2 ? installationTimeoutMs : timeoutMs)
+      ) {
+        continue;
+      }
+
+      const { accepted: _accepted, ...pending } = command;
+
+      expired.push({ ...pending });
+      this.commands.delete(commandId);
+    }
+
+    return expired;
+  }
+
+  clear(): void {
+    this.commands.clear();
+  }
 }

@@ -15,7 +15,7 @@ export class LanguagesController {
   constructor(
     private readonly languagesService: LanguagesService,
     private readonly pluginsService: PluginsService,
-  ) { }
+  ) {}
 
   /**
    * Returns enabled languages available on this instance.
@@ -45,19 +45,12 @@ export class LanguagesController {
    * Built-in languages are bundled with the frontend.
    */
   @Get(':code/translations')
-  async getPluginTranslations(
-    @Param('code') code: string,
-  ) {
+  async getPluginTranslations(@Param('code') code: string) {
     try {
-      const plugin =
-        await this.pluginsService.loadEnabledLanguagePlugin(
-          code,
-        );
+      const plugin = await this.pluginsService.loadEnabledLanguagePlugin(code);
 
       if (!plugin) {
-        throw new NotFoundException(
-          'Language translations are not available.',
-        );
+        throw new NotFoundException('Language translations are not available.');
       }
 
       return plugin.translations;

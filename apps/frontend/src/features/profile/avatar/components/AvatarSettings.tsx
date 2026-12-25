@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useObjectUrl } from "@/shared/lib/browser/useObjectUrl";
+import { useState } from "react";
 import { CheckCircle2, LoaderCircle, Save, Trash2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/app/store/auth.store";
@@ -13,8 +14,8 @@ export function AvatarSettings() {
     tr = (key: string) => t(`profile.avatar.${key}`);
   const user = useAuthStore((s) => s.user),
     version = useAuthStore((s) => s.sessionVersion);
-  const [file, setFile] = useState<File | null>(null),
-    [preview, setPreview] = useState<string | null>(null);
+  const [file, setFile] = useState<File | null>(null);
+  const preview = useObjectUrl(file);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [saved, setSaved] = useState(false);
@@ -36,15 +37,7 @@ export function AvatarSettings() {
     }
     setFile(selected);
   };
-  useEffect(() => {
-    if (!file) {
-      setPreview(null);
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+
   const apply = async (remove = false) => {
     if (!user || busy || (!file && !remove)) return;
     setBusy(true);

@@ -6,8 +6,13 @@ import { DefaultRoleService } from './default-role.service';
 import { PluginRoleManagementService } from './plugin-roles/plugin-role-management.service';
 
 @Module({
-    controllers: [RbacController],
-    providers: [RolesGuard, RbacService, DefaultRoleService, PluginRoleManagementService],
-    exports: [RolesGuard, RbacService, PluginRoleManagementService],
+  controllers: [RbacController],
+  providers: [
+    RolesGuard,
+    RbacService,
+    DefaultRoleService,
+    PluginRoleManagementService,
+  ],
+  exports: [RolesGuard, RbacService, PluginRoleManagementService],
 })
-export class RbacModule { }
+export class RbacModule {}

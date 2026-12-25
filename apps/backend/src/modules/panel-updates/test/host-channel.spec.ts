@@ -1,3 +1,4 @@
+import { testMatch } from '@/common/test/matchers';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -57,8 +58,8 @@ describe('Host executor dependency status', () => {
       available: false,
       reason: 'EXECUTOR_WAITING_DOCKER',
       managed: true,
-      lastContact: expect.any(String),
-      retryAt: expect.any(String),
+      lastContact: testMatch.any(String),
+      retryAt: testMatch.any(String),
     });
   });
   it('never treats a stale successful heartbeat as online', () => {
@@ -66,7 +67,7 @@ describe('Host executor dependency status', () => {
     expect(new PanelUpdateHostChannel().status()).toMatchObject({
       available: false,
       reason: 'EXECUTOR_OFFLINE',
-      lastContact: expect.any(String),
+      lastContact: testMatch.any(String),
     });
   });
   it('preserves recovery blocks and rejects unauthenticated status', () => {

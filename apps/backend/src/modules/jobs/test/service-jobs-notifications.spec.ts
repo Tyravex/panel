@@ -1,3 +1,4 @@
+import { asyncFixture } from '@/common/test/async-fixture';
 import { expectTestLogs } from '@/test/helpers/expected-test-log';
 import { ConflictException } from '@nestjs/common';
 import { JobType } from '@prisma/client';
@@ -113,7 +114,11 @@ describe('ServiceJobsService installation notifications', () => {
       },
     };
 
-    transactionMock = jest.fn(async (callback) => callback(tx));
+    transactionMock = jest.fn(
+      asyncFixture((callback: (transaction: typeof tx) => unknown) =>
+        callback(tx),
+      ),
+    );
 
     createNotification = jest.fn().mockResolvedValue(notification);
     sendToUser = jest.fn().mockResolvedValue(undefined);

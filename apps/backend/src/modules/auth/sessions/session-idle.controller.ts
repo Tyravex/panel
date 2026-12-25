@@ -36,7 +36,7 @@ export class SessionIdleController {
       typeof payload.sid !== 'string'
     )
       throw new UnauthorizedException();
-    return payload.sid as string;
+    return payload.sid;
   }
   @Get('user/session-timeout') read(@Req() req: SessionRequest) {
     return this.idle.read(req.user.id, this.id(req));

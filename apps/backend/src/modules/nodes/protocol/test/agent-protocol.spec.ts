@@ -103,8 +103,8 @@ describe('Agent protocol v1', () => {
   });
 
   it('rejects invalid IDs during creation', () => {
-    expect(() =>
-      createAgentEnvelope('node.hello', {}, ''),
-    ).toThrow('Invalid agent message ID');
+    expect(() => createAgentEnvelope('node.hello', {}, '')).toThrow(
+      'Invalid agent message ID',
+    );
   });
 });

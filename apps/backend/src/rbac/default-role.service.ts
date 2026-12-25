@@ -17,7 +17,7 @@ export interface DefaultRoleResult {
 
 @Injectable()
 export class DefaultRoleService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(private readonly prisma: PrismaService) {}
 
   async listEligibleDefaultRoles(): Promise<DefaultRoleResult[]> {
     return this.prisma.role.findMany({
@@ -52,9 +52,7 @@ export class DefaultRoleService {
     });
 
     if (!settings) {
-      throw new ServiceUnavailableException(
-        'Default role is not configured',
-      );
+      throw new ServiceUnavailableException('Default role is not configured');
     }
 
     return settings.defaultRole;
@@ -95,9 +93,7 @@ export class DefaultRoleService {
       }
 
       if (role.name.toLowerCase() === 'owner') {
-        throw new BadRequestException(
-          'Owner cannot be the default role',
-        );
+        throw new BadRequestException('Owner cannot be the default role');
       }
 
       if (role.permissions.length !== 0) {

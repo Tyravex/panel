@@ -17,7 +17,7 @@ export class NodesService {
     private readonly prisma: PrismaService,
     private readonly tokenService: NodeTokenService,
     private readonly heartbeatMonitor: NodeHeartbeatMonitorService,
-  ) { }
+  ) {}
 
   async findAll() {
     await this.heartbeatMonitor.expireStaleNodes();
@@ -194,11 +194,7 @@ export class NodesService {
       throw error;
     }
   }
-  async updateNode(
-    nodeId: string,
-    body: UpdateNodeDto,
-    actorId: number,
-  ) {
+  async updateNode(nodeId: string, body: UpdateNodeDto, actorId: number) {
     if (!nodeId?.trim()) {
       throw new BadRequestException('Node ID is required');
     }
@@ -213,8 +209,7 @@ export class NodesService {
       throw new BadRequestException('No fields to update');
     }
 
-    const name =
-      body.name === undefined ? undefined : body.name?.trim();
+    const name = body.name === undefined ? undefined : body.name?.trim();
 
     const regionId =
       body.regionId === undefined
@@ -244,9 +239,7 @@ export class NodesService {
     }
 
     if (regionId === '' || locationId === '') {
-      throw new BadRequestException(
-        'Region and location IDs cannot be empty',
-      );
+      throw new BadRequestException('Region and location IDs cannot be empty');
     }
 
     try {
@@ -281,17 +274,13 @@ export class NodesService {
           locationId === undefined ? existing.locationId : locationId;
 
         const nextManualAllocationEnabled =
-          body.manualAllocationEnabled ??
-          existing.manualAllocationEnabled;
+          body.manualAllocationEnabled ?? existing.manualAllocationEnabled;
 
         const nextAutomaticAllocationEnabled =
           body.automaticAllocationEnabled ??
           existing.automaticAllocationEnabled;
 
-        if (
-          !nextManualAllocationEnabled &&
-          !nextAutomaticAllocationEnabled
-        ) {
+        if (!nextManualAllocationEnabled && !nextAutomaticAllocationEnabled) {
           throw new BadRequestException(
             'At least one node allocation method must be enabled',
           );
@@ -351,17 +340,11 @@ export class NodesService {
           data.name = name;
         }
 
-        if (
-          regionId !== undefined &&
-          regionId !== existing.regionId
-        ) {
+        if (regionId !== undefined && regionId !== existing.regionId) {
           data.regionId = regionId;
         }
 
-        if (
-          locationId !== undefined &&
-          locationId !== existing.locationId
-        ) {
+        if (locationId !== undefined && locationId !== existing.locationId) {
           data.locationId = locationId;
         }
 
@@ -374,7 +357,8 @@ export class NodesService {
 
         if (
           body.automaticAllocationEnabled !== undefined &&
-          body.automaticAllocationEnabled !== existing.automaticAllocationEnabled
+          body.automaticAllocationEnabled !==
+            existing.automaticAllocationEnabled
         ) {
           data.automaticAllocationEnabled = body.automaticAllocationEnabled;
         }
@@ -541,11 +525,7 @@ export class NodesService {
         return { success: true };
       });
     } catch (error) {
-      if (
-        typeof error === 'object' &&
-        error !== null &&
-        'code' in error
-      ) {
+      if (typeof error === 'object' && error !== null && 'code' in error) {
         if (error.code === 'P2003') {
           throw new ConflictException(
             'Cannot delete node with assigned dependencies',

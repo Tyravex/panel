@@ -1,3 +1,4 @@
+import { testMatch } from '@/common/test/matchers';
 import repositoryEgg from '../../eggs/test/fixtures/catalog-v1/discord-nodejs.json';
 import { adaptRepositoryEgg } from '../../eggs/catalog/egg-repository.adapter';
 import type { ServiceProjectFilesService } from '@/modules/services/files/service-project-files.service';
@@ -85,7 +86,7 @@ describe('Owner service lifecycle', () => {
           status: 'PENDING',
           installConfig:
             action === 'STOP'
-              ? expect.objectContaining({
+              ? testMatch.objectContaining({
                   nodeId: 'node-1',
                   _serviceAccess: {
                     actorId: 7,
@@ -94,10 +95,10 @@ describe('Owner service lifecycle', () => {
                     administrative: false,
                   },
                 })
-              : (expect.objectContaining<unknown>({
+              : (testMatch.objectContaining<unknown>({
                   nodeId: 'node-1',
                   formatVersion: 2,
-                  project: expect.objectContaining<unknown>({
+                  project: testMatch.objectContaining<unknown>({
                     kind: 'files',
                   }) as unknown,
                 }) as unknown),
@@ -155,7 +156,7 @@ describe('Owner service lifecycle', () => {
         serviceId: 'service-1',
         type: 'STOP',
         status: 'PENDING',
-        installConfig: expect.objectContaining({
+        installConfig: testMatch.objectContaining({
           nodeId: 'node-1',
           force: true,
           _serviceAccess: {

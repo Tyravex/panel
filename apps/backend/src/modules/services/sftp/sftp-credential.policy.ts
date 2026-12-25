@@ -23,6 +23,7 @@ export function sftpInput(input: unknown) {
     typeof v.label !== 'string' ||
     v.label.trim().length < 1 ||
     v.label.length > 80 ||
+    // eslint-disable-next-line no-control-regex -- Reject literal control bytes in untrusted input.
     /[\x00-\x1f\x7f]/.test(v.label) ||
     typeof v.writable !== 'boolean' ||
     typeof v.secrets !== 'boolean' ||

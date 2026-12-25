@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { getAdminUserServices } from '@/features/admin-users/api/admin-users.api';
-import type { AdminUserService } from '@/features/admin-users/api/admin-users.api';
-import { SurfaceCard } from '@/shared/ui/surface/SurfaceCard';
+import { useScopedState } from "@/shared/lib/state/useScopedState";
+import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import { getAdminUserServices } from "@/features/admin-users/api/admin-users.api";
+import type { AdminUserService } from "@/features/admin-users/api/admin-users.api";
+import { SurfaceCard } from "@/shared/ui/surface/SurfaceCard";
 
 type Props = {
   userId: number;
@@ -10,15 +11,15 @@ type Props = {
 
 export const AdminUserServices = ({ userId }: Props) => {
   const { t } = useTranslation();
-  const [services, setServices] = useState<AdminUserService[]>([]);
-  const [servicesLoading, setServicesLoading] = useState(true);
-  const [servicesError, setServicesError] = useState(false);
+
+  const [services, setServices] = useScopedState<AdminUserService[]>(
+    [userId],
+    [],
+  );
+  const [servicesLoading, setServicesLoading] = useScopedState([userId], true);
+  const [servicesError, setServicesError] = useScopedState([userId], false);
   useEffect(() => {
     const controller = new AbortController();
-
-    setServices([]);
-    setServicesLoading(true);
-    setServicesError(false);
 
     void getAdminUserServices(userId, controller.signal)
       .then((result) => {
@@ -39,12 +40,12 @@ export const AdminUserServices = ({ userId }: Props) => {
       });
 
     return () => controller.abort();
-  }, [userId]);
+  }, [setServices, setServicesError, setServicesLoading, userId]);
   return (
     <SurfaceCard>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-semibold">
-          {t('adminUsers.resourcesSection')}
+          {t("adminUsers.resourcesSection")}
         </h2>
 
         {!servicesLoading && !servicesError && (
@@ -56,19 +57,19 @@ export const AdminUserServices = ({ userId }: Props) => {
 
       {servicesLoading && (
         <p role="status" className="mt-5 text-sm text-text-secondary">
-          {t('adminUsers.servicesLoading')}
+          {t("adminUsers.servicesLoading")}
         </p>
       )}
 
       {!servicesLoading && servicesError && (
         <p role="alert" className="mt-5 text-sm text-red-400">
-          {t('adminUsers.servicesLoadError')}
+          {t("adminUsers.servicesLoadError")}
         </p>
       )}
 
       {!servicesLoading && !servicesError && services.length === 0 && (
         <p className="mt-5 text-sm text-text-secondary">
-          {t('adminUsers.noServices')}
+          {t("adminUsers.noServices")}
         </p>
       )}
 
@@ -78,13 +79,13 @@ export const AdminUserServices = ({ userId }: Props) => {
             <thead>
               <tr className="border-b border-border-subtle text-text-secondary">
                 <th scope="col" className="px-3 py-3 font-medium">
-                  {t('adminUsers.serviceName')}
+                  {t("adminUsers.serviceName")}
                 </th>
                 <th scope="col" className="px-3 py-3 font-medium">
-                  {t('adminUsers.serviceId')}
+                  {t("adminUsers.serviceId")}
                 </th>
                 <th scope="col" className="px-3 py-3 font-medium">
-                  {t('adminUsers.serviceAccess')}
+                  {t("adminUsers.serviceAccess")}
                 </th>
               </tr>
             </thead>
@@ -94,9 +95,7 @@ export const AdminUserServices = ({ userId }: Props) => {
                   key={service.id}
                   className="border-b border-border-subtle last:border-0"
                 >
-                  <td className="px-3 py-3 font-medium">
-                    {service.name}
-                  </td>
+                  <td className="px-3 py-3 font-medium">{service.name}</td>
                   <td className="px-3 py-3">
                     <code className="break-all text-xs text-text-secondary">
                       {service.id}
@@ -105,15 +104,15 @@ export const AdminUserServices = ({ userId }: Props) => {
                   <td className="px-3 py-3">
                     <span
                       className={
-                        service.access === 'Owner'
-                          ? 'inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300'
-                          : 'inline-flex rounded-full border border-violet-400/30 bg-violet-400/10 px-3 py-1 text-xs font-semibold text-violet-200'
+                        service.access === "Owner"
+                          ? "inline-flex rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300"
+                          : "inline-flex rounded-full border border-violet-400/30 bg-violet-400/10 px-3 py-1 text-xs font-semibold text-violet-200"
                       }
                     >
                       {t(
-                        service.access === 'Owner'
-                          ? 'adminUsers.serviceOwner'
-                          : 'adminUsers.serviceMember',
+                        service.access === "Owner"
+                          ? "adminUsers.serviceOwner"
+                          : "adminUsers.serviceMember",
                       )}
                     </span>
                   </td>

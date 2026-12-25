@@ -1,3 +1,5 @@
+import { testMatch } from '@/common/test/matchers';
+import { asyncFixture } from '@/common/test/async-fixture';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
 import { NodeTokenService } from '../node-token.service';
@@ -6,12 +8,18 @@ import { NodeHeartbeatMonitorService } from '../services/node-heartbeat-monitor.
 
 describe('NodesService updateNode', () => {
   const findUnique = jest.fn();
-  const update = jest.fn();
+  const update = jest.fn<
+    Promise<unknown>,
+    [{ data: Record<string, unknown> }]
+  >();
   const regionFindUnique = jest.fn();
   const locationFindUnique = jest.fn();
   const queryRaw = jest.fn();
   const transaction = jest.fn();
-  const auditCreate = jest.fn();
+  const auditCreate = jest.fn<
+    Promise<unknown>,
+    [{ data: Record<string, unknown> }]
+  >();
 
   let service: NodesService;
 
@@ -33,20 +41,24 @@ describe('NodesService updateNode', () => {
     locationFindUnique.mockResolvedValue({ regionId: 'region-1' });
     queryRaw.mockResolvedValue([{ id: 'node-1' }]);
 
-    update.mockImplementation(async ({ data }) => ({
-      ...existingNode,
-      ...data,
-      status: 'OFFLINE',
-    }));
+    update.mockImplementation(
+      asyncFixture(({ data }: { data: Record<string, unknown> }) => ({
+        ...existingNode,
+        ...data,
+        status: 'OFFLINE',
+      })),
+    );
 
-    transaction.mockImplementation(async (callback) =>
-      callback({
-        $queryRaw: queryRaw,
-        node: { findUnique, update },
-        region: { findUnique: regionFindUnique },
-        location: { findUnique: locationFindUnique },
-        adminAuditLog: { create: auditCreate },
-      }),
+    transaction.mockImplementation(
+      asyncFixture((callback: (transaction: object) => unknown) =>
+        callback({
+          $queryRaw: queryRaw,
+          node: { findUnique, update },
+          region: { findUnique: regionFindUnique },
+          location: { findUnique: locationFindUnique },
+          adminAuditLog: { create: auditCreate },
+        }),
+      ),
     );
 
     service = new NodesService(
@@ -88,7 +100,7 @@ describe('NodesService updateNode', () => {
     await service.updateNode('node-1', { name: '  New Node  ' }, 42);
 
     expect(update).toHaveBeenCalledWith(
-      expect.objectContaining({
+      testMatch.objectContaining({
         where: { id: 'node-1' },
         data: { name: 'New Node' },
       }),
@@ -111,13 +123,17 @@ describe('NodesService updateNode', () => {
   });
 
   it('allows clearing both region and location', async () => {
-    await service.updateNode('node-1', {
-      regionId: null,
-      locationId: null,
-    }, 42);
+    await service.updateNode(
+      'node-1',
+      {
+        regionId: null,
+        locationId: null,
+      },
+      42,
+    );
 
     expect(update).toHaveBeenCalledWith(
-      expect.objectContaining({
+      testMatch.objectContaining({
         data: {
           regionId: null,
           locationId: null,
@@ -133,10 +149,14 @@ describe('NodesService updateNode', () => {
     });
 
     await expect(
-      service.updateNode('node-1', {
-        regionId: 'region-2',
-        locationId: 'location-1',
-      }, 42),
+      service.updateNode(
+        'node-1',
+        {
+          regionId: 'region-2',
+          locationId: 'location-1',
+        },
+        42,
+      ),
     ).rejects.toThrow(BadRequestException);
 
     expect(update).not.toHaveBeenCalled();
@@ -168,13 +188,17 @@ describe('NodesService updateNode', () => {
       regionId: 'region-2',
     });
 
-    await service.updateNode('node-1', {
-      regionId: 'region-2',
-      locationId: 'location-2',
-    }, 42);
+    await service.updateNode(
+      'node-1',
+      {
+        regionId: 'region-2',
+        locationId: 'location-2',
+      },
+      42,
+    );
 
     expect(update).toHaveBeenCalledWith(
-      expect.objectContaining({
+      testMatch.objectContaining({
         data: {
           regionId: 'region-2',
           locationId: 'location-2',
@@ -184,11 +208,7 @@ describe('NodesService updateNode', () => {
   });
   describe('NODE_UPDATED audit', () => {
     it('records actor, target and before/after values', async () => {
-      await service.updateNode(
-        'node-1',
-        { name: '  New Node  ' },
-        42,
-      );
+      await service.updateNode('node-1', { name: '  New Node  ' }, 42);
 
       expect(auditCreate).toHaveBeenCalledTimes(1);
 
@@ -224,11 +244,7 @@ describe('NodesService updateNode', () => {
     });
 
     it('does not write audit for an unchanged node', async () => {
-      await service.updateNode(
-        'node-1',
-        { name: '  Old Node  ' },
-        42,
-      );
+      await service.updateNode('node-1', { name: '  Old Node  ' }, 42);
 
       expect(update).not.toHaveBeenCalled();
       expect(auditCreate).not.toHaveBeenCalled();
@@ -240,11 +256,7 @@ describe('NodesService updateNode', () => {
       });
 
       await expect(
-        service.updateNode(
-          'node-1',
-          { locationId: 'location-2' },
-          42,
-        ),
+        service.updateNode('node-1', { locationId: 'location-2' }, 42),
       ).rejects.toThrow(BadRequestException);
 
       expect(update).not.toHaveBeenCalled();
@@ -257,11 +269,7 @@ describe('NodesService updateNode', () => {
       auditCreate.mockRejectedValue(failure);
 
       await expect(
-        service.updateNode(
-          'node-1',
-          { name: 'New Node' },
-          42,
-        ),
+        service.updateNode('node-1', { name: 'New Node' }, 42),
       ).rejects.toBe(failure);
 
       expect(update).toHaveBeenCalledTimes(1);
@@ -278,7 +286,7 @@ describe('NodesService updateNode', () => {
       );
 
       expect(update).toHaveBeenCalledWith(
-        expect.objectContaining({
+        testMatch.objectContaining({
           data: { automaticAllocationEnabled: true },
         }),
       );
@@ -299,7 +307,7 @@ describe('NodesService updateNode', () => {
       );
 
       expect(update).toHaveBeenCalledWith(
-        expect.objectContaining({
+        testMatch.objectContaining({
           data: { manualAllocationEnabled: false },
         }),
       );
@@ -307,11 +315,7 @@ describe('NodesService updateNode', () => {
 
     it('rejects disabling the last allocation method', async () => {
       await expect(
-        service.updateNode(
-          'node-1',
-          { manualAllocationEnabled: false },
-          42,
-        ),
+        service.updateNode('node-1', { manualAllocationEnabled: false }, 42),
       ).rejects.toThrow(BadRequestException);
 
       expect(update).not.toHaveBeenCalled();

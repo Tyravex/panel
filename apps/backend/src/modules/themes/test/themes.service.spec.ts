@@ -1,3 +1,4 @@
+import { testMatch } from '@/common/test/matchers';
 import { ThemesService } from '../themes.service';
 import { baseThemeTokens } from '../theme-tokens';
 import type { PrismaService } from '@/prisma/prisma.service';
@@ -26,7 +27,7 @@ describe('Theme availability and fallback', () => {
       tokens: baseThemeTokens,
     });
     expect(prisma.panelTheme.findFirst).toHaveBeenCalledWith({
-      where: expect.objectContaining({
+      where: testMatch.objectContaining({
         isEnabled: true,
         OR: [{ pluginId: null }, { plugin: { status: 'INSTALLED' } }],
       }),

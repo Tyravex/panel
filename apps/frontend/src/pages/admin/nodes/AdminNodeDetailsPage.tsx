@@ -1,3 +1,4 @@
+import { useScopedState } from "@/shared/lib/state/useScopedState";
 import {
   useCallback,
   useEffect,
@@ -23,12 +24,7 @@ import { useAuthStore } from "@/app/store/auth.store";
 import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 
 type NodeTab =
-  | "overview"
-  | "settings"
-  | "agent"
-  | "network"
-  | "services"
-  | "tags";
+  "overview" | "settings" | "agent" | "network" | "services" | "tags";
 
 const tabs: NodeTab[] = [
   "overview",
@@ -66,24 +62,60 @@ export const AdminNodeDetailsPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { t } = useTranslation();
 
-  const [node, setNode] = useState<NodeRecord | null>(null);
-  const [regions, setRegions] = useState<RegionRecord[]>([]);
-  const [locations, setLocations] = useState<LocationRecord[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [node, setNode] = useScopedState<NodeRecord | null>(
+    [id, refreshKey, canReadRegions, canReadLocations],
+    null,
+  );
+  const [regions, setRegions] = useScopedState<RegionRecord[]>(
+    [id, refreshKey, canReadRegions, canReadLocations],
+    [],
+  );
+  const [locations, setLocations] = useScopedState<LocationRecord[]>(
+    [id, refreshKey, canReadRegions, canReadLocations],
+    [],
+  );
+  const [loading, setLoading] = useScopedState(
+    [id, refreshKey, canReadRegions, canReadLocations],
+    !!id,
+  );
+  const [busy, setBusy] = useScopedState(
+    [id, refreshKey, canReadRegions, canReadLocations],
+    false,
+  );
+  const [error, setError] = useScopedState(
+    [id, refreshKey, canReadRegions, canReadLocations],
+    id ? "" : t("adminNodes.details.missingId"),
+  );
+  const [success, setSuccess] = useScopedState(
+    [id, refreshKey, canReadRegions, canReadLocations],
+    "",
+  );
   const requestedTab = searchParams.get("tab");
   const tab: NodeTab = tabs.includes(requestedTab as NodeTab)
     ? (requestedTab as NodeTab)
     : "overview";
-  const [refreshKey, setRefreshKey] = useState(0);
 
-  const [name, setName] = useState("");
-  const [regionId, setRegionId] = useState("");
-  const [locationId, setLocationId] = useState("");
-  const [manualAllocation, setManualAllocation] = useState(true);
-  const [automaticAllocation, setAutomaticAllocation] = useState(false);
+  const [name, setName] = useScopedState(
+    [id, refreshKey, canReadRegions, canReadLocations],
+    "",
+  );
+  const [regionId, setRegionId] = useScopedState(
+    [id, refreshKey, canReadRegions, canReadLocations],
+    "",
+  );
+  const [locationId, setLocationId] = useScopedState(
+    [id, refreshKey, canReadRegions, canReadLocations],
+    "",
+  );
+  const [manualAllocation, setManualAllocation] = useScopedState(
+    [id, refreshKey, canReadRegions, canReadLocations],
+    true,
+  );
+  const [automaticAllocation, setAutomaticAllocation] = useScopedState(
+    [id, refreshKey, canReadRegions, canReadLocations],
+    false,
+  );
   const unsaved = useUnsavedChanges(
     canManage &&
       !loading &&
@@ -95,14 +127,24 @@ export const AdminNodeDetailsPage = () => {
         automaticAllocation !== node.automaticAllocationEnabled),
   );
 
-  const applyNode = useCallback((record: NodeRecord) => {
-    setNode(record);
-    setName(record.name);
-    setRegionId(record.regionId ?? "");
-    setLocationId(record.locationId ?? "");
-    setManualAllocation(record.manualAllocationEnabled);
-    setAutomaticAllocation(record.automaticAllocationEnabled);
-  }, []);
+  const applyNode = useCallback(
+    (record: NodeRecord) => {
+      setNode(record);
+      setName(record.name);
+      setRegionId(record.regionId ?? "");
+      setLocationId(record.locationId ?? "");
+      setManualAllocation(record.manualAllocationEnabled);
+      setAutomaticAllocation(record.automaticAllocationEnabled);
+    },
+    [
+      setAutomaticAllocation,
+      setLocationId,
+      setManualAllocation,
+      setName,
+      setNode,
+      setRegionId,
+    ],
+  );
 
   const changeTab = (next: NodeTab) =>
     unsaved.requestAction(() => {
@@ -121,19 +163,12 @@ export const AdminNodeDetailsPage = () => {
 
   useEffect(() => {
     if (!id) {
-      setNode(null);
-      setError(t("adminNodes.details.missingId"));
-      setLoading(false);
       return;
     }
 
     const controller = new AbortController();
 
     const load = async () => {
-      setLoading(true);
-      setError("");
-      setSuccess("");
-
       try {
         const [nodeRecord, regionRecords, locationRecords] = await Promise.all([
           nodesApi.getById(id, controller.signal),
@@ -163,7 +198,19 @@ export const AdminNodeDetailsPage = () => {
     void load();
 
     return () => controller.abort();
-  }, [id, refreshKey, applyNode, canReadRegions, canReadLocations, t]);
+  }, [
+    id,
+    refreshKey,
+    applyNode,
+    canReadRegions,
+    canReadLocations,
+    t,
+    setRegions,
+    setLocations,
+    setNode,
+    setError,
+    setLoading,
+  ]);
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useScopedState } from "@/shared/lib/state/useScopedState";
+import { useCallback, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/app/store/auth.store";
@@ -25,21 +26,15 @@ export const AdminUserDetailsPage = () => {
       ? Number(id)
       : null;
 
-  const [user, setUser] = useState<AdminUser | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [user, setUser] = useScopedState<AdminUser | null>([userId], null);
+  const [loading, setLoading] = useScopedState([userId], userId !== null);
+  const [error, setError] = useScopedState([userId], userId === null);
 
   const load = useCallback(
     async (signal?: AbortSignal) => {
       if (userId === null) {
-        setUser(null);
-        setError(true);
-        setLoading(false);
         return;
       }
-
-      setLoading(true);
-      setError(false);
 
       try {
         const result = await getAdminUser(userId, signal);
@@ -58,7 +53,7 @@ export const AdminUserDetailsPage = () => {
         }
       }
     },
-    [userId],
+    [setError, setLoading, setUser, userId],
   );
 
   useEffect(() => {
@@ -204,10 +199,14 @@ export const AdminUserDetailsPage = () => {
                       : user.language || "—"}
                 </dd>
               </div>
-              {getFrontendPlugins().map(plugin => {
+              {getFrontendPlugins().map((plugin) => {
                 const extension = plugin.userList;
                 const Details = extension?.Details;
-                return extension?.canUse(me) && Details ? <PluginBoundary key={plugin.manifest.id}><Details user={user}/></PluginBoundary>:null;
+                return extension?.canUse(me) && Details ? (
+                  <PluginBoundary key={plugin.manifest.id}>
+                    <Details user={user} />
+                  </PluginBoundary>
+                ) : null;
               })}
             </dl>
           </SurfaceCard>

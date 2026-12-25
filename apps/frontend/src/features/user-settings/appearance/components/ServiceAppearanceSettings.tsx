@@ -1,5 +1,5 @@
 import { formStyles } from "@/shared/ui/form/styles";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   useWorkspacePreferences,
@@ -28,12 +28,11 @@ export function ServiceAppearanceSettings() {
   const [error, setError] = useState("");
   const dirty = JSON.stringify(draft) !== JSON.stringify(baseline);
   const guard = useUnsavedChanges(dirty);
-  useEffect(() => {
-    if (!dirty) {
-      setDraft(source.preferences);
-      setBaseline(source.preferences);
-    }
-  }, [source.preferences, dirty]);
+  // Adopt remote preferences before commit only while the local draft is pristine.
+  if (!dirty && baseline !== source.preferences) {
+    setDraft(source.preferences);
+    setBaseline(source.preferences);
+  }
   const change = (patch: Partial<WorkspacePreferences>) => {
     setDraft((value) => ({ ...value, ...patch }));
     setSaved(false);

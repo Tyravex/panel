@@ -1,3 +1,4 @@
+import { testMatch } from '@/common/test/matchers';
 import { UnauthorizedException } from '@nestjs/common';
 import { JwtStrategy } from '../strategies/jwt.strategy';
 import { PrismaService } from '@/prisma/prisma.service';
@@ -73,7 +74,7 @@ describe('JwtStrategy', () => {
     ]);
 
     expect(findUnique).toHaveBeenCalledWith(
-      expect.objectContaining({
+      testMatch.objectContaining({
         where: { id: 1 },
       }),
     );
@@ -97,15 +98,13 @@ describe('JwtStrategy', () => {
     const strategy = new JwtStrategy({
       user: { findUnique: jest.fn().mockResolvedValue(actor) },
       session: {
-        findUnique: jest
-          .fn()
-          .mockResolvedValue({
-            id: 'idle',
-            userId: 1,
-            revokedAt: null,
-            expiresAt: new Date(Date.now() + 60000),
-            lastActivityAt: new Date(Date.now() - 16 * 60000),
-          }),
+        findUnique: jest.fn().mockResolvedValue({
+          id: 'idle',
+          userId: 1,
+          revokedAt: null,
+          expiresAt: new Date(Date.now() + 60000),
+          lastActivityAt: new Date(Date.now() - 16 * 60000),
+        }),
         updateMany,
       },
     } as unknown as PrismaService);
@@ -113,7 +112,7 @@ describe('JwtStrategy', () => {
       strategy.validate({ sub: 1, sid: 'idle', tokenType: 'access' }),
     ).rejects.toThrow('SESSION_IDLE_EXPIRED');
     expect(updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({ data: { revokedAt: expect.any(Date) } }),
+      testMatch.objectContaining({ data: { revokedAt: testMatch.any(Date) } }),
     );
   });
 

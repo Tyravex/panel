@@ -1,3 +1,4 @@
+import { testMatch } from '@/common/test/matchers';
 import {
   BadRequestException,
   ConflictException,
@@ -99,8 +100,8 @@ describe('Administrative draft service configuration', () => {
       { ownerId: 7 },
     );
     expect(tx.service.update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
+      testMatch.objectContaining({
+        data: testMatch.objectContaining({
           memoryMb: null,
           cpuPercent: null,
           diskMb: null,
@@ -121,8 +122,8 @@ describe('Administrative draft service configuration', () => {
       eggId: 'egg-1',
     });
     expect(tx.service.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
+      testMatch.objectContaining({
+        data: testMatch.objectContaining({
           name: 'New service',
           eggId: 'egg-1',
           installStatus: 'DRAFT',
@@ -235,8 +236,8 @@ describe('Administrative draft service configuration', () => {
       { ownerId: 7 },
     );
     expect(tx.service.update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
+      testMatch.objectContaining({
+        data: testMatch.objectContaining({
           eggId: 'egg-1',
           memoryMb: 256,
           cpuPercent: 50,

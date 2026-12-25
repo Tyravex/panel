@@ -1,3 +1,4 @@
+import { asyncFixture } from '@/common/test/async-fixture';
 import { NotFoundException } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
 import { ServicesService } from '../services.service';
@@ -23,55 +24,65 @@ describe('ServicesService membership ownership concurrency', () => {
     events.length = 0;
     serviceFindUnique.mockResolvedValue({ id: 'svc-1', userId: 7 });
 
-    queryRaw.mockImplementation(async () => {
-      events.push('lock');
-      return [{ id: 'svc-1' }];
-    });
+    queryRaw.mockImplementation(
+      asyncFixture(() => {
+        events.push('lock');
+        return [{ id: 'svc-1' }];
+      }),
+    );
 
     serviceUpdate.mockResolvedValue({
       id: 'svc-1',
       userId: null,
     });
 
-    memberCreate.mockImplementation(async () => {
-      events.push('create');
-      return { userId: 8 };
-    });
-
-    memberUpdate.mockImplementation(async () => {
-      events.push('update');
-      return {
-        userId: 8,
-        permissions: ['service:view'],
-      };
-    });
-
-    memberDeleteMany.mockImplementation(async () => {
-      events.push('delete');
-      return { count: 1 };
-    });
-
-    transaction.mockImplementation(async (callback) =>
-      callback({
-        $queryRaw: queryRaw,
-        service: {
-          findUnique: serviceFindUnique,
-          update: serviceUpdate,
-        },
-        user: {
-          findFirst: userFindFirst,
-        },
-        serviceMember: {
-          findUnique: memberFindUnique,
-          create: memberCreate,
-          update: memberUpdate,
-          deleteMany: memberDeleteMany,
-          delete: memberDeleteMany,
-        },
-        adminAuditLog: {
-          create: auditCreate,
-        },
+    memberCreate.mockImplementation(
+      asyncFixture(() => {
+        events.push('create');
+        return { userId: 8 };
       }),
+    );
+
+    memberUpdate.mockImplementation(
+      asyncFixture(() => {
+        events.push('update');
+        return {
+          userId: 8,
+          permissions: ['service:view'],
+        };
+      }),
+    );
+
+    memberDeleteMany.mockImplementation(
+      asyncFixture(() => {
+        events.push('delete');
+        return { count: 1 };
+      }),
+    );
+
+    transaction.mockImplementation(
+      asyncFixture((callback: (transaction: object) => unknown) =>
+        callback({
+          $queryRaw: queryRaw,
+          service: {
+            findUnique: serviceFindUnique,
+            update: serviceUpdate,
+          },
+          user: {
+            findFirst: userFindFirst,
+          },
+          serviceMember: {
+            findUnique: memberFindUnique,
+            create: memberCreate,
+            update: memberUpdate,
+            deleteMany: memberDeleteMany,
+            delete: memberDeleteMany,
+          },
+          adminAuditLog: {
+            create: auditCreate,
+          },
+        }),
+      ),
     );
 
     service = new ServicesService({
@@ -148,13 +159,15 @@ describe('ServicesService membership ownership concurrency', () => {
   );
 
   it('locks service before reading current owner for transfer', async () => {
-    serviceFindUnique.mockImplementation(async () => {
-      events.push('read-owner');
-      return {
-        id: 'svc-1',
-        userId: 7,
-      };
-    });
+    serviceFindUnique.mockImplementation(
+      asyncFixture(() => {
+        events.push('read-owner');
+        return {
+          id: 'svc-1',
+          userId: 7,
+        };
+      }),
+    );
 
     serviceUpdate.mockResolvedValue({
       id: 'svc-1',

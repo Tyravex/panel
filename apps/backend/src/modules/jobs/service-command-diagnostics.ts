@@ -20,8 +20,7 @@ export interface ServiceCommandContext {
 
 export function serviceCommandDiagnostic(
   event:
-    | 'service_command_coordination_failed'
-    | 'service_command_dispatch_failed',
+    'service_command_coordination_failed' | 'service_command_dispatch_failed',
   context: ServiceCommandContext,
   error: unknown,
 ) {

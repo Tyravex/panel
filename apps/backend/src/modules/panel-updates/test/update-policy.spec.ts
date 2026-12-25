@@ -22,8 +22,16 @@ describe('Panel update channels and policy', () => {
     });
   });
   it('validates automation preferences while runtime readiness is enforced by the repository', () => {
-    expect(validateConfiguration('updates',{...policy(),automaticDownload:true,automaticInstall:true}).automaticInstall).toBe(true);
-    expect(()=>validateConfiguration('updates',{...policy(),automaticInstall:true})).toThrow('PANEL_UPDATE_DOWNLOAD_REQUIRED');
+    expect(
+      validateConfiguration('updates', {
+        ...policy(),
+        automaticDownload: true,
+        automaticInstall: true,
+      }).automaticInstall,
+    ).toBe(true);
+    expect(() =>
+      validateConfiguration('updates', { ...policy(), automaticInstall: true }),
+    ).toThrow('PANEL_UPDATE_DOWNLOAD_REQUIRED');
   });
   it.each([
     { channel: 'alpha' },

@@ -15,7 +15,12 @@ import { EggArtworkDownloadService } from './eggs/egg-artwork-download.service';
 @Module({
   imports: [PrismaModule],
   controllers: [ArtworkController, EggArtworkController],
-  providers: [ArtworkService, ArtworkStore, EggArtworkImportService, EggArtworkDownloadService],
+  providers: [
+    ArtworkService,
+    ArtworkStore,
+    EggArtworkImportService,
+    EggArtworkDownloadService,
+  ],
   exports: [EggArtworkImportService],
 })
 export class ArtworkModule implements NestModule {

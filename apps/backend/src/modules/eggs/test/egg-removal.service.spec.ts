@@ -1,3 +1,4 @@
+import { testMatch } from '@/common/test/matchers';
 import { EggsService } from '../eggs.service';
 
 describe('Egg version deletion', () => {
@@ -6,12 +7,20 @@ describe('Egg version deletion', () => {
       $queryRaw: jest.fn().mockResolvedValue([{ id: 'repo' }]),
       egg: {
         findUnique: jest.fn().mockResolvedValue({ repositoryId: 'repo' }),
-        delete: jest.fn().mockResolvedValue({ name: 'Discord Bot', key: 'bot', version: '1.0.0' }),
+        delete: jest.fn().mockResolvedValue({
+          name: 'Discord Bot',
+          key: 'bot',
+          version: '1.0.0',
+        }),
       },
       service: { count: jest.fn().mockResolvedValue(used) },
       adminAuditLog: { create: jest.fn() },
     };
-    const db = { $transaction: jest.fn((callback) => callback(tx)) };
+    const db = {
+      $transaction: jest.fn((callback: (transaction: typeof tx) => unknown) =>
+        callback(tx),
+      ),
+    };
     return { tx, service: new EggsService(db as never) };
   }
   it('blocks deletion when even one service references the version', async () => {
@@ -25,7 +34,7 @@ describe('Egg version deletion', () => {
     await expect(service.remove(7, 'egg')).resolves.toEqual({ removed: true });
     expect(tx.egg.delete).toHaveBeenCalledWith({ where: { id: 'egg' } });
     expect(tx.adminAuditLog.create).toHaveBeenCalledWith({
-      data: expect.objectContaining({
+      data: testMatch.objectContaining({
         actorId: 7,
         action: 'EGG_REMOVED',
         targetId: 'egg',

@@ -1,29 +1,122 @@
-import { ServiceScheduleHistoryPage } from "@/pages/services/ServiceScheduleHistoryPage";
-import { ServicePageFrame } from "@/pages/services/ServicePageFrame";
-import { ServiceMembersPage } from "@/pages/services/ServiceMembersPage";
-import { ServiceDatabasesPage } from "@/pages/services/ServiceDatabasesPage";
-import { ServiceOperationsPage } from "@/pages/services/ServiceOperationsPage";
-import { ServiceSftpPage } from "@/pages/services/ServiceSftpPage";
-import { ServiceSoftwarePage } from "@/pages/services/ServiceSoftwarePage";
-import { ServiceSoftwareChangePage } from "@/pages/services/ServiceSoftwareChangePage";
-import { ServiceDomainsPage } from "@/pages/services/ServiceDomainsPage";
-import { ServiceFileEditorPage } from "@/pages/services/ServiceFileEditorPage";
-import { ServiceEnvironmentPage } from "@/pages/services/ServiceEnvironmentPage";
+import { lazy } from "react";
+const ServiceScheduleHistoryPage = lazy(() =>
+  import("@/pages/services/ServiceScheduleHistoryPage").then((module) => ({
+    default: module.ServiceScheduleHistoryPage,
+  })),
+);
+const ServicePageFrame = lazy(() =>
+  import("@/pages/services/ServicePageFrame").then((module) => ({
+    default: module.ServicePageFrame,
+  })),
+);
+const ServiceMembersPage = lazy(() =>
+  import("@/pages/services/ServiceMembersPage").then((module) => ({
+    default: module.ServiceMembersPage,
+  })),
+);
+const ServiceDatabasesPage = lazy(() =>
+  import("@/pages/services/ServiceDatabasesPage").then((module) => ({
+    default: module.ServiceDatabasesPage,
+  })),
+);
+const ServiceOperationsPage = lazy(() =>
+  import("@/pages/services/ServiceOperationsPage").then((module) => ({
+    default: module.ServiceOperationsPage,
+  })),
+);
+const ServiceSftpPage = lazy(() =>
+  import("@/pages/services/ServiceSftpPage").then((module) => ({
+    default: module.ServiceSftpPage,
+  })),
+);
+const ServiceSoftwarePage = lazy(() =>
+  import("@/pages/services/ServiceSoftwarePage").then((module) => ({
+    default: module.ServiceSoftwarePage,
+  })),
+);
+const ServiceSoftwareChangePage = lazy(() =>
+  import("@/pages/services/ServiceSoftwareChangePage").then((module) => ({
+    default: module.ServiceSoftwareChangePage,
+  })),
+);
+const ServiceDomainsPage = lazy(() =>
+  import("@/pages/services/ServiceDomainsPage").then((module) => ({
+    default: module.ServiceDomainsPage,
+  })),
+);
+const ServiceFileEditorPage = lazy(() =>
+  import("@/pages/services/ServiceFileEditorPage").then((module) => ({
+    default: module.ServiceFileEditorPage,
+  })),
+);
+const ServiceEnvironmentPage = lazy(() =>
+  import("@/pages/services/ServiceEnvironmentPage").then((module) => ({
+    default: module.ServiceEnvironmentPage,
+  })),
+);
 import { Navigate, type RouteObject } from "react-router-dom";
-import { ServiceConfigurationPage } from "@/pages/services/ServiceConfigurationPage";
-import { DashboardPage } from "@/pages/dashboard/DashboardPage";
-import { ServiceGroupsPage } from "@/pages/services/ServiceGroupsPage";
-import { ProfilePage } from "@/pages/profile/ProfilePage";
-import { AccountSessionsPage } from "@/pages/profile/AccountSessionsPage";
-import { AccountCredentialsPage } from "@/pages/profile/AccountCredentialsPage";
-import { AccountActivityPage } from "@/pages/profile/AccountActivityPage";
-import { SettingsPage } from "@/pages/settings";
-import { ServiceDetailsPage } from "@/pages/dashboard/ServiceDetailsPage";
-import { NotificationsPage } from "@/pages/notifications/NotificationsPage";
+const ServiceConfigurationPage = lazy(() =>
+  import("@/pages/services/ServiceConfigurationPage").then((module) => ({
+    default: module.ServiceConfigurationPage,
+  })),
+);
+const DashboardPage = lazy(() =>
+  import("@/pages/dashboard/DashboardPage").then((module) => ({
+    default: module.DashboardPage,
+  })),
+);
+const ServiceGroupsPage = lazy(() =>
+  import("@/pages/services/ServiceGroupsPage").then((module) => ({
+    default: module.ServiceGroupsPage,
+  })),
+);
+const ProfilePage = lazy(() =>
+  import("@/pages/profile/ProfilePage").then((module) => ({
+    default: module.ProfilePage,
+  })),
+);
+const AccountSessionsPage = lazy(() =>
+  import("@/pages/profile/AccountSessionsPage").then((module) => ({
+    default: module.AccountSessionsPage,
+  })),
+);
+const AccountCredentialsPage = lazy(() =>
+  import("@/pages/profile/AccountCredentialsPage").then((module) => ({
+    default: module.AccountCredentialsPage,
+  })),
+);
+const AccountActivityPage = lazy(() =>
+  import("@/pages/profile/AccountActivityPage").then((module) => ({
+    default: module.AccountActivityPage,
+  })),
+);
+const SettingsPage = lazy(() =>
+  import("@/pages/settings").then((module) => ({
+    default: module.SettingsPage,
+  })),
+);
+const ServiceDetailsPage = lazy(() =>
+  import("@/pages/dashboard/ServiceDetailsPage").then((module) => ({
+    default: module.ServiceDetailsPage,
+  })),
+);
+const NotificationsPage = lazy(() =>
+  import("@/pages/notifications/NotificationsPage").then((module) => ({
+    default: module.NotificationsPage,
+  })),
+);
 import { ServiceRouteAccess } from "@/features/services/access/ServiceRouteAccess";
 import type { ServiceSection } from "@/features/services/workspace/service-workspace.types";
 
 const routes: RouteObject[] = [
+  {
+    path: "/services/:id/databases/:databaseId",
+    element: (
+      <ServicePageFrame section="databases">
+        <ServiceDatabasesPage />
+      </ServicePageFrame>
+    ),
+  },
   {
     path: "/services/:id/members",
     element: (

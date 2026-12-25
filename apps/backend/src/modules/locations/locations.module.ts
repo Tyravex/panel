@@ -7,4 +7,4 @@ import { LocationsService } from './locations.service';
   providers: [LocationsService],
   exports: [LocationsService],
 })
-export class LocationsModule { }
+export class LocationsModule {}

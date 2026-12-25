@@ -6,7 +6,7 @@ import { JwtAuthGuard } from '../../guards/jwt-auth.guard';
 import { SessionIdleController } from '../session-idle.controller';
 import { SessionIdleService } from '../session-idle.service';
 describe('Session timeout HTTP identity', () => {
-  let app: INestApplication;
+  let app: INestApplication<import('node:http').Server>;
   let authenticated = true;
   const service = { read: jest.fn(), save: jest.fn(), activity: jest.fn() };
   const jwt = { verify: jest.fn() };
@@ -20,9 +20,13 @@ describe('Session timeout HTTP identity', () => {
     })
       .overrideGuard(JwtAuthGuard)
       .useValue({
-        canActivate(context: any) {
+        canActivate(context: import('@nestjs/common').ExecutionContext) {
           if (!authenticated) return false;
-          context.switchToHttp().getRequest().user = { id: 42 };
+          context
+            .switchToHttp()
+            .getRequest<
+              import('express').Request & { user?: Record<string, unknown> }
+            >().user = { id: 42 };
           return true;
         },
       })

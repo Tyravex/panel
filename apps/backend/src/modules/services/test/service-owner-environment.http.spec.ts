@@ -10,7 +10,7 @@ import { ServiceOwnerEnvironmentController } from '../configuration/service-owne
 import { ServiceEnvironmentService } from '../configuration/service-environment.service';
 
 describe('Owner environment HTTP authentication', () => {
-  let app: INestApplication;
+  let app: INestApplication<import('node:http').Server>;
   const environment = { ownedMetadata: jest.fn(), updateOwned: jest.fn() };
   beforeAll(async () => {
     const module = await Test.createTestingModule({
@@ -22,7 +22,11 @@ describe('Owner environment HTTP authentication', () => {
       .overrideGuard(JwtAuthGuard)
       .useValue({
         canActivate(context: ExecutionContext) {
-          const req = context.switchToHttp().getRequest();
+          const req = context
+            .switchToHttp()
+            .getRequest<
+              import('express').Request & { user?: Record<string, unknown> }
+            >();
           if (req.headers['x-owner'] !== '7') throw new UnauthorizedException();
           req.user = { id: 7, roles: ['User'], permissions: [] };
           return true;

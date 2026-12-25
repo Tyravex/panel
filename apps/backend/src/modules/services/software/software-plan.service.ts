@@ -305,7 +305,7 @@ export class SoftwarePlanService {
           ...snapshot,
           serviceId: id,
           jobId: 'software-plan',
-        } as ServiceInstallPayloadV2;
+        };
       }
     }
     const operationId = randomUUID();

@@ -18,9 +18,7 @@ describe('UsersService', () => {
 
     findFirst.mockResolvedValue({ code: 'pl' });
 
-    service = new UsersService(
-      prisma as unknown as PrismaService,
-    );
+    service = new UsersService(prisma as unknown as PrismaService);
   });
 
   it('excludes password from updated user preferences', async () => {
@@ -162,9 +160,9 @@ describe('UsersService', () => {
       ['name longer than 80 characters', { firstName: 'A'.repeat(81) }],
       ['invalid characters', { firstName: '<script>' }],
     ])('rejects %s without writing to the database', async (_label, body) => {
-      await expect(
-        service.updateProfile(12, body),
-      ).rejects.toThrow(BadRequestException);
+      await expect(service.updateProfile(12, body)).rejects.toThrow(
+        BadRequestException,
+      );
 
       expect(update).not.toHaveBeenCalled();
     });

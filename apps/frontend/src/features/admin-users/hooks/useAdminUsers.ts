@@ -1,3 +1,4 @@
+import { useScopedState } from "@/shared/lib/state/useScopedState";
 import {
   useCallback,
   useEffect,
@@ -54,20 +55,58 @@ export const useAdminUsers = () => {
     ),
   );
   const paramsKey = JSON.stringify(extensionParams);
-  const [data, setData] = useState<UsersResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [errorKey, setErrorKey] = useState<string | null>(null);
+
   const [actionErrorKey, setActionErrorKey] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [pendingStatusUser, setPendingStatusUser] = useState<AdminUser | null>(
     null,
   );
+  const [loading, setLoading] = useScopedState(
+    [
+      page,
+      query,
+      status,
+      refreshKey,
+      paramsKey,
+      activeDefinitions,
+      actorPermissionsKey,
+      me?.id,
+      sessionVersion,
+    ],
+    true,
+  );
+  const [errorKey, setErrorKey] = useScopedState<string | null>(
+    [
+      page,
+      query,
+      status,
+      refreshKey,
+      paramsKey,
+      activeDefinitions,
+      actorPermissionsKey,
+      me?.id,
+      sessionVersion,
+    ],
+    null,
+  );
+  const [data, setData] = useScopedState<UsersResponse | null>(
+    [
+      page,
+      query,
+      status,
+      refreshKey,
+      paramsKey,
+      activeDefinitions,
+      actorPermissionsKey,
+      me?.id,
+      sessionVersion,
+    ],
+    null,
+  );
   useEffect(() => {
     const controller = new AbortController();
-    setLoading(true);
-    setErrorKey(null);
-    setData(null);
+
     getAdminUsers(page, query, status, controller.signal, JSON.parse(paramsKey))
       .then((response) => {
         if (!controller.signal.aborted) {
@@ -119,6 +158,9 @@ export const useAdminUsers = () => {
     actorPermissionsKey,
     me?.id,
     sessionVersion,
+    setData,
+    setErrorKey,
+    setLoading,
   ]);
   useEffect(() => {
     const changed = () => {
@@ -129,7 +171,7 @@ export const useAdminUsers = () => {
     };
     window.addEventListener(PLUGINS_CHANGED_EVENT, changed);
     return () => window.removeEventListener(PLUGINS_CHANGED_EVENT, changed);
-  }, []);
+  }, [setData]);
   const reload = () => {
     setRefreshKey((value) => value + 1);
   };

@@ -1,4 +1,3 @@
-import type { Server } from 'node:http';
 import type { Request as ExpressRequest } from 'express';
 import {
   ExecutionContext,
@@ -13,13 +12,19 @@ import { PrismaService } from '@/prisma/prisma.service';
 import { ServiceInvitationsController } from '../service-invitations.controller';
 import { ServiceMembersService } from '../service-members.service';
 describe('Service invitation HTTP boundaries', () => {
-  let app: INestApplication;
+  let app: INestApplication<import('node:http').Server>;
   const tx = {
-    $queryRaw: jest.fn(),
+    $queryRaw: jest.fn<
+      Promise<unknown>,
+      [TemplateStringsArray, ...unknown[]]
+    >(),
     service: { findUnique: jest.fn() },
     serviceMember: { findUnique: jest.fn() },
     user: { findFirst: jest.fn() },
-    $executeRaw: jest.fn(),
+    $executeRaw: jest.fn<
+      Promise<unknown>,
+      [TemplateStringsArray, ...unknown[]]
+    >(),
     adminAuditLog: { create: jest.fn() },
   };
   beforeAll(async () => {
@@ -71,18 +76,18 @@ describe('Service invitation HTTP boundaries', () => {
     });
   });
   it('rejects unauthenticated invitations and unsupported grants', async () => {
-    await request(app.getHttpServer() as Server)
+    await request(app.getHttpServer())
       .post('/services/service/invitations')
       .send({ username: 'target', permissions: ['service:view'] })
       .expect(401);
-    await request(app.getHttpServer() as Server)
+    await request(app.getHttpServer())
       .post('/services/service/invitations')
       .set('x-actor', '2')
       .send({ username: 'target', permissions: ['service:view', 'root:all'] })
       .expect(400);
   });
   it('rejects escalation before looking up another account', async () => {
-    await request(app.getHttpServer() as Server)
+    await request(app.getHttpServer())
       .post('/services/service/invitations')
       .set('x-actor', '2')
       .send({
@@ -93,7 +98,7 @@ describe('Service invitation HTTP boundaries', () => {
     expect(tx.user.findFirst).not.toHaveBeenCalled();
   });
   it('requires authentication to decline an invitation', async () => {
-    await request(app.getHttpServer() as Server)
+    await request(app.getHttpServer())
       .post('/services/invitations/invite/decline')
       .expect(401);
     expect(tx.$executeRaw).not.toHaveBeenCalled();
@@ -102,7 +107,7 @@ describe('Service invitation HTTP boundaries', () => {
     tx.$queryRaw
       .mockResolvedValueOnce([{ ready: true }])
       .mockResolvedValueOnce([]);
-    await request(app.getHttpServer() as Server)
+    await request(app.getHttpServer())
       .post('/services/invitations/other/decline')
       .set('x-actor', '2')
       .expect(404);
@@ -122,7 +127,7 @@ describe('Service invitation HTTP boundaries', () => {
       .mockResolvedValueOnce([invite])
       .mockResolvedValueOnce([{ id: 'service' }])
       .mockResolvedValueOnce([invite]);
-    await request(app.getHttpServer() as Server)
+    await request(app.getHttpServer())
       .post('/services/invitations/invite/decline')
       .set('x-actor', '2')
       .expect(201, { declined: true });
@@ -154,7 +159,7 @@ describe('Service invitation HTTP boundaries', () => {
         .mockResolvedValueOnce([invite])
         .mockResolvedValueOnce([{ id: 'service' }])
         .mockResolvedValueOnce([invite]);
-      await request(app.getHttpServer() as Server)
+      await request(app.getHttpServer())
         .post('/services/invitations/invite/decline')
         .set('x-actor', '2')
         .expect(409);

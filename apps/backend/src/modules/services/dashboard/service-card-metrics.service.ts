@@ -170,10 +170,7 @@ export class ServiceCardMetricsService implements OnModuleDestroy {
         }
         this.active++;
         if (optional) this.optionalActive++;
-        diagnostics.queueMaxMs = Math.max(
-          diagnostics.queueMaxMs,
-          performance.now() - queuedAt,
-        );
+        diagnostics.observeQueue(optional, performance.now() - queuedAt);
         diagnostics.workspaceReads++;
         void Promise.resolve()
           .then(work)
@@ -375,7 +372,7 @@ export class ServiceCardMetricsService implements OnModuleDestroy {
                     this.broker.metrics(
                       ownerId,
                       serviceId,
-                      diagnostics.observe,
+                      diagnostics.observerFor('resources'),
                     ),
                   diagnostics,
                 ),
@@ -434,9 +431,7 @@ export class ServiceCardMetricsService implements OnModuleDestroy {
           const minecraft = presentation(value.running);
           if (
             minecraft &&
-            access.permissions.includes(
-              'service:minecraft:players:view' as never,
-            )
+            access.permissions.includes('service:minecraft:players:view')
           )
             minecraft.players = cardPlayersForProcess(
               minecraft.players,
@@ -506,7 +501,11 @@ export class ServiceCardMetricsService implements OnModuleDestroy {
               id,
               operation,
               false,
-              diagnostics.observe,
+              diagnostics.observerFor(
+                operation === 'minecraft.status.read'
+                  ? 'minecraftStatus'
+                  : 'minecraftIcon',
+              ),
             ),
           diagnostics,
           true,

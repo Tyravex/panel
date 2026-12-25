@@ -1,3 +1,5 @@
+import { testMatch } from '@/common/test/matchers';
+import { asyncFixture } from '@/common/test/async-fixture';
 import { ServiceWorkspaceBroker } from '../service-workspace.broker';
 import {
   encryptServiceEnvironment,
@@ -18,9 +20,15 @@ describe('Service workspace ownership and delivery', () => {
     adminAuditLog: { create: jest.fn() },
     serviceWorkspaceOperation: {
       count: jest.fn(),
-      create: jest.fn(),
+      create: jest.fn<
+        Promise<unknown>,
+        [{ data: { requestEncrypted: string } }]
+      >(),
       findUnique: jest.fn(),
-      updateMany: jest.fn(),
+      updateMany: jest.fn<
+        Promise<unknown>,
+        [{ data: { resultEncrypted?: string | null; resultHash?: string } }]
+      >(),
       deleteMany: jest.fn(),
     },
   };
@@ -77,7 +85,7 @@ describe('Service workspace ownership and delivery', () => {
     tx.serviceWorkspaceOperation.deleteMany.mockResolvedValue({ count: 0 });
     tx.serviceWorkspaceOperation.updateMany.mockResolvedValue({ count: 1 });
     tx.serviceWorkspaceOperation.create.mockImplementation(
-      async ({ data }: { data: object }) => data,
+      asyncFixture(({ data }: { data: object }) => data),
     );
     nodes.authenticateNode.mockResolvedValue(true);
     agent.isCurrentNodeSession.mockReturnValue(true);
@@ -141,11 +149,13 @@ describe('Service workspace ownership and delivery', () => {
     const stored = tx.serviceWorkspaceOperation.create.mock.calls[0][0].data;
     expect(JSON.stringify(stored)).not.toContain('TOKEN=secret');
     expect(
-      JSON.parse(
-        decryptServiceEnvironment(
-          'workspace:service-1',
-          stored.requestEncrypted,
-        ).payload,
+      (
+        JSON.parse(
+          decryptServiceEnvironment(
+            'workspace:service-1',
+            stored.requestEncrypted,
+          ).payload,
+        ) as { path: string }
       ).path,
     ).toBe('/.env');
     expect(agent.sendWorkspaceRequest).toHaveBeenCalledTimes(1);
@@ -188,7 +198,7 @@ describe('Service workspace ownership and delivery', () => {
     await broker.onModuleInit();
     expect(tx.serviceWorkspaceOperation.updateMany).toHaveBeenCalledWith({
       where: { status: { in: ['PREPARED', 'SENT', 'EXECUTING'] } },
-      data: { status: 'UNKNOWN', finishedAt: expect.any(Date) },
+      data: { status: 'UNKNOWN', finishedAt: testMatch.any(Date) },
     });
     expect(agent.sendWorkspaceRequest).not.toHaveBeenCalled();
   });

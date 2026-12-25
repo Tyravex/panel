@@ -1,6 +1,15 @@
+import { lazy } from "react";
 import type { RouteObject } from "react-router-dom";
-import { LoginPage } from "@/pages/auth/LoginPage";
-import { RegisterPage } from "@/pages/auth/RegisterPage";
+const LoginPage = lazy(() =>
+  import("@/pages/auth/LoginPage").then((module) => ({
+    default: module.LoginPage,
+  })),
+);
+const RegisterPage = lazy(() =>
+  import("@/pages/auth/RegisterPage").then((module) => ({
+    default: module.RegisterPage,
+  })),
+);
 import { AccountRecoveryForm } from "@/features/auth/components/AccountRecoveryForm";
 import { ConfirmEmailChange } from "@/features/auth/components/ConfirmEmailChange";
 

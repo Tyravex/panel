@@ -64,11 +64,7 @@ describe('Proxy configuration access boundaries', () => {
     async (key) => {
       const f = fixture();
       await expect(
-        f.service.save(
-          'p1',
-          { ...f.input, [key]: 'unsafe' } as SaveMinecraftProxyConfiguration,
-          7,
-        ),
+        f.service.save('p1', { ...f.input, [key]: 'unsafe' }, 7),
       ).rejects.toThrow('PROXY_INVALID_CONFIGURATION');
       expect(f.provider.resolve).not.toHaveBeenCalled();
       expect(f.db.$transaction).not.toHaveBeenCalled();

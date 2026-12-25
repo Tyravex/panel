@@ -1,3 +1,5 @@
+import { testMatch } from '@/common/test/matchers';
+import { asyncFixture } from '@/common/test/async-fixture';
 import {
   ConflictException,
   InternalServerErrorException,
@@ -13,7 +15,8 @@ import { stagePluginPackage } from '../../package/plugin-package-staging';
 import { PLUGIN_STORAGE_ENV_KEY } from '../../storage/plugin-storage.config';
 
 jest.mock('node:fs/promises', () => {
-  const actual = jest.requireActual('node:fs/promises');
+  const actual =
+    jest.requireActual<typeof import('node:fs/promises')>('node:fs/promises');
 
   return {
     ...actual,
@@ -23,7 +26,9 @@ jest.mock('node:fs/promises', () => {
 });
 
 jest.mock('../../package/plugin-package-staging', () => {
-  const actual = jest.requireActual('../../package/plugin-package-staging');
+  const actual = jest.requireActual<
+    typeof import('../../package/plugin-package-staging')
+  >('../../package/plugin-package-staging');
 
   return {
     ...actual,
@@ -31,9 +36,8 @@ jest.mock('../../package/plugin-package-staging', () => {
   };
 });
 
-const fs = jest.requireActual<
-  typeof import('node:fs/promises')
->('node:fs/promises');
+const fs =
+  jest.requireActual<typeof import('node:fs/promises')>('node:fs/promises');
 
 const mkdirMock = jest.mocked(actualFs.mkdir);
 const rmMock = jest.mocked(actualFs.rm);
@@ -62,7 +66,7 @@ describe('Plugin installer failure handling', () => {
 
   const prisma = {
     plugin: {
-      create: jest.fn(),
+      create: jest.fn<Promise<unknown>, [{ data: { storagePath: string } }]>(),
       updateMany: jest.fn(),
       deleteMany: jest.fn(),
     },
@@ -82,9 +86,7 @@ describe('Plugin installer failure handling', () => {
 
     previousStorage = process.env[PLUGIN_STORAGE_ENV_KEY];
 
-    temporaryRoot = await fs.mkdtemp(
-      join(tmpdir(), 'tyravex-failures-'),
-    );
+    temporaryRoot = await fs.mkdtemp(join(tmpdir(), 'tyravex-failures-'));
 
     storageRoot = join(temporaryRoot, 'plugins');
     await fs.mkdir(storageRoot);
@@ -97,9 +99,9 @@ describe('Plugin installer failure handling', () => {
     prisma.language.create.mockResolvedValue({});
 
     prisma.$transaction.mockImplementation(
-      async (callback: (tx: typeof prisma) => Promise<unknown>) => {
+      asyncFixture((callback: (tx: typeof prisma) => Promise<unknown>) => {
         return callback(prisma);
-      },
+      }),
     );
 
     stageMock.mockImplementation(async () => {
@@ -119,12 +121,10 @@ describe('Plugin installer failure handling', () => {
           entries: [],
           totalExtractedBytes: 0,
         },
-      } as Awaited<ReturnType<typeof stagePluginPackage>>;
+      };
     });
 
-    installer = new PluginInstallerService(
-      prisma as unknown as PrismaService,
-    );
+    installer = new PluginInstallerService(prisma as unknown as PrismaService);
   });
 
   afterEach(async () => {
@@ -149,22 +149,14 @@ describe('Plugin installer failure handling', () => {
     mkdirMock.mockImplementation(async (path, options) => {
       const target = String(path);
 
-      if (
-        target.startsWith(
-          join(storageRoot, 'example.language-'),
-        )
-      ) {
+      if (target.startsWith(join(storageRoot, 'example.language-'))) {
         await originalMkdir(target);
 
-        await fs.writeFile(
-          join(target, 'owner.txt'),
-          'do-not-delete',
-        );
+        await fs.writeFile(join(target, 'owner.txt'), 'do-not-delete');
 
-        throw Object.assign(
-          new Error('Directory already exists'),
-          { code: 'EEXIST' },
-        );
+        throw Object.assign(new Error('Directory already exists'), {
+          code: 'EEXIST',
+        });
       }
 
       return originalMkdir(path, options);
@@ -195,9 +187,7 @@ describe('Plugin installer failure handling', () => {
 
     expect(
       rmMock.mock.calls.some(
-        ([path]) =>
-          String(path) ===
-          join(storageRoot, reservationName!),
+        ([path]) => String(path) === join(storageRoot, reservationName!),
       ),
     ).toBe(false);
   });
@@ -207,22 +197,17 @@ describe('Plugin installer failure handling', () => {
       .mockRejectedValueOnce(new Error('Activation failed'))
       .mockResolvedValueOnce({ count: 1 });
 
-    rmMock.mockImplementation(async (path, options) => {
-      const target = String(path);
+    rmMock.mockImplementation(
+      asyncFixture((path, options) => {
+        const target = String(path);
 
-      if (
-        target.startsWith(
-          join(storageRoot, 'example.language-'),
-        )
-      ) {
-        throw Object.assign(
-          new Error('Access denied'),
-          { code: 'EACCES' },
-        );
-      }
+        if (target.startsWith(join(storageRoot, 'example.language-'))) {
+          throw Object.assign(new Error('Access denied'), { code: 'EACCES' });
+        }
 
-      return fs.rm(path, options);
-    });
+        return fs.rm(path, options);
+      }),
+    );
 
     await expect(
       installer.installLanguagePackage(Buffer.from('fixture')),
@@ -230,8 +215,7 @@ describe('Plugin installer failure handling', () => {
 
     expect(prisma.plugin.deleteMany).not.toHaveBeenCalled();
 
-    const storagePath =
-      prisma.plugin.create.mock.calls[0][0].data.storagePath;
+    const storagePath = prisma.plugin.create.mock.calls[0][0].data.storagePath;
 
     expect(prisma.plugin.updateMany).toHaveBeenLastCalledWith({
       where: {
@@ -248,44 +232,40 @@ describe('Plugin installer failure handling', () => {
 
     const names = await fs.readdir(storageRoot);
 
-    expect(
-      names.some((name) =>
-        name.startsWith('example.language-'),
-      ),
-    ).toBe(true);
+    expect(names.some((name) => name.startsWith('example.language-'))).toBe(
+      true,
+    );
   });
 
   it('allows only one concurrent reservation of the same plugin ID', async () => {
     let reserved = false;
 
-    prisma.plugin.create.mockImplementation(async () => {
-      if (reserved) {
-        throw { code: 'P2002' };
-      }
+    prisma.plugin.create.mockImplementation(
+      asyncFixture(() => {
+        if (reserved) {
+          throw Object.assign(new Error('Fixture duplicate constraint'), {
+            code: 'P2002',
+          });
+        }
 
-      reserved = true;
-      return {};
-    });
+        reserved = true;
+        return {};
+      }),
+    );
 
     const results = await Promise.allSettled([
       installer.installLanguagePackage(Buffer.from('first')),
       installer.installLanguagePackage(Buffer.from('second')),
     ]);
 
-    const fulfilled = results.filter(
-      (result) => result.status === 'fulfilled',
-    );
+    const fulfilled = results.filter((result) => result.status === 'fulfilled');
 
-    const rejected = results.filter(
-      (result) => result.status === 'rejected',
-    );
+    const rejected = results.filter((result) => result.status === 'rejected');
 
     expect(fulfilled).toHaveLength(1);
     expect(rejected).toHaveLength(1);
 
-    expect(
-      (rejected[0] as PromiseRejectedResult).reason,
-    ).toBeInstanceOf(ConflictException);
+    expect(rejected[0].reason).toBeInstanceOf(ConflictException);
 
     expect(prisma.plugin.updateMany).toHaveBeenCalledTimes(1);
 
@@ -300,9 +280,7 @@ describe('Plugin installer failure handling', () => {
       .mockRejectedValueOnce(new Error('Activation failed'))
       .mockResolvedValueOnce({ count: 1 });
 
-    prisma.plugin.deleteMany.mockRejectedValue(
-      new Error('Rollback failed'),
-    );
+    prisma.plugin.deleteMany.mockRejectedValue(new Error('Rollback failed'));
 
     await expect(
       installer.installLanguagePackage(Buffer.from('fixture')),
@@ -311,7 +289,7 @@ describe('Plugin installer failure handling', () => {
     expect(prisma.plugin.deleteMany).toHaveBeenCalledTimes(1);
 
     expect(prisma.plugin.updateMany).toHaveBeenLastCalledWith({
-      where: expect.objectContaining({
+      where: testMatch.objectContaining({
         id: 'example.language',
         status: 'INSTALLING',
       }),

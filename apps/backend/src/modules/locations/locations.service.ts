@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
 import { CreateLocationDto } from './dto/create-location.dto';
@@ -6,7 +11,7 @@ import { UpdateLocationDto } from './dto/update-location.dto';
 
 @Injectable()
 export class LocationsService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(private readonly prisma: PrismaService) {}
 
   findAll() {
     return this.prisma.location.findMany({
@@ -22,10 +27,7 @@ export class LocationsService {
         createdAt: true,
         updatedAt: true,
       },
-      orderBy: [
-        { name: 'asc' },
-        { id: 'asc' },
-      ],
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
     });
   }
 
@@ -42,11 +44,7 @@ export class LocationsService {
       throw new BadRequestException('Invalid location name');
     }
 
-    if (
-      !code ||
-      code.length > 50 ||
-      !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(code)
-    ) {
+    if (!code || code.length > 50 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(code)) {
       throw new BadRequestException('Invalid location code');
     }
 
@@ -274,8 +272,7 @@ export class LocationsService {
 
         const changes = Object.fromEntries(
           Object.entries(data).filter(
-            ([key, value]) =>
-              existing[key as keyof typeof existing] !== value,
+            ([key, value]) => existing[key as keyof typeof existing] !== value,
           ),
         );
 

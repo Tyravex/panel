@@ -1,4 +1,4 @@
-import { AdminDatabaseHosts } from "@/features/services/databases/AdminDatabaseHosts";
+import { DatabaseHostsList } from "@/features/admin-database-hosts/components/DatabaseHostsList";
 export function AdminDatabaseHostsPage() {
-  return <AdminDatabaseHosts />;
+  return <DatabaseHostsList />;
 }

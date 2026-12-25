@@ -1,4 +1,3 @@
-import type { RemoteJsonService } from '@/infrastructure/http/remote-json.service';
 import { MinecraftLoaderProvider } from '../providers/minecraft-loader.provider';
 import { fingerprintMinecraftArtifact } from '../providers/official-minecraft-artifact';
 import { isMinecraftSoftwareArtifact } from '@shared/types';
@@ -10,7 +9,7 @@ describe('official Minecraft engine recipes', () => {
   const getJson = jest.fn();
   const provider = new MinecraftLoaderProvider({
     getJson,
-  } as unknown as RemoteJsonService);
+  });
   const hash = 'a'.repeat(64);
   beforeEach(() => {
     jest.resetAllMocks();

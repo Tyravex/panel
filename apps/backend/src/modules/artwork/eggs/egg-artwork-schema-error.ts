@@ -9,8 +9,13 @@ export function isArtworkTargetConstraintError(error: unknown): boolean {
     visited.add(value);
     const item = value as Record<string, unknown>;
     checkViolation ||= item.code === '23514' || item.originalCode === '23514';
-    artworkConstraint ||= [item.constraint, item.message, item.originalMessage].some(
-      (text) => typeof text === 'string' && /\bArtworkChoice_target_check\b/.test(text),
+    artworkConstraint ||= [
+      item.constraint,
+      item.message,
+      item.originalMessage,
+    ].some(
+      (text) =>
+        typeof text === 'string' && /\bArtworkChoice_target_check\b/.test(text),
     );
     pending.push(item.cause, item.meta, item.driverAdapterError);
   }

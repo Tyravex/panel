@@ -1,7 +1,7 @@
 import 'dotenv/config';
 
 import { PrismaClient } from '@prisma/client';
-import { PrismaPg } from '@prisma/adapter-pg';
+import { SerialPrismaPg as PrismaPg } from '../src/prisma/serial-prisma-pg';
 import { initializeRbacV2 } from '../src/rbac/rbac-v2.initializer';
 
 const connectionString = process.env.DATABASE_URL;

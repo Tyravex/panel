@@ -1,6 +1,12 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { postgresTool } from '../postgres-tools';
+import { join } from 'node:path';
+import { postgresServerMajor } from '@/infrastructure/database/postgres-server-version';
+
+jest.mock('@/infrastructure/database/postgres-server-version', () => ({
+  postgresServerMajor: jest.fn(),
+}));
 
 jest.mock('node:child_process', () => {
   const { promisify } =
@@ -31,10 +37,12 @@ describe('PostgreSQL backup tool selection', () => {
       'PANEL_POSTGRES_CONTAINER',
       'PANEL_PG_DUMP_PATH',
       'PANEL_PG_RESTORE_PATH',
+      'PANEL_POSTGRES_CLIENTS_ROOT',
       'DOCKER_HOST',
     ])
       delete process.env[key];
     execute.mockReset();
+    jest.mocked(postgresServerMajor).mockReset().mockResolvedValue('15');
     execute.mockImplementation((executable, args) => {
       if (executable !== 'docker')
         return Promise.resolve({ stdout: 'PostgreSQL 17' });
@@ -93,15 +101,43 @@ describe('PostgreSQL backup tool selection', () => {
     expect(execute).toHaveBeenCalledTimes(1);
   });
 
+  it.each(['pg_dump', 'pg_restore'] as const)(
+    'matches %s to the database major when versioned clients are configured',
+    async (name) => {
+      process.env.PANEL_POSTGRES_CLIENTS_ROOT = '/reviewed/postgresql';
+      const tool = await postgresTool(name, database);
+      expect(postgresServerMajor).toHaveBeenCalledWith({
+        connectionString: database,
+      });
+      expect(tool.executable).toBe(
+        join('/reviewed/postgresql', '15', 'bin', name),
+      );
+      expect(tool.source).toBe('native');
+    },
+  );
+
+  it('fails closed instead of substituting a newer client for an unavailable major', async () => {
+    process.env.PANEL_POSTGRES_CLIENTS_ROOT = '/reviewed/postgresql';
+    execute.mockRejectedValue(new Error('ENOENT'));
+    await expect(postgresTool('pg_restore', database)).rejects.toThrow(
+      'POSTGRES_TOOL_UNAVAILABLE',
+    );
+    expect(
+      execute.mock.calls.some(([executable]) => executable === 'docker'),
+    ).toBe(false);
+  });
+
   it('honors an explicit native restore executable over the container', async () => {
     process.env.PANEL_POSTGRES_CONTAINER = 'owned-postgres';
     process.env.PANEL_PG_RESTORE_PATH = '/reviewed/bin/pg_restore';
+    process.env.PANEL_POSTGRES_CLIENTS_ROOT = '/reviewed/postgresql';
     const tool = await postgresTool('pg_restore', database);
     expect(tool).toMatchObject({
       source: 'native',
       executable: '/reviewed/bin/pg_restore',
     });
     expect(execute).toHaveBeenCalledTimes(1);
+    expect(postgresServerMajor).not.toHaveBeenCalled();
   });
 
   it('does not silently replace an unavailable explicit native executable', async () => {

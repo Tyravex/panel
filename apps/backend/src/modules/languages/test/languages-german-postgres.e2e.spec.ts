@@ -20,262 +20,272 @@ const LANGUAGE_CODE = 'de';
 const databaseUrl = requireIntegrationDatabase();
 
 function isTranslationTree(value: unknown): value is Record<string, unknown> {
-    return value !== null && typeof value === 'object' && !Array.isArray(value);
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
 describe('German multi-file language plugin PostgreSQL HTTP E2E', () => {
-    let app: INestApplication | undefined;
-    let prisma: PrismaService | undefined;
-    let storageRoot: string | undefined;
-    let actorId: number | undefined;
-    let ownsPluginRecords = false;
+  let app: INestApplication<import('node:http').Server> | undefined;
+  let prisma: PrismaService | undefined;
+  let storageRoot: string | undefined;
+  let actorId: number | undefined;
+  let ownsPluginRecords = false;
 
-    const previousDatabaseUrl = process.env.DATABASE_URL;
-    const previousStorageRoot = process.env[PLUGIN_STORAGE_ENV_KEY];
+  const previousDatabaseUrl = process.env.DATABASE_URL;
+  const previousStorageRoot = process.env[PLUGIN_STORAGE_ENV_KEY];
 
-    beforeAll(async () => {
-        process.env.DATABASE_URL = databaseUrl;
+  beforeAll(async () => {
+    process.env.DATABASE_URL = databaseUrl;
 
-        storageRoot = await mkdtemp(join(tmpdir(), 'tyravex-german-e2e-'));
-        process.env[PLUGIN_STORAGE_ENV_KEY] = storageRoot;
+    storageRoot = await mkdtemp(join(tmpdir(), 'tyravex-german-e2e-'));
+    process.env[PLUGIN_STORAGE_ENV_KEY] = storageRoot;
 
-        const moduleRef = await Test.createTestingModule({
-            imports: [LanguagesModule],
-        })
-            .overrideGuard(JwtAuthGuard)
-            .useValue({
-                canActivate: (context: {
-                    switchToHttp: () => {
-                        getRequest: () => { user?: { id: number } };
-                    };
-                }) => {
-                    context.switchToHttp().getRequest().user = {
-                        id: actorId!,
-                    };
-                    return true;
-                },
-            })
-            .overrideGuard(PermissionsGuard)
-            .useValue({ canActivate: () => true })
-            .compile();
+    const moduleRef = await Test.createTestingModule({
+      imports: [LanguagesModule],
+    })
+      .overrideGuard(JwtAuthGuard)
+      .useValue({
+        canActivate: (context: {
+          switchToHttp: () => {
+            getRequest: () => { user?: { id: number } };
+          };
+        }) => {
+          context.switchToHttp().getRequest().user = {
+            id: actorId!,
+          };
+          return true;
+        },
+      })
+      .overrideGuard(PermissionsGuard)
+      .useValue({ canActivate: () => true })
+      .compile();
 
-        app = moduleRef.createNestApplication({ logger: false });
-        prisma = app.get(PrismaService);
-        await app.init();
+    app = moduleRef.createNestApplication({ logger: false });
+    prisma = app.get(PrismaService);
+    await app.init();
 
-        // Refuse to alter or delete any pre-existing German plugin/language.
-        const [existingPlugin, existingLanguage] = await Promise.all([
-            prisma!.plugin.findUnique({ where: { id: PLUGIN_ID } }),
-            prisma!.language.findUnique({ where: { code: LANGUAGE_CODE } }),
-        ]);
+    // Refuse to alter or delete any pre-existing German plugin/language.
+    const [existingPlugin, existingLanguage] = await Promise.all([
+      prisma!.plugin.findUnique({ where: { id: PLUGIN_ID } }),
+      prisma!.language.findUnique({ where: { code: LANGUAGE_CODE } }),
+    ]);
 
-        if (existingPlugin || existingLanguage) {
-            throw new Error(
-                'German plugin or de language already exists in the test database; refusing to modify it.',
-            );
-        }
+    if (existingPlugin || existingLanguage) {
+      throw new Error(
+        'German plugin or de language already exists in the test database; refusing to modify it.',
+      );
+    }
 
-        const actor = await prisma!.user.create({
-            data: {
-                username: `e2e_${randomUUID().replace(/-/g, '')}`,
-                email: `e2e-${randomUUID()}@tyravex.invalid`,
-                password: 'integration-test-only',
-                isActive: true,
-            },
-        });
-
-        actorId = actor.id;
+    const actor = await prisma!.user.create({
+      data: {
+        username: `e2e_${randomUUID().replace(/-/g, '')}`,
+        email: `e2e-${randomUUID()}@tyravex.invalid`,
+        password: 'integration-test-only',
+        isActive: true,
+      },
     });
 
-    afterAll(async () => {
-        try {
-            if (prisma) {
-                if (ownsPluginRecords) {
-                    await prisma.adminAuditLog.deleteMany({
-                        where: { targetType: 'Plugin', targetId: PLUGIN_ID },
-                    });
-                    await prisma.language.deleteMany({
-                        where: { code: LANGUAGE_CODE, pluginId: PLUGIN_ID },
-                    });
-                    await prisma.plugin.deleteMany({
-                        where: { id: PLUGIN_ID },
-                    });
-                }
+    actorId = actor.id;
+  });
 
-                if (actorId !== undefined) {
-                    await prisma.user.delete({ where: { id: actorId } });
-                }
-            }
-        } finally {
-            try {
-                await app?.close();
-            } finally {
-                if (previousDatabaseUrl === undefined) {
-                    delete process.env.DATABASE_URL;
-                } else {
-                    process.env.DATABASE_URL = previousDatabaseUrl;
-                }
-
-                if (previousStorageRoot === undefined) {
-                    delete process.env[PLUGIN_STORAGE_ENV_KEY];
-                } else {
-                    process.env[PLUGIN_STORAGE_ENV_KEY] = previousStorageRoot;
-                }
-
-                if (storageRoot) {
-                    await rm(storageRoot, { recursive: true, force: true });
-                }
-            }
-        }
-    });
-
-    it('installs German ZIP, serves 19 sections, disables and re-enables via HTTP', async () => {
-        const server = app!.getHttpServer();
-        const archive = createGermanLanguageZip();
-
-        const before = await request(server).get('/languages').expect(200);
-        expect(
-            before.body.some((language: { code: string }) =>
-                language.code === LANGUAGE_CODE,
-            ),
-        ).toBe(false);
-
-        // Only records created after this preflight may be cleaned up.
-        ownsPluginRecords = true;
-
-        const installation = await request(server)
-            .post('/admin/plugins/install')
-            .set('Content-Type', 'application/zip')
-            .send(archive)
-            .expect(201);
-
-        expect(installation.body).toEqual({
-            id: PLUGIN_ID,
-            type: 'LANGUAGE',
-            version: '1.0.0',
-            status: 'INSTALLED',
-        });
-
-        const plugin = await prisma!.plugin.findUniqueOrThrow({
+  afterAll(async () => {
+    try {
+      if (prisma) {
+        if (ownsPluginRecords) {
+          await prisma.adminAuditLog.deleteMany({
+            where: { targetType: 'Plugin', targetId: PLUGIN_ID },
+          });
+          await prisma.language.deleteMany({
+            where: { code: LANGUAGE_CODE, pluginId: PLUGIN_ID },
+          });
+          await prisma.plugin.deleteMany({
             where: { id: PLUGIN_ID },
-        });
-        const language = await prisma!.language.findUniqueOrThrow({
-            where: { code: LANGUAGE_CODE },
-        });
-
-        expect(plugin.status).toBe('INSTALLED');
-        expect(language.pluginId).toBe(PLUGIN_ID);
-        expect(language.isBuiltIn).toBe(false);
-        expect(language.isEnabled).toBe(true);
-
-        const manifest = JSON.parse(
-            await readFile(join(storageRoot!, plugin.storagePath, 'manifest.json'), 'utf8'),
-        ) as { translations: { files: string[] } };
-        expect(manifest.translations.files).toHaveLength(19);
-
-        const expected: Record<string, unknown> = {};
-
-        for (const file of manifest.translations.files) {
-            expect(file.startsWith('./locales/')).toBe(true);
-            expect(file.endsWith('.json')).toBe(true);
-
-            const section = file.slice('./locales/'.length, -'.json'.length);
-
-            const content = JSON.parse(
-                await readFile(join(storageRoot!, plugin.storagePath, file.slice(2)), 'utf8'),
-            ) as unknown;
-
-            expect(isTranslationTree(content)).toBe(true);
-
-            if (!isTranslationTree(content)) {
-                throw new Error(`Invalid German translation section: ${section}`);
-            }
-
-            expect(Object.keys(content)).toEqual([section]);
-
-            expected[section] = content[section];
+          });
         }
 
-        expect(Object.keys(expected)).toHaveLength(19);
+        if (actorId !== undefined) {
+          await prisma.user.delete({ where: { id: actorId } });
+        }
+      }
+    } finally {
+      try {
+        await app?.close();
+      } finally {
+        if (previousDatabaseUrl === undefined) {
+          delete process.env.DATABASE_URL;
+        } else {
+          process.env.DATABASE_URL = previousDatabaseUrl;
+        }
 
-        const enabledLanguages = await request(server)
-            .get('/languages')
-            .expect(200);
-        expect(enabledLanguages.body).toEqual(
-            expect.arrayContaining([
-                expect.objectContaining({ code: LANGUAGE_CODE, name: 'German' }),
-            ]),
-        );
+        if (previousStorageRoot === undefined) {
+          delete process.env[PLUGIN_STORAGE_ENV_KEY];
+        } else {
+          process.env[PLUGIN_STORAGE_ENV_KEY] = previousStorageRoot;
+        }
 
-        const translations = await request(server)
-            .get(`/languages/${LANGUAGE_CODE}/translations`)
-            .expect(200);
-        expect(translations.body).toEqual(expected);
+        if (storageRoot) {
+          await rm(storageRoot, { recursive: true, force: true });
+        }
+      }
+    }
+  });
 
-        const disabled = await request(server)
-            .post(`/admin/plugins/${PLUGIN_ID}/disable`)
-            .expect(201);
-        expect(disabled.body.status).toBe('DISABLED');
+  it('installs German ZIP, serves 19 sections, disables and re-enables via HTTP', async () => {
+    const server = app!.getHttpServer();
+    const archive = createGermanLanguageZip();
 
-        const disabledLanguages = await request(server)
-            .get('/languages')
-            .expect(200);
-        expect(
-            disabledLanguages.body.some((item: { code: string }) =>
-                item.code === LANGUAGE_CODE,
-            ),
-        ).toBe(false);
-        await request(server)
-            .get(`/languages/${LANGUAGE_CODE}/translations`)
-            .expect(404);
+    const before = await request(server).get('/languages').expect(200);
+    expect(
+      (before.body as { code: string }[]).some(
+        (language: { code: string }) => language.code === LANGUAGE_CODE,
+      ),
+    ).toBe(false);
 
-        expect(
-            (await prisma!.language.findUniqueOrThrow({
-                where: { code: LANGUAGE_CODE },
-            })).isEnabled,
-        ).toBe(false);
+    // Only records created after this preflight may be cleaned up.
+    ownsPluginRecords = true;
 
-        const enabled = await request(server)
-            .post(`/admin/plugins/${PLUGIN_ID}/enable`)
-            .expect(201);
-        expect(enabled.body.status).toBe('INSTALLED');
+    const installation = await request(server)
+      .post('/admin/plugins/install')
+      .set('Content-Type', 'application/zip')
+      .send(archive)
+      .expect(201);
 
-        const restoredLanguages = await request(server)
-            .get('/languages')
-            .expect(200);
-        expect(
-            restoredLanguages.body.some((item: { code: string }) =>
-                item.code === LANGUAGE_CODE,
-            ),
-        ).toBe(true);
-
-        const restoredTranslations = await request(server)
-            .get(`/languages/${LANGUAGE_CODE}/translations`)
-            .expect(200);
-        expect(restoredTranslations.body).toEqual(expected);
-
-        expect(
-            (await prisma!.language.findUniqueOrThrow({
-                where: { code: LANGUAGE_CODE },
-            })).isEnabled,
-        ).toBe(true);
-
-        const auditLogs = await prisma!.adminAuditLog.findMany({
-            where: {
-                actorId,
-                targetType: 'Plugin',
-                targetId: PLUGIN_ID,
-            },
-        });
-        expect(auditLogs.map((log) => log.action).sort()).toEqual([
-            'plugin.disabled',
-            'plugin.enabled',
-        ]);
-
-        expect(
-            (await readdir(storageRoot!)).some((name) =>
-                name.startsWith('.staging-'),
-            ),
-        ).toBe(false);
+    expect(installation.body).toEqual({
+      id: PLUGIN_ID,
+      type: 'LANGUAGE',
+      version: '1.0.0',
+      status: 'INSTALLED',
     });
+
+    const plugin = await prisma!.plugin.findUniqueOrThrow({
+      where: { id: PLUGIN_ID },
+    });
+    const language = await prisma!.language.findUniqueOrThrow({
+      where: { code: LANGUAGE_CODE },
+    });
+
+    expect(plugin.status).toBe('INSTALLED');
+    expect(language.pluginId).toBe(PLUGIN_ID);
+    expect(language.isBuiltIn).toBe(false);
+    expect(language.isEnabled).toBe(true);
+
+    const manifest = JSON.parse(
+      await readFile(
+        join(storageRoot!, plugin.storagePath, 'manifest.json'),
+        'utf8',
+      ),
+    ) as { translations: { files: string[] } };
+    expect(manifest.translations.files).toHaveLength(19);
+
+    const expected: Record<string, unknown> = {};
+
+    for (const file of manifest.translations.files) {
+      expect(file.startsWith('./locales/')).toBe(true);
+      expect(file.endsWith('.json')).toBe(true);
+
+      const section = file.slice('./locales/'.length, -'.json'.length);
+
+      const content = JSON.parse(
+        await readFile(
+          join(storageRoot!, plugin.storagePath, file.slice(2)),
+          'utf8',
+        ),
+      ) as unknown;
+
+      expect(isTranslationTree(content)).toBe(true);
+
+      if (!isTranslationTree(content)) {
+        throw new Error(`Invalid German translation section: ${section}`);
+      }
+
+      expect(Object.keys(content)).toEqual([section]);
+
+      expected[section] = content[section];
+    }
+
+    expect(Object.keys(expected)).toHaveLength(19);
+
+    const enabledLanguages = await request(server)
+      .get('/languages')
+      .expect(200);
+    expect(enabledLanguages.body).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ code: LANGUAGE_CODE, name: 'German' }),
+      ]),
+    );
+
+    const translations = await request(server)
+      .get(`/languages/${LANGUAGE_CODE}/translations`)
+      .expect(200);
+    expect(translations.body).toEqual(expected);
+
+    const disabled = await request(server)
+      .post(`/admin/plugins/${PLUGIN_ID}/disable`)
+      .expect(201);
+    expect((disabled.body as Record<string, unknown>).status).toBe('DISABLED');
+
+    const disabledLanguages = await request(server)
+      .get('/languages')
+      .expect(200);
+    expect(
+      (disabledLanguages.body as { code: string }[]).some(
+        (item: { code: string }) => item.code === LANGUAGE_CODE,
+      ),
+    ).toBe(false);
+    await request(server)
+      .get(`/languages/${LANGUAGE_CODE}/translations`)
+      .expect(404);
+
+    expect(
+      (
+        await prisma!.language.findUniqueOrThrow({
+          where: { code: LANGUAGE_CODE },
+        })
+      ).isEnabled,
+    ).toBe(false);
+
+    const enabled = await request(server)
+      .post(`/admin/plugins/${PLUGIN_ID}/enable`)
+      .expect(201);
+    expect((enabled.body as Record<string, unknown>).status).toBe('INSTALLED');
+
+    const restoredLanguages = await request(server)
+      .get('/languages')
+      .expect(200);
+    expect(
+      (restoredLanguages.body as { code: string }[]).some(
+        (item: { code: string }) => item.code === LANGUAGE_CODE,
+      ),
+    ).toBe(true);
+
+    const restoredTranslations = await request(server)
+      .get(`/languages/${LANGUAGE_CODE}/translations`)
+      .expect(200);
+    expect(restoredTranslations.body).toEqual(expected);
+
+    expect(
+      (
+        await prisma!.language.findUniqueOrThrow({
+          where: { code: LANGUAGE_CODE },
+        })
+      ).isEnabled,
+    ).toBe(true);
+
+    const auditLogs = await prisma!.adminAuditLog.findMany({
+      where: {
+        actorId,
+        targetType: 'Plugin',
+        targetId: PLUGIN_ID,
+      },
+    });
+    expect(auditLogs.map((log) => log.action).sort()).toEqual([
+      'plugin.disabled',
+      'plugin.enabled',
+    ]);
+
+    expect(
+      (await readdir(storageRoot!)).some((name) =>
+        name.startsWith('.staging-'),
+      ),
+    ).toBe(false);
+  });
 });
