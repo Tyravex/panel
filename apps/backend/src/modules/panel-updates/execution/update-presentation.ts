@@ -1,5 +1,6 @@
 import {
   PANEL_UPDATE_STAGES,
+  readPanelUpdatePluginConflicts,
   type PanelUpdateEvent,
   type PanelUpdateProgress,
 } from '@shared/types';
@@ -74,6 +75,9 @@ export function updatePresentation(
       );
   return {
     completedStages,
+    pluginConflicts: readPanelUpdatePluginConflicts(
+      raw.pluginConflicts ?? outcome.pluginConflicts,
+    ),
     events: updateEvents(raw.events),
     healthVerified,
     ...(healthVerified ? { verifiedCommit: String(outcome.commit) } : {}),

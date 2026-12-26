@@ -1,5 +1,6 @@
 import { Archive, ArrowUpRight, Layers3 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { UpdateOperationError } from "../UpdateOperationError";
 import { useTranslation } from "react-i18next";
 import type { PanelUpdateInstallation } from "@shared/types";
 import { panelUpdatesPath } from "../../config/navigation";
@@ -79,13 +80,7 @@ export function UpdateOperationDetails({
           })}
         </p>
       )}
-      {row.error && (
-        <p role="alert" className="text-sm text-amber-300">
-          {t(`panelUpdates.installErrors.${row.error}`, {
-            defaultValue: t("panelUpdates.installErrors.UPDATE_FAILED"),
-          })}
-        </p>
-      )}
+      <UpdateOperationError row={row} />
     </UpdateSurface>
   );
 }

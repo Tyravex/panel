@@ -2,4 +2,6 @@
 export interface PluginCatalogInstallInput {
   version: string;
   sha256: string;
+  /** Batch installs can publish an inactive plugin without briefly enabling it. */
+  startDisabled?: boolean;
 }

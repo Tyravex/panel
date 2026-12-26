@@ -8,6 +8,7 @@ import { PluginStatusBadge } from "./PluginStatusBadge";
 import { PluginUpdateAction } from "../updates/PluginUpdateAction";
 import { PluginCatalogBadge } from "../updates/catalog/PluginCatalogCheck";
 import { resolvePluginPresentation } from "@shared/types";
+import { PluginBatchCheckbox } from "../batch/PluginBatchCheckbox";
 
 interface PluginsTableProps {
   onUpdated?: () => void;
@@ -85,6 +86,11 @@ export const PluginsTable = ({
               index > 0 ? "border-t border-white/[0.07]" : "",
             ].join(" ")}
           >
+            <PluginBatchCheckbox
+              id={plugin.id}
+              action="update"
+              hideUnavailable
+            />
             <div
               className={[
                 "flex h-11 w-11 shrink-0 items-center",

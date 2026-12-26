@@ -45,12 +45,13 @@ export const pluginsApi = {
   async previewCatalogUpdate(
     id: string,
     repositoryId: string,
+    signal?: AbortSignal,
   ): Promise<PluginCatalogUpdatePreview> {
     return (
       await api.post(
         `/admin/plugins/${encodeURIComponent(id)}/catalog-update-preview`,
         { repositoryId },
-        { timeout: 60_000 },
+        { timeout: 60_000, signal },
       )
     ).data;
   },

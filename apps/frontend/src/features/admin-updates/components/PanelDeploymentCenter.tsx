@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { UpdateOperationError } from "./UpdateOperationError";
 import {
   PANEL_UPDATE_STAGES,
   type PanelUpdateInstallation,
@@ -186,18 +187,7 @@ export function PanelDeploymentCenter({
           )}
         </p>
       </div>
-      {row.error && (
-        <p
-          role="alert"
-          className={
-            failed ? "text-sm text-rose-400" : "text-sm text-amber-300"
-          }
-        >
-          {t(`panelUpdates.installErrors.${row.error}`, {
-            defaultValue: t("panelUpdates.installErrors.UPDATE_FAILED"),
-          })}
-        </p>
-      )}
+      <UpdateOperationError row={row} />
       <details className="rounded-xl border border-border-subtle p-3">
         <summary className="cursor-pointer text-sm">
           <Terminal size={14} className="mr-2 inline" />

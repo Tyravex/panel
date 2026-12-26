@@ -177,6 +177,17 @@ update blocks this operation. If `AUTOSTART_MANUAL_EXECUTOR_ACTIVE` is reported,
 close the old manual executor with Ctrl+C, wait for its current operation to
 finish, and retry. Never force-terminate a worker during installation.
 
+Native plugin versions do not need to be identical when the target's reviewed
+`plugin.manifest.json` explicitly lists the installed version in
+`compatibleInstalledVersions`. The executor authenticates the signed archive,
+checks the declaration against its source inventory, and rejects undeclared,
+newer or missing native plugins. It reads data only; no downloaded plugin code
+is executed during planning. Installed plugin versions are bound to the reviewed
+plan and checked again before installation. This neither upgrades plugin database
+schemas nor rewrites installed versions. Incompatible receipts identify the
+plugin and both versions; older panel builds may display only the generic error
+until their frontend/backend is upgraded.
+
 The shared queue contains authenticated requests, states and a heartbeat. Private
 plans, configuration snapshots, previous code/images and the operations log stay
 on the host. Do not expose `.panel-updater`, `.env`, `environment.json` or

@@ -24,7 +24,7 @@ function owned(t) {
 }
 async function fixture(
   t,
-  { migration = false, version = "1.0.1", files = {} } = {},
+  { migration = false, version = "1.0.1", files = {}, plugins = [] } = {},
 ) {
   const directory = owned(t),
     hostRoot = path.join(directory, ".panel-updater"),
@@ -54,9 +54,23 @@ async function fixture(
   zip.file("release.json", JSON.stringify({ version, commit: "b".repeat(40) }));
   zip.file("apps/backend/dist/src/main.js", "// fixture");
   zip.file("apps/frontend/dist/index.html", "<!doctype html>");
+  const nativePlugins = plugins.map((plugin) => {
+    const key = plugin.id.replace(/^tyravex\./, "");
+    const manifestPath = `apps/backend/src/plugins/${key}/plugin.manifest.json`;
+    const bytes = Buffer.from(
+      JSON.stringify({ type: "integration", runtime: "native", ...plugin }),
+    );
+    zip.file(manifestPath, bytes);
+    return {
+      id: plugin.id,
+      key,
+      version: plugin.version,
+      files: [{ path: manifestPath, sha256: hash(bytes) }],
+    };
+  });
   zip.file(
     "plugins/native-source.lock.json",
-    JSON.stringify({ pluginApiVersion: 1, plugins: [] }),
+    JSON.stringify({ pluginApiVersion: 1, plugins: nativePlugins }),
   );
   zip.file(
     `apps/backend/prisma/migrations/${first.name}/migration.sql`,
@@ -87,8 +101,10 @@ async function fixture(
     bytes: archive.length,
     sha256: hash(archive),
     migrations,
-    nativePluginIds: [],
-    nativePluginVersions: {},
+    nativePluginIds: plugins.map((plugin) => plugin.id),
+    nativePluginVersions: Object.fromEntries(
+      plugins.map((plugin) => [plugin.id, plugin.version]),
+    ),
     pluginApiVersion: 1,
     rollbackCompatible: false,
   };

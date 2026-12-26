@@ -353,6 +353,12 @@
       "PASSWORD_CONFIRMATION_REQUIRED": "Wpisz aktualne hasło konta, aby zatwierdzić instalację.",
       "PASSWORD_CONFIRMATION_INCORRECT": "Hasło jest nieprawidłowe. Wpisz je ponownie.",
       "PASSWORD_CONFIRMATION_RATE_LIMITED": "Zbyt wiele prób potwierdzenia hasła. Spróbuj ponownie później."
+    },
+    "pluginCompatibility": {
+      "versions": "Zainstalowana: {{installed}} · Dołączona do aktualizacji: {{target}}",
+      "missing": "Brak w paczce",
+      "PLUGIN_MISSING": "Docelowe wydanie nie zawiera tego dodatku natywnego. Sprawdź zainstalowany dodatek przed aktualizacją.",
+      "VERSION_UNSUPPORTED": "Dołączony dodatek nie deklaruje obsługi zainstalowanej wersji. Potrzebne jest zgodne wydanie dodatku lub paczka panelu."
     }
   }
 }

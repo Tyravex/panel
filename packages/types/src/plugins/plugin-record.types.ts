@@ -1,12 +1,7 @@
 import type { PluginPresentation } from "./plugin-presentation.types";
 
 export type PluginType =
-  | "LANGUAGE"
-  | "THEME"
-  | "INTEGRATION"
-  | "BILLING"
-  | "NOTIFICATION"
-  | "OTHER";
+  "LANGUAGE" | "THEME" | "INTEGRATION" | "BILLING" | "NOTIFICATION" | "OTHER";
 
 export type PluginStatus =
   | "INSTALLED"
@@ -38,7 +33,7 @@ export interface InstalledPluginResult {
   id: string;
   type: "LANGUAGE" | "THEME";
   version: string;
-  status: "INSTALLED";
+  status: "INSTALLED" | "DISABLED";
   presentation?: PluginPresentation;
 }
 

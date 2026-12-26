@@ -353,6 +353,12 @@
       "PASSWORD_CONFIRMATION_REQUIRED": "Enter your current account password to approve installation.",
       "PASSWORD_CONFIRMATION_INCORRECT": "The password is incorrect. Enter it again.",
       "PASSWORD_CONFIRMATION_RATE_LIMITED": "Too many password confirmation attempts. Try again later."
+    },
+    "pluginCompatibility": {
+      "versions": "Installed: {{installed}} · Included in the update: {{target}}",
+      "missing": "Not included",
+      "PLUGIN_MISSING": "The target release does not include this native plugin. Review the installed plugin before updating.",
+      "VERSION_UNSUPPORTED": "The included plugin does not declare support for the installed version. A compatible plugin release or panel package is required."
     }
   }
 }

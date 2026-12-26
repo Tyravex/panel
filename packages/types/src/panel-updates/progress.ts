@@ -1,3 +1,5 @@
+import type { PanelUpdatePluginConflict } from "./plugin-compatibility";
+
 export const PANEL_UPDATE_STAGES = [
   "download",
   "verify",
@@ -15,6 +17,7 @@ export interface PanelUpdateEvent {
 }
 /** Report observed stages and counters; elapsed time alone cannot establish progress or success. */
 export interface PanelUpdateProgress {
+  pluginConflicts?: PanelUpdatePluginConflict[];
   previousVersion?: string;
   completedStages?: PanelUpdateStage[];
   events?: PanelUpdateEvent[];

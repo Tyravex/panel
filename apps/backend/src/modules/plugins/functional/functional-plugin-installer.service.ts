@@ -12,7 +12,11 @@ import {
 } from './native-plugin-registry';
 import { applyNativePluginMigrations } from './native-plugin-migrations';
 import { newerPluginVersion } from '../updates/plugin-update-version';
-import type { NativePluginInventoryEntry } from '@shared/types';
+import type {
+  NativePluginInventoryEntry,
+  NativePluginInstallOptions,
+  NativePluginUpgradeOptions,
+} from '@shared/types';
 import {
   assertPluginHostCompatibility,
   pluginHostCompatibility,
@@ -44,9 +48,19 @@ export class FunctionalPluginInstallerService {
     return definition;
   }
 
-  async install(id: string, actorId: number, confirmation: string) {
+  async install(
+    id: string,
+    actorId: number,
+    confirmation: string,
+    options: NativePluginInstallOptions = {},
+  ) {
     const definition = this.definition(id, confirmation);
     const { manifest } = definition;
+    if (
+      options.expectedVersion !== undefined &&
+      options.expectedVersion !== manifest.version
+    )
+      throw new ConflictException('PLUGIN_CATALOG_CHANGED');
     assertPluginHostCompatibility(manifest.compatibility);
     return this.prisma.$transaction(
       async (tx) => {
@@ -70,12 +84,13 @@ export class FunctionalPluginInstallerService {
             });
         }
         await definition.afterInstall?.(tx);
+        if (options.startDisabled) await definition.onDisable?.(tx);
         const plugin = await tx.plugin.create({
           data: {
             id,
             type: 'INTEGRATION',
             version: manifest.version,
-            status: 'INSTALLED',
+            status: options.startDisabled ? 'DISABLED' : 'INSTALLED',
             storagePath: `native/${id}`,
           },
         });
@@ -131,9 +146,19 @@ export class FunctionalPluginInstallerService {
     });
   }
 
-  async upgrade(id: string, actorId: number, confirmation: string) {
+  async upgrade(
+    id: string,
+    actorId: number,
+    confirmation: string,
+    options: NativePluginUpgradeOptions = {},
+  ) {
     const definition = this.definition(id, confirmation);
     const { manifest } = definition;
+    if (
+      options.expectedVersion !== undefined &&
+      options.expectedVersion !== manifest.version
+    )
+      throw new ConflictException('PLUGIN_CATALOG_CHANGED');
     assertPluginHostCompatibility(manifest.compatibility);
     return this.prisma.$transaction(
       async (tx) => {
@@ -147,6 +172,11 @@ export class FunctionalPluginInstallerService {
           !['INSTALLED', 'DISABLED'].includes(plugin[0].status)
         )
           throw new ConflictException('PLUGIN_NOT_FOUND');
+        if (
+          options.expectedInstalledVersion !== undefined &&
+          options.expectedInstalledVersion !== plugin[0].version
+        )
+          throw new ConflictException('PLUGIN_CATALOG_CHANGED');
         if (
           typeof plugin[0].version !== 'string' ||
           !/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(plugin[0].version) ||

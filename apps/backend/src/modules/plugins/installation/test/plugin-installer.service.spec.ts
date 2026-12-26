@@ -243,6 +243,27 @@ describe('PluginInstallerService', () => {
 
     expect(await readdir(storageRoot)).toEqual([]);
   });
+  it('publishes a batch language package while keeping the plugin and language disabled', async () => {
+    const result = await service.installLanguagePackage(
+      Buffer.from('fixture'),
+      undefined,
+      { startDisabled: true },
+    );
+    expect(result).toMatchObject({ id: manifest.id, status: 'DISABLED' });
+    expect(prisma.plugin.create).toHaveBeenCalledWith({
+      data: testMatch.objectContaining({ status: 'INSTALLING' }),
+    });
+    expect(prisma.plugin.updateMany).toHaveBeenCalledWith({
+      where: testMatch.objectContaining({
+        id: manifest.id,
+        status: 'INSTALLING',
+      }),
+      data: { status: 'DISABLED' },
+    });
+    expect(prisma.language.create).toHaveBeenCalledWith({
+      data: testMatch.objectContaining({ isEnabled: false }),
+    });
+  });
 
   it('removes the reservation after an activation error and successful rollback', async () => {
     prisma.plugin.updateMany.mockRejectedValue(new Error('Activation failed'));

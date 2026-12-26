@@ -5,6 +5,55 @@ import {
 import { PANEL_UPDATE_STAGES } from '@shared/types';
 
 describe('Public update progress', () => {
+  it('publishes bounded plugin conflicts without private exception fields', () => {
+    const conflict = {
+      id: 'tyravex.support-center',
+      name: 'Support Center',
+      installedVersion: '0.4.0',
+      targetVersion: '0.4.1',
+      reason: 'VERSION_UNSUPPORTED',
+      path: 'private/path',
+      password: 'secret',
+    };
+    const result = updatePresentation(
+      { phase: 'FAILED', outcome: { pluginConflicts: [conflict] } },
+      '1.0.0-rc.10',
+    );
+    expect(result.pluginConflicts).toEqual([
+      {
+        id: conflict.id,
+        name: conflict.name,
+        installedVersion: conflict.installedVersion,
+        targetVersion: conflict.targetVersion,
+        reason: conflict.reason,
+      },
+    ]);
+    expect(JSON.stringify(result)).not.toContain('secret');
+    expect(
+      updatePresentation(
+        { pluginConflicts: result.pluginConflicts },
+        '1.0.0-rc.10',
+      ).pluginConflicts,
+    ).toEqual(result.pluginConflicts);
+    for (const invalid of [
+      { ...conflict, targetVersion: [] },
+      { ...conflict, name: 'x'.repeat(121) },
+      { ...conflict, reason: {} },
+      { ...conflict, id: '../private' },
+    ])
+      expect(
+        updatePresentation(
+          { outcome: { pluginConflicts: [invalid] } },
+          '1.0.0-rc.10',
+        ).pluginConflicts,
+      ).toEqual([]);
+    expect(
+      updatePresentation(
+        { pluginConflicts: Array.from({ length: 110 }, () => conflict) },
+        '1.0.0-rc.10',
+      ).pluginConflicts,
+    ).toHaveLength(100);
+  });
   it.each([undefined, null, false, 0, 1, 'true', [], {}])(
     'does not infer a passed health probe from %p',
     (healthVerified) => {

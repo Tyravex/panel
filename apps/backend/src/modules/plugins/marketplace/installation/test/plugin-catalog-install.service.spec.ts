@@ -98,6 +98,14 @@ describe('Official catalog package installation', () => {
       expect(packages.download).not.toHaveBeenCalled();
     },
   );
+  it('forwards inactive installation only after verifying the pinned official package', async () => {
+    await service.install(id, { ...input(), startDisabled: true });
+    expect(installer.installLanguagePackage).toHaveBeenCalledWith(
+      archive,
+      'https://raw.githubusercontent.com/Tyravex/tyravex-plugins/main/registry.json',
+      { startDisabled: true },
+    );
+  });
   it('rejects a missing entry without trusting a client-selected package', async () => {
     await expect(service.install('unknown', input())).rejects.toThrow(
       'PLUGIN_CATALOG_NOT_FOUND',

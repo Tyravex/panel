@@ -23,6 +23,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { PluginDiscoveryCards } from "@/features/plugins/sdk/PluginDiscoveryCards";
 import { usePluginManagementTranslation } from "@/features/plugins/i18n/pluginManagement";
+import { PluginBatchProvider } from "@/features/plugins/batch/PluginBatchProvider";
+import { useInstalledBatchTargets } from "@/features/plugins/batch/useBatchTargets";
+import { PluginBatchToolbar } from "@/features/plugins/batch/PluginBatchToolbar";
+import { PluginBatchAvailable } from "@/features/plugins/batch/PluginBatchAvailable";
 
 export const AdminPluginsPage = () => {
   const { t } = useTranslation();
@@ -79,6 +83,7 @@ export const AdminPluginsPage = () => {
     updating: plugins.filter((plugin) => plugin.status === "UPDATING").length,
     failed: plugins.filter((plugin) => plugin.status === "FAILED").length,
   };
+  const batchTargets = useInstalledBatchTargets(filteredPlugins);
 
   const stats = [
     {
@@ -114,132 +119,141 @@ export const AdminPluginsPage = () => {
   ];
 
   return (
-    <div className="space-y-7">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="text-sm font-medium text-primary">
-            {t("sidebar.administration")}
-          </p>
+    <PluginBatchProvider
+      targets={loading || error ? [] : batchTargets}
+      onChanged={refresh}
+    >
+      <div className="space-y-7">
+        <header className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-sm font-medium text-primary">
+              {t("sidebar.administration")}
+            </p>
 
-          <h1 className="mt-2 flex items-center gap-3 text-3xl font-bold">
-            <Blocks aria-hidden="true" />
-            {t("adminPlugins.title")}
-          </h1>
+            <h1 className="mt-2 flex items-center gap-3 text-3xl font-bold">
+              <Blocks aria-hidden="true" />
+              {t("adminPlugins.title")}
+            </h1>
 
-          <p className="mt-2 text-text-secondary">
-            {t("adminPlugins.description")}
-          </p>
-        </div>
+            <p className="mt-2 text-text-secondary">
+              {t("adminPlugins.description")}
+            </p>
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            to="/admin/plugins/marketplace"
-            className="rounded-xl border border-border-subtle px-4 py-2 text-sm"
-          >
-            {nativeT("available")}
-          </Link>
-          <PluginCatalogCheck automatic />
-          <button
-            type="button"
-            onClick={refresh}
-            disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-border-subtle px-4 py-2 text-sm font-medium disabled:opacity-50"
-          >
-            <RefreshCw size={17} aria-hidden="true" />
-            {t("adminPlugins.refresh")}
-          </button>
-
-          {canManage && (
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              to="/admin/plugins/marketplace"
+              className="rounded-xl border border-border-subtle px-4 py-2 text-sm"
+            >
+              {nativeT("available")}
+            </Link>
+            <PluginCatalogCheck automatic />
             <button
               type="button"
-              onClick={() => setInstallOpen(true)}
-              className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-white"
+              onClick={refresh}
+              disabled={loading}
+              className="inline-flex items-center gap-2 rounded-xl border border-border-subtle px-4 py-2 text-sm font-medium disabled:opacity-50"
             >
-              <Plus size={17} aria-hidden="true" />
-              {t("adminPlugins.install.open")}
+              <RefreshCw size={17} aria-hidden="true" />
+              {t("adminPlugins.refresh")}
             </button>
-          )}
-        </div>
-      </header>
 
-      <section
-        aria-label={t("adminPlugins.stats.navigationLabel")}
-        className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6"
-      >
-        {stats.map((stat) => (
-          <div
-            key={stat.key}
-            className="rounded-2xl border border-white/10 bg-white/[0.02] p-5"
-          >
-            <p className="text-sm text-text-secondary">
-              {t(`adminPlugins.stats.${stat.key}`)}
-            </p>
+            {canManage && (
+              <button
+                type="button"
+                onClick={() => setInstallOpen(true)}
+                className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-white"
+              >
+                <Plus size={17} aria-hidden="true" />
+                {t("adminPlugins.install.open")}
+              </button>
+            )}
+          </div>
+        </header>
 
-            <p
-              className={`mt-2 text-3xl font-bold tabular-nums ${stat.className}`}
+        <section
+          aria-label={t("adminPlugins.stats.navigationLabel")}
+          className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6"
+        >
+          {stats.map((stat) => (
+            <div
+              key={stat.key}
+              className="rounded-2xl border border-white/10 bg-white/[0.02] p-5"
             >
-              {loading || error ? "—" : stat.value}
-            </p>
-          </div>
-        ))}
-      </section>
+              <p className="text-sm text-text-secondary">
+                {t(`adminPlugins.stats.${stat.key}`)}
+              </p>
 
-      <section className="space-y-5">
-        <PluginDiscoveryCards />
+              <p
+                className={`mt-2 text-3xl font-bold tabular-nums ${stat.className}`}
+              >
+                {loading || error ? "—" : stat.value}
+              </p>
+            </div>
+          ))}
+        </section>
 
-        <PluginCatalogSummary />
-        <PluginCategoryTabs
-          activeCategory={category}
-          onCategoryChange={setCategory}
-          plugins={plugins}
-        />
+        <section className="space-y-5">
+          <PluginBatchToolbar />
+          <PluginBatchAvailable />
+          <PluginDiscoveryCards />
 
-        {error ? (
-          <div
-            role="alert"
-            className="rounded-xl border border-red-500/30 p-4 text-red-300"
-          >
-            <p className="font-semibold">{t("adminPlugins.errorTitle")}</p>
+          <PluginCatalogSummary />
+          <PluginCategoryTabs
+            activeCategory={category}
+            onCategoryChange={setCategory}
+            plugins={plugins}
+          />
 
-            <p className="mt-1 text-sm">{t("adminPlugins.errorDescription")}</p>
-          </div>
-        ) : (
-          <PluginsTable
-            plugins={filteredPlugins}
-            loading={loading}
-            onToggle={setTogglePlugin}
-            onUninstall={setUninstallPlugin}
-            onUpdated={handlePluginUpdated}
+          {error ? (
+            <div
+              role="alert"
+              className="rounded-xl border border-red-500/30 p-4 text-red-300"
+            >
+              <p className="font-semibold">{t("adminPlugins.errorTitle")}</p>
+
+              <p className="mt-1 text-sm">
+                {t("adminPlugins.errorDescription")}
+              </p>
+            </div>
+          ) : (
+            <PluginsTable
+              plugins={filteredPlugins}
+              loading={loading}
+              onToggle={setTogglePlugin}
+              onUninstall={setUninstallPlugin}
+              onUpdated={handlePluginUpdated}
+            />
+          )}
+        </section>
+
+        {canManage && (
+          <PluginInstallModal
+            open={installOpen}
+            onClose={() => setInstallOpen(false)}
+            onInstalled={() => {
+              setCategory("ALL");
+              handlePluginChanged();
+            }}
           />
         )}
-      </section>
 
-      {canManage && (
-        <PluginInstallModal
-          open={installOpen}
-          onClose={() => setInstallOpen(false)}
-          onInstalled={() => {
-            setCategory("ALL");
-            handlePluginChanged();
-          }}
-        />
-      )}
+        {canManage && (
+          <PluginToggleModal
+            plugin={togglePlugin}
+            onClose={() => setTogglePlugin(null)}
+            onChanged={handlePluginChanged}
+          />
+        )}
 
-      {canManage && (
-        <PluginToggleModal
-          plugin={togglePlugin}
-          onClose={() => setTogglePlugin(null)}
-          onChanged={handlePluginChanged}
-        />
-      )}
-
-      {canDelete && (
-        <PluginUninstallModal
-          plugin={uninstallPlugin}
-          onClose={() => setUninstallPlugin(null)}
-          onChanged={handlePluginChanged}
-        />
-      )}
-    </div>
+        {canDelete && (
+          <PluginUninstallModal
+            plugin={uninstallPlugin}
+            onClose={() => setUninstallPlugin(null)}
+            onChanged={handlePluginChanged}
+          />
+        )}
+      </div>
+    </PluginBatchProvider>
   );
 };

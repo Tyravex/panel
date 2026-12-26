@@ -64,6 +64,10 @@ export class PluginCatalogInstallService {
     }
     // Only the fully verified bytes reach the existing transactional filesystem/database installer.
     // Its unique reservation also rejects concurrent installation attempts for this plugin.
-    return this.installer.installLanguagePackage(archive, source.url);
+    return input.startDisabled === true
+      ? this.installer.installLanguagePackage(archive, source.url, {
+          startDisabled: true,
+        })
+      : this.installer.installLanguagePackage(archive, source.url);
   }
 }

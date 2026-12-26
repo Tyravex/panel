@@ -7,6 +7,7 @@ const { download, hash } = require("./download.cjs");
 const { pendingMigrations, newer } = require("./release-manifest.cjs");
 const { prepareUpdate } = require("../../scripts/release/prepare-update.cjs");
 const { run, health } = require("./commands.cjs");
+const { assertPluginCompatibility } = require("./plugin-compatibility.cjs");
 const terminal = new Set([
   "PLANNED",
   "DOWNLOADED",
@@ -96,6 +97,7 @@ function planResult(value) {
     archiveDirectory,
     releaseDirectory,
     configurationHash,
+    pluginSnapshotHash,
     ...publicPlan
   } = value;
   return publicPlan;
@@ -134,19 +136,11 @@ async function execute(config, request, options = {}) {
     if (Number(process.versions.node.split(".")[0]) < manifest.nodeMajor)
       throw Error("UPDATE_NODE_VERSION_REQUIRED");
     const pending = pendingMigrations(request.snapshot?.migrations, manifest);
-    if (
-      request.snapshot?.pluginApiVersion !== manifest.pluginApiVersion ||
-      !Array.isArray(request.snapshot?.nativePluginIds) ||
-      request.snapshot.nativePluginIds.some(
-        (id) =>
-          !manifest.nativePluginIds.includes(id) ||
-          manifest.nativePluginVersions[id] !==
-            request.snapshot.nativePluginVersions?.[id],
-      )
-    )
-      throw Error("UPDATE_PLUGIN_COMPATIBILITY_REQUIRED");
-    if (request.snapshot?.compatibilityReady !== true)
-      throw Error("UPDATE_PLUGIN_COMPATIBILITY_REQUIRED");
+    const pluginSnapshotHash = await assertPluginCompatibility(
+      config,
+      archive,
+      request.snapshot,
+    );
     const value = {
       id: request.id,
       version: manifest.version,
@@ -159,6 +153,7 @@ async function execute(config, request, options = {}) {
       expiresAt: Date.now() + 600000,
       archiveDirectory: archive.target,
       configurationHash: snapshot(config),
+      pluginSnapshotHash,
     };
     const planHash = hash(Buffer.from(protocol.canonical(value)));
     const record = { ...value, planHash };
@@ -213,15 +208,22 @@ async function execute(config, request, options = {}) {
     protocol.canonical(
       pendingMigrations(request.snapshot?.migrations, manifest),
     ) !== protocol.canonical(plan.pendingMigrations) ||
-    request.snapshot?.compatibilityReady !== true ||
-    request.snapshot?.pluginApiVersion !== manifest.pluginApiVersion ||
-    request.snapshot.nativePluginIds.some(
-      (id) =>
-        manifest.nativePluginVersions[id] !==
-        request.snapshot.nativePluginVersions?.[id],
-    )
+    (plan.pluginSnapshotHash &&
+      plan.pluginSnapshotHash !==
+        (await assertPluginCompatibility(
+          config,
+          { manifest, target: plan.archiveDirectory },
+          request.snapshot,
+        )))
   )
     throw Error("UPDATE_PLAN_CHANGED");
+  // Recheck even legacy plans, which predate installed-plugin snapshot binding.
+  if (!plan.pluginSnapshotHash)
+    await assertPluginCompatibility(
+      config,
+      { manifest, target: plan.archiveDirectory },
+      request.snapshot,
+    );
   phase("VERIFYING", {
     previousVersion: previous.version,
     pendingMigrations: plan.pendingMigrations.length,
@@ -441,6 +443,9 @@ async function tick(config, options = {}) {
         error: /^[A-Z][A-Z0-9_]{1,99}$/.test(error.message)
           ? error.message
           : "UPDATE_FAILED",
+        ...(error.pluginConflicts?.length
+          ? { result: { pluginConflicts: error.pluginConflicts } }
+          : {}),
       });
     } finally {
       fs.unlinkSync(lock);

@@ -10,10 +10,14 @@ import { afterEach, expect, it, vi } from "vitest";
 import { MarketplaceRepositoryDetails } from "../MarketplaceRepositoryDetails";
 import { marketplaceApi } from "../../api/marketplaceApi";
 import type { MarketplaceRepository } from "@shared/types";
-vi.mock("react-i18next", () => {
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+vi.mock("react-i18next", async (original) => {
   const t = (key: string, options?: { count?: number }) =>
     options?.count !== undefined ? `${key}:${options.count}` : key;
-  return { useTranslation: () => ({ t }) };
+  return {
+    ...(await original<typeof import("react-i18next")>()),
+    useTranslation: () => ({ t, i18n: { language: "en" } }),
+  };
 });
 vi.mock("../../api/marketplaceApi", () => ({
   marketplaceApi: { listRepositoryPlugins: vi.fn() },
@@ -75,7 +79,9 @@ const result = {
 it("lists the native plugin once beside the language package and counts both", async () => {
   vi.mocked(marketplaceApi.listRepositoryPlugins).mockResolvedValue(result);
   render(
-    <MarketplaceRepositoryDetails repository={repository} onBack={vi.fn()} />,
+    <QueryClientProvider client={new QueryClient()}>
+      <MarketplaceRepositoryDetails repository={repository} onBack={vi.fn()} />
+    </QueryClientProvider>,
   );
   expect(await screen.findByText("Support Center")).toBeTruthy();
   expect(screen.getAllByText("Support Center")).toHaveLength(1);
@@ -97,10 +103,12 @@ it("lists the native plugin once beside the language package and counts both", a
 it("does not promote community metadata to a trusted native plugin", async () => {
   vi.mocked(marketplaceApi.listRepositoryPlugins).mockResolvedValue(result);
   render(
-    <MarketplaceRepositoryDetails
-      repository={{ ...repository, id: "community", isOfficial: false }}
-      onBack={vi.fn()}
-    />,
+    <QueryClientProvider client={new QueryClient()}>
+      <MarketplaceRepositoryDetails
+        repository={{ ...repository, id: "community", isOfficial: false }}
+        onBack={vi.fn()}
+      />
+    </QueryClientProvider>,
   );
   await screen.findByText("German");
   expect(screen.queryByText("Support Center")).toBeNull();

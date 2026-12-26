@@ -26,6 +26,7 @@ export interface PanelReleaseStatus {
 export * from "./settings";
 export * from "./installation";
 export * from "./progress";
+export * from "./plugin-compatibility";
 
 export interface PanelUpdateCheckHistory {
   id: string;

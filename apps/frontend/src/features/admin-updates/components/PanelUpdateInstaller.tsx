@@ -9,6 +9,7 @@ import { panelUpdatesApi } from "../api/panelUpdates.api";
 import { usePanelInstaller } from "../hooks/usePanelInstaller";
 import { PanelExecutorHelp } from "./PanelExecutorHelp";
 import { PanelDeploymentCenter } from "./PanelDeploymentCenter";
+import { UpdateOperationError } from "./UpdateOperationError";
 import { temporaryDisconnect } from "../model/deployment-state";
 import { prepareRecoveryPage } from "../model/offline-recovery";
 import { operationStatusKey, operationTone } from "../model/presentation";
@@ -169,13 +170,7 @@ export function PanelUpdateInstaller({
                 className="w-full accent-primary"
               />
             )}
-            {row.error && (
-              <p className="text-amber-300">
-                {t(`panelUpdates.installErrors.${row.error}`, {
-                  defaultValue: t("panelUpdates.installErrors.UPDATE_FAILED"),
-                })}
-              </p>
-            )}
+            <UpdateOperationError row={row} />
             {row.backupId && (
               <p className="text-text-secondary">
                 {t("panelUpdates.installer.safetyBackup")}:{" "}
@@ -201,10 +196,7 @@ export function PanelUpdateInstaller({
                   type="button"
                   className="rounded-xl border border-primary/40 px-4 py-2 text-primary disabled:opacity-40"
                   disabled={
-                    !canInstall ||
-                    active ||
-                    busy ||
-                    row.plan.expiresAt <= now
+                    !canInstall || active || busy || row.plan.expiresAt <= now
                   }
                   onClick={() => {
                     setSelected(row.plan);

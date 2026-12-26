@@ -117,6 +117,47 @@ describe('local functional plugin installation', () => {
     ).rejects.toThrow('PLUGIN_ALREADY_INSTALLED');
     expect(tx.$executeRawUnsafe).not.toHaveBeenCalled();
   });
+  it('installs an explicitly confirmed batch item without activating its runtime', async () => {
+    tx.plugin.create.mockResolvedValue({
+      id: manifest.id,
+      version: manifest.version,
+      status: 'DISABLED',
+    });
+    const result = await installer.install(manifest.id, 7, manifest.id, {
+      expectedVersion: manifest.version,
+      startDisabled: true,
+    });
+    expect(result.status).toBe('DISABLED');
+    expect(tx.plugin.create).toHaveBeenCalledWith({
+      data: testMatch.objectContaining({ status: 'DISABLED' }),
+    });
+    expect(tx.adminAuditLog.create).toHaveBeenCalledWith({
+      data: testMatch.objectContaining({ actorId: 7 }),
+    });
+  });
+  it('rejects a stale confirmation of the compiled version before starting installation', async () => {
+    await expect(
+      installer.install(manifest.id, 7, manifest.id, {
+        expectedVersion: '999.0.0',
+        startDisabled: true,
+      }),
+    ).rejects.toThrow('PLUGIN_CATALOG_CHANGED');
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+  it('checks the installed version under lock before running upgrade migrations', async () => {
+    tx.$queryRaw
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([{ status: 'DISABLED', version: '0.1.0' }]);
+    await expect(
+      installer.upgrade(manifest.id, 7, manifest.id, {
+        expectedVersion: manifest.version,
+        expectedInstalledVersion: '0.0.1',
+      }),
+    ).rejects.toThrow('PLUGIN_CATALOG_CHANGED');
+    expect(tx.$executeRawUnsafe).not.toHaveBeenCalled();
+    expect(tx.adminAuditLog.create).not.toHaveBeenCalled();
+  });
   it('does not replay a retained migration whose checksum changed', async () => {
     tx.$queryRaw
       .mockResolvedValueOnce([])

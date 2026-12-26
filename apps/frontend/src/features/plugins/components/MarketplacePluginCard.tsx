@@ -9,9 +9,13 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { PluginCompatibility, PluginCompatibilityResult } from "@shared/types";
+import type {
+  PluginCompatibility,
+  PluginCompatibilityResult,
+} from "@shared/types";
 import { MarketplaceCompatibility } from "./MarketplaceCompatibility";
 import { usePluginManagementTranslation } from "../i18n/pluginManagement";
+import { PluginBatchCheckbox } from "../batch/PluginBatchCheckbox";
 import {
   marketplaceTones,
   type MarketplaceState,
@@ -54,7 +58,10 @@ export function MarketplacePluginCard({
   version: string | null;
   official: boolean;
   state: MarketplaceState;
-  compatibility: { result: PluginCompatibilityResult; declaration?: PluginCompatibility };
+  compatibility: {
+    result: PluginCompatibilityResult;
+    declaration?: PluginCompatibility;
+  };
   details: ReactNode;
   children: ReactNode;
   note?: ReactNode;
@@ -69,6 +76,10 @@ export function MarketplacePluginCard({
     >
       <div className="flex-1 space-y-4 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <PluginBatchCheckbox
+            id={id}
+            reason={cardT(`marketplaceState_${state}`)}
+          />
           <span className="inline-flex items-center gap-1.5 font-medium text-text-secondary">
             {official && <ShieldCheck size={13} aria-hidden="true" />}
             {cardT(official ? "marketplaceOfficial" : "marketplaceCommunity")}

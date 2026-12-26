@@ -1,6 +1,15 @@
 import type { PluginPresentation } from "./plugin-presentation.types";
 import type { PluginCompatibility } from "./plugin-compatibility";
 
+export interface NativePluginInstallOptions {
+  expectedVersion?: string;
+  startDisabled?: boolean;
+}
+export interface NativePluginUpgradeOptions {
+  expectedVersion?: string;
+  expectedInstalledVersion?: string;
+}
+
 /** Functional plugins declare capabilities; the host owns routes and authorization. */
 export interface FunctionalPluginManifest {
   schemaVersion: 1;

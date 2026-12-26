@@ -27,7 +27,9 @@ export class PluginInstallerService {
   async installLanguagePackage(
     archive: Buffer,
     sourceRepository?: string,
+    options: { startDisabled?: boolean } = {},
   ): Promise<InstalledPluginResult> {
+    const status = options.startDisabled === true ? 'DISABLED' : 'INSTALLED';
     const staged = await stagePluginPackage(archive);
     const manifest = staged.inspection.manifest;
     const type = manifest.type === 'theme' ? 'THEME' : 'LANGUAGE';
@@ -86,7 +88,7 @@ export class PluginInstallerService {
               storagePath,
             },
             data: {
-              status: 'INSTALLED',
+              status,
             },
           });
 
@@ -117,7 +119,7 @@ export class PluginInstallerService {
                 name: manifest.language.name,
                 pluginId: manifest.id,
                 isBuiltIn: false,
-                isEnabled: true,
+                isEnabled: !options.startDisabled,
                 isFallback: false,
               },
             });
@@ -134,7 +136,7 @@ export class PluginInstallerService {
         id: manifest.id,
         type,
         version: manifest.version,
-        status: 'INSTALLED',
+        status,
         ...(manifest.presentation
           ? { presentation: copyPluginPresentation(manifest.presentation) }
           : {}),

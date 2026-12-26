@@ -1,5 +1,9 @@
 import { api } from "@/shared/api/client";
-import type { NativePluginInventoryEntry } from "@shared/types";
+import type {
+  NativePluginInventoryEntry,
+  NativePluginInstallOptions,
+  NativePluginUpgradeOptions,
+} from "@shared/types";
 export { isNativePlugin } from "./nativePluginIds";
 
 export const nativePluginsApi = {
@@ -10,17 +14,27 @@ export const nativePluginsApi = {
       })
     ).data;
   },
-  async install(id: string, confirmation: string) {
+  async install(
+    id: string,
+    confirmation: string,
+    options: NativePluginInstallOptions = {},
+  ) {
     return (
       await api.post(`/admin/local-plugins/${encodeURIComponent(id)}/install`, {
         confirmation,
+        ...options,
       })
     ).data;
   },
-  async upgrade(id: string, confirmation: string) {
+  async upgrade(
+    id: string,
+    confirmation: string,
+    options: NativePluginUpgradeOptions = {},
+  ) {
     return (
       await api.post(`/admin/local-plugins/${encodeURIComponent(id)}/upgrade`, {
         confirmation,
+        ...options,
       })
     ).data;
   },

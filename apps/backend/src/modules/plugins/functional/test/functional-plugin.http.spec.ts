@@ -17,6 +17,7 @@ describe('local plugin installation HTTP permissions', () => {
   const service = {
     localCatalog: jest.fn(),
     install: jest.fn(),
+    upgrade: jest.fn(),
     uninstall: jest.fn(),
   };
   const roles = {
@@ -143,6 +144,61 @@ describe('local plugin installation HTTP permissions', () => {
       .send({ confirmation: 'tyravex.support-center', deleteData: true })
       .expect(403);
     expect(service.uninstall).not.toHaveBeenCalled();
+  });
+  it('validates pinned batch options and keeps the actor bound to the session', async () => {
+    const body = {
+      confirmation: 'tyravex.support-center',
+      expectedVersion: '0.4.0',
+      startDisabled: true,
+    };
+    await request(app.getHttpServer())
+      .post('/admin/local-plugins/tyravex.support-center/install')
+      .send(body)
+      .expect(201);
+    expect(service.install).toHaveBeenCalledWith(
+      'tyravex.support-center',
+      7,
+      body.confirmation,
+      body,
+    );
+    await request(app.getHttpServer())
+      .post('/admin/local-plugins/tyravex.support-center/install')
+      .send({ ...body, startDisabled: 'true' })
+      .expect(400);
+    await request(app.getHttpServer())
+      .post('/admin/local-plugins/tyravex.support-center/install')
+      .send({ ...body, expectedVersion: '../other' })
+      .expect(400);
+    permissions = ['plugin:read'];
+    await request(app.getHttpServer())
+      .post('/admin/local-plugins/tyravex.support-center/install')
+      .send(body)
+      .expect(403);
+    expect(service.install).toHaveBeenCalledTimes(1);
+  });
+  it('accepts a pinned upgrade but rejects spoofed actors and activation fields', async () => {
+    const body = {
+      confirmation: 'tyravex.support-center',
+      expectedVersion: '0.4.0',
+      expectedInstalledVersion: '0.3.0',
+    };
+    const path = '/admin/local-plugins/tyravex.support-center/upgrade';
+    await request(app.getHttpServer()).post(path).send(body).expect(201);
+    expect(service.upgrade).toHaveBeenCalledWith(
+      'tyravex.support-center',
+      7,
+      body.confirmation,
+      body,
+    );
+    await request(app.getHttpServer())
+      .post(path)
+      .send({ ...body, actorId: 99 })
+      .expect(400);
+    await request(app.getHttpServer())
+      .post(path)
+      .send({ ...body, startDisabled: false })
+      .expect(400);
+    expect(service.upgrade).toHaveBeenCalledTimes(1);
   });
   it('uses the same guarded install and explicit retention contract for User Last Seen', async () => {
     const id = 'tyravex.user-last-seen';

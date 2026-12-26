@@ -8,16 +8,52 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { IsBoolean, IsString, MaxLength } from 'class-validator';
+import {
+  IsBoolean,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+} from 'class-validator';
+import type {
+  NativePluginInstallOptions,
+  NativePluginUpgradeOptions,
+} from '@shared/types';
 import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { PermissionsGuard } from '@/rbac/guards/permissions.guard';
 import { Permissions } from '@/rbac/decorators/permissions.decorator';
 import { FunctionalPluginInstallerService } from './functional-plugin-installer.service';
 
-class InstallLocalPluginDto {
+class ConfirmLocalPluginDto {
   @IsString() @MaxLength(100) confirmation!: string;
 }
-class UninstallLocalPluginDto extends InstallLocalPluginDto {
+class InstallLocalPluginDto
+  extends ConfirmLocalPluginDto
+  implements NativePluginInstallOptions
+{
+  @IsOptional() @IsBoolean() startDisabled?: boolean;
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  @Matches(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/)
+  expectedVersion?: string;
+}
+class UpgradeLocalPluginDto
+  extends ConfirmLocalPluginDto
+  implements NativePluginUpgradeOptions
+{
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  @Matches(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/)
+  expectedVersion?: string;
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  @Matches(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/)
+  expectedInstalledVersion?: string;
+}
+class UninstallLocalPluginDto extends ConfirmLocalPluginDto {
   @IsBoolean() deleteData!: boolean;
 }
 @Controller('admin/local-plugins')
@@ -35,14 +71,21 @@ export class FunctionalPluginController {
     @Param('id') id: string,
     @Body() body: InstallLocalPluginDto,
   ) {
-    return this.installer.install(id, req.user.id, body.confirmation);
+    if (body.expectedVersion === undefined && body.startDisabled === undefined)
+      return this.installer.install(id, req.user.id, body.confirmation);
+    return this.installer.install(id, req.user.id, body.confirmation, body);
   }
   @Post(':id/upgrade') @Permissions('plugin:read', 'plugin:manage') upgrade(
     @Req() req: { user: { id: number } },
     @Param('id') id: string,
-    @Body() body: InstallLocalPluginDto,
+    @Body() body: UpgradeLocalPluginDto,
   ) {
-    return this.installer.upgrade(id, req.user.id, body.confirmation);
+    if (
+      body.expectedVersion === undefined &&
+      body.expectedInstalledVersion === undefined
+    )
+      return this.installer.upgrade(id, req.user.id, body.confirmation);
+    return this.installer.upgrade(id, req.user.id, body.confirmation, body);
   }
   @Post(':id/uninstall') @Permissions('plugin:read', 'plugin:delete') uninstall(
     @Req() req: { user: { id: number } },
