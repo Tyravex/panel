@@ -318,6 +318,20 @@ export class AgentWebSocketServer {
     nodeId: string,
     command: AgentCommandPayload,
   ): Promise<boolean> {
+    const session = this.sessions.get(nodeId);
+    if (
+      !session ||
+      !this.ownershipSnapshotSender.hasPublishedService(
+        session,
+        command.serviceId,
+      )
+    ) {
+      // A new service may appear between periodic snapshots. Refresh first and leave
+      // PREPARED commands unclaimed so the worker can safely revisit them next tick.
+      if (session && this.isNodeConnected(nodeId))
+        void this.ownershipSnapshotSender.sendInitialOwnershipSnapshot(session);
+      return false;
+    }
     return this.commandDispatcher.sendDurableCommand(nodeId, command);
   }
 

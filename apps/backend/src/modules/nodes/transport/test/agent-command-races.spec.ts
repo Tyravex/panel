@@ -90,7 +90,7 @@ describe('Durable Agent WebSocket races', () => {
       heartbeat: jest.fn().mockResolvedValue({
         ok: true,
       }),
-      findAssignedServiceIds: jest.fn().mockResolvedValue([]),
+      findAssignedServiceIds: jest.fn().mockResolvedValue([SERVICE_ID]),
     } as unknown as NodesService;
 
     httpServer = createServer();

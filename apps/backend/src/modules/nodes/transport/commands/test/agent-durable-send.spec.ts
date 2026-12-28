@@ -58,6 +58,7 @@ describe('Durable Agent WebSocket transport', () => {
   let markAccepted: jest.Mock;
   let markResult: jest.Mock;
   let markUnknown: jest.Mock;
+  let findAssignedServiceIds: jest.Mock;
 
   beforeEach(async () => {
     clients = [];
@@ -83,6 +84,7 @@ describe('Durable Agent WebSocket transport', () => {
       markUnknown,
     } as unknown as AgentCommandsService;
 
+    findAssignedServiceIds = jest.fn().mockResolvedValue([SERVICE_ID]);
     const nodesService = {
       authenticateNode: jest.fn().mockResolvedValue({
         id: NODE_ID,
@@ -90,7 +92,7 @@ describe('Durable Agent WebSocket transport', () => {
       heartbeat: jest.fn().mockResolvedValue({
         ok: true,
       }),
-      findAssignedServiceIds: jest.fn().mockResolvedValue([]),
+      findAssignedServiceIds,
     } as unknown as NodesService;
 
     httpServer = createServer();
@@ -186,6 +188,7 @@ describe('Durable Agent WebSocket transport', () => {
 
   async function completeHello(client: WebSocket): Promise<void> {
     const welcome = waitForMessage(client, 'node.welcome');
+    const ownership = waitForMessage(client, 'ownership.snapshot');
 
     client.send(
       JSON.stringify(
@@ -201,7 +204,32 @@ describe('Durable Agent WebSocket transport', () => {
     );
 
     await welcome;
+    await ownership;
   }
+
+  it('publishes a newly assigned service before claiming its first durable command', async () => {
+    findAssignedServiceIds.mockResolvedValue([]);
+    const client = await connect();
+    await completeHello(client);
+
+    findAssignedServiceIds.mockResolvedValue([SERVICE_ID]);
+    const published = waitForMessage(client, 'ownership.snapshot');
+    await expect(
+      transport.sendDurableCommand(NODE_ID, installCommand()),
+    ).resolves.toBe(false);
+    expect(claimSend).not.toHaveBeenCalled();
+    const snapshot = await published;
+    expect(snapshot.payload).toMatchObject({
+      assignments: [{ service_id: SERVICE_ID, enabled: true }],
+    });
+
+    const received = waitForMessage(client, 'command.execute');
+    await expect(
+      transport.sendDurableCommand(NODE_ID, installCommand()),
+    ).resolves.toBe(true);
+    await received;
+    expect(claimSend).toHaveBeenCalledTimes(1);
+  });
 
   it('rejects legacy sendCommand when durable tracking is enabled', async () => {
     const client = await connect();

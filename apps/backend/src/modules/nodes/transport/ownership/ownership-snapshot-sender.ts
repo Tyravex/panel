@@ -10,13 +10,37 @@ import { AgentSessionRegistry } from '../sessions/agent-session-registry';
 import type { AgentSession } from '../sessions/agent-session.types';
 import { OWNERSHIP_BUILD_TIMEOUT_MS } from '../websocket/agent-websocket.constants';
 import { OwnershipSessionController } from './ownership-session.controller';
+import type {
+  OwnershipSnapshot,
+  ProtocolEnvelope,
+} from '../../protocol/ownership-contract';
 
 export class OwnershipSnapshotSender {
+  private readonly published = new WeakMap<
+    AgentSession,
+    { expiresAt: number; serviceIds: ReadonlySet<string> }
+  >();
+
   constructor(
     private readonly sessions: AgentSessionRegistry,
     private readonly ownershipSessions: OwnershipSessionController,
     private readonly isClosed: () => boolean,
   ) {}
+
+  /** Publication on this exact socket must precede any irreversible command claim. */
+  hasPublishedService(session: AgentSession, serviceId: string): boolean {
+    const snapshot = this.published.get(session);
+    return (
+      !this.isClosed() &&
+      this.sessions.isCurrent(session) &&
+      this.ownershipSessions.isActive(session) &&
+      session.ready &&
+      session.socket.readyState === WebSocket.OPEN &&
+      !!snapshot &&
+      snapshot.expiresAt > Date.now() &&
+      snapshot.serviceIds.has(serviceId)
+    );
+  }
 
   refreshOwnershipSnapshots(): void {
     if (this.isClosed()) {
@@ -113,6 +137,21 @@ export class OwnershipSnapshotSender {
       }
 
       session.socket.send(message);
+      // The builder validates this envelope. Track only assignments actually queued on
+      // the current ordered WebSocket, never an in-flight database read or old session.
+      const { payload } = JSON.parse(
+        message,
+      ) as ProtocolEnvelope<OwnershipSnapshot>;
+      if (payload?.assignments) {
+        this.published.set(session, {
+          expiresAt: Date.now() + payload.ttl_seconds * 1000,
+          serviceIds: new Set(
+            payload.assignments
+              .filter((item) => item.enabled && item.node_id === session.nodeId)
+              .map((item) => item.service_id),
+          ),
+        });
+      }
     } catch (error: unknown) {
       // An old session must not close a replacement connection.
       if (

@@ -78,6 +78,86 @@ function createFixture() {
 }
 
 describe('OwnershipSnapshotSender', () => {
+  it('authorizes publication only after send and drops removed assignments', async () => {
+    const fixture = createFixture();
+    const snapshot = (enabled: boolean) =>
+      JSON.stringify({
+        payload: {
+          ttl_seconds: 60,
+          assignments: [{ service_id: 'service-1', node_id: NODE_ID, enabled }],
+        },
+      });
+    expect(
+      fixture.sender.hasPublishedService(fixture.session, 'service-1'),
+    ).toBe(false);
+    fixture.ownershipSessions.build.mockResolvedValue(snapshot(true));
+    await fixture.sender.sendInitialOwnershipSnapshot(fixture.session);
+    expect(
+      fixture.sender.hasPublishedService(fixture.session, 'service-1'),
+    ).toBe(true);
+    fixture.ownershipSessions.build.mockResolvedValue(snapshot(false));
+    await fixture.sender.sendInitialOwnershipSnapshot(fixture.session);
+    expect(
+      fixture.sender.hasPublishedService(fixture.session, 'service-1'),
+    ).toBe(false);
+  });
+
+  it('never carries publication across an expired lease or a replacement session', async () => {
+    const fixture = createFixture();
+    fixture.ownershipSessions.build.mockResolvedValue(
+      JSON.stringify({
+        payload: {
+          ttl_seconds: 60,
+          assignments: [
+            { service_id: 'service-1', node_id: NODE_ID, enabled: true },
+          ],
+        },
+      }),
+    );
+    const now = Date.now();
+    await fixture.sender.sendInitialOwnershipSnapshot(fixture.session);
+    const clock = jest.spyOn(Date, 'now').mockReturnValue(now + 61000);
+    try {
+      expect(
+        fixture.sender.hasPublishedService(fixture.session, 'service-1'),
+      ).toBe(false);
+    } finally {
+      clock.mockRestore();
+    }
+    fixture.sessions.set(createSession('replacement'));
+    expect(
+      fixture.sender.hasPublishedService(fixture.session, 'service-1'),
+    ).toBe(false);
+  });
+
+  it('does not publish an assignment when the socket send throws', async () => {
+    const fixture = createFixture();
+    fixture.ownershipSessions.build.mockResolvedValue(
+      JSON.stringify({
+        payload: {
+          ttl_seconds: 60,
+          assignments: [
+            { service_id: 'service-1', node_id: NODE_ID, enabled: true },
+          ],
+        },
+      }),
+    );
+    fixture.send.mockImplementation(() => {
+      throw new Error('Socket closed');
+    });
+    const diagnostic = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => undefined);
+    try {
+      await fixture.sender.sendInitialOwnershipSnapshot(fixture.session);
+      expect(
+        fixture.sender.hasPublishedService(fixture.session, 'service-1'),
+      ).toBe(false);
+    } finally {
+      diagnostic.mockRestore();
+    }
+  });
+
   it('sends a successfully built snapshot', async () => {
     const fixture = createFixture();
 
