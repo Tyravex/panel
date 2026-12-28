@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { I18nextProvider } from "react-i18next";
 import { createInstance } from "i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import type { SessionUser } from "@/shared/session/model/types";
 import { PluginBatchProvider } from "../PluginBatchProvider";
 import { PluginBatchCheckbox } from "../PluginBatchCheckbox";
@@ -228,6 +228,56 @@ describe("batch progress dialog", () => {
         />
       </I18nextProvider>,
     );
+  it("allows closing a pending preflight without installing anything", async () => {
+    vi.mocked(prepareBatchTarget).mockImplementationOnce(
+      (_target, signal) =>
+        new Promise((_resolve, reject) => {
+          signal?.addEventListener(
+            "abort",
+            () => reject(new Error("aborted")),
+            { once: true },
+          );
+        }),
+    );
+    const close = vi.fn();
+    const view = render(
+      <I18nextProvider i18n={instance}>
+        <PluginBatchDialog
+          targets={[target("First")]}
+          permitted={() => true}
+          onBusy={vi.fn()}
+          onChanged={async () => {}}
+          onClose={close}
+        />
+      </I18nextProvider>,
+    );
+    const closeButton = screen.getByRole("button", { name: en.batchClose });
+    expect((closeButton as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(closeButton);
+    expect(close).toHaveBeenCalledOnce();
+    view.unmount();
+    expect(mutateBatchTarget).not.toHaveBeenCalled();
+  });
+  it.each([401, 403])(
+    "stops preflight requests after HTTP %s",
+    async (status) => {
+      vi.mocked(prepareBatchTarget).mockRejectedValueOnce({
+        isAxiosError: true,
+        response: { status, data: {} },
+      });
+      showDialog();
+      await waitFor(() =>
+        expect(screen.getByRole("dialog").textContent).toContain(
+          en.batchStatus_failed,
+        ),
+      );
+      expect(prepareBatchTarget).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole("dialog").textContent).toContain(
+        en.batchStatus_cancelled,
+      );
+      expect(mutateBatchTarget).not.toHaveBeenCalled();
+    },
+  );
   it("retries a definite failure without replaying successful items", async () => {
     vi.mocked(mutateBatchTarget).mockRejectedValueOnce({
       isAxiosError: true,
@@ -344,5 +394,50 @@ describe("batch progress dialog", () => {
         }) as HTMLButtonElement
       ).disabled,
     ).toBe(false);
+  });
+  it("stops reconciliation after the current read without repeating uncertain mutations", async () => {
+    vi.mocked(mutateBatchTarget).mockRejectedValue({ isAxiosError: true });
+    showDialog();
+    await waitFor(() =>
+      expect(
+        (
+          screen.getByRole("button", {
+            name: en.batchConfirm,
+          }) as HTMLButtonElement
+        ).disabled,
+      ).toBe(false),
+    );
+    fireEvent.click(screen.getByRole("button", { name: en.batchConfirm }));
+    await waitFor(() =>
+      expect(
+        (
+          screen.getByRole("button", {
+            name: en.batchReconcile,
+          }) as HTMLButtonElement
+        ).disabled,
+      ).toBe(false),
+    );
+    let finish!: (value: undefined) => void;
+    vi.mocked(batchTargetState).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: en.batchReconcile }));
+    await screen.findByRole("button", { name: en.batchStop });
+    fireEvent.click(screen.getByRole("button", { name: en.batchStop }));
+    finish(undefined);
+    await waitFor(() =>
+      expect(
+        (
+          screen.getByRole("button", {
+            name: en.batchReconcile,
+          }) as HTMLButtonElement
+        ).disabled,
+      ).toBe(false),
+    );
+    expect(batchTargetState).toHaveBeenCalledTimes(3);
+    expect(mutateBatchTarget).toHaveBeenCalledTimes(2);
   });
 });

@@ -24,16 +24,22 @@ import { pluginsApi, type PluginRecord } from "../../../api/pluginsApi";
 
 const auth = vi.hoisted(() => ({
   permissions: ["plugin:read", "plugin:manage"],
+  sessionVersion: 1,
 }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (
     select: (state: {
       user: { id?: number; permissions: string[] };
+      sessionVersion: number;
     }) => unknown,
-  ) => select({ user: { id: 42, permissions: auth.permissions } }),
+  ) =>
+    select({
+      user: { id: 42, permissions: auth.permissions },
+      sessionVersion: auth.sessionVersion,
+    }),
 }));
 vi.mock("../../../api/pluginsApi", () => ({
   pluginsApi: {
@@ -72,6 +78,7 @@ let client: QueryClient;
 beforeEach(() => {
   vi.resetAllMocks();
   auth.permissions = ["plugin:read", "plugin:manage"];
+  auth.sessionVersion = 1;
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   vi.mocked(pluginsApi.catalogUpdates).mockResolvedValue({
     updates: [candidate],
@@ -294,6 +301,30 @@ it("does not automatically check without plugin read permission", () => {
     </QueryClientProvider>,
   );
   expect(pluginsApi.catalogUpdates).not.toHaveBeenCalled();
+});
+it("does not reuse the previous login's catalog results for a new session of the same account", async () => {
+  const content = (
+    <QueryClientProvider client={client}>
+      <PluginCatalogCheck automatic />
+      <PluginCatalogBadge id={plugin.id} version={plugin.version} />
+    </QueryClientProvider>
+  );
+  const view = render(content);
+  await screen.findByText(/adminPlugins.updates.available/);
+  auth.sessionVersion++;
+  vi.mocked(pluginsApi.catalogUpdates).mockImplementationOnce(
+    () => new Promise(() => {}),
+  );
+  view.rerender(
+    <QueryClientProvider client={client}>
+      <PluginCatalogCheck automatic />
+      <PluginCatalogBadge id={plugin.id} version={plugin.version} />
+    </QueryClientProvider>,
+  );
+  expect(screen.queryByText(/adminPlugins.updates.available/)).toBeNull();
+  await waitFor(() =>
+    expect(pluginsApi.catalogUpdates).toHaveBeenCalledTimes(2),
+  );
 });
 
 it.each([401, 403])(

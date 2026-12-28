@@ -10,7 +10,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { usePanelReleases } from "./hooks/usePanelUpdates";
 import { usePanelInstaller } from "./hooks/usePanelInstaller";
 import { panelUpdatesApi } from "./api/panelUpdates.api";

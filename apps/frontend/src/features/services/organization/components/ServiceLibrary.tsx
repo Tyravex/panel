@@ -8,13 +8,13 @@ import {
   type ServiceOrganizationData,
   type ServiceSummary,
 } from "@shared/types";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { Modal } from "@/shared/ui/dialog/Modal";
 import { ServiceCard } from "../../dashboard/components/ServiceCard";
 import { useServiceCardMetrics } from "../../dashboard/hooks/useServiceCardMetrics";
 import { useServiceFavorites } from "../../favorites/model/serviceFavorites.store";
 import { ServiceFeedback } from "../../components/ServiceFeedback";
-import { getServiceKind, type ServiceKind } from "../../lib/serviceKind";
+import { getServiceKind, type ServiceKind } from "@/entities/service/lib/serviceKind";
 import { useServiceOrganization } from "../hooks/useServiceOrganization";
 import {
   filterServices,

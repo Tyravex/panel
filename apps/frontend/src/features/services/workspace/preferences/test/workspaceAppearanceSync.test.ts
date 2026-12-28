@@ -1,6 +1,6 @@
 import type { User } from "@/entities/User";
 import { beforeEach, expect, it, vi } from "vitest";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { saveWorkspaceAppearance } from "../workspaceAppearanceSync";
 import { defaultWorkspacePreferences } from "../useWorkspacePreferences";
 const mocks = vi.hoisted(() => ({ get: vi.fn(), patch: vi.fn() }));

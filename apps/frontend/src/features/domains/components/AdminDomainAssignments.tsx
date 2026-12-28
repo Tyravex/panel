@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 import { ListPagination } from "@/shared/ui/pagination/ListPagination";
 import { domainsApi } from "../api/domainsApi";

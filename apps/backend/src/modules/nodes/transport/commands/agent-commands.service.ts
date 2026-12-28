@@ -5,6 +5,7 @@ import {
   PrismaClient,
 } from '@prisma/client';
 import { assertServiceJobAccess } from '@/modules/jobs/service-job-access';
+import { assertNodeNotUpdating } from '../../updates/node-update-reservation';
 
 export type AgentCommandDatabase = Pick<
   PrismaClient,
@@ -136,6 +137,7 @@ export class AgentCommandsService {
       const command = await tx.agentCommand.findUnique({
         where: { id: commandId },
         select: {
+          nodeId: true,
           job: {
             select: {
               serviceId: true,
@@ -153,6 +155,7 @@ export class AgentCommandsService {
         await tx.$queryRaw`SELECT "id" FROM "Service" WHERE "id"=${command.job.serviceId} FOR UPDATE`;
         await assertServiceJobAccess(tx, command.job);
       }
+      if (command?.nodeId) await assertNodeNotUpdating(tx, command.nodeId);
       const scheduled = command?.job?.scheduleRuns?.[0];
       const result = await tx.agentCommand.updateMany({
         where: {

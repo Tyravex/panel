@@ -9,7 +9,7 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import type { User } from "@/entities/User";
 import type { useNotifications } from "../../hooks/useNotifications";
 import { NotificationsPanel } from "../NotificationsPanel";

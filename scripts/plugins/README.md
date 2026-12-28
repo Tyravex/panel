@@ -40,7 +40,7 @@ rewrites plugin sources, runs SQL, changes Git state, starts applications, or pu
 `capture` is a bootstrap command for the initial source migration; it is not the normal
 plugin authoring workflow. Future source changes begin in the plugin repository.
 
-`pnpm test:plugins` verifies review, optional bindings, guarded upgrades, conflict
+`pnpm test:plugins` runs `test/*.test.cjs` and verifies review, optional bindings, guarded upgrades, conflict
 preservation, retirement backups, and path/link guards. `pnpm test:pluginless` makes
 an isolated source copy in `local-data/`, removes physical plugin roots, generates
 empty entries, and performs actual backend/frontend production builds. Shared types

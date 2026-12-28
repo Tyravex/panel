@@ -64,6 +64,7 @@ export class AgentWebSocketMessageHandler {
       }
 
       session.ready = true;
+      session.agentVersion = message.payload.agentVersion as string;
       session.capabilities = [...(message.payload.capabilities as string[])];
       clearTimeout(session.helloTimer);
 

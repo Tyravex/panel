@@ -11,7 +11,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("@/shared/api/client", () => ({
   api: { get: mocks.get, defaults: { baseURL: "http://localhost:3000" } },
 }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (selector: (state: unknown) => unknown) =>
     selector({
       user: { id: 7, permissions: mocks.permissions },

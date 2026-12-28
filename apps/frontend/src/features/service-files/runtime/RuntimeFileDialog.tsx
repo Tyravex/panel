@@ -1,4 +1,4 @@
-import type { RuntimeFile } from "@/features/services/workspace/api/workspaceApi";
+import type { RuntimeFile } from "@/entities/service/api/workspace.api";
 import { ConfirmDialog } from "@/shared/ui/dialog/ConfirmDialog";
 import { useTranslation } from "react-i18next";
 import type { RuntimeAction } from "./RuntimeFilesTable";

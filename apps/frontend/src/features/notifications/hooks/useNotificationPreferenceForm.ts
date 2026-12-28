@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { isAxiosError } from "axios";
 import type { ResolvedNotificationPreferences } from "@shared/types";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import {
   getNotificationPreferences,

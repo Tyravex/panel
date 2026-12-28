@@ -10,7 +10,7 @@ import {
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { I18nextProvider } from "react-i18next";
 import { createInstance } from "i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import type { SessionUser } from "@/shared/session/model/types";
 import type { MarketplacePlugin } from "@shared/types";
 import common from "@/shared/i18n/locales/en/common.json";

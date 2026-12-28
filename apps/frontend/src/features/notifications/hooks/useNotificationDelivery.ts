@@ -6,7 +6,7 @@ import {
   notificationChannelEnabled,
   isNotificationQuietTime,
 } from "@shared/types";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { toast } from "@/shared/ui/toast";
 import { parseNotification } from "../model/notifications.store";
 import { useNotificationPreferencesStore } from "../model/notificationPreferences.store";

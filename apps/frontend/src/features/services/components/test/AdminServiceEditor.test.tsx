@@ -7,7 +7,7 @@ import { AdminServiceEditor } from '../AdminServiceEditor';
 const mocks = vi.hoisted(() => ({ create: vi.fn(), nodes: vi.fn(), navigate: vi.fn(), translate: (key: string) => key }));
 vi.mock('react-router-dom', async (original) => ({ ...await original<typeof import('react-router-dom')>(), useNavigate: () => mocks.navigate }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: mocks.translate }) }));
-vi.mock('@/app/store/auth.store', () => ({ useAuthStore: (select: (state: unknown) => unknown) => select({ user: { permissions: ['service:read:any', 'service:create'] } }) }));
+vi.mock('@/shared/session/model/auth.store', () => ({ useAuthStore: (select: (state: unknown) => unknown) => select({ user: { permissions: ['service:read:any', 'service:create'] } }) }));
 vi.mock('@/features/nodes/api/nodesApi', () => ({ nodesApi: { list: mocks.nodes } }));
 vi.mock('../../api/adminServicesApi', () => ({
   adminServicesApi: {

@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ServiceSummary } from "@shared/types";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { serviceDashboardApi } from "../api/serviceDashboard.api";
 import {
   mergeCardReadings,

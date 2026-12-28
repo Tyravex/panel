@@ -1,4 +1,4 @@
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { DialogFrame } from "@/shared/ui/dialog/DialogFrame";
 import { Loader2, Trash2 } from "lucide-react";
 import { useMarketplaceRepositoryManager } from "../hooks/useMarketplaceRepositoryManager";

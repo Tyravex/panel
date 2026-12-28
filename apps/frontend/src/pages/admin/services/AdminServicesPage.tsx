@@ -2,7 +2,7 @@ import { useScopedState } from "@/shared/lib/state/useScopedState";
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import {
   adminServicesApi,
   type AdminService,

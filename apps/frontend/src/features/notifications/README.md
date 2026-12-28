@@ -6,6 +6,12 @@
 
 `useNotificationRuntime` owns session-bound fetching, a single socket and content-free BroadcastChannel hints; `useNotifications` exposes actions and presentation preferences. A successful snapshot replaces old authorization results while retaining events that arrived during the request. New occurrences reopen unread state; delayed responses and acknowledgements cannot overwrite newer occurrences. Read groups are sent as one bounded batch.
 
+Read/unread mutations capture the store's context generation and authorization
+fingerprint. Audience changes, permission changes and runtime resets advance that
+generation. A delayed completion cannot clear a newer operation's controls, inject
+an error into another view or refresh a remounted runtime, even after returning to
+the original audience. A sent mutation is not automatically repeated or undone.
+
 `useNotificationDelivery` handles only live toast/sound delivery after the current account's preferences are known. Resolved server flags include service overrides. Email and Discord are server integrations, not browser requests. Sound is opt-in and requires a browser interaction.
 
 `components/experience/` owns presets, sound controls, quiet hours and sample previews. Presets update a draft and never enable external providers. Quiet hours follow the selected IANA zone; selected ISO weekdays own the interval start, including overnight intervals. Equal start/end means 24 hours. Quiet hours suppress browser interruptions only, leaving inbox/history and external delivery intact. Privacy mode or the personal content preference removes resource details from toasts.

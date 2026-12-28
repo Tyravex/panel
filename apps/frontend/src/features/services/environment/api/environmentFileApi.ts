@@ -3,7 +3,7 @@ import {
   encodeText,
   workspaceCommand,
   type FileContent,
-} from "../../workspace/api/workspaceApi";
+} from "@/entities/service/api/workspace.api";
 import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 import type { EnvironmentFileApi } from "../types";
 

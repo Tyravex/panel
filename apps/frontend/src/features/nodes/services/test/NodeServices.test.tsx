@@ -16,7 +16,7 @@ const state = vi.hoisted(() => ({
   user: { id: 1, permissions: ["service:read:any"] },
   sessionVersion: 0,
 }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (selector: (value: typeof state) => unknown) => selector(state),
 }));
 vi.mock("@/shared/api/client", () => ({ api: { get: vi.fn() } }));

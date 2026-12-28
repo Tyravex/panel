@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "@/shared/api/client";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { useAccountEmail } from "../hooks/useAccountEmail";
 import { SecurityCard } from "./SecurityCard";
 import { formStyles } from "@/shared/ui/form/styles";

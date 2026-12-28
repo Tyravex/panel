@@ -5,7 +5,7 @@ import { usePanelBranding } from "@/shared/branding/branding";
 import { PluginSidebarSlots } from "@/features/plugins/sdk/slots";
 import { NavLink, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { UserNavigation } from "@/features/navigation";
 import { adminSections, accountSection } from "./config/navigation";
 import type { SidebarSection as Section } from "./config/navigation";

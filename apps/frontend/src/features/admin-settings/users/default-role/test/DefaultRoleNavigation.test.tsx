@@ -10,7 +10,7 @@ import {
 } from "@testing-library/react";
 import { createMemoryRouter, Outlet, RouterProvider } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import type { User } from "@/entities/User";
 import { UnsavedChangesProvider } from "@/app/providers/UnsavedChangesProvider";
 import { AdminSettingsPage } from "@/pages/admin/settings/AdminSettingsPage";

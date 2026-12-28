@@ -16,7 +16,8 @@
       "management": "Zarządzanie",
       "operations": "Operacje",
       "plugins": "Pluginy",
-      "system": "System"
+      "system": "System",
+      "updates": "Aktualizacje"
     },
     "soon": "Wkrótce",
     "toggleGroup": "Rozwiń lub zwiń: {{name}}",

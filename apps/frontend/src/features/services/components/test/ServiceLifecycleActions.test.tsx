@@ -5,7 +5,7 @@ import { ServiceLifecycleActions } from "../ServiceLifecycleActions";
 
 const mocks = vi.hoisted(() => ({ runtime: vi.fn(), lifecycle: vi.fn(), refetch: vi.fn(), permissions: ["service:manage:any"] }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-vi.mock("@/app/store/auth.store", () => ({ useAuthStore: (select: (s: unknown) => unknown) => select({ user: { permissions: mocks.permissions } }) }));
+vi.mock("@/shared/session/model/auth.store", () => ({ useAuthStore: (select: (s: unknown) => unknown) => select({ user: { permissions: mocks.permissions } }) }));
 vi.mock("../../workspace/hooks/useServiceRuntime", () => ({ useServiceRuntime: mocks.runtime }));
 vi.mock("../../workspace/hooks/useRuntimeFreshness", () => ({ useRuntimeFreshness: () => true }));
 vi.mock("../../api/adminServicesApi", () => ({ adminServicesApi: { lifecycle: mocks.lifecycle } }));

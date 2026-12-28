@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { AdminEgg } from "@shared/types";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { ConfirmDialog } from "@/shared/ui/dialog/ConfirmDialog";
 import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 import { eggsApi } from "../api/eggsApi";

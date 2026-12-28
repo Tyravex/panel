@@ -1,9 +1,6 @@
-import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
-import { isSensitiveFile } from "@/shared/privacy/lib/sensitiveFile";
-import { usePrivateValue } from "@/shared/privacy/model/privacyMode.store";
 import { PrivateFileNotice } from "@/shared/privacy/ui/PrivateFileNotice";
 import { DialogFrame } from "@/shared/ui/dialog/DialogFrame";
-import Editor, { type OnMount } from "@monaco-editor/react";
+import Editor from "@monaco-editor/react";
 import {
   AlertCircle,
   ArrowLeft,
@@ -13,97 +10,12 @@ import {
   Save,
   X,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useState } from "react";
+import type { FileEditorProps } from "../editor/fileEditor.types";
+import { getLanguageLabel } from "../editor/fileEditorLanguage";
+import { useFileEditorSession } from "../editor/useFileEditorSession";
 
-type Props = {
-  fileName: string;
-  filePath: string;
-  initialContent: string;
-  isDemoMode: boolean;
-  onBack: () => void;
-  onSave?: (content: string) => void | string | Promise<void | string>;
-  writable?: boolean;
-  onEditingChange?: (blocked: boolean) => void;
-  backLabel?: string;
-};
-
-const getLanguage = (fileName: string): string => {
-  const name = fileName.toLowerCase();
-  const extension = name.split(".").pop();
-
-  if (name.startsWith(".env")) return "ini";
-  if (name === "dockerfile") return "dockerfile";
-
-  switch (extension) {
-    case "json":
-      return "json";
-    case "yml":
-    case "yaml":
-      return "yaml";
-    case "js":
-    case "jsx":
-      return "javascript";
-    case "ts":
-    case "tsx":
-      return "typescript";
-    case "properties":
-    case "cfg":
-    case "conf":
-    case "config":
-    case "ini":
-    case "toml":
-      return "ini";
-    case "xml":
-      return "xml";
-    case "html":
-      return "html";
-    case "css":
-      return "css";
-    case "scss":
-      return "scss";
-    case "sh":
-      return "shell";
-    case "md":
-      return "markdown";
-    case "py":
-      return "python";
-    case "java":
-      return "java";
-    case "php":
-      return "php";
-    case "sql":
-      return "sql";
-    default:
-      return "plaintext";
-  }
-};
-
-const getLanguageLabel = (language: string): string => {
-  const labels: Record<string, string> = {
-    plaintext: "Plain Text",
-    json: "JSON",
-    yaml: "YAML",
-    javascript: "JavaScript",
-    typescript: "TypeScript",
-    ini: "INI / Configuration",
-    dockerfile: "Dockerfile",
-    xml: "XML",
-    html: "HTML",
-    css: "CSS",
-    scss: "SCSS",
-    shell: "Shell",
-    markdown: "Markdown",
-    python: "Python",
-    java: "Java",
-    php: "PHP",
-    sql: "SQL",
-  };
-
-  return labels[language] ?? language;
-};
-
-export function ServiceFileEditor(props: Props) {
+export function ServiceFileEditor(props: FileEditorProps) {
   const [source, setSource] = useState({
     filePath: props.filePath,
     initialContent: props.initialContent,
@@ -132,106 +44,40 @@ const FileEditorSession = ({
   writable = isDemoMode,
   onEditingChange,
   backLabel,
-}: Props) => {
-  const { t } = useTranslation();
-  const privateSecrets = usePrivateValue("secret");
-  const hideFile =
-    privateSecrets && (isSensitiveFile(filePath) || isSensitiveFile(fileName));
-  const [content, setContent] = useState(initialContent);
-  const [savedContent, setSavedContent] = useState(initialContent);
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState("");
-  const [showSaved, setShowSaved] = useState(false);
-  const [showDiscardDialog, setShowDiscardDialog] = useState(false);
-  const [cursorPosition, setCursorPosition] = useState({
-    line: 1,
-    column: 1,
+}: FileEditorProps) => {
+  const {
+    t,
+    hideFile,
+    content,
+    setContent,
+    saving,
+    saveError,
+    showSaved,
+    setShowSaved,
+    showDiscardDialog,
+    setShowDiscardDialog,
+    cursorPosition,
+    keepEditingRef,
+    language,
+    isDirty,
+    unsaved,
+    lineCount,
+    byteSize,
+    handleSave,
+    handleReset,
+    handleBack,
+    handleDiscard,
+    handleEditorMount,
+  } = useFileEditorSession({
+    fileName,
+    filePath,
+    initialContent,
+    isDemoMode,
+    onBack,
+    onSave,
+    writable,
+    onEditingChange,
   });
-
-  const saveRef = useRef<() => void>(() => {});
-  const keepEditingRef = useRef<HTMLButtonElement>(null);
-
-  const language = useMemo(() => getLanguage(fileName), [fileName]);
-
-  const isDirty = content !== savedContent;
-  const unsaved = useUnsavedChanges(isDirty);
-  useEffect(() => {
-    onEditingChange?.(isDirty || saving);
-  }, [isDirty, saving, onEditingChange]);
-  useEffect(() => () => onEditingChange?.(false), [onEditingChange]);
-
-  const lineCount = useMemo(
-    () => Math.max(1, content.split("\n").length),
-    [content],
-  );
-
-  const byteSize = useMemo(
-    () => new TextEncoder().encode(content).length,
-    [content],
-  );
-
-  const handleSave = useCallback(async () => {
-    if (!writable || saving) return;
-    const submitted = content;
-    setSaving(true);
-    setSaveError("");
-    try {
-      const result = await onSave?.(submitted);
-      const saved = typeof result === "string" ? result : submitted;
-      setSavedContent(saved);
-      setContent((current) => (current === submitted ? saved : current));
-      setShowSaved(true);
-    } catch {
-      setSaveError(t("services.live.saveFailed"));
-    } finally {
-      setSaving(false);
-    }
-  }, [content, writable, saving, onSave, t]);
-
-  // Monaco registers Ctrl+S once and invokes the latest save handler.
-  useEffect(() => {
-    saveRef.current = handleSave;
-  }, [handleSave]);
-
-  const handleReset = () => {
-    setContent(savedContent);
-    setShowSaved(false);
-  };
-
-  const handleBack = () => {
-    if (isDirty) {
-      setShowDiscardDialog(true);
-      return;
-    }
-
-    onBack();
-  };
-
-  const handleDiscard = () => {
-    setShowDiscardDialog(false);
-    onBack();
-  };
-
-  const handleEditorMount: OnMount = (editor, monaco) => {
-    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () =>
-      saveRef.current(),
-    );
-
-    editor.onDidChangeCursorPosition(
-      (event: {
-        position: {
-          lineNumber: number;
-          column: number;
-        };
-      }) => {
-        setCursorPosition({
-          line: event.position.lineNumber,
-          column: event.position.column,
-        });
-      },
-    );
-  };
-
   return (
     <section className="overflow-hidden rounded-2xl border border-border-subtle bg-surface">
       {saveError && (

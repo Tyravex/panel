@@ -1,6 +1,6 @@
 import { api } from "@/shared/api/client";
-import { useAuthStore } from "@/app/store/auth.store";
-import type { WorkspacePreferences } from "./useWorkspacePreferences";
+import { useAuthStore } from "@/shared/session/model/auth.store";
+import type { ServiceAppearancePreferences as WorkspacePreferences } from "@shared/types";
 
 const pending = new Map<string, Promise<unknown>>();
 const queues = new Map<string, Promise<unknown>>();

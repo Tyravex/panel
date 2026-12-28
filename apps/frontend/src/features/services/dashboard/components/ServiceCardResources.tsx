@@ -1,7 +1,7 @@
 import { Cpu, HardDrive, MemoryStick } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ServiceCardMetrics, ServiceSummary } from "@shared/types";
-import { serviceNumber, serviceBytes } from "../../lib/serviceFormatting";
+import { serviceNumber, serviceBytes } from "@/entities/service/lib/serviceFormatting";
 
 export function ServiceCardResources({
   service,

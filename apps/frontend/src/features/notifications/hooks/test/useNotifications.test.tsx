@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import type { User } from "@/entities/User";
 import { useNotificationStore } from "../../model/notifications.store";
 import { useNotifications } from "../useNotifications";
@@ -346,6 +346,131 @@ it("switches panel scope on the existing socket without clearing confirmed count
     hook.result.current.notifications.every((row) => row.audience === "ADMIN"),
   ).toBe(true);
 });
+it.each([false, true])(
+  "keeps a new read operation pending when an older scope finishes (return to personal: %s)",
+  async (returnToPersonal) => {
+    useAuthStore.setState({
+      user: { id: 7, permissions: ["node:read"] } as User,
+    });
+    vi.mocked(getNotificationSummary).mockResolvedValue({
+      personal: { unread: 1 },
+      administrative: {
+        unread: 1,
+        errorUnread: 1,
+        criticalUnread: 0,
+        importantUnread: 1,
+      },
+    });
+    const administrative = {
+      ...other,
+      audience: "ADMIN",
+      eventKey: "nodeOffline",
+      severity: "error",
+      category: "INFRASTRUCTURE",
+    };
+    mocks.get.mockImplementation((_signal, audience) =>
+      Promise.resolve(audience === "ADMIN" ? [administrative] : [message]),
+    );
+    let rejectOld!: (reason: Error) => void;
+    let finishNew!: (ids: number[]) => void;
+    mocks.batch
+      .mockImplementationOnce(
+        () =>
+          new Promise<number[]>((_resolve, reject) => {
+            rejectOld = reject;
+          }),
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise<number[]>((resolve) => {
+            finishNew = resolve;
+          }),
+      );
+    const hook = renderHook(
+      ({ audience }: { audience: "PERSONAL" | "ADMIN" }) =>
+        useNotifications(audience),
+      { initialProps: { audience: "PERSONAL" as "PERSONAL" | "ADMIN" } },
+    );
+    await waitFor(() =>
+      expect(hook.result.current.notifications).toHaveLength(1),
+    );
+    let oldRequest!: Promise<void>;
+    act(() => {
+      oldRequest = hook.result.current.markAllAsReadHandler();
+    });
+    hook.rerender({ audience: "ADMIN" });
+    await waitFor(() =>
+      expect(hook.result.current.notifications[0]?.id).toBe(2),
+    );
+    if (returnToPersonal) {
+      hook.rerender({ audience: "PERSONAL" });
+      await waitFor(() =>
+        expect(hook.result.current.notifications[0]?.id).toBe(1),
+      );
+    }
+    let newRequest!: Promise<void>;
+    act(() => {
+      newRequest = hook.result.current.markAllAsReadHandler();
+    });
+    expect(hook.result.current.markingAll).toBe(true);
+    await act(async () => {
+      rejectOld(new Error("Old request failed"));
+      await oldRequest;
+    });
+    const pending = hook.result.current.markingAll;
+    const error = hook.result.current.error;
+    await act(async () => {
+      finishNew([]);
+      await newRequest;
+    });
+    expect(pending).toBe(true);
+    expect(error).toBeNull();
+    expect(hook.result.current.markingAll).toBe(false);
+  },
+);
+it.each(["permissions", "remount"])(
+  "ignores a delayed read receipt after the notification context changes through %s",
+  async (change) => {
+    mocks.get.mockResolvedValue([{ ...message, occurrences: 1 }]);
+    let finishOld!: (ids: number[]) => void;
+    mocks.batch.mockImplementationOnce(
+      () =>
+        new Promise<number[]>((resolve) => {
+          finishOld = resolve;
+        }),
+    );
+    let hook = renderHook(useNotifications);
+    await waitFor(() =>
+      expect(hook.result.current.notifications).toHaveLength(1),
+    );
+    let pending!: Promise<void>;
+    act(() => {
+      pending = hook.result.current.markAsReadHandler(1);
+    });
+    expect(hook.result.current.pendingIds).toEqual([1]);
+    if (change === "permissions") {
+      act(() =>
+        useAuthStore.setState({
+          user: { id: 7, permissions: ["node:read"] } as User,
+        }),
+      );
+    } else {
+      hook.unmount();
+      hook = renderHook(useNotifications);
+    }
+    await waitFor(() =>
+      expect(hook.result.current.notifications).toHaveLength(1),
+    );
+    expect(hook.result.current.pendingIds).toEqual([]);
+    const readsBeforeCompletion = mocks.get.mock.calls.length;
+    await act(async () => {
+      finishOld([1]);
+      await pending;
+    });
+    expect(hook.result.current.notifications[0]?.read).toBe(false);
+    expect(mocks.get.mock.calls.length).toBe(readsBeforeCompletion);
+  },
+);
 it("preserves authoritative summary while offline and rejects a failed refresh instead of displaying zero", async () => {
   vi.mocked(getNotificationSummary).mockResolvedValue({
     personal: { unread: 2 },

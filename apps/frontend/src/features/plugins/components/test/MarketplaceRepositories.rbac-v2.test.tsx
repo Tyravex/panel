@@ -7,7 +7,7 @@ vi.mock('../MarketplaceRepositoryDetails', () => ({ MarketplaceRepositoryDetails
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 
 const auth = vi.hoisted(() => ({ permissions: [] as string[] }));
-vi.mock('@/app/store/auth.store', () => ({
+vi.mock('@/shared/session/model/auth.store', () => ({
     useAuthStore: (select: (state: unknown) => unknown) => select({ user: { permissions: auth.permissions } }),
 }));
 vi.mock('../../hooks/useMarketplaceRepositories', () => ({

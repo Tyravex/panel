@@ -4,7 +4,7 @@ import {
   type ResolvedNotificationPreferences,
 } from "@shared/types";
 import { NotificationCategoryOverrides } from "./NotificationCategoryOverrides";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 export function NotificationCategorySettings({
   draft,
   disabled,

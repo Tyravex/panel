@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { ServicePendingInstallation } from "@/features/services/components/ServicePendingInstallation";
 import { ServiceLifecycleActions } from "@/features/services/components/ServiceLifecycleActions";
 import { ConfirmDialog } from "@/shared/ui/dialog/ConfirmDialog";

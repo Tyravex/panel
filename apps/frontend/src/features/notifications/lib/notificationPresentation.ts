@@ -1,6 +1,7 @@
 import { getFrontendPlugins } from "@/features/plugins/sdk/registry";
 import type { Notification } from "../model/notifications.store";
 import { parseScheduleNotification } from "./scheduleNotification";
+import { agentUpdatePath } from "@/features/nodes/agent/updates/config/navigation";
 import {
   outcomeSeverity,
   type NotificationSeverity,
@@ -34,6 +35,30 @@ export function notificationPresentation(
 function legacyNotificationPresentation(
   notification: Notification,
 ): Presentation {
+  if (
+    notification.content.startsWith("tyravex:agent-update:v1:") &&
+    notification.content.length < 1000
+  ) {
+    try {
+      const event = JSON.parse(
+        notification.content.slice("tyravex:agent-update:v1:".length),
+      );
+      if (
+        typeof event.nodeId === "string" &&
+        /^[A-Za-z0-9_-]{1,100}$/.test(event.nodeId)
+      )
+        return {
+          kind: "info",
+          titleKey: "adminNodes.updates.notificationTitle",
+          descriptionKey: "adminNodes.updates.notificationDescription",
+          namespace: "translation",
+          severity: "info",
+          href: agentUpdatePath(event.nodeId),
+        };
+    } catch {
+      /* Invalid events use the escaped plain-text fallback. */
+    }
+  }
   if (
     notification.content.startsWith("tyravex:runtime:v1:") &&
     notification.content.length <= 2000

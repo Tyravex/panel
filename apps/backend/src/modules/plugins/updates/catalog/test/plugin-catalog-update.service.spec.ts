@@ -130,6 +130,48 @@ describe('Plugin catalog updates', () => {
     ]);
     expect(community.getRegistry).toHaveBeenCalledTimes(1);
   });
+  it('does not advertise a package requiring a different plugin API', async () => {
+    official.getOfficialRegistry.mockResolvedValue({
+      plugins: [
+        {
+          ...entry,
+          compatibility: {
+            pluginApiVersion: 999,
+            minimumPanelVersion: '0.0.0',
+          },
+        },
+      ],
+    });
+    expect((await service.check()).updates).toEqual([]);
+    expect(packages.download).not.toHaveBeenCalled();
+  });
+  it('rejects incompatible catalog requirements before preview or update downloads', async () => {
+    official.getOfficialRegistry.mockResolvedValue({
+      plugins: [
+        {
+          ...entry,
+          compatibility: {
+            pluginApiVersion: 999,
+            minimumPanelVersion: '0.0.0',
+          },
+        },
+      ],
+    });
+    await expect(service.preview(id, 'official')).rejects.toThrow(
+      'PLUGIN_COMPATIBILITY_API_MISMATCH',
+    );
+    await expect(
+      service.update(42, id, {
+        repositoryId: 'official',
+        availableVersion: entry.version,
+        sha256,
+        expectedUpdatedAt: 'revision',
+      }),
+    ).rejects.toThrow('PLUGIN_COMPATIBILITY_API_MISMATCH');
+    expect(packages.download).not.toHaveBeenCalled();
+    expect(updater.preview).not.toHaveBeenCalled();
+    expect(updater.update).not.toHaveBeenCalled();
+  });
   it.each([
     { type: 'theme', version: '1.1.0' },
     { type: 'language', version: '1.0.0' },

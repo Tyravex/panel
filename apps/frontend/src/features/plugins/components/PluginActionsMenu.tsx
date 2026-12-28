@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { Ellipsis, Eye, Power, PowerOff, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 
 import type { PluginRecord } from "../api/pluginsApi";
 import { isNativePlugin } from "../native/nativePluginIds";

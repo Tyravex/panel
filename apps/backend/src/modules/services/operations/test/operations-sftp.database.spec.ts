@@ -245,6 +245,46 @@ describe('runtime diagnostics and short-lived SFTP grants on isolated PostgreSQL
     expect(JSON.stringify(audits)).not.toContain(issued.password);
     await db.$executeRaw`UPDATE "ServiceSftpCredential" SET "leaseUntil"=NULL WHERE "serviceId"=${id}`;
   });
+  it('refuses SFTP connections while the node updater owns the reservation', async () => {
+    const issued = await sftp.issue(owner, id, {
+      label: 'update exclusion fixture',
+      writable: false,
+      secrets: false,
+      ttlMinutes: 15,
+    });
+    const operationId = randomUUID();
+    await db.nodeAgentUpdateOperation.create({
+      data: {
+        id: operationId,
+        nodeId: node,
+        actorId: owner,
+        workerId: randomUUID(),
+        version: '1.0.1',
+        previousVersion: '1.0.0',
+        platform: 'linux/amd64',
+        status: 'RUNNING',
+      },
+    });
+    try {
+      await expect(
+        sftp.validate(node, 'test-node-token', {
+          id: issued.username,
+          password: issued.password,
+          leaseId: randomUUID(),
+        }),
+      ).rejects.toThrow('NODE_AGENT_UPDATING');
+      expect(
+        (
+          await db.serviceSftpCredential.findUniqueOrThrow({
+            where: { id: issued.credential.id },
+          })
+        ).leaseUntil,
+      ).toBeNull();
+    } finally {
+      await db.nodeAgentUpdateOperation.delete({ where: { id: operationId } });
+      await sftp.revoke(owner, id, issued.credential.id);
+    }
+  });
   it('rechecks current ACL, account state and expiration on renewal', async () => {
     await expect(
       sftp.issue(member, id, {

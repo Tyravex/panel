@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { AdminRoleComparePage } from '../AdminRoleComparePage';
 
 const mocks = vi.hoisted(() => ({ permissions: [] as string[], get: vi.fn() }));
-vi.mock('@/app/store/auth.store', () => ({
+vi.mock('@/shared/session/model/auth.store', () => ({
   useAuthStore: (select: (state: unknown) => unknown) => select({ user: { permissions: mocks.permissions } }),
 }));
 vi.mock('@/shared/api/client', () => ({ api: { get: mocks.get } }));

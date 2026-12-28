@@ -2,7 +2,7 @@
 import { afterEach, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { NetworkLandingRedirect } from "../components/NetworkLandingRedirect";
 const originalUser = useAuthStore.getState().user;
 afterEach(() => {

@@ -1,6 +1,6 @@
 import type { ServiceBackupStorage } from "@shared/types";
 import { useTranslation } from "react-i18next";
-import { serviceNumber } from "@/features/services/lib/serviceFormatting";
+import { serviceNumber } from "@/entities/service/lib/serviceFormatting";
 
 export function BackupStorageSummary({
   storage,

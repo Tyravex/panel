@@ -5,7 +5,7 @@ import {
   useSearchParams,
 } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { useArtworkLibrary } from "@/features/artwork/library/useArtworkLibrary";
 import { ArtworkChoiceEditor } from "@/features/artwork/editor/ArtworkChoiceEditor";
 import { sourceTarget } from "@/features/artwork/assignments/artworkTargets";

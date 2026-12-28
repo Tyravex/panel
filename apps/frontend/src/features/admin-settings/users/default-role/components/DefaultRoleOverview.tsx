@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Eye, Loader2, Pencil, ShieldCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { defaultRoleSettingsPath } from "../../../config/settingsNavigation";
 import { getDefaultRoleApi } from "../api/defaultRole.api";
 import { settingsStyles } from "../../../components/settingsStyles";

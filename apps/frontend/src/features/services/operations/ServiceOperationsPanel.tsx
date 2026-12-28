@@ -9,9 +9,9 @@ import type {
   ServiceRestartPolicy,
 } from "@shared/types";
 import { api } from "@/shared/api/client";
-import { useAuthStore } from "@/app/store/auth.store";
-import { workspaceError } from "../workspace/lib/workspaceError";
-import { serviceDate } from "../lib/serviceFormatting";
+import { useAuthStore } from "@/shared/session/model/auth.store";
+import { workspaceError } from "@/entities/service/lib/workspaceError";
+import { serviceDate } from "@/entities/service/lib/serviceFormatting";
 
 const fieldClass =
   "mt-1 w-full rounded-lg border border-border-subtle bg-background px-3 py-2";

@@ -37,7 +37,7 @@ vi.mock("react-router-dom", async (load) => ({
   ...(await load<typeof import("react-router-dom")>()),
   useParams: () => ({ id: state.details?.id ?? "tyravex.user-last-seen" }),
 }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (select: (value: unknown) => unknown) =>
     select({ user: { id: 1, permissions: ["plugin:read"] } }),
 }));

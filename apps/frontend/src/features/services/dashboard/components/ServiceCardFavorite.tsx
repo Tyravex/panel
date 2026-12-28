@@ -1,6 +1,6 @@
 import { Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { useServiceFavorites } from "../../favorites/model/serviceFavorites.store";
 
 export function ServiceCardFavorite({

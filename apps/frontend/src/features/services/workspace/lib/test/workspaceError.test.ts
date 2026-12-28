@@ -4,7 +4,7 @@ import pl from "@/shared/i18n/locales/pl/services.json";
 import en from "@/shared/i18n/locales/en/services.json";
 import plCommon from "@/shared/i18n/locales/pl/common.json";
 import enCommon from "@/shared/i18n/locales/en/common.json";
-import { workspaceError } from "../workspaceError";
+import { workspaceError } from "@/entities/service/lib/workspaceError";
 
 describe("Workspace error localization", () => {
   it.each(["pl", "en"])(

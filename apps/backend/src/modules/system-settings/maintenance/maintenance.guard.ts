@@ -27,6 +27,9 @@ export class MaintenanceGuard implements CanActivate {
       request.method === 'OPTIONS' ||
       path.startsWith('/agent/') ||
       /^\/nodes\/[^/]+\/heartbeat$/.test(path) ||
+      /^\/nodes\/[^/]+\/agent-update-worker\/(poll|[a-f0-9-]{36}\/report)$/.test(
+        path,
+      ) ||
       path === '/maintenance' ||
       path === '/branding' ||
       path.startsWith('/branding/assets/') ||

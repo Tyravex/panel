@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { ConfigurationAttention } from "./ConfigurationAttention";
 import { SettingsCategoryList } from "./SettingsCategoryList";
 export function SettingsOverview({

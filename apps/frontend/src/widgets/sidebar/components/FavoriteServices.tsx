@@ -4,7 +4,7 @@ import { ChevronDown, ChevronRight, Star } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { getUserServices } from "@/features/services/api/services.api";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { useServiceFavorites } from "@/features/services/favorites/model/serviceFavorites.store";
 import { resolveWorkspaceProfile } from "@/features/services/workspace/profiles/workspaceProfiles";
 import { ServiceIdentityIcon } from "@/features/services/identity/ServiceIdentityIcon";

@@ -23,7 +23,7 @@ import { usePanelBranding } from "@/shared/branding/branding";
 import {
   getServiceKind,
   type ServiceKind,
-} from "@/features/services/lib/serviceKind";
+} from "@/entities/service/lib/serviceKind";
 
 type Category = "all" | ServiceKind;
 

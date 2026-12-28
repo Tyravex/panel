@@ -1,6 +1,6 @@
 import { AdminSettingsContent } from "@/features/admin-settings/AdminSettingsContent";
 import { Navigate, useLocation } from "react-router-dom";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import {
   canReadSettingsTab,
   firstSettingsTab,

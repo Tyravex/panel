@@ -9,7 +9,7 @@ import {
 } from "@testing-library/react";
 import { createMemoryRouter, Link, RouterProvider } from "react-router-dom";
 import { UnsavedChangesProvider } from "@/app/providers/UnsavedChangesProvider";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import type { User } from "@/entities/User";
 import { ProfilePage } from "../ProfilePage";
 

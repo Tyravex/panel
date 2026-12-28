@@ -26,7 +26,7 @@ vi.mock("react-i18next", () => ({
 vi.mock("@/shared/api/client", () => ({
   api: { patch: mock.patch, post: mock.post },
 }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (select: (state: unknown) => unknown) =>
     select({ user: { id: 8 }, sessionVersion: 1 }),
 }));

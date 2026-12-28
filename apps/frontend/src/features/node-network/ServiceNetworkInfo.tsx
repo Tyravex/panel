@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { useServiceNetwork } from "./hooks/useServiceNetwork";
 import { networkError } from "./networkError";
 import { ServicePortTable } from "./components/ServicePortTable";

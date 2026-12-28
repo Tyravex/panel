@@ -1,6 +1,6 @@
 import { api } from "@/shared/api/client";
 import { installSessionRecovery } from "@/shared/api/auth/sessionRecovery";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { expireSession } from "../model/expireSession";
 
 let installed = false;

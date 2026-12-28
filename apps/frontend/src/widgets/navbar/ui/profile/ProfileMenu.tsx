@@ -1,7 +1,7 @@
 import { useNavigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, LogOut } from "lucide-react";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { useLogout } from "@/features/auth/model/useLogout";
 import { accountNavigation } from "@/features/navigation/config/accountNavigation";
 import { Avatar } from "@/shared/ui/avatar/Avatar";

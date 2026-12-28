@@ -28,9 +28,12 @@ export async function prepareBatchTarget(
   }
   return { target, status: "pending" };
 }
-export async function batchTargetState(target: PluginBatchTarget) {
+export async function batchTargetState(
+  target: PluginBatchTarget,
+  signal?: AbortSignal,
+) {
   if (target.runtime === "native") {
-    const catalog = await nativePluginsApi.catalog();
+    const catalog = await nativePluginsApi.catalog({ signal });
     const entry = catalog.find((item) => item.manifest.id === target.id);
     if (
       !entry ||
@@ -40,7 +43,7 @@ export async function batchTargetState(target: PluginBatchTarget) {
       throw Error("PLUGIN_CATALOG_CHANGED");
     return entry.installed;
   }
-  return (await pluginsApi.list()).find((item) => item.id === target.id);
+  return (await pluginsApi.list(signal)).find((item) => item.id === target.id);
 }
 export function targetCompleted(
   target: PluginBatchTarget,

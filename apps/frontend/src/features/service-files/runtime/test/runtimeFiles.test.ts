@@ -4,7 +4,7 @@ import {
   relativeUploadPath,
   selectedRuntimeRoots,
 } from "../runtimeFiles";
-import type { RuntimeFile } from "@/features/services/workspace/api/workspaceApi";
+import type { RuntimeFile } from "@/entities/service/api/workspace.api";
 const entry = (
   path: string,
   kind: "file" | "folder" = "file",

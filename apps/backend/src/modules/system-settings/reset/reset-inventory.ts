@@ -89,6 +89,13 @@ export async function resetInventory(
   });
   if (active || commands || tasks || software)
     blockers.push('RESET_ACTIVE_OPERATIONS');
+  if (
+    names.some((table) => table.name === 'NodeAgentUpdateOperation') &&
+    (await db.nodeAgentUpdateOperation.count({
+      where: { status: { in: ['PENDING', 'RUNNING', 'UNKNOWN'] } },
+    }))
+  )
+    blockers.push('RESET_ACTIVE_OPERATIONS');
   const workspace = await db.serviceWorkspaceOperation.count({
     where: {
       operation: { notIn: [...WORKSPACE_READS] },

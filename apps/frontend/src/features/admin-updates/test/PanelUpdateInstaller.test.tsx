@@ -17,7 +17,7 @@ const state = vi.hoisted(() => ({
   refetch: vi.fn(),
   expiresAt: 0,
 }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (select: (value: unknown) => unknown) =>
     select({ user: { permissions: state.permissions } }),
 }));

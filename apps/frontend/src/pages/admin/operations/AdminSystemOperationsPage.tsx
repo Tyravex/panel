@@ -1,4 +1,4 @@
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { SystemOperationsWorkspace } from "@/features/admin-operations/components/SystemOperationsWorkspace";
 
 export function AdminSystemOperationsPage() {

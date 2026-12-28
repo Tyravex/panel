@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/shared/api/client";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { themeStyle, type PanelTheme } from "@/features/themes/theme";
 import { useAvailableThemes } from "@/features/themes/useAvailableThemes";
 

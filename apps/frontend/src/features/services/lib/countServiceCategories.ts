@@ -1,5 +1,5 @@
 import type { UserService } from '@/features/services/api/services.api';
-import { getServiceKind, type ServiceKind } from './serviceKind';
+import { getServiceKind, type ServiceKind } from '@/entities/service/lib/serviceKind';
 
 export type ServiceCategoryKey = ServiceKind;
 

@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { accountSecurityApi } from "../api/account-security.api";
 export function MfaEnrollmentNotice() {
   const user = useAuthStore((state) => state.user),

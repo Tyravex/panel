@@ -2,7 +2,7 @@ import { useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { isApplicationEnvironmentKey } from "@shared/types";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { useBotAvatar } from "./hooks/useBotIdentity";
 import { useBotIdentitySelection } from "./model/botIdentitySelection.store";
 import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";

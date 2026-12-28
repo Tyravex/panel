@@ -5,7 +5,7 @@ import { CheckCircle2, Mail, RefreshCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ServiceInvitationSummary } from "@shared/types";
 import { api } from "@/shared/api/client";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { ServiceInvitationCard } from "./components/ServiceInvitationCard";
 export function PendingServiceInvitations() {
   const actor = useAuthStore((state) => state.user?.id);

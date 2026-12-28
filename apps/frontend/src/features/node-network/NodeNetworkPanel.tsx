@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { networkApi } from "./network.api";
 import { networkError } from "./networkError";
 import { NodeConnectionForm } from "./components/NodeConnectionForm";

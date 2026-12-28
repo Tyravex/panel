@@ -13,6 +13,10 @@ export type {
   PluginUninstallResult,
 } from "@shared/types";
 import { api } from "@/shared/api/client";
+import {
+  PLUGIN_READ_TIMEOUT,
+  PLUGIN_MUTATION_TIMEOUT,
+} from "./requestTimeouts";
 import type {
   MarketplaceUpdatesResponse,
   PluginCatalogUpdatePreview,
@@ -29,6 +33,7 @@ export const pluginsApi = {
       await api.post<PluginInstallResult>(
         `/admin/plugins/${encodeURIComponent(id)}/catalog-install`,
         input,
+        { timeout: PLUGIN_MUTATION_TIMEOUT },
       )
     ).data;
   },
@@ -94,6 +99,7 @@ export const pluginsApi = {
   async list(signal?: AbortSignal): Promise<PluginRecord[]> {
     const response = await api.get<PluginRecord[]>("/admin/plugins", {
       signal,
+      timeout: PLUGIN_READ_TIMEOUT,
     });
 
     return response.data;

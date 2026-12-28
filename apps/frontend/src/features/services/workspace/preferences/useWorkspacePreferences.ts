@@ -10,7 +10,7 @@ import {
   useEffect,
   useState,
 } from "react";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 
 import type { ServiceAppearancePreferences as WorkspacePreferences } from "@shared/types";
 export type { ServiceAppearancePreferences as WorkspacePreferences } from "@shared/types";

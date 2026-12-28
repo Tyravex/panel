@@ -16,7 +16,8 @@
       "management": "Management",
       "operations": "Operations",
       "plugins": "Plugins",
-      "system": "System"
+      "system": "System",
+      "updates": "Updates"
     },
     "soon": "Soon",
     "toggleGroup": "Expand or collapse: {{name}}",

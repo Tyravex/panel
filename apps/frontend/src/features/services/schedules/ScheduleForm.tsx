@@ -8,7 +8,7 @@ import {
   type ScheduleDraft,
 } from "./schedulesApi";
 import { localDateTime, scheduleDateToUtc } from "./scheduleDates";
-import { workspaceError } from "../workspace/lib/workspaceError";
+import { workspaceError } from "@/entities/service/lib/workspaceError";
 import { useInstanceDefaults } from '@/shared/config/instanceDefaults';
 
 export function ScheduleForm({

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { ServiceTransferSummary } from "@shared/types";
-import { serviceDate, serviceNumber } from "../../lib/serviceFormatting";
+import { serviceDate, serviceNumber } from "@/entities/service/lib/serviceFormatting";
 
 export function TransferProgress({
   transfer,

@@ -3,7 +3,7 @@ import {
   notificationEventEnabled,
   type NotificationAudience,
 } from "@shared/types";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { useNotificationStore } from "../model/notifications.store";
 import { useNotificationPreferencesStore } from "../model/notificationPreferences.store";
 import { notificationPresentation } from "../lib/notificationPresentation";
@@ -23,10 +23,24 @@ export const useNotifications = (
   const preferences = useNotificationPreferencesStore();
   const { ownerKey, current, refresh, announceChange } =
     useNotificationRuntime(audience);
+  const mutationContext = () => {
+    const version = useNotificationStore.getState().contextVersion;
+    const permissionKey = notificationPermissionKey(
+      useAuthStore.getState().user?.permissions,
+    );
+    // A delayed mutation must not change a newer view, even after returning to the same audience.
+    return () =>
+      current() &&
+      useNotificationStore.getState().contextVersion === version &&
+      useNotificationStore.getState().audience === audience &&
+      notificationPermissionKey(useAuthStore.getState().user?.permissions) ===
+        permissionKey;
+  };
   const markAsReadHandler = async (id: number) => {
     const snapshot = useNotificationStore.getState();
+    const active = mutationContext();
     if (
-      !current() ||
+      !active() ||
       snapshot.markingAll ||
       snapshot.pendingIds.includes(id) ||
       !snapshot.notifications.some((item) => item.id === id && !item.read)
@@ -44,7 +58,7 @@ export const useNotifications = (
           ? (await markAsRead(id), [id])
           : await markNotificationBatch([{ id, occurrences: occurrence }]);
       if (
-        current() &&
+        active() &&
         confirmed.includes(id) &&
         (useNotificationStore
           .getState()
@@ -52,14 +66,14 @@ export const useNotifications = (
           occurrence
       )
         useNotificationStore.getState().markRead([id]);
-      if (current()) {
+      if (active()) {
         announceChange();
         await refresh();
       }
     } catch {
-      if (current()) useNotificationStore.setState({ error: "read" });
+      if (active()) useNotificationStore.setState({ error: "read" });
     } finally {
-      if (current())
+      if (active())
         useNotificationStore.setState((latest) => ({
           pendingIds: latest.pendingIds.filter((value) => value !== id),
         }));
@@ -67,7 +81,8 @@ export const useNotifications = (
   };
   const markAllAsReadHandler = async (visibleIds?: number[]) => {
     const snapshot = useNotificationStore.getState();
-    if (!current() || snapshot.markingAll || snapshot.pendingIds.length) return;
+    const active = mutationContext();
+    if (!active() || snapshot.markingAll || snapshot.pendingIds.length) return;
     const selected = snapshot.notifications.filter(
       (item) =>
         !item.read &&
@@ -84,7 +99,7 @@ export const useNotifications = (
           occurrences: item.occurrences ?? 1,
         })),
       );
-      if (current()) {
+      if (active()) {
         const latest = useNotificationStore.getState();
         latest.markRead(
           confirmed.filter(
@@ -98,15 +113,16 @@ export const useNotifications = (
         await refresh();
       }
     } catch {
-      if (current()) useNotificationStore.setState({ error: "read" });
+      if (active()) useNotificationStore.setState({ error: "read" });
     } finally {
-      if (current()) useNotificationStore.setState({ markingAll: false });
+      if (active()) useNotificationStore.setState({ markingAll: false });
     }
   };
 
   const markAsUnreadHandler = async (ids: number[]) => {
     const snapshot = useNotificationStore.getState();
-    if (!current() || snapshot.markingAll || snapshot.pendingIds.length) return;
+    const active = mutationContext();
+    if (!active() || snapshot.markingAll || snapshot.pendingIds.length) return;
     const selected = snapshot.notifications.filter(
       (item) =>
         ids.includes(item.id) &&
@@ -127,14 +143,14 @@ export const useNotifications = (
         undefined,
         false,
       );
-      if (current()) {
+      if (active()) {
         announceChange();
         await refresh();
       }
     } catch {
-      if (current()) useNotificationStore.setState({ error: "read" });
+      if (active()) useNotificationStore.setState({ error: "read" });
     } finally {
-      if (current()) useNotificationStore.setState({ pendingIds: [] });
+      if (active()) useNotificationStore.setState({ pendingIds: [] });
     }
   };
   const owned = state.ownerKey === ownerKey;

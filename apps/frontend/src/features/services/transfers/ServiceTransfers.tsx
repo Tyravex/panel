@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { ArrowRightLeft, RefreshCw, ShieldCheck } from "lucide-react";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 import type { AdminService, ServiceTransferSummary } from "@shared/types";
 import { serviceTransfersApi } from "./api/serviceTransfersApi";

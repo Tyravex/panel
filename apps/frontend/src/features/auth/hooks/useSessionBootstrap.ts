@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { useUser } from "@/shared/store/user";
 import { meApi } from "@/features/auth/api/auth.api";
 import { refreshCurrentUser } from "../model/refreshCurrentUser";

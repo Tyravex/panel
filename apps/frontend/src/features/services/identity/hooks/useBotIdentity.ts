@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { BotIdentityMetadata } from "@shared/types";
 import { api } from "@/shared/api/client";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import {
   defaultBotIdentitySelection,
   useBotIdentitySelection,

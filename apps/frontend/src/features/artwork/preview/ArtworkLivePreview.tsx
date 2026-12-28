@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Monitor, Smartphone, Play, Square } from "lucide-react";
-import { resolveWorkspaceProfile } from "@/features/services/workspace/profiles/workspaceProfiles";
+import { resolveServiceProfileId } from "@/entities/service/model/profileIdentity";
+import { serviceProfileIcons } from "@/entities/service/presentation/profileIcons";
 import { useTranslation } from "react-i18next";
 import type { ArtworkChoice } from "@shared/types";
 import { artworkUrl } from "../artwork.api";
@@ -20,8 +21,8 @@ export function ArtworkLivePreview({
 }) {
   const { t } = useTranslation();
   const [mobile, setMobile] = useState(false);
-  const profile = resolveWorkspaceProfile(categoryKey, eggKey);
-  const FallbackIcon = profile.icon;
+  const FallbackIcon =
+    serviceProfileIcons[resolveServiceProfileId(categoryKey, eggKey)];
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">

@@ -26,7 +26,13 @@ export function staticTranslationCalls(
   program: ts.Program,
   includeBareKeys = false,
 ): { key: string; location: string }[] {
-  const source = program.getSourceFile(file)!;
+  // TypeScript can omit a TSX compatibility entry when a sibling TS entry has the
+  // same basename. Audit that entry in its own program instead of skipping its keys.
+  if (!program.getSourceFile(file))
+    program = ts.createProgram([file], program.getCompilerOptions());
+  const resolvedSource = program.getSourceFile(file);
+  if (!resolvedSource) throw new Error(`Translation source is unavailable: ${file}`);
+  const source: ts.SourceFile = resolvedSource;
   const checker = program.getTypeChecker();
   const prefixes = new Map<string, string>();
   function hookPrefix(node: ts.Expression, depth = 0): string | undefined {

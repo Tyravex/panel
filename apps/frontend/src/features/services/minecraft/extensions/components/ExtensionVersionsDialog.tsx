@@ -5,7 +5,7 @@ import type { MinecraftExtensionSearchHit } from "@shared/types";
 import { Modal } from "@/shared/ui/dialog/Modal";
 import { MinecraftActionFeedback } from "../../tools/components/MinecraftActionFeedback";
 import { minecraftExtensionsApi } from "../api/minecraftExtensionsApi";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { ModpackRequirements } from "./ModpackRequirements";
 
 export function ExtensionVersionsDialog({

@@ -9,7 +9,9 @@ packages/types/src/
   account/           Profile and account preferences
   admin/             Administrative account views
   artwork/           Artwork contracts and resolution
+  audit/             Audit history and catalog
   auth/              Authentication requests, responses and JWT payloads
+  branding/          Instance identity, assets, footer policy and history
   domains/           Service addresses and domains
   eggs/              Definitions, catalog and management
   languages/         Public language discovery responses
@@ -17,6 +19,8 @@ packages/types/src/
   marketplace/       Plugin repositories and updates
   network/           Port allocation contracts
   nodes/             Node records, credentials and updates
+  notifications/     Notification records, preferences and administrative alerts
+  panel-updates/     Update policy, installation and real progress
   plugins/           Native plugin manifests and managed roles
   rbac/              Core permission catalog and role request/response contracts
   regions/           Infrastructure regions
@@ -27,6 +31,15 @@ packages/types/src/
     workspace/       File, project manifest, runtime and backup responses
     minecraft/       Minecraft versions and configuration
     steam/           Steam installation contracts
+    databases/       Database provisioning, workspace and backups
+    identity/        Workload identity responses
+    operations/      Diagnostics and restart policy
+    organization/    Per-account service library preferences
+    presentation/    Service card links
+    software/        Engine/version change plans and outcomes
+    transfers/       Service transfer plans and state
+  setup/             Installation readiness and onboarding
+  system-settings/   Global configuration, versioning and validation
   users/             Public account DTO
   themes/            Theme records, selectable themes and color token contract
 ```
@@ -53,9 +66,21 @@ frontend renderer; CSS variable mapping and theme previews remain frontend code.
 Language selectors reuse the language-discovery contract rather than defining a
 second copy of each option. Account preference writes also have a shared input.
 
+Notification alert exports are owned by `notifications/index.ts`; the root barrel
+re-exports that domain. Do not duplicate its per-file export list at the root.
+The footer documentation destination is shared branding policy. Only recognized
+former official defaults are redirected; administrator-owned links and an empty
+link list remain intact.
+
 ## Node administration
 
 The node page coordinates permissions, queries, grouping and user actions. `features/nodes/lib/nodeGrouping.ts` owns region/location grouping; `nodePresentation.ts` owns country flags and display helpers. `NodeTable` and `NodeDeleteDialog` own their respective views. The page retains deletion lifecycle coordination and focus restoration.
+
+Node detail/create routes compose `NodeDetailsScreen` and `NodeCreateScreen`.
+`useNodeDetails` and `useNodeCreation` own their existing request/form lifecycles;
+tab configuration lives in `nodes/config`. Region management follows the same
+split under `features/regions`. Software changes use `useSoftwareChange` and
+`SoftwareChangeForm`; preview/confirmation/expiry rules remain in that feature.
 
 ## File workspaces
 

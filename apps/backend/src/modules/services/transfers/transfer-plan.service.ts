@@ -1,4 +1,5 @@
 import { prepareTransferPreview } from './transfer-preflight';
+import { assertNodeNotUpdating } from '@/modules/nodes/updates/node-update-reservation';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
@@ -184,6 +185,8 @@ export class TransferPlanService {
         !target.manualAllocationEnabled
       )
         transferError('TRANSFER_TARGET_UNAVAILABLE');
+      for (const nodeId of [row.sourceNodeId, row.targetNodeId].sort())
+        await assertNodeNotUpdating(tx, nodeId);
       for (const nodeId of [row.sourceNodeId, row.targetNodeId])
         if (
           !this.agent.isNodeConnected(nodeId) ||

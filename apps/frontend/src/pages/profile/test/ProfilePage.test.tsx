@@ -7,7 +7,7 @@ import { ProfilePage } from "../ProfilePage";
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (select: (state: unknown) => unknown) =>
     select({ user: { id: 1 }, sessionVersion: 1 }),
 }));

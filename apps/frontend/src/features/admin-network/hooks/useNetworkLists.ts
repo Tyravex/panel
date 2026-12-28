@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { networkAdministrationApi } from "../api/networkAdministrationApi";
 import { canReadNodeNetwork } from "../config/networkNavigation";
 

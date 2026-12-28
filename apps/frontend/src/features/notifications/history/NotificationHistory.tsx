@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { NotificationAudience } from "@shared/types";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 import { formStyles } from "@/shared/ui/form/styles";
 import { useNotificationStore } from "../model/notifications.store";

@@ -2,7 +2,7 @@ import { ArrowLeftRight } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { hasAdminAccess } from "@/features/navigation/lib/hasAdminAccess";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 import { useAdministrativeAlertCount } from "@/features/notifications/hooks/useAdministrativeAlertCount";
 import { AdministrativeAlertBadge } from "@/features/notifications/components/AdministrativeAlertBadge";

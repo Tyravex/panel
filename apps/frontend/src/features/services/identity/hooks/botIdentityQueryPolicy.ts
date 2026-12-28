@@ -1,5 +1,4 @@
 import type { BotIdentityMetadata } from "@shared/types";
-import type { QueryClient } from "@tanstack/react-query";
 
 const MAX_AGE_MS = 15 * 60_000;
 export function identityRequestUnavailable(error: unknown): boolean {
@@ -48,16 +47,4 @@ export function visibleBotIdentity(
     return { status: "REMOTE_UNAVAILABLE", avatarVersion: null };
   return data;
 }
-/** Reset both metadata and blob state after a credential or source-file mutation. */
-export async function invalidateBotIdentityQueries(
-  client: QueryClient,
-  serviceId: string,
-): Promise<void> {
-  const filter = {
-    predicate: (query: { queryKey: readonly unknown[] }) =>
-      ["bot-identity", "bot-avatar"].includes(String(query.queryKey[0])) &&
-      query.queryKey[3] === serviceId,
-  };
-  await client.cancelQueries(filter);
-  await client.resetQueries(filter);
-}
+export { invalidateBotIdentityQueries } from "@/entities/service/api/identityInvalidation";

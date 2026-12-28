@@ -31,7 +31,7 @@ vi.mock("@/shared/api/client", () => ({
   api: { get: mocks.get, post: mocks.post },
 }));
 vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: mocks.t }) }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (select: (state: typeof mocks.auth) => unknown) =>
     select(mocks.auth),
 }));

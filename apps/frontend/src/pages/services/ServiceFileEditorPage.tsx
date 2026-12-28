@@ -1,5 +1,5 @@
-import { useAuthStore } from "@/app/store/auth.store";
-import { useServicePermission } from "@/features/services/access/ServiceAccessContext";
+import { useAuthStore } from "@/shared/session/model/auth.store";
+import { useServicePermission } from "@/entities/service/model/ServiceAccessContext";
 import { useState } from "react";
 import {
   Link,
@@ -16,8 +16,8 @@ import {
   decodeText,
   uploadRuntimeFile,
   type FileContent,
-} from "@/features/services/workspace/api/workspaceApi";
-import { workspaceError } from "@/features/services/workspace/lib/workspaceError";
+} from "@/entities/service/api/workspace.api";
+import { workspaceError } from "@/entities/service/lib/workspaceError";
 
 export function ServiceFileEditorPage() {
   const userId = useAuthStore((state) => state.user?.id);

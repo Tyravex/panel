@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import type { MinecraftPlayerStatus } from "@shared/types";
 import { useMinecraftRead } from "../hooks/useMinecraftTools";
 import { useRuntimeFreshness } from "../../../workspace/hooks/useRuntimeFreshness";
-import { serviceNumber, serviceDate } from "../../../lib/serviceFormatting";
+import { serviceNumber, serviceDate } from "@/entities/service/lib/serviceFormatting";
 export function MinecraftPlayerCount({
   id,
   enabled,

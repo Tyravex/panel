@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ResourcePreset } from "@shared/types";
 import { api } from "@/shared/api/client";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 
 export function ServiceResourcePresetPicker({
   onApply,

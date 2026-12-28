@@ -1,5 +1,5 @@
 import { useRequestScope } from "@/shared/lib/state/useRequestScope";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { DialogFrame } from "@/shared/ui/dialog/DialogFrame";
 import { resolvePluginPresentation } from "@shared/types";
 import axios from "axios";

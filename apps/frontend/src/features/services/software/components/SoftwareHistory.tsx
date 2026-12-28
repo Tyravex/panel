@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { ServiceSoftwareView } from "@shared/types";
-import { serviceDate } from "../../lib/serviceFormatting";
+import { serviceDate } from "@/entities/service/lib/serviceFormatting";
 export function SoftwareHistory({
   view,
   admin = false,

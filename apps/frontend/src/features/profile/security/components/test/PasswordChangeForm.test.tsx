@@ -22,7 +22,7 @@ vi.mock("@/shared/api/client", () => ({ api: { patch: mocks.patch } }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: {
     getState: () => ({
       sessionVersion: 0,

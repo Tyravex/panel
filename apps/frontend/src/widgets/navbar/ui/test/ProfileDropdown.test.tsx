@@ -9,7 +9,7 @@ import enNavbar from "@/shared/i18n/locales/en/Navbar.json";
 import plProfile from "@/shared/i18n/locales/pl/profile.json";
 import enProfile from "@/shared/i18n/locales/en/profile.json";
 import { ProfileDropdown } from "../ProfileDropdown";
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (selector: (state: unknown) => unknown) =>
     selector({
       user: {

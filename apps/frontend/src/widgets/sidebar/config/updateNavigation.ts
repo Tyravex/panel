@@ -5,7 +5,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { updateViewPath } from "@/features/admin-updates/config/navigation";
-import type { SidebarItem } from "./navigation";
+import type { SidebarItem } from "./navigation.types";
 export const updateSidebarItems: SidebarItem[] = [
   {
     path: updateViewPath("overview"),

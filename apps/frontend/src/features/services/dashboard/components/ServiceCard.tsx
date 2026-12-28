@@ -14,7 +14,7 @@ import { ServiceDescriptionDialog } from "../../description/ServiceDescriptionDi
 import { ServiceCardMenu } from "./ServiceCardMenu";
 import { ServiceCardIcon } from "./ServiceCardIcon";
 import { ServiceCardPlayers } from "./ServiceCardPlayers";
-import { serviceDate } from "../../lib/serviceFormatting";
+import { serviceDate } from "@/entities/service/lib/serviceFormatting";
 import { ServiceCardResources } from "./ServiceCardResources";
 import { ServiceCardAddress } from "./ServiceCardAddress";
 import { ServiceCardFavorite } from "./ServiceCardFavorite";

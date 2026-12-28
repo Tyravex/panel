@@ -1,8 +1,8 @@
-import { Network } from "lucide-react";
+import { serviceProfileIcons } from "@/entities/service/presentation/profileIcons";
 import type { WorkspaceProfile } from "../profile.types";
 export const minecraftProxyProfile: WorkspaceProfile = {
   id: "minecraft-proxy",
-  icon: Network,
+  icon: serviceProfileIcons["minecraft-proxy"],
   color: "border-sky-400/30 bg-sky-400/10 text-sky-300",
   accent: "#38bdf8",
   game: "minecraft",

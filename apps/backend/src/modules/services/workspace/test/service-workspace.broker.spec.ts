@@ -72,6 +72,7 @@ describe('Service workspace ownership and delivery', () => {
   });
   beforeEach(() => {
     jest.resetAllMocks();
+    tx.$queryRaw.mockResolvedValue([]);
     tx.user.findFirst.mockResolvedValue({ id: 7 });
     tx.serviceMember.findUnique.mockResolvedValue(null);
     tx.service.findUnique.mockResolvedValue({

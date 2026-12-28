@@ -14,7 +14,7 @@ import { serviceDashboardApi } from "../../dashboard/api/serviceDashboard.api";
 vi.mock("../../dashboard/api/serviceDashboard.api", () => ({
   serviceDashboardApi: { description: vi.fn() },
 }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (select: (state: unknown) => unknown) =>
     select({ user: { id: 7 } }),
 }));

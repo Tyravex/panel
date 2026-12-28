@@ -1,4 +1,4 @@
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { ServiceEnvironmentForm } from "../../environment/ServiceEnvironmentForm";
 import { ownerServiceEnvironmentApi } from "../../api/serviceEnvironmentApi";
 import { useServicePermission } from "../../access/ServiceAccessContext";

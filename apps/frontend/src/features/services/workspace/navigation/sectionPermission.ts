@@ -3,16 +3,8 @@ import type {
   WorkspaceService,
 } from "../service-workspace.types";
 import type { ServicePermission } from "@shared/types";
-export function hasServicePermission(
-  service: WorkspaceService | undefined,
-  permission: ServicePermission,
-): boolean {
-  return (
-    !service?.access ||
-    service.access.isOwner ||
-    service.access.permissions.includes(permission)
-  );
-}
+import { hasServicePermission } from "@/entities/service/model/access";
+export { hasServicePermission } from "@/entities/service/model/access";
 export const serviceSectionPermissions: Partial<
   Record<ServiceSection, ServicePermission>
 > = {

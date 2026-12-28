@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { nativePluginsApi } from "../native/nativePlugins";
 import { pluginsApi } from "../api/pluginsApi";
 

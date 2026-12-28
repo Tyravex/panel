@@ -10,9 +10,9 @@ import type {
   ServiceSftpView,
 } from "@shared/types";
 import { api } from "@/shared/api/client";
-import { useAuthStore } from "@/app/store/auth.store";
-import { workspaceError } from "../workspace/lib/workspaceError";
-import { serviceDate } from "../lib/serviceFormatting";
+import { useAuthStore } from "@/shared/session/model/auth.store";
+import { workspaceError } from "@/entities/service/lib/workspaceError";
+import { serviceDate } from "@/entities/service/lib/serviceFormatting";
 import { PrivateField } from "@/shared/privacy/ui/PrivateValue";
 export function ServiceSftpPanel({
   id,

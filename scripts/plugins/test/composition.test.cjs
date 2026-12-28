@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
-const { reviewed, rootsFor, capture, review, verify, generate, sync, inside, hash } = require('./composition.cjs');
+const { reviewed, rootsFor, capture, review, verify, generate, sync, inside, hash } = require('../composition.cjs');
 
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyravex-composition-test-'));
@@ -30,7 +30,7 @@ function refreshSourceMetadata(panel, source) {
   for (const plugin of lock.plugins) {
     const root = path.join(source, 'integrations', plugin.key);
     fs.copyFileSync(path.join(root, 'panel', `apps/backend/src/plugins/${plugin.key}/plugin.manifest.json`), path.join(root, 'manifest.json'));
-    const files = plugin.roots.flatMap(relative => require('./composition.cjs').list(path.join(root, 'panel'), relative)).sort().map(relative => ({ path: relative, sha256: hash(fs.readFileSync(path.join(root, 'panel', relative))) }));
+    const files = plugin.roots.flatMap(relative => require('../composition.cjs').list(path.join(root, 'panel'), relative)).sort().map(relative => ({ path: relative, sha256: hash(fs.readFileSync(path.join(root, 'panel', relative))) }));
     fs.writeFileSync(path.join(root, 'source-lock.json'), JSON.stringify({ schemaVersion: 1, distribution: 'native-source', pluginId: plugin.id, version: plugin.version, roots: plugin.roots, files, snapshotSha256: hash(JSON.stringify(files)) }));
   }
 }
@@ -172,5 +172,5 @@ test('successive reviews preserve pending retirement inventory until synchroniza
   review(panel, source, ['user-last-seen']);
   review(panel, source, []);
   sync(panel, source, true);
-  for (const plugin of reviewed) for (const relative of rootsFor(plugin)) assert.deepEqual(require('./composition.cjs').list(panel, relative), []);
+  for (const plugin of reviewed) for (const relative of rootsFor(plugin)) assert.deepEqual(require('../composition.cjs').list(panel, relative), []);
 });

@@ -1,5 +1,5 @@
 import { formStyles } from "@/shared/ui/form/styles";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import { useConfirmation } from "@/shared/ui/dialog/useConfirmation";

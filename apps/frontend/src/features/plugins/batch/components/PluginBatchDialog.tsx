@@ -1,12 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Modal } from "@/shared/ui/dialog/Modal";
 import { usePluginManagementTranslation } from "../../i18n/pluginManagement";
-import {
-  batchTargetState,
-  prepareBatchTarget,
-  targetCompleted,
-} from "../api/batchOperations";
-import { batchError, runPluginBatch } from "../model/runBatch";
+import { batchTargetState, targetCompleted } from "../api/batchOperations";
+import { runPluginBatch } from "../model/runBatch";
+import { preparePluginBatch } from "../model/prepareBatch";
 import type { PluginBatchRow, PluginBatchTarget } from "../model/types";
 import { PluginBatchRows } from "./PluginBatchRows";
 
@@ -34,37 +31,35 @@ export function PluginBatchDialog({
     running = useRef(false),
     stop = useRef(false);
   const latest = useRef(permitted);
+  const requests = useRef<AbortController | null>(null);
+  const publish = useCallback((index: number, row: PluginBatchRow) => {
+    if (mounted.current)
+      setRows((current) =>
+        current.map((item, position) => (position === index ? row : item)),
+      );
+  }, []);
   useEffect(() => {
     latest.current = permitted;
   }, [permitted]);
   useEffect(() => {
     mounted.current = true;
     const controller = new AbortController();
-    void (async () => {
-      const prepared: PluginBatchRow[] = [];
-      for (const target of targets) {
-        if (controller.signal.aborted) return;
-        try {
-          prepared.push(await prepareBatchTarget(target, controller.signal));
-        } catch (reason) {
-          prepared.push({
-            target,
-            status: "failed",
-            error: batchError(reason),
-          });
-        }
-      }
-      if (!controller.signal.aborted) {
-        setRows(prepared);
-        setPreparing(false);
-      }
-    })();
+    requests.current = controller;
+    void preparePluginBatch(
+      targets.map((target) => ({ target, status: "pending" })),
+      () => mounted.current && latest.current(),
+      publish,
+      controller.signal,
+    ).finally(() => {
+      if (!controller.signal.aborted) setPreparing(false);
+    });
     return () => {
       controller.abort();
+      requests.current?.abort();
       mounted.current = false;
       stop.current = true;
     };
-  }, [targets]);
+  }, [targets, publish]);
   useEffect(() => {
     if (!busy) return;
     const warn = (event: BeforeUnloadEvent) => {
@@ -74,12 +69,6 @@ export function PluginBatchDialog({
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [busy]);
-  const publish = (index: number, row: PluginBatchRow) => {
-    if (mounted.current)
-      setRows((current) =>
-        current.map((item, position) => (position === index ? row : item)),
-      );
-  };
   const run = async (retry = false) => {
     if (running.current || preparing || !latest.current()) return;
     running.current = true;
@@ -87,23 +76,20 @@ export function PluginBatchDialog({
     setBusy(true);
     onBusy(true);
     setStarted(true);
+    const controller = new AbortController();
+    requests.current = controller;
     try {
       const input = [...rows];
       if (retry)
-        for (const [index, row] of input.entries()) {
-          if (row.status !== "failed" || stop.current || !latest.current())
-            continue;
-          try {
-            input[index] = await prepareBatchTarget(row.target);
-          } catch (reason) {
-            input[index] = {
-              ...row,
-              status: "failed",
-              error: batchError(reason),
-            };
-          }
-          publish(index, input[index]);
-        }
+        await preparePluginBatch(
+          input,
+          () => mounted.current && !stop.current && latest.current(),
+          (index, row) => {
+            input[index] = row;
+            publish(index, row);
+          },
+          controller.signal,
+        );
       // Failed previews have no mutation plan. Keep them failed until an explicit retry can prepare them.
       const runnable = input.map((row) =>
         row.status === "failed"
@@ -114,6 +100,7 @@ export function PluginBatchDialog({
         runnable,
         () => mounted.current && !stop.current && latest.current(),
         publish,
+        controller.signal,
       );
       if (mounted.current && latest.current())
         await onChanged().catch(() => undefined);
@@ -128,13 +115,26 @@ export function PluginBatchDialog({
   const reconcile = async () => {
     if (running.current || !latest.current()) return;
     running.current = true;
+    stop.current = false;
     setBusy(true);
     onBusy(true);
+    const controller = new AbortController();
+    requests.current = controller;
     try {
       for (const [index, row] of rows.entries())
-        if (row.status === "unknown" && latest.current()) {
+        if (
+          row.status === "unknown" &&
+          mounted.current &&
+          !stop.current &&
+          latest.current()
+        ) {
           try {
-            if (targetCompleted(row.target, await batchTargetState(row.target)))
+            if (
+              targetCompleted(
+                row.target,
+                await batchTargetState(row.target, controller.signal),
+              )
+            )
               publish(index, { ...row, status: "succeeded", error: undefined });
           } catch {
             /* An uncertain result is not permission to resend a mutation. */
@@ -155,16 +155,17 @@ export function PluginBatchDialog({
     running.current = true;
     setPreparing(true);
     onBusy(true);
+    const controller = new AbortController();
+    requests.current = controller;
     try {
-      for (const [index, row] of rows.entries()) {
-        if (!mounted.current || !latest.current()) break;
-        if (row.status !== "failed") continue;
-        try {
-          publish(index, await prepareBatchTarget(row.target));
-        } catch (reason) {
-          publish(index, { ...row, error: batchError(reason) });
-        }
-      }
+      await preparePluginBatch(
+        rows.map((row) =>
+          row.status === "failed" ? row : { ...row, status: "cancelled" },
+        ),
+        () => mounted.current && latest.current(),
+        publish,
+        controller.signal,
+      );
     } finally {
       running.current = false;
       if (mounted.current) {
@@ -176,7 +177,7 @@ export function PluginBatchDialog({
   return (
     <Modal
       open
-      busy={busy || preparing}
+      busy={busy}
       onClose={onClose}
       title={t(
         targets[0]?.action === "install" ? "batchInstall" : "batchUpdate",
@@ -198,7 +199,7 @@ export function PluginBatchDialog({
         <div className="flex flex-wrap justify-end gap-2">
           <button
             type="button"
-            disabled={busy || preparing}
+            disabled={busy}
             onClick={onClose}
             className="rounded-lg border border-border-subtle px-3 py-2 text-sm disabled:opacity-40"
           >

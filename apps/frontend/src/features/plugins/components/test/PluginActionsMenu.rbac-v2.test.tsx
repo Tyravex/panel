@@ -6,7 +6,7 @@ import { PluginActionsMenu } from "../PluginActionsMenu";
 import type { PluginRecord } from "../../api/pluginsApi";
 
 const auth = vi.hoisted(() => ({ permissions: [] as string[] }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (select: (state: unknown) => unknown) =>
     select({ user: { permissions: auth.permissions } }),
 }));

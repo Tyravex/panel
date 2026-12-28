@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { AdminSettingsLayout } from "@/features/admin-settings/components/AdminSettingsLayout";
 import { ConfigurationSummary } from "@/features/admin-settings/system/components/ConfigurationSummary";
 import { systemOperationsPath } from "@/features/admin-settings/config/settingsNavigation";

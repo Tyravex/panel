@@ -8,7 +8,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { ConfigurationEditor } from "@/features/admin-settings/system/components/ConfigurationEditor";
 import { PanelUpdates } from "./PanelUpdates";
 import {

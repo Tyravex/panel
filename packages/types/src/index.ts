@@ -23,8 +23,3 @@ export * from "./themes";
 
 export * from "./languages";
 export * from "./notifications";
-export * from "./notifications/alert-management.types";
-export * from "./notifications/alert-management.validation";
-export * from "./notifications/alert-recipient-policy";
-export * from "./notifications/alert-channel-policy";
-export * from "./notifications/alert-delivery.types";

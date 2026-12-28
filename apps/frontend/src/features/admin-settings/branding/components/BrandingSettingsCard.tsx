@@ -1,4 +1,4 @@
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { useBrandingSettings } from "../hooks/useBrandingSettings";
 import { useBrandingPreview } from "../hooks/useBrandingPreview";
 import { BrandingWorkspace } from "./BrandingWorkspace";

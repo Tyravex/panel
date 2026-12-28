@@ -4,17 +4,17 @@ import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderWithUnsavedChanges } from "@/app/test/renderWithUnsavedChanges";
 import { ServiceBackups } from "../../components/ServiceBackups";
-import { workspaceCommand } from "../../api/workspaceApi";
+import { workspaceCommand } from "@/entities/service/api/workspace.api";
 
 const state = vi.hoisted(() => ({ writable: true }));
-vi.mock("../../api/workspaceApi", () => ({
+vi.mock("@/entities/service/api/workspace.api", () => ({
   workspaceCommand: vi.fn(),
   downloadBackup: vi.fn(),
 }));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }),
 }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (select: (value: unknown) => unknown) =>
     select({ user: { id: 1 } }),
 }));

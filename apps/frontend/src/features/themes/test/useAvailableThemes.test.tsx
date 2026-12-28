@@ -8,7 +8,7 @@ import { ThemeSelector } from "../ThemeSelector";
 import { colorKeys } from "../theme";
 const api = vi.hoisted(() => ({ get: vi.fn(), patch: vi.fn() }));
 vi.mock("@/shared/api/client", () => ({ api }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (select: (state: unknown) => unknown) =>
     select({ user: { id: 42 }, sessionVersion: 0, isLoading: false }),
 }));

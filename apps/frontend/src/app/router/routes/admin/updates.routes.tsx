@@ -11,8 +11,16 @@ import {
   updateViewPath,
 } from "@/features/admin-updates/config/navigation";
 import { adminRoute } from "../../routeFactory";
+import { agentUpdatesPath } from "@/features/nodes/agent/updates/config/navigation";
+const AdminAgentUpdatesPage = lazy(() =>
+  import("@/pages/admin/updates/AdminAgentUpdatesPage").then((module) => ({
+    default: module.AdminAgentUpdatesPage,
+  })),
+);
 
 export const updatesRoutes: RouteObject[] = [
+  adminRoute(agentUpdatesPath, "node:read", <AdminAgentUpdatesPage />),
+  adminRoute(`${agentUpdatesPath}/:id`, "node:read", <AdminAgentUpdatesPage />),
   adminRoute(
     "/admin/settings/system/updates",
     "settings:read",

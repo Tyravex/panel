@@ -20,7 +20,7 @@ vi.mock("react-i18next", () => ({
 }));
 vi.mock("@/shared/api/client", () => ({ api: { post: mocks.post } }));
 vi.mock("../../model/expireSession", () => ({ expireSession: mocks.expire }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: Object.assign(
     (select: (state: unknown) => unknown) =>
       select({ user: { id: 42 }, sessionVersion: 0 }),

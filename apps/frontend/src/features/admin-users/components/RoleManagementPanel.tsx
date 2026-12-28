@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { PluginRoleHintSlot } from "@/features/plugins/sdk/slots";
 import { refreshCurrentUser } from "@/features/auth/model/refreshCurrentUser";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { toast } from "@/shared/ui/toast";
 import { api } from "@/shared/api/client";
 import { SurfaceCard } from "@/shared/ui/surface/SurfaceCard";

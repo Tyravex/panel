@@ -1,59 +1,24 @@
-import { useEffect, useRef, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
-import { isAxiosError } from "axios";
-import {
-  DEFAULT_PANEL_NAME,
-  DEFAULT_PANEL_BRANDING,
-  PANEL_BRANDING_UPLOAD_LIMIT,
-  type PanelBranding,
-  type PanelBrandingAssetKind,
-  type PanelFooterLink,
-  type PanelFooterLinkKind,
-  normalizePanelFooterLinks,
-  createDefaultPanelFooterLinks,
-} from "@shared/types";
 import { PANEL_BRANDING_QUERY_KEY } from "@/shared/branding/branding";
-import { brandingSettingsApi } from "../api/brandingSettings.api";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import {
-  mergeBrandingDraft,
-  type BrandingConflictChoices,
-} from "../lib/brandingDraftMerge";
-
-type ImageChoice = File | null | undefined;
-const blankChoices = (): Record<PanelBrandingAssetKind, ImageChoice> => ({
-  logo: undefined,
-  icon: undefined,
-  background: undefined,
-});
-
-function errorKey(error: unknown): string {
-  const code = isAxiosError(error) ? error.response?.data?.message : undefined;
-  if (code === "BRANDING_MIGRATION_REQUIRED") return "migrationRequired";
-  if (code === "BRANDING_SETTINGS_CHANGED") return "conflict";
-  if (code === "INVALID_BRANDING_IMAGE") return "invalidImage";
-  if (code === "INVALID_PANEL_NAME") return "invalidName";
-  if (code === "INVALID_SHORT_NAME") return "invalidShortName";
-  if (code === "INVALID_BRANDING_LINKS") return "invalidLinks";
-  if (code === "BRANDING_ASSET_NOT_FOUND") return "history.assetMissing";
-  if (code === "BRANDING_STORAGE_QUOTA_EXCEEDED")
-    return "storage.quotaExceeded";
-  return "error";
-}
+  createDefaultPanelFooterLinks,
+  DEFAULT_PANEL_BRANDING,
+  DEFAULT_PANEL_NAME,
+  normalizePanelFooterLinks,
+  type PanelFooterLinkKind,
+} from "@shared/types";
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
+import { brandingSettingsApi } from "../api/brandingSettings.api";
+import { uploadBrandingImages } from "../api/uploadBrandingImages";
+import { brandingErrorKey } from "../lib/brandingError";
+import { blankChoices, useBrandingDraft } from "./useBrandingDraft";
 
 export function useBrandingSettings(onDirtyChange?: (dirty: boolean) => void) {
   const queryClient = useQueryClient();
   const userId = useAuthStore((state) => state.user?.id);
   const sessionVersion = useAuthStore((state) => state.sessionVersion);
   const saveController = useRef<AbortController | null>(null);
-  const [remote, setRemote] = useState<PanelBranding | null>(null);
-  const [rebased, setRebased] = useState(false);
-  const [baseline, setBaseline] = useState<PanelBranding | null>(null);
-  const [name, setName] = useState(DEFAULT_PANEL_NAME);
-  const [shortName, setShortName] = useState("");
-  const [backgroundDim, setBackgroundDim] = useState(65);
-  const [footerLinks, setFooterLinks] = useState<PanelFooterLink[]>([]);
-  const [images, setImages] = useState(blankChoices);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -63,32 +28,34 @@ export function useBrandingSettings(onDirtyChange?: (dirty: boolean) => void) {
   // Reset during render so another account never receives a committed frame of the old draft.
   if (draftIdentity !== identity) {
     setDraftIdentity(identity);
-    setBaseline(null);
-    setName(DEFAULT_PANEL_NAME);
-    setShortName("");
-    setBackgroundDim(65);
-    setFooterLinks([]);
-    setImages(blankChoices());
     setBusy(false);
     setError("");
     setSaved(false);
     setLoading(true);
-    setRemote(null);
-    setRebased(false);
   }
-  const dirty =
-    !!baseline &&
-    (name !== baseline.panelName ||
-      shortName !== (baseline.shortName ?? "") ||
-      backgroundDim !== (baseline.loginBackgroundDim ?? 65) ||
-      JSON.stringify(footerLinks) !==
-        JSON.stringify(baseline.footerLinks ?? []) ||
-      images.background instanceof File ||
-      (images.background === null && baseline.loginBackgroundHash != null) ||
-      images.logo instanceof File ||
-      (images.logo === null && baseline.logoHash != null) ||
-      images.icon instanceof File ||
-      (images.icon === null && baseline.iconHash != null));
+  const {
+    baseline,
+    setBaseline,
+    remote,
+    setRemote,
+    rebased,
+    setRebased,
+    name,
+    setName,
+    shortName,
+    setShortName,
+    backgroundDim,
+    setBackgroundDim,
+    footerLinks,
+    setFooterLinks,
+    images,
+    setImages,
+    dirty,
+    selectImage,
+    discard,
+    conflicts,
+    acceptConflict,
+  } = useBrandingDraft({ busy, setError, setSaved });
 
   useEffect(() => {
     onDirtyChange?.(dirty);
@@ -116,7 +83,7 @@ export function useBrandingSettings(onDirtyChange?: (dirty: boolean) => void) {
         }
       })
       .catch((reason: unknown) => {
-        if (currentSession()) setError(errorKey(reason));
+        if (currentSession()) setError(brandingErrorKey(reason));
       })
       .finally(() => {
         if (currentSession()) setLoading(false);
@@ -126,38 +93,16 @@ export function useBrandingSettings(onDirtyChange?: (dirty: boolean) => void) {
       saveController.current?.abort();
       saveController.current = null;
     };
-  }, [userId, sessionVersion]);
+  }, [
+    userId,
+    sessionVersion,
+    setBaseline,
+    setName,
+    setShortName,
+    setBackgroundDim,
+    setFooterLinks,
+  ]);
 
-  const selectImage = (kind: PanelBrandingAssetKind, file: ImageChoice) => {
-    setSaved(false);
-    setError("");
-    if (
-      file &&
-      (!["image/png", "image/jpeg", "image/webp"].includes(file.type) ||
-        !file.size ||
-        file.size > PANEL_BRANDING_UPLOAD_LIMIT)
-    ) {
-      setError("invalidImage");
-      return;
-    }
-    setImages((value) => ({ ...value, [kind]: file }));
-  };
-  const discard = () => {
-    setName(baseline?.panelName ?? DEFAULT_PANEL_NAME);
-    setShortName(baseline?.shortName ?? "");
-    setBackgroundDim(baseline?.loginBackgroundDim ?? 65);
-    setFooterLinks(baseline?.footerLinks ?? []);
-    setImages(blankChoices());
-    setError("");
-    setSaved(false);
-    setRemote(null);
-    setRebased(false);
-  };
-  const currentDraft = { name, shortName, backgroundDim, footerLinks, images };
-  const conflicts =
-    baseline && remote
-      ? mergeBrandingDraft(baseline, remote, currentDraft).conflicts
-      : [];
   const reloadConflict = async () => {
     if (busy || saveController.current) return;
     const controller = new AbortController();
@@ -182,41 +127,13 @@ export function useBrandingSettings(onDirtyChange?: (dirty: boolean) => void) {
         state.user?.id === userId &&
         state.sessionVersion === sessionVersion
       )
-        setError(errorKey(reason));
+        setError(brandingErrorKey(reason));
     } finally {
       if (saveController.current === controller) {
         saveController.current = null;
         if (!controller.signal.aborted) setBusy(false);
       }
     }
-  };
-  const acceptConflict = (choices: BrandingConflictChoices) => {
-    const state = useAuthStore.getState();
-    if (
-      !baseline ||
-      !remote ||
-      busy ||
-      state.user?.id !== userId ||
-      state.sessionVersion !== sessionVersion ||
-      !state.user?.permissions?.includes("settings:manage") ||
-      conflicts.some((field) => !choices[field])
-    )
-      return;
-    const merged = mergeBrandingDraft(
-      baseline,
-      remote,
-      currentDraft,
-      choices,
-    ).draft;
-    setBaseline(remote);
-    setName(merged.name);
-    setShortName(merged.shortName);
-    setBackgroundDim(merged.backgroundDim);
-    setFooterLinks(merged.footerLinks);
-    setImages(merged.images);
-    setRemote(null);
-    setError("");
-    setRebased(true);
   };
   const save = async () => {
     const controller = new AbortController();
@@ -260,40 +177,14 @@ export function useBrandingSettings(onDirtyChange?: (dirty: boolean) => void) {
     setError("");
     setSaved(false);
     try {
-      const logoHash =
-        images.logo instanceof File
-          ? await brandingSettingsApi.upload(
-              "logo",
-              images.logo,
-              controller.signal,
-            )
-          : images.logo === null
-            ? null
-            : baseline.logoHash;
-      // Each request captures current cookies, so stop before starting the next request.
-      if (!currentSession()) return;
-      const iconHash =
-        images.icon instanceof File
-          ? await brandingSettingsApi.upload(
-              "icon",
-              images.icon,
-              controller.signal,
-            )
-          : images.icon === null
-            ? null
-            : baseline.iconHash;
-      if (!currentSession()) return;
-      const loginBackgroundHash =
-        images.background instanceof File
-          ? await brandingSettingsApi.upload(
-              "background",
-              images.background,
-              controller.signal,
-            )
-          : images.background === null
-            ? null
-            : (baseline.loginBackgroundHash ?? null);
-      if (!currentSession()) return;
+      const assets = await uploadBrandingImages(
+        baseline,
+        images,
+        controller.signal,
+        currentSession,
+      );
+      if (!assets) return;
+      const { logoHash, iconHash, loginBackgroundHash } = assets;
       const value = await brandingSettingsApi.save(
         {
           shortName: shortName.trim() || null,
@@ -321,7 +212,7 @@ export function useBrandingSettings(onDirtyChange?: (dirty: boolean) => void) {
       setRebased(false);
       queryClient.setQueryData(PANEL_BRANDING_QUERY_KEY, value);
     } catch (reason) {
-      if (currentSession()) setError(errorKey(reason));
+      if (currentSession()) setError(brandingErrorKey(reason));
     } finally {
       if (saveController.current === controller) {
         saveController.current = null;
@@ -380,7 +271,7 @@ export function useBrandingSettings(onDirtyChange?: (dirty: boolean) => void) {
       queryClient.setQueryData(PANEL_BRANDING_QUERY_KEY, value);
       return true;
     } catch (reason) {
-      if (currentSession()) setError(errorKey(reason));
+      if (currentSession()) setError(brandingErrorKey(reason));
       return false;
     } finally {
       if (saveController.current === controller) {

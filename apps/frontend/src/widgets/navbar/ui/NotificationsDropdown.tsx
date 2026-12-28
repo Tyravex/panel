@@ -3,7 +3,7 @@ import { Bell } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
 import { notificationPanelContext } from "@/features/notifications/lib/notificationPanelContext";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { useNotifications } from "@/features/notifications/hooks/useNotifications";
 import { NotificationsPanel } from "@/features/notifications/components/NotificationsPanel";
 import { useNotificationDelivery } from "@/features/notifications/hooks/useNotificationDelivery";

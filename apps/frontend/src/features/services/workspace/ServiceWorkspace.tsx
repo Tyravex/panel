@@ -18,7 +18,7 @@ import { WorkspaceShell } from "./layout/WorkspaceShell";
 import { SoftwareOperationProgress } from "../software/components/SoftwareOperationProgress";
 import { ServiceDomains } from "@/features/domains/ServiceDomains";
 import { hasNpmTermination, runtimeLogLines } from "./console/runtimeLogLines";
-import { workspaceError } from "./lib/workspaceError";
+import { workspaceError } from "@/entities/service/lib/workspaceError";
 import { RuntimeFileExplorer } from "@/features/service-files/components/RuntimeFileExplorer";
 import { ServiceBackups } from "./components/ServiceBackups";
 import { useServiceRuntime } from "./hooks/useServiceRuntime";

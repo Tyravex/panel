@@ -10,7 +10,7 @@ const auth = vi.hoisted(() => ({
   user: null as null | { permissions: string[] },
 }));
 
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (selector: (state: { user: typeof auth.user }) => unknown) =>
     selector({ user: auth.user }),
 }));

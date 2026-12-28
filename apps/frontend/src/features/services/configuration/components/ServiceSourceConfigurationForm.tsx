@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
-import { workspaceError } from "../../workspace/lib/workspaceError";
+import { workspaceError } from "@/entities/service/lib/workspaceError";
 import { ServiceProfilePicker } from "../../profiles/ServiceProfilePicker";
 import { profileProject } from "../../profiles/profileSelection";
 import { ServiceApplicationCatalog } from "../../profiles/ServiceApplicationCatalog";

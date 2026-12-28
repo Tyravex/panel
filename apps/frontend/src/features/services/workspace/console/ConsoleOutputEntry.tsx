@@ -3,7 +3,7 @@ import { Copy } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { usePrivateValue } from "@/shared/privacy/model/privacyMode.store";
 import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
-import { serviceDate } from "@/features/services/lib/serviceFormatting";
+import { serviceDate } from "@/entities/service/lib/serviceFormatting";
 import type { ConsoleGroup } from "./consolePresentation";
 import { consoleTone, displayConsoleText } from "./consolePresentation";
 

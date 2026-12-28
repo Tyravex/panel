@@ -12,7 +12,7 @@ import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ArtworkLibrary, ArtworkChoice } from "@shared/types";
 import type { User } from "@/entities/User";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { api } from "@/shared/api/client";
 import { ArtworkLibraryScreen } from "../ArtworkLibraryScreen";
 import { ArtworkChoiceEditor } from "../../editor/ArtworkChoiceEditor";

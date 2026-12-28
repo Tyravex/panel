@@ -170,6 +170,7 @@ describe('AgentWebSocketMessageHandler', () => {
 
     expect(h.session.ready).toBe(true);
     expect(h.session.capabilities).toEqual(['docker']);
+    expect(h.session.agentVersion).toBe('0.4.0');
     expect(h.activate).toHaveBeenCalledWith(h.session);
     expect(h.socket.send).toHaveBeenCalledTimes(1);
     expect(h.sendInitialOwnershipSnapshot).toHaveBeenCalledWith(h.session);

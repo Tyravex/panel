@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { AdminServiceHeader } from "@/features/services/components/AdminServiceHeader";
 import { useAdminService } from "@/features/services/hooks/useAdminService";
 import { ServiceStatus } from "@/features/services/components/ServiceStatus";

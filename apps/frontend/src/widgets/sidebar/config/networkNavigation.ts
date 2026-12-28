@@ -9,7 +9,7 @@ import {
   NETWORK_READ_PERMISSIONS,
   networkPath,
 } from "@/features/admin-network/config/networkNavigation";
-import type { SidebarItem } from "./navigation";
+import type { SidebarItem } from "./navigation.types";
 
 export const networkSidebarItems: SidebarItem[] = [
   {

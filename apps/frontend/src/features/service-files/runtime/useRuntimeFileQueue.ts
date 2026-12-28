@@ -2,10 +2,10 @@ import { useScopedState } from "@/shared/lib/state/useScopedState";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
-import { useAuthStore } from "@/app/store/auth.store";
-import { workspaceError } from "@/features/services/workspace/lib/workspaceError";
+import { useAuthStore } from "@/shared/session/model/auth.store";
+import { workspaceError } from "@/entities/service/lib/workspaceError";
 import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
-import { invalidateBotIdentityQueries } from "@/features/services/identity/hooks/botIdentityQueryPolicy";
+import { invalidateBotIdentityQueries } from "@/entities/service/api/identityInvalidation";
 import type { UploadTransfer } from "../types/file-transfer.types";
 export interface RuntimeFileTask {
   name: string;

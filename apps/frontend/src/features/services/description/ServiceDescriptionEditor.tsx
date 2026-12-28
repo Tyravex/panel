@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Pencil } from "lucide-react";
 import type { ServiceDescriptionResult, ServiceSummary } from "@shared/types";
 import { useQueryClient } from "@tanstack/react-query";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import { serviceDashboardApi } from "../dashboard/api/serviceDashboard.api";
 

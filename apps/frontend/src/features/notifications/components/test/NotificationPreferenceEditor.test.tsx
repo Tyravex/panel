@@ -32,7 +32,7 @@ vi.mock("../../api/preferences.api", () => ({
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: Object.assign(
     (selector: (value: typeof mocks.state) => unknown) => selector(mocks.state),
     { getState: () => mocks.state },

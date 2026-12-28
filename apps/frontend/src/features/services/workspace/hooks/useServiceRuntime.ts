@@ -1,7 +1,7 @@
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { useQuery } from "@tanstack/react-query";
 import { useRef } from "react";
-import { workspaceCommand, type RuntimeStatus } from "../api/workspaceApi";
+import { workspaceCommand, type RuntimeStatus } from "@/entities/service/api/workspace.api";
 import { runtimePollInterval } from "../lib/runtimePolling";
 
 export function useServiceRuntime(id: string, enabled: boolean, admin = false) {

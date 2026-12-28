@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { refreshNativePluginAccess } from "../native/refreshNativePluginAccess";
 import { usePluginUpdated } from "../updates/usePluginUpdated";
 import { PluginBatchContext } from "./PluginBatchContext";

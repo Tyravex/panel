@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "@/shared/api/client";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { ThemePreview } from "@/features/themes/ThemePreview";
 import { ThemeEditor } from "@/features/themes/ThemeEditor";
 import type { PanelTheme } from "@/features/themes/theme";

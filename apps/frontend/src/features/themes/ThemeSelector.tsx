@@ -2,7 +2,7 @@ import { formStyles } from "@/shared/ui/form/styles";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAvailableThemes } from "./useAvailableThemes";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { api } from "@/shared/api/client";
 import type { AvailableThemes } from "./theme";
 import { ThemePreview } from "./ThemePreview";

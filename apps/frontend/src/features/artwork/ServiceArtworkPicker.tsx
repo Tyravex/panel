@@ -5,7 +5,7 @@ import { api } from "@/shared/api/client";
 import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import { ArtworkPreview } from "./ArtworkPreview";
 import type { ServiceArtwork } from "./artwork.api";
-import { useServicePermission } from "@/features/services/access/ServiceAccessContext";
+import { useServicePermission } from "@/entities/service/model/ServiceAccessContext";
 import { useServiceArtwork } from "./hooks/useServiceArtwork";
 export function ServiceArtworkPicker({ serviceId }: { serviceId: string }) {
   const { t } = useTranslation();

@@ -1,5 +1,6 @@
 export const DEFAULT_PANEL_NAME = "Tyravex";
 export const PANEL_BRANDING_UPLOAD_LIMIT = 5 * 1024 * 1024;
+export const PANEL_DOCUMENTATION_URL = "https://github.com/Tyravex/docs";
 
 export type PanelBrandingAssetKind = "logo" | "icon" | "background";
 export const panelFooterLinkKinds = [
@@ -18,7 +19,7 @@ export function createDefaultPanelFooterLinks(): PanelFooterLink[] {
     { kind: "help", url: "https://github.com/Tyravex/panel/issues" },
     {
       kind: "documentation",
-      url: "https://github.com/Tyravex/panel/tree/main/docs",
+      url: PANEL_DOCUMENTATION_URL,
     },
     { kind: "contact", url: "https://github.com/Tyravex" },
   ];

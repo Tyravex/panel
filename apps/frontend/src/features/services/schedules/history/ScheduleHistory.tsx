@@ -2,9 +2,9 @@ import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { schedulesApi } from "../schedulesApi";
-import { workspaceError } from "../../workspace/lib/workspaceError";
+import { workspaceError } from "@/entities/service/lib/workspaceError";
 
 export function ScheduleHistory({ serviceId }: { serviceId: string }) {
   const { t, i18n } = useTranslation();

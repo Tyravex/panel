@@ -13,7 +13,7 @@ import { I18nextProvider } from "react-i18next";
 import { createInstance } from "i18next";
 import { SUPPORT_PLUGIN_ID } from "@/plugins/support-center/contracts";
 import { USER_LAST_SEEN_PLUGIN_ID } from "@/plugins/user-last-seen/contracts";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { actor } from "@/plugins/user-last-seen/runtime/test/fixtures";
 import common from "@/shared/i18n/locales/en/common.json";
 import type { PluginRecord } from "../../api/pluginsApi";
@@ -175,6 +175,7 @@ it("installs a native package using identifier confirmation rather than the ZIP 
   expect(mock.post).toHaveBeenCalledWith(
     `/admin/local-plugins/${USER_LAST_SEEN_PLUGIN_ID}/install`,
     { confirmation: USER_LAST_SEEN_PLUGIN_ID },
+    { timeout: 90_000 },
   );
 });
 it("refreshes the installed inventory after a successful uninstall even when auth refresh fails", async () => {

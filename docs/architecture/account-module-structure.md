@@ -34,6 +34,12 @@ shared/session/{api,model}/  # Current account state and preference transport
 packages/types/src/account/  # Cross-application wire contracts
 ```
 
+`shared/session/model/auth.store.ts` owns authenticated identity and session
+generation. `app/store/auth.store.ts` is a compatibility re-export used by reviewed
+plugins, not an independent store. `shared/session/model/user.store.ts` retains
+language/presentation synchronization. Host features use the lower session entry
+point, and an application test verifies that legacy consumers share its instance.
+
 Frontend test files reside in `test` subdirectories near their owning module. Existing backend tests in module `test` folders remain in place; previously colocated module tests were moved into corresponding `test` folders. Relative imports and test mocks were adjusted together. No Git staging or destructive Git operations were used.
 
 ## Backend ownership

@@ -1,4 +1,4 @@
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { AdminAuditContent } from "@/features/admin-audit/AdminAuditContent";
 
 export const AdminAuditPage = () => {

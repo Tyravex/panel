@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { nodesApi } from "../api/nodesApi";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import type { NodeRecord } from "@shared/types";
+import { Link } from "react-router-dom";
+import { agentUpdatePath } from "./updates/config/navigation";
 
 export function NodeAgent({
   node,
@@ -91,6 +93,12 @@ export function NodeAgent({
           {t("adminNodes.agent.services")}
         </button>
       )}
+      <Link
+        to={agentUpdatePath(node.id)}
+        className="inline-flex rounded-lg border border-primary/30 bg-primary/10 px-3 py-2 text-sm text-primary"
+      >
+        {t("adminNodes.updates.inventory.openUpdates")}
+      </Link>
     </section>
   );
 }

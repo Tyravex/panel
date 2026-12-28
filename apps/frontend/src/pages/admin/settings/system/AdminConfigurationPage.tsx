@@ -1,5 +1,5 @@
 import type { ConfigurationSection } from "@shared/types";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { AdminSettingsLayout } from "@/features/admin-settings/components/AdminSettingsLayout";
 import { ConfigurationSummary } from "@/features/admin-settings/system/components/ConfigurationSummary";
 import { configurationTab } from "@/features/admin-settings/system/config/configurationViews";

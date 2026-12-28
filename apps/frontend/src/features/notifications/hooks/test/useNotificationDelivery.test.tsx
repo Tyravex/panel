@@ -2,7 +2,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDefaultNotificationPreferences } from "@shared/types";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import type { User } from "@/entities/User";
 import { useNotificationPreferencesStore } from "../../model/notificationPreferences.store";
 import { useNotificationDelivery } from "../useNotificationDelivery";

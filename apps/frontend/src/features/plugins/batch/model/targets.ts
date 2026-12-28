@@ -66,6 +66,7 @@ export function packageBatchTargets(
       (current &&
         (!ready(current) ||
           !["LANGUAGE", "THEME"].includes(current.type) ||
+          current.type !== plugin.type.toUpperCase() ||
           !newerNativeVersion(plugin.version, current.version)))
     )
       return [];

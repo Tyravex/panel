@@ -2,7 +2,7 @@ import { Users } from "lucide-react";
 import type { MinecraftPlayerStatus } from "@shared/types";
 import { useTranslation } from "react-i18next";
 import { useRuntimeFreshness } from "../../workspace/hooks/useRuntimeFreshness";
-import { serviceNumber } from "../../lib/serviceFormatting";
+import { serviceNumber } from "@/entities/service/lib/serviceFormatting";
 
 export function ServiceCardPlayers({
   players,

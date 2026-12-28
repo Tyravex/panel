@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { AccountPageLayout } from "@/layouts/account/AccountPageLayout";
 import { ProfileForm } from "@/features/profile/account/components/ProfileForm";
 import { AccountIdentity } from "@/features/profile/account/components/AccountIdentity";

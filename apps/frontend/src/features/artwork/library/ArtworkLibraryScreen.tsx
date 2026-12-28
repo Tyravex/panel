@@ -4,7 +4,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Plus, Upload } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ArtworkAsset, ArtworkChoice } from "@shared/types";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { Modal } from "@/shared/ui/dialog/Modal";
 import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 import { useArtworkLibrary } from "./useArtworkLibrary";

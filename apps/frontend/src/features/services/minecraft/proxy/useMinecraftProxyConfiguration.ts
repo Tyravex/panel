@@ -7,7 +7,7 @@ import type {
   SaveMinecraftProxyConfiguration,
 } from "@shared/types";
 import { api } from "@/shared/api/client";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 
 export function useMinecraftProxyConfiguration({

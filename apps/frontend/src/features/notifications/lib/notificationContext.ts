@@ -2,7 +2,7 @@ import {
   canReadNotificationMetadata,
   normalizeNotificationMetadata,
 } from "@shared/types";
-import type { Notification } from "../model/notifications.store";
+import type { NotificationRecord as Notification } from "@shared/types";
 
 export const notificationContext = normalizeNotificationMetadata;
 

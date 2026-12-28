@@ -10,7 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { usePanelInstaller } from "../../hooks/usePanelInstaller";
 import { filterOperations, installationStatistics } from "../../model/history";
 import {

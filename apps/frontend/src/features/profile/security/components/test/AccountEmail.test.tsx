@@ -8,7 +8,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { EmailVerification } from "../EmailVerification";
 import { EmailChangeForm } from "../EmailChangeForm";
 const mocks = vi.hoisted(() => ({

@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import type { User } from "@/entities/User";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { AdminSetupOnboardingPage } from "@/pages/admin/setup/AdminSetupOnboardingPage";
 import en from "@/shared/i18n/locales/en/setup.json";
 const mock = vi.hoisted(() => ({ state: vi.fn(), catalog: vi.fn(), preferences: vi.fn(), item: vi.fn(), complete: vi.fn() }));

@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from "react";
 import { CalendarClock, ListFilter, ShieldCheck } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { InfoTip } from "@/shared/ui/tooltip/InfoTip";
 import { TimezoneSelect } from "@/shared/ui/timezone-select/TimezoneSelect";
 import { UpdateSurface, updateButton, updateControl } from "../UpdateSurface";

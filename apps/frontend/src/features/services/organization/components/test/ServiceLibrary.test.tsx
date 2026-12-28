@@ -15,7 +15,7 @@ import {
   type ServiceOrganizationSnapshot,
   type ServiceSummary,
 } from "@shared/types";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import type { SessionUser } from "@/shared/session/model/types";
 import { useServiceFavorites } from "../../../favorites/model/serviceFavorites.store";
 import { ServiceLibrary } from "../ServiceLibrary";

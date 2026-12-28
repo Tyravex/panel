@@ -19,7 +19,7 @@ import type {
   NativePluginInventoryEntry,
   MarketplacePlugin,
 } from "@shared/types";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import type { SessionUser } from "@/shared/session/model/types";
 import { getBundledFrontendPlugin } from "../../sdk/registry";
 import { nativePluginsApi } from "../../native/nativePlugins";

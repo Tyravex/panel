@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { NotificationIncidentState } from "@shared/types";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { formStyles } from "@/shared/ui/form/styles";
 import { notificationIncidentsApi } from "../api/incidents.api";
 export function IncidentAcknowledgement({

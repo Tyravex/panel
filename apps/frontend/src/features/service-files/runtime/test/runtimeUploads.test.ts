@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { runtimeUploadTasks } from "../runtimeUploads";
 const mocks = vi.hoisted(() => ({ command: vi.fn(), upload: vi.fn() }));
-vi.mock("@/features/services/workspace/api/workspaceApi", () => ({
+vi.mock("@/entities/service/api/workspace.api", () => ({
   workspaceCommand: mocks.command,
   uploadRuntimeFile: mocks.upload,
 }));

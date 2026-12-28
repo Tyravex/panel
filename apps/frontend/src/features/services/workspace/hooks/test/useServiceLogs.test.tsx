@@ -2,12 +2,12 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, renderHook, waitFor, act } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import type { User } from "@/entities/User";
 import { useServiceLogs } from "../useServiceLogs";
-import { workspaceCommand } from "../../api/workspaceApi";
+import { workspaceCommand } from "@/entities/service/api/workspace.api";
 
-vi.mock("../../api/workspaceApi", () => ({ workspaceCommand: vi.fn() }));
+vi.mock("@/entities/service/api/workspace.api", () => ({ workspaceCommand: vi.fn() }));
 const client = new QueryClient({
   defaultOptions: { queries: { retry: false } },
 });

@@ -75,6 +75,44 @@ smoke test. The configurator, Compose, restore and recovery tests have their own
 scripts and activation guards. Read those guards before running a wildcard over
 test directories; some suites deliberately create processes and containers.
 
+## Bounded isolated observation
+
+After building the installation-test images, the setup smoke test can retain only
+its own fresh stack for a bounded observation. It first verifies setup/login,
+restart persistence and backup restoration into a second empty database. It does
+not observe or update an existing deployment.
+
+```powershell
+$env:TYRAVEX_TEST_SETUP_ACTIVE = '1'
+$env:TYRAVEX_TEST_SETUP_SOAK_SECONDS = '86400'
+node scripts/installation/test/setup-smoke.cjs
+```
+
+The opt-in accepts 60–172800 seconds; omitting it keeps the ordinary smoke test.
+`soak-observer.cjs` uses elapsed monotonic time and cannot report completion early.
+Every minute it checks PostgreSQL/Redis/API health, authenticated service/history
+reads, unchanged build identity, container restarts and memory usage. A transient
+failure remains a failed acceptance result even if the next probe succeeds; three
+consecutive failures stop the run and enter cleanup.
+
+The fixture refreshes its test session up front and renews an expired access
+cookie through the normal refresh endpoint. Only an authenticated GET is retried
+once; writes are never replayed, and failed renewal fails the observation.
+
+The log prints a unique `local-data/release-soak-tyravex-setup-test-*` directory.
+Its `status.json` and `samples.jsonl` contain no credentials. To cancel gracefully,
+create an empty file named `stop` in that run's report directory. At the next
+sampling boundary the state becomes `CANCELLED` and the outer smoke-test runner
+removes only its own containers, volumes and configuration. Closing Docker or
+forcibly killing the process can interrupt cleanup; never clean up unrelated
+Compose projects. Keep Docker and the test host running until completion.
+
+This is a low-traffic panel/database observation, not a loaded games/bots/agent
+soak or production Linux acceptance. Memory series require review rather than
+being treated as proof that no leak exists. Generate build identity before
+building local test images; stale committed metadata is not evidence of the
+source being tested. A dirty working tree remains a development build.
+
 ## Record useful evidence
 
 Report commands, selected scope, exit status, failures and relevant limitations.

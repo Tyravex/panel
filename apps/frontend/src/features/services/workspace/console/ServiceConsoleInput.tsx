@@ -3,12 +3,12 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { RefreshCw, Send } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { PrivateField, PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 import { usePrivateValue } from "@/shared/privacy/model/privacyMode.store";
 import type { ServiceConsoleAvailability, ServiceConsoleResult } from "@shared/types";
-import { workspaceCommand } from "../api/workspaceApi";
-import { workspaceError } from "../lib/workspaceError";
+import { workspaceCommand } from "@/entities/service/api/workspace.api";
+import { workspaceError } from "@/entities/service/lib/workspaceError";
 import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 import { rememberCommand, type ConsoleEntry } from "./consoleTranscript";
 

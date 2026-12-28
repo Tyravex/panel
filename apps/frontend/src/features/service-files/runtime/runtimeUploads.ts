@@ -1,12 +1,12 @@
 import {
   uploadRuntimeFile,
   workspaceCommand,
-} from "@/features/services/workspace/api/workspaceApi";
+} from "@/entities/service/api/workspace.api";
 import type { RuntimeFileTask } from "./useRuntimeFileQueue";
 import { joinPath, getParent } from "../utils/files/paths";
 import { relativeUploadPath } from "./runtimeFiles";
 import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 export function runtimeUploadTasks(
   serviceId: string,
   directory: string,

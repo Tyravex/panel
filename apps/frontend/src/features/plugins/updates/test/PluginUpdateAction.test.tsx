@@ -14,7 +14,7 @@ import type { PluginRecord } from "../../api/pluginsApi";
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (
     selector: (state: {
       user: { id?: number; permissions: string[] };

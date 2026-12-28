@@ -7,6 +7,7 @@ Stack: NestJS, Prisma/PostgreSQL and Redis. Service execution uses the durable A
 - `src/modules/<domain>`: NestJS controllers, DTOs, services and tests.
 - `src/modules/services`: service drafts, ownership and membership.
 - `src/modules/nodes/protocol` and `transport`: agent wire protocol and authenticated WebSocket.
+- `src/modules/nodes/updates`: node Agent release checks and durable host-worker coordination; process supervision remains in the Agent repository.
 - `src/modules/jobs`: existing dispatcher, worker and handler registry.
 - `src/prisma`: existing NestJS Prisma module.
 - `src/rbac`: existing RBAC module.
@@ -22,6 +23,32 @@ Controllers validate and authorize; services coordinate domain rules; repositori
 Service installation must validate node assignment, resources and ownership/permissions; record an auditable state transition; enqueue work; deliver allowlisted operations to the authenticated Agent; and persist final results. Handle retries, idempotency, timeouts and node disconnections.
 
 Authenticated agent sessions advertise supported runtime/workspace capabilities. The service command worker records and dispatches operations through the existing node transport; the agent performs the supported installation, lifecycle and workspace actions. Unknown outcomes require reconciliation rather than automatic replay. Retired legacy queue configuration is not the service execution path.
+
+`services/workspace/service-workspace.broker.ts` remains the Nest facade and owns
+the shared pending-request map, cache and lifecycle. `workspace-authorization.ts`
+revalidates actors and ownership; `workspace-dispatch.ts` reserves and dispatches
+operations; `workspace-results.ts` handles delivery/progress/final responses.
+`workspace-broker.types.ts` contains internal coordinator dependencies, not public
+contracts. Extraction must preserve existing transaction locks and uncertain-outcome
+handling; no new queue, connection pool or transport is created.
+
+## Administration operations
+
+The existing Nest services remain public facades and keep their constructor
+contracts. Operation functions receive the existing Prisma/client dependencies;
+they do not register new providers or instantiate additional connections.
+
+| Facade | Operation owner |
+| --- | --- |
+| `nodes/nodes.service.ts` | `nodes/administration/node-{creation,update,deletion}.ts` |
+| `services/services.service.ts` | `services/configuration/assign-service-egg.ts` and `services/installation/prepare-service-installation.ts` |
+| `eggs/eggs.service.ts` | `eggs/administration/egg-repository-operations.ts`, `egg-import.ts` and `custom-egg-operations.ts` |
+
+Validation, transaction boundaries, row-lock order and audit writes belong to the
+same operation. In particular, service preparation still locks Service before
+EggRepository; node geography changes still coordinate with Location changes.
+The extracted custom-Egg implementation preserves existing behavior and does not
+introduce a user-facing route or relax controller authorization.
 
 ## Testing
 

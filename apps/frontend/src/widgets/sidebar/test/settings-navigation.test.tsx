@@ -6,17 +6,41 @@ import { adminSections } from "../config/navigation";
 import { SidebarNavItem } from "../components/SidebarNavItem";
 import { matchesPermissions } from "@/shared/lib/permissions/matchesPermissions";
 import { diagnosticsSettingsPath } from "@/features/admin-settings/config/settingsNavigation";
+import { filterSidebarItems } from "../lib/filterSidebarItems";
+import { isSidebarItemActive } from "../lib/isSidebarItemActive";
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 afterEach(cleanup);
+it("keeps Panel and Agents in one separate, permission-filtered Updates category", () => {
+  const updates = adminSections.find((section) => section.id === "updates")!;
+  expect(updates.items.map((item) => item.path)).toEqual([
+    "/admin/updates",
+    "/admin/updates/agents",
+  ]);
+  expect(
+    filterSidebarItems(updates.items, { permissions: ["node:read"] }).map(
+      (item) => item.path,
+    ),
+  ).toEqual(["/admin/updates/agents"]);
+  expect(
+    filterSidebarItems(updates.items, { permissions: ["settings:read"] }).map(
+      (item) => item.path,
+    ),
+  ).toEqual(["/admin/updates"]);
+  expect(
+    isSidebarItemActive(updates.items[0], "/admin/updates/agents/node-1"),
+  ).toBe(false);
+  expect(
+    isSidebarItemActive(updates.items[1], "/admin/updates/agents/node-1"),
+  ).toBe(true);
+});
 const items = adminSections.find((section) => section.id === "system")!.items;
-it("keeps updates last in the System section, after audit", () => {
+it("keeps System shortcuts without duplicating the separate Updates section", () => {
   expect(items.map((item) => item.path)).toEqual([
     "/admin/settings",
     diagnosticsSettingsPath,
     "/admin/audit",
-    "/admin/updates",
   ]);
   const settings = items[0];
   expect(settings.permissionMatch).toBe("any");

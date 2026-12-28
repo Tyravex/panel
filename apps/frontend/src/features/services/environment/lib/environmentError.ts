@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
 import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
-import { workspaceError } from "../../workspace/lib/workspaceError";
+import { workspaceError } from "@/entities/service/lib/workspaceError";
 
 export function environmentError(cause: unknown, t: TFunction): string {
   const message = getApiErrorMessage(cause);

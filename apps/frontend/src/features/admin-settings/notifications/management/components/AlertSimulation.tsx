@@ -7,7 +7,7 @@ import {
   type SystemAlertEvent,
 } from "@shared/types";
 import { formStyles } from "@/shared/ui/form/styles";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { alertManagementApi } from "../api/alertManagement.api";
 import { alertEventField } from "../lib/alertRuleDefaults";
 export function AlertSimulation({

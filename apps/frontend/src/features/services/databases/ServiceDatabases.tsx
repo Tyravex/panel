@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { DatabaseCatalog } from "./components/DatabaseCatalog";
 import { DatabaseAccounts } from "./components/DatabaseAccounts";
 import { DatabaseDetailShell } from "./components/DatabaseDetailShell";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { api } from "@/shared/api/client";
 import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 import { useConfirmation } from "@/shared/ui/dialog/useConfirmation";

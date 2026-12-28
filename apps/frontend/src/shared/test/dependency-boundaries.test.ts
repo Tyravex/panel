@@ -18,9 +18,9 @@ function productionFiles(directory: string): string[] {
   });
 }
 
-it("keeps shared production modules independent of higher frontend layers", () => {
+function dependencyViolations(root: string, forbidden: RegExp): string[] {
   const violations: string[] = [];
-  for (const file of productionFiles(sharedRoot)) {
+  for (const file of productionFiles(root)) {
     const source = ts.createSourceFile(
       file,
       readFileSync(file, "utf8"),
@@ -45,16 +45,46 @@ it("keeps shared production modules independent of higher frontend layers", () =
             : undefined;
         if (
           target &&
-          /^(app|pages|widgets|features|entities)(\/|$)/.test(
-            relative(sourceRoot, target).replaceAll("\\", "/"),
-          )
+          forbidden.test(relative(sourceRoot, target).replaceAll("\\", "/"))
         ) {
-          violations.push(`${relative(sharedRoot, file)} -> ${name}`);
+          violations.push(`${relative(sourceRoot, file)} -> ${name}`);
         }
       }
       ts.forEachChild(node, inspect);
     }
     inspect(source);
   }
-  expect(violations).toEqual([]);
+  return violations;
+}
+
+it("keeps shared production modules independent of higher frontend layers", () => {
+  expect(
+    dependencyViolations(
+      sharedRoot,
+      /^(app|pages|widgets|features|entities)(\/|$)/,
+    ),
+  ).toEqual([]);
+});
+
+it("keeps host features independent of application, page and widget composition", () => {
+  expect(
+    dependencyViolations(
+      resolve(sourceRoot, "features"),
+      /^(app|pages|widgets)(\/|$)/,
+    ),
+  ).toEqual([]);
+});
+it("keeps entity models independent of feature and application composition", () => {
+  expect(
+    dependencyViolations(
+      resolve(sourceRoot, "entities"),
+      /^(app|pages|widgets|features)(\/|$)/,
+    ),
+  ).toEqual([]);
+});
+it.each(["service-files", "artwork"])("keeps %s on the service entity interface instead of workspace internals", (feature) => {
+  expect(dependencyViolations(resolve(sourceRoot, "features", feature), /^features\/services(\/|$)/)).toEqual([]);
+});
+it("keeps the DNS domain independent of administrative network composition", () => {
+  expect(dependencyViolations(resolve(sourceRoot, "features/domains"), /^features\/admin-network(\/|$)/)).toEqual([]);
 });

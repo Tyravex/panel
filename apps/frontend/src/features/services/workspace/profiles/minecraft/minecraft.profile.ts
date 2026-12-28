@@ -1,4 +1,4 @@
-import { Blocks } from "lucide-react";
+import { serviceProfileIcons } from "@/entities/service/presentation/profileIcons";
 import { minecraftExtensionSupport } from "@shared/types";
 import { type MinecraftVariant, type WorkspaceProfile } from "../profile.types";
 const variants: Record<string, MinecraftVariant> = {
@@ -14,7 +14,7 @@ export function minecraftProfile(engine?: string | null): WorkspaceProfile {
   const extensions = minecraftExtensionSupport(engine);
   return {
     id: "minecraft",
-    icon: Blocks,
+    icon: serviceProfileIcons.minecraft,
     color: "border-emerald-400/30 bg-emerald-400/10 text-emerald-300",
     accent: "#34d399",
     sections: [

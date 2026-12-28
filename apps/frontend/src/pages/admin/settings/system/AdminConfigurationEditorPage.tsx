@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ConfigurationSection } from "@shared/types";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { AdminSettingsLayout } from "@/features/admin-settings/components/AdminSettingsLayout";
 import { ConfigurationEditor } from "@/features/admin-settings/system/components/ConfigurationEditor";
 import { AlertManagementFields } from "@/features/admin-settings/notifications/management/AlertManagementFields";

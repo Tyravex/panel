@@ -17,7 +17,7 @@ import { AdminBrandingPage } from "../AdminBrandingPage";
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/app/store/auth.store", () => {
+vi.mock("@/shared/session/model/auth.store", () => {
   const state = {
     sessionVersion: 0,
     user: { id: 7, permissions: ["settings:read", "settings:manage"] },

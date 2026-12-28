@@ -1,8 +1,8 @@
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { useQuery } from "@tanstack/react-query";
 import { useRef } from "react";
 import type { ServiceRuntimeLogs } from "@shared/types";
-import { workspaceCommand } from "../api/workspaceApi";
+import { workspaceCommand } from "@/entities/service/api/workspace.api";
 import { runtimePollInterval } from "../lib/runtimePolling";
 
 export function useServiceLogs(id: string, enabled: boolean) {

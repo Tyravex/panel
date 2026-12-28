@@ -9,7 +9,7 @@ import {
 import pl from "@/shared/i18n/locales/pl/panelUpdates.json";
 import { PanelUpdates } from "../PanelUpdates";
 
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (select: (value: unknown) => unknown) =>
     select({
       user: { id: 1, permissions: ["settings:read", "settings:manage"] },

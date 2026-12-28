@@ -10,7 +10,7 @@ import {
 import { LoginMethodSettings } from "../LoginMethodSettings";
 const mocks = vi.hoisted(() => ({ get: vi.fn(), patch: vi.fn() }));
 vi.mock("@/shared/api/client", () => ({ api: mocks }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (
     select: (state: { user: { permissions: string[] } }) => unknown,
   ) => select({ user: { permissions: ["security:manage"] } }),

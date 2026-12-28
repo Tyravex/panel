@@ -4,7 +4,7 @@ const mocks = vi.hoisted(() => ({ get: vi.fn(), command: vi.fn() }));
 vi.mock("@/shared/api/client", () => ({
   api: { get: mocks.get, patch: vi.fn() },
 }));
-vi.mock("../../workspace/api/workspaceApi", () => ({
+vi.mock("@/entities/service/api/workspace.api", () => ({
   workspaceCommand: mocks.command,
   decodeText: (value: string) => atob(value),
 }));

@@ -12,4 +12,5 @@ export type AgentSession = {
   helloTimer: NodeJS.Timeout;
   ownershipRefreshPending: boolean;
   capabilities?: readonly string[];
+  agentVersion?: string;
 };

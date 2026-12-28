@@ -4,7 +4,7 @@ import {
   normalizeNotificationPreferences,
   type NotificationAudience,
 } from "@shared/types";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import type { User } from "@/entities/User";
 import { api } from "@/shared/api/client";
 import { getNotifications } from "../api/notifications.api";
@@ -284,6 +284,10 @@ export function useNotificationRuntime(audience: NotificationAudience) {
         permissionKey = next;
         request.current?.abort();
         useNotificationStore.setState((state) => ({
+          contextVersion: state.contextVersion + 1,
+          pendingIds: [],
+          markingAll: false,
+          error: null,
           summary: null,
           summaryStale: true,
           notifications: state.notifications.filter((row) =>
@@ -337,13 +341,14 @@ export function useNotificationRuntime(audience: NotificationAudience) {
     if (!current()) return;
     if (useNotificationStore.getState().audience !== audience) {
       request.current?.abort();
-      useNotificationStore.setState({
+      useNotificationStore.setState((state) => ({
         audience,
+        contextVersion: state.contextVersion + 1,
         notifications: [],
         pendingIds: [],
         markingAll: false,
         error: null,
-      });
+      }));
     }
     scopeSocket.current?.();
     void refresh();

@@ -1,4 +1,8 @@
-import { panelFooterLinkKinds, type PanelFooterLink } from "./branding.types";
+import {
+  PANEL_DOCUMENTATION_URL,
+  panelFooterLinkKinds,
+  type PanelFooterLink,
+} from "./branding.types";
 
 /** Footer links navigate in the browser; credentials and executable URL schemes are never accepted. */
 export function normalizePanelFooterLinks(
@@ -39,6 +43,14 @@ export function normalizePanelFooterLinks(
     } catch {
       return null;
     }
+    // Older installations saved the former built-in documentation location. Preserve custom links.
+    if (
+      item.kind === "documentation" &&
+      /^https:\/\/github\.com\/Tyravex\/panel\/(?:tree\/main\/docs|blob\/main\/docs\/README\.md)\/?$/.test(
+        url,
+      )
+    )
+      url = PANEL_DOCUMENTATION_URL;
     result.push({ kind: item.kind, url });
   }
   return result.sort(

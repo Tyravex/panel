@@ -3,12 +3,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useServiceRuntime } from "../useServiceRuntime";
-import { workspaceCommand } from "../../api/workspaceApi";
-import { useAuthStore } from "@/app/store/auth.store";
+import { workspaceCommand } from "@/entities/service/api/workspace.api";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import type { User } from "@/entities/User";
 import { runtimePollInterval } from "../../lib/runtimePolling";
 
-vi.mock("../../api/workspaceApi", () => ({ workspaceCommand: vi.fn() }));
+vi.mock("@/entities/service/api/workspace.api", () => ({ workspaceCommand: vi.fn() }));
 const clients: QueryClient[] = [];
 function wrapper() {
   const client = new QueryClient({

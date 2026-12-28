@@ -1,4 +1,4 @@
-import type { RuntimeFile } from "@/features/services/workspace/api/workspaceApi";
+import type { RuntimeFile } from "@/entities/service/api/workspace.api";
 import { joinPath } from "../utils/files/paths";
 export const RUNTIME_DRAG_TYPE = "application/x-tyravex-runtime-files";
 export function validRuntimePath(path: string) {

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Activity, Monitor } from "lucide-react";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { FormSection } from "@/shared/ui/form/FormSection";
 import { formStyles } from "@/shared/ui/form/styles";
 import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";

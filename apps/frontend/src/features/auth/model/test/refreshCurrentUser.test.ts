@@ -1,6 +1,6 @@
 import type { User } from "@/entities/User";
 import { afterEach, expect, it, vi } from "vitest";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { meApi } from "../../api/auth.api";
 import { refreshCurrentUser } from "../refreshCurrentUser";
 import { AxiosHeaders } from "axios";

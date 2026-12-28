@@ -6,7 +6,7 @@ import {
   type ServiceOrganizationData,
   type ServiceOrganizationSnapshot,
 } from "@shared/types";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { serviceOrganizationApi } from "../api/serviceOrganization.api";
 
 export function useServiceOrganization(userId?: number) {

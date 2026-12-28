@@ -2,7 +2,7 @@ import { NavLink } from "react-router-dom";
 import { Network } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { AdminDomains } from "@/features/domains/AdminDomains";
 import { networkPath, type NetworkView } from "./config/networkNavigation";
 import { NetworkNodesView } from "./components/NetworkNodesView";

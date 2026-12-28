@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
-const { linkDependencies } = require("./dependency-links.cjs");
+const { linkDependencies } = require("../dependency-links.cjs");
 
 function fixture(t, manifest) {
   const root = fs.mkdtempSync(

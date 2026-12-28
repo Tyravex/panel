@@ -4,7 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter, useLocation } from "react-router-dom";
 import { PanelUpdateWorkspace } from "../PanelUpdateWorkspace";
 const state = vi.hoisted(() => ({ status: "RUNNING", verified: false }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (select: (state: unknown) => unknown) =>
     select({
       user: { id: 1, permissions: ["settings:read"] },

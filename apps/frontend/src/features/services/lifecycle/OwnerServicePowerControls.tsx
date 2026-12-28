@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ServicePowerButtons } from "./components/ServicePowerButtons";
 import { servicePowerState } from "./lib/servicePowerState";
 import { useOwnerInstallationReadiness } from "../installation/hooks/useOwnerInstallationReadiness";
-import { workspaceError } from "../workspace/lib/workspaceError";
+import { workspaceError } from "@/entities/service/lib/workspaceError";
 import { ConfirmDialog } from "@/shared/ui/dialog/ConfirmDialog";
 import {
   reconcileServicePower,

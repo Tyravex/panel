@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { minecraftToolsApi } from "../api/minecraftToolsApi";
 import { useServicePermission } from "../../../access/ServiceAccessContext";
 import type { ServicePermission } from "@shared/types";

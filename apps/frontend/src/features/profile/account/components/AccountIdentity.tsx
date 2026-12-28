@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 import { FormSection } from "@/shared/ui/form/FormSection";
 import { EmailVerification } from "../../security/components/EmailVerification";

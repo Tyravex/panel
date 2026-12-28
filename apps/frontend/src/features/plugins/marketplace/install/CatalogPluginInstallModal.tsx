@@ -5,7 +5,7 @@ import {
   resolvePluginPresentation,
   type MarketplacePlugin,
 } from "@shared/types";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { Modal } from "@/shared/ui/dialog/Modal";
 import { toast } from "@/shared/ui/toast";
 import { pluginsApi } from "../../api/pluginsApi";

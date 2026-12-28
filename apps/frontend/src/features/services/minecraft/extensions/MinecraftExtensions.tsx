@@ -17,7 +17,7 @@ import { ExtensionVersionsDialog } from "./components/ExtensionVersionsDialog";
 import { InstalledExtensions } from "./components/InstalledExtensions";
 import { ExtensionPlanPanel } from "./components/ExtensionPlanPanel";
 import "../tools/minecraft-tools.css";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { useServicePermission } from "../../access/ServiceAccessContext";
 import { ServicePermissionNotice } from "../../access/ServicePermissionNotice";
 import { useMinecraftExtensionView } from "./hooks/useMinecraftExtensionView";

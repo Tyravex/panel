@@ -1,4 +1,4 @@
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { AdminSettingsLayout } from "@/features/admin-settings/components/AdminSettingsLayout";
 import { LoginMethodSettings } from "@/features/admin-settings/accounts/LoginMethodSettings";
 export function AdminLoginMethodsPage() {

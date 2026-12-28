@@ -1,4 +1,4 @@
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { eggsApi } from "@/features/eggs/api/eggsApi";
 import { EggRepositoryCatalog } from "@/features/eggs/components/EggRepositoryCatalog";
 import { useEggRepository } from "@/features/eggs/hooks/useEggRepository";

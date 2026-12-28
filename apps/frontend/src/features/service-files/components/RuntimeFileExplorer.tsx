@@ -1,5 +1,5 @@
-import { useServicePermission } from "@/features/services/access/ServiceAccessContext";
-import { workspaceError } from "@/features/services/workspace/lib/workspaceError";
+import { useServicePermission } from "@/entities/service/model/ServiceAccessContext";
+import { workspaceError } from "@/entities/service/lib/workspaceError";
 import {
   Archive,
   ClipboardPaste,

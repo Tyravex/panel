@@ -8,7 +8,7 @@ import { useServiceFavorites } from "../../favorites/model/serviceFavorites.stor
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (selector: (state: { user: { id: number } }) => unknown) =>
     selector({ user: { id: 7 } }),
 }));

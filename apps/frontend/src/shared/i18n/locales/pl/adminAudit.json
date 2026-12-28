@@ -135,7 +135,11 @@
       "SERVICE_DATABASE_BACKUP_DOWNLOADED": "Pobrano kopię bazy",
       "SERVICE_DATABASE_BACKUP_DELETED": "Usunięto kopię bazy",
       "SERVICE_DATABASE_SCHEDULE_UPDATED": "Zmieniono harmonogram kopii bazy",
-      "SERVICE_DATABASE_BACKUP_POLICY_UPDATED": "Zmieniono limity kopii baz"
+      "SERVICE_DATABASE_BACKUP_POLICY_UPDATED": "Zmieniono limity kopii baz",
+      "NODE_AGENT_UPDATE_SETTINGS": "Zmieniono ustawienia aktualizacji agenta",
+      "NODE_AGENT_UPDATE_REQUESTED": "Zlecono aktualizację agenta",
+      "NODE_AGENT_UPDATE_COMPLETED": "Potwierdzono aktualizację agenta",
+      "NODE_AGENT_UPDATE_FAILED": "Aktualizacja agenta nie została ukończona"
     },
     "activityHistory": "Historia aktywności",
     "actorId": "ID administratora",

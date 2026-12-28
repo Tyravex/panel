@@ -1,4 +1,8 @@
 import { api } from "@/shared/api/client";
+import {
+  PLUGIN_READ_TIMEOUT,
+  PLUGIN_MUTATION_TIMEOUT,
+} from "../api/requestTimeouts";
 import type {
   NativePluginInventoryEntry,
   NativePluginInstallOptions,
@@ -11,6 +15,7 @@ export const nativePluginsApi = {
     return (
       await api.get<NativePluginInventoryEntry[]>("/admin/local-plugins", {
         signal,
+        timeout: PLUGIN_READ_TIMEOUT,
       })
     ).data;
   },
@@ -20,10 +25,14 @@ export const nativePluginsApi = {
     options: NativePluginInstallOptions = {},
   ) {
     return (
-      await api.post(`/admin/local-plugins/${encodeURIComponent(id)}/install`, {
-        confirmation,
-        ...options,
-      })
+      await api.post(
+        `/admin/local-plugins/${encodeURIComponent(id)}/install`,
+        {
+          confirmation,
+          ...options,
+        },
+        { timeout: PLUGIN_MUTATION_TIMEOUT },
+      )
     ).data;
   },
   async upgrade(
@@ -32,10 +41,14 @@ export const nativePluginsApi = {
     options: NativePluginUpgradeOptions = {},
   ) {
     return (
-      await api.post(`/admin/local-plugins/${encodeURIComponent(id)}/upgrade`, {
-        confirmation,
-        ...options,
-      })
+      await api.post(
+        `/admin/local-plugins/${encodeURIComponent(id)}/upgrade`,
+        {
+          confirmation,
+          ...options,
+        },
+        { timeout: PLUGIN_MUTATION_TIMEOUT },
+      )
     ).data;
   },
   async uninstall(id: string, confirmation: string, deleteData = false) {

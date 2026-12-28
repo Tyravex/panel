@@ -9,7 +9,7 @@ const mocks = vi.hoisted(() => ({
   getAdminUser: vi.fn(),
 }));
 
-vi.mock('@/app/store/auth.store', () => ({
+vi.mock('@/shared/session/model/auth.store', () => ({
   useAuthStore: (selector: (state: unknown) => unknown) =>
     selector({
       user: {

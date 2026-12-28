@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { usePrivateValue } from "@/shared/privacy/model/privacyMode.store";
 import type { WorkspacePreferences } from "../preferences/useWorkspacePreferences";
 import { ServiceConsole, type ServiceConsoleLine } from "./ServiceConsole";

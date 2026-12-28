@@ -5,7 +5,7 @@ import { renderWithUnsavedChanges } from '@/app/test/renderWithUnsavedChanges';
 import { AdminServicesPage } from '../AdminServicesPage';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-vi.mock('@/app/store/auth.store', () => ({
+vi.mock('@/shared/session/model/auth.store', () => ({
   useAuthStore: (select: (state: unknown) => unknown) => select({ user: { roles: ['Administrator'], permissions: ['service:read:any', 'service:create'] } }),
 }));
 vi.mock('@/features/services/api/adminServicesApi', () => ({ adminServicesApi: { list: () => Promise.resolve([]) } }));

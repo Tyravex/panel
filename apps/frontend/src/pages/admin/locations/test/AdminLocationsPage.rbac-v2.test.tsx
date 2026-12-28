@@ -5,7 +5,7 @@ import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { AdminLocationsPage } from '../AdminLocationsPage';
 
 const mocks = vi.hoisted(() => ({ permissions: [] as string[], locations: vi.fn(), regions: vi.fn() }));
-vi.mock('@/app/store/auth.store', () => ({
+vi.mock('@/shared/session/model/auth.store', () => ({
     useAuthStore: (select: (state: unknown) => unknown) => select({ user: { permissions: mocks.permissions } }),
 }));
 vi.mock('react-i18next', () => ({

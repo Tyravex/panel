@@ -206,6 +206,7 @@ interface Store {
   pendingIds: number[];
   markingAll: boolean;
   audience: NotificationAudience;
+  contextVersion: number;
   summary: NotificationSummary | null;
   summaryStale: boolean;
   summaryPermissions: string;
@@ -223,6 +224,7 @@ const initial = {
   pendingIds: [] as number[],
   markingAll: false,
   audience: "PERSONAL" as NotificationAudience,
+  contextVersion: 0,
   summary: null as NotificationSummary | null,
   summaryStale: true,
   summaryPermissions: "",
@@ -231,7 +233,12 @@ const initial = {
 export const useNotificationStore = create<Store>((set) => ({
   ...initial,
   ownerKey: null,
-  reset: (ownerKey) => set({ ...initial, ownerKey }),
+  reset: (ownerKey) =>
+    set((state) => ({
+      ...initial,
+      ownerKey,
+      contextVersion: state.contextVersion + 1,
+    })),
   merge: (incoming) =>
     set((state) => {
       const entries = new Map(

@@ -1,5 +1,5 @@
 import type { ServiceSoftwareIdentity } from "@shared/types";
-import { getServiceKind } from "../../lib/serviceKind";
+import { resolveServiceProfileId } from "@/entities/service/model/profileIdentity";
 import { botProfiles } from "./bots/bot.profiles";
 import { gameProfiles } from "./games/game.profiles";
 import { minecraftProxyProfile } from "./minecraft/minecraft-proxy.profile";
@@ -17,26 +17,18 @@ export function resolveWorkspaceProfile(
   software?: ServiceSoftwareIdentity | null,
   minecraft = false,
 ) {
-  const category = categoryKey?.trim().toLowerCase();
-  if (
-    software?.family === "minecraft-proxy" ||
-    /^tyravex\.minecraft\.proxy\.(velocity|bungeecord)$/.test(eggKey ?? "")
-  )
-    return minecraftProxyProfile;
-  if (category === "discord_bot") return workspaceProfiles.discord;
-  if (category === "telegram_bot") return workspaceProfiles.telegram;
-  if (
-    minecraft ||
-    software?.family === "minecraft" ||
-    category === "minecraft" ||
-    category === "minecraft_server" ||
-    (getServiceKind(category) === "game" &&
-      /^tyravex\.minecraft(?:\.|$)/.test(eggKey ?? ""))
-  ) {
+  const profile = resolveServiceProfileId(
+    categoryKey,
+    eggKey,
+    software,
+    minecraft,
+  );
+  if (profile === "minecraft-proxy") return minecraftProxyProfile;
+  if (profile === "minecraft") {
     const configured = eggKey?.split(".").pop();
     return minecraftProfile(
       software?.detectedEngine ?? software?.engine ?? configured,
     );
   }
-  return workspaceProfiles[getServiceKind(category)];
+  return workspaceProfiles[profile];
 }

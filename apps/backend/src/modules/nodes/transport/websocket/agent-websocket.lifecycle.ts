@@ -93,6 +93,10 @@ export class AgentWebSocketLifecycle implements OnApplicationShutdown {
     return this.transport?.getNodeCapabilities(nodeId) ?? [];
   }
 
+  getNodeAgentVersion(nodeId: string): string | null {
+    return this.transport?.getNodeAgentVersion(nodeId) ?? null;
+  }
+
   isCurrentNodeSession(nodeId: string, sessionId: string): boolean {
     return this.transport?.isCurrentNodeSession(nodeId, sessionId) ?? false;
   }

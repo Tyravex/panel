@@ -12,6 +12,7 @@ const { dockerEnvironment } = require('../docker-environment.cjs');
 
 async function main() {
   if (process.env.TYRAVEX_TEST_SETUP_ACTIVE !== '1') throw new Error('Explicit isolated setup test opt-in is required');
+  const soakSeconds = require('./soak-observer.cjs').soakDuration(process.env.TYRAVEX_TEST_SETUP_SOAK_SECONDS);
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'tyravex-setup-smoke-'));
   const directory = path.join(root, 'deployment');
   const project = `tyravex-setup-test-${randomUUID().replaceAll('-', '').slice(0, 12)}`;
@@ -124,6 +125,7 @@ async function main() {
     assert.equal(state.completed, true); assert.equal(state.items[0].status, 'SUCCEEDED');
     await require('./restore-smoke.cjs').restoreSmoke({ root, directory, compose, url: proposal.url });
     console.log('PASS: real images, migrations, readiness report, Owner login, optional onboarding, native installation/no replay, explicit MFA enrollment, persistent restart and permanently closed setup');
+    if (soakSeconds) await require('./observe-setup-deployment.cjs').observeSetupDeployment({ root, project, compose, get, ownerHeaders, seconds: soakSeconds });
   } finally {
     if (!/^tyravex-setup-test-[a-f0-9]{12}$/.test(project) || !path.basename(root).startsWith('tyravex-setup-smoke-')) throw new Error('Unsafe test cleanup');
     compose(['down', '--volumes', '--remove-orphans']);

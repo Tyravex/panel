@@ -8,7 +8,7 @@ import {
   type AlertSettings,
   type SystemAlertEvent,
 } from "@shared/types";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import type { ConfigurationFieldRenderer } from "../../system/components/ConfigurationEditor";
 import { ConfigurationFields } from "../../system/components/ConfigurationFields";
 import { formStyles } from "@/shared/ui/form/styles";

@@ -5,7 +5,7 @@ import type { AdminEgg, EggManifest, EggRepository } from "@shared/types";
 import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import { getApiErrorMessage as roleErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 import { eggsApi } from "../api/eggsApi";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 
 const example: EggManifest = {
   format: "tyravex-egg",

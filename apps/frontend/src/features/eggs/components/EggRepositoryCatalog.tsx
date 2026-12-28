@@ -7,7 +7,7 @@ import type {
 } from "@shared/types";
 import { eggsApi } from "../api/eggsApi";
 import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { isNewerEggVersion } from "../catalog/egg-version";
 import {
   eggMarketplaceState,

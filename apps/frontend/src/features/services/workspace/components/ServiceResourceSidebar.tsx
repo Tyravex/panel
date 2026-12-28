@@ -1,7 +1,7 @@
 import {
   serviceDate,
   serviceNumber,
-} from "@/features/services/lib/serviceFormatting";
+} from "@/entities/service/lib/serviceFormatting";
 import { Cpu, HardDrive, MemoryStick, Activity } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";

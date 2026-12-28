@@ -7,7 +7,7 @@ import {
   SYSTEM_ALERT_EVENTS,
   type AlertDeliveryRecord,
 } from "@shared/types";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { Modal } from "@/shared/ui/dialog/Modal";
 import { formStyles } from "@/shared/ui/form/styles";
 import { alertManagementApi } from "../api/alertManagement.api";

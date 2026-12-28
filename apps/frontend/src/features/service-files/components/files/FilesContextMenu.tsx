@@ -1,4 +1,4 @@
-import { useServicePermission } from "@/features/services/access/ServiceAccessContext";
+import { useServicePermission } from "@/entities/service/model/ServiceAccessContext";
 import {
   Copy,
   Download,

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useServicePermission } from "@/features/services/access/ServiceAccessContext";
+import { useServicePermission } from "@/entities/service/model/ServiceAccessContext";
 import {
   Download,
   Eye,
@@ -13,8 +13,8 @@ import type { DragEvent, MouseEvent } from "react";
 import {
   serviceDate,
   serviceNumber,
-} from "@/features/services/lib/serviceFormatting";
-import type { RuntimeFile } from "@/features/services/workspace/api/workspaceApi";
+} from "@/entities/service/lib/serviceFormatting";
+import type { RuntimeFile } from "@/entities/service/api/workspace.api";
 import { getEntryIcon } from "../utils/files/icons";
 export type RuntimeAction =
   | "rename"

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { actor } from "@/plugins/user-last-seen/runtime/test/fixtures";
 import { pluginsApi, type PluginRecord } from "../../api/pluginsApi";
 import { usePlugins } from "../usePlugins";

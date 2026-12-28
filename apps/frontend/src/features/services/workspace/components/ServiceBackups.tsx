@@ -1,10 +1,10 @@
 import {
   serviceDate,
   serviceNumber,
-} from "@/features/services/lib/serviceFormatting";
+} from "@/entities/service/lib/serviceFormatting";
 import { ConfirmDialog } from "@/shared/ui/dialog/ConfirmDialog";
 import { useServicePermission } from "../../access/ServiceAccessContext";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -12,12 +12,12 @@ import { useTranslation } from "react-i18next";
 import { Archive, Download, RotateCcw, Trash2 } from "lucide-react";
 import type { ServiceBackupList, ServiceBackupProvider } from "@shared/types";
 import { BackupStorageSummary } from "../backups/BackupStorageSummary";
-import { workspaceError } from "@/features/services/workspace/lib/workspaceError";
+import { workspaceError } from "@/entities/service/lib/workspaceError";
 import {
   workspaceCommand,
   downloadBackup,
   type ServiceBackup,
-} from "../api/workspaceApi";
+} from "@/entities/service/api/workspace.api";
 
 export function ServiceBackups({
   serviceId,

@@ -1,4 +1,4 @@
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { useSetupTranslation } from "@/features/setup/model/useSetupTranslation";
 import { SetupLayout } from "@/features/setup/ui/layout/SetupLayout";
 import { SetupOnboarding } from "@/features/setup/ui/onboarding/SetupOnboarding";

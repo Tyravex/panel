@@ -69,10 +69,13 @@ jobs:
         run: node scripts/plugins/composition.cjs check
 
       - name: Test composition and guarded source synchronization
-        run: node --test scripts/plugins/*.test.cjs
+        run: node --test scripts/plugins/test/*.test.cjs
 
       - name: Test first-installation planning and file protection
         run: node --test scripts/installation/test/install.test.cjs scripts/installation/test/readiness.test.cjs
+
+      - name: Test bounded observation and failure reporting
+        run: node --test scripts/installation/test/soak-observer.test.cjs
 
       - name: Test stable and release-candidate build identity
         run: node --test scripts/release/test/build-metadata.test.cjs
@@ -201,6 +204,8 @@ jobs:
         run: node --test scripts/installation/test/compose.test.cjs
         env:
           TYRAVEX_TEST_COMPOSE_ACTIVE: '1'
+      - name: Generate the checked-out source build identity
+        run: node scripts/release/build-metadata.cjs
       - name: Build backend installation image
         run: docker build -f deployment/docker/backend.Dockerfile -t tyravex-setup-backend-test:20261211 .
       - name: Build frontend installation image

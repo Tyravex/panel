@@ -21,6 +21,8 @@ export const RESET_TABLE_GROUPS: Record<PanelResetGroup, readonly string[]> = {
     'Region',
     'Location',
     'Node',
+    'NodeAgentUpdateState',
+    'NodeAgentUpdateOperation',
     'NodeAddress',
     'NodeDomainEndpoint',
     'NodePortPool',

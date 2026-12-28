@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAuthStore } from '@/app/store/auth.store';
+import { useAuthStore } from '@/shared/session/model/auth.store';
 import { EggRepositoryCatalog } from '../components/EggRepositoryCatalog';
 import { Modal } from '@/shared/ui/dialog/Modal';
 

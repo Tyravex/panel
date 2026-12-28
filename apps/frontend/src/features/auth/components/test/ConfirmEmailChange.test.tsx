@@ -6,7 +6,7 @@ import { QueryClient,QueryClientProvider } from '@tanstack/react-query';
 import { ConfirmEmailChange } from '../ConfirmEmailChange';
 const mocks=vi.hoisted(()=>({post:vi.fn(),logout:vi.fn(),setUser:vi.fn()}));
 vi.mock('@/shared/api/client',()=>({api:{post:mocks.post}}));
-vi.mock('@/app/store/auth.store',()=>({useAuthStore:{getState:()=>({logout:mocks.logout})}}));
+vi.mock('@/shared/session/model/auth.store',()=>({useAuthStore:{getState:()=>({logout:mocks.logout})}}));
 vi.mock('@/shared/store/user',()=>({useUser:{getState:()=>({setUser:mocks.setUser})}}));
 vi.mock('react-i18next',()=>({useTranslation:()=>({t:(key:string)=>key})}));
 vi.mock('../AuthCard',()=>({AuthCard:({children}:{children:React.ReactNode})=><main>{children}</main>}));

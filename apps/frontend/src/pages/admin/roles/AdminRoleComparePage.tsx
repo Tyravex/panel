@@ -1,7 +1,7 @@
 import { useScopedState } from "@/shared/lib/state/useScopedState";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import {
   adminRolesApi,
   type AdminRole,

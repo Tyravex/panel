@@ -1,0 +1,35 @@
+// Host worker identity is independent of the Agent WebSocket session.
+model NodeAgentUpdateState {
+  nodeId String @id
+  node Node @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+  channel String @default("stable")
+  automaticChecks Boolean @default(true)
+  notifyUpdates Boolean @default(true)
+  workerId String?
+  workerSeenAt DateTime?
+  currentVersion String?
+  platform String?
+  notifiedVersion String?
+  updatedAt DateTime @updatedAt
+}
+
+// UNKNOWN retains the reservation until the same host reports a definitive outcome.
+model NodeAgentUpdateOperation {
+  id String @id @default(uuid())
+  nodeId String
+  node Node @relation(fields: [nodeId], references: [id], onDelete: Restrict)
+  version String
+  previousVersion String
+  platform String
+  status String @default("PENDING")
+  phase String @default("QUEUED")
+  progress Int @default(0)
+  workerId String
+  errorCode String?
+  events Json @default("[]")
+  actorId Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  finishedAt DateTime?
+  @@index([nodeId, createdAt])
+}

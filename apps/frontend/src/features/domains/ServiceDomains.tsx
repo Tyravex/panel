@@ -1,10 +1,10 @@
-import { useServicePermission } from "@/features/services/access/ServiceAccessContext";
+import { useServicePermission } from "@/entities/service/model/ServiceAccessContext";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Plus, RefreshCw } from "lucide-react";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import { domainsApi } from "./api/domainsApi";
 import { domainError } from "./lib/domainError";

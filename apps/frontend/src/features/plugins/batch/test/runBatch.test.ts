@@ -166,4 +166,22 @@ describe("plugin batch execution", () => {
       "BATCH_FAILED",
     );
   });
+  it("forwards cancellation to inventory reads and never starts an aborted batch", async () => {
+    const controller = new AbortController();
+    await runPluginBatch([row("one")], () => true, vi.fn(), controller.signal);
+    expect(state).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "one" }),
+      controller.signal,
+    );
+    vi.clearAllMocks();
+    controller.abort();
+    const publish = vi.fn();
+    await runPluginBatch([row("one")], () => true, publish, controller.signal);
+    expect(state).not.toHaveBeenCalled();
+    expect(mutate).not.toHaveBeenCalled();
+    expect(publish).toHaveBeenCalledWith(
+      0,
+      expect.objectContaining({ status: "cancelled" }),
+    );
+  });
 });

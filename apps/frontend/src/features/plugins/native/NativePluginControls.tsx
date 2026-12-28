@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { Modal } from "@/shared/ui/dialog/Modal";
 import { getFrontendPlugin, getBundledFrontendPlugin, notifyPluginsChanged } from "../sdk/registry";
 import { PluginBoundary } from "../sdk/PluginBoundary";

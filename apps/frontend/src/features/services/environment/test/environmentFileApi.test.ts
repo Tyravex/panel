@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { environmentFileApi } from "../api/environmentFileApi";
 const command = vi.hoisted(() => vi.fn());
-vi.mock("../../workspace/api/workspaceApi", () => ({
+vi.mock("@/entities/service/api/workspace.api", () => ({
   workspaceCommand: command,
   decodeText: (value: string) => atob(value),
   encodeText: (value: string) => btoa(value),

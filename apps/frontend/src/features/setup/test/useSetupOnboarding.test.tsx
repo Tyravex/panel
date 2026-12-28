@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { SetupOnboardingState, SetupOnboardingCatalogItem } from "@shared/types";
 import type { User } from "@/entities/User";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { useSetupOnboarding } from "../model/useSetupOnboarding";
 const mock = vi.hoisted(() => ({ state: vi.fn(), catalog: vi.fn(), preferences: vi.fn(), item: vi.fn(), complete: vi.fn() }));
 vi.mock("../api/onboarding.api", () => ({ onboardingApi: mock }));

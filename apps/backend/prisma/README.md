@@ -6,18 +6,32 @@
 | --- | --- |
 | `models/identity/users.prisma` | Accounts and account preferences |
 | `models/identity/auth.prisma` | Revocable sessions |
+| `models/identity/mfa.prisma` | Second-factor configuration and challenges |
+| `models/identity/login-methods.prisma` | Passkeys and linked login methods |
+| `models/identity/credentials.prisma` | Account API/SSH keys and confirmed email changes |
 | `models/identity/rbac.prisma` | Roles, permissions, assignments and default role settings |
 | `models/infrastructure/nodes.prisma` | Nodes and observed Agent status |
+| `models/infrastructure/agent-updates.prisma` | Node update policy, host worker identity and durable Agent update receipts |
 | `models/infrastructure/regions.prisma` | Regions |
 | `models/infrastructure/locations.prisma` | Locations |
 | `models/infrastructure/ports.prisma` | Port pools, reservations and primary allocations |
 | `models/infrastructure/domains.prisma` | DNS policy, domains and node endpoints |
+| `models/infrastructure/addresses.prisma` | Multiple node connection addresses |
 | `models/services/services.prisma` | Canonical services and categories |
 | `models/services/members.prisma` | Service-scoped membership grants |
+| `models/services/invitations.prisma` | Service membership invitations |
 | `models/services/organization.prisma` | Private per-account service groups, ordering and library preferences |
 | `models/services/configuration.prisma` | Installation/environment and Minecraft configuration |
 | `models/services/workspace.prisma` | Authenticated workspace operation journal |
 | `models/services/schedules.prisma` | Schedules and execution history |
+| `models/services/schedule-authors.prisma` | Original schedule actor identity |
+| `models/services/databases.prisma` | Database hosts and service database allocations |
+| `models/services/database-workspace.prisma` | Database backups, operations, schedules and limits |
+| `models/services/operations.prisma` | Service diagnostics and restart policies |
+| `models/services/presentation.prisma` | Service card presentation links |
+| `models/services/transfers.prisma` | Durable node transfer plans and outcomes |
+| `models/services/software.prisma` | Managed software configuration and change history |
+| `models/services/sftp.prisma` | Scoped SFTP access and session metadata |
 | `models/eggs/eggs.prisma` | Egg versions and provenance |
 | `models/eggs/repositories.prisma` | Egg repositories and synchronization metadata |
 | `models/eggs/tags.prisma` | Egg tags and assignments |
@@ -32,6 +46,11 @@
 | `models/system/settings.prisma` | Instance settings |
 | `models/system/audit.prisma` | Administrative audit history |
 | `models/system/notifications.prisma` | Notifications and history indexes |
+| `models/system/alert-incidents.prisma` | Administrative incident and delivery state |
+| `models/system/operations.prisma` | Durable panel operation tasks |
+| `models/system/mail.prisma` | Mail delivery state |
+| `models/system/installation.prisma` | First-run installation and onboarding state |
+| `models/system/configuration.prisma` | Versioned global configuration and reset plans |
 
 Keep related enums beside their models. A model has exactly one owning file; cross-domain relations do not require duplicate definitions or imports. Keep schema examples and backup `.prisma` files outside this directory because it is loaded recursively.
 

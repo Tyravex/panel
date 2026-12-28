@@ -23,37 +23,20 @@ import {
   RefreshCw,
   Clock,
 } from "lucide-react";
-import type { LucideIcon } from "lucide-react";
 import {
   ADMIN_SETTINGS_READ_PERMISSIONS,
   diagnosticsSettingsPath,
   eggUpdateSettingsPath,
   systemOperationsPath,
 } from "@/features/admin-settings/config/settingsNavigation";
-import type { PermissionMatch } from "@/shared/lib/permissions/matchesPermissions";
 import { networkSidebarItems } from "./networkNavigation";
 import { geographySidebarItems } from "./geographyNavigation";
 import { updateSidebarItems } from "./updateNavigation";
 import { panelUpdatesPath } from "@/features/admin-updates/config/navigation";
+import { agentUpdatesPath } from "@/features/nodes/agent/updates/config/navigation";
 
-export type SidebarItem = {
-  path?: string;
-  label: string;
-  labelKey?: string;
-  icon: LucideIcon;
-  permission?: string | readonly string[];
-  permissionMatch?: PermissionMatch;
-  excludeActivePaths?: readonly string[];
-  ownerOnly?: boolean;
-  end?: boolean;
-  children?: SidebarItem[];
-};
-export type SidebarSection = {
-  id: string;
-  label: string;
-  icon: LucideIcon;
-  items: SidebarItem[];
-};
+import type { SidebarSection } from "./navigation.types";
+export type { SidebarItem, SidebarSection } from "./navigation.types";
 
 // Preserve existing routes/permissions; disabled items have no path.
 export const adminSections: SidebarSection[] = [
@@ -224,13 +207,28 @@ export const adminSections: SidebarSection[] = [
         icon: ClipboardList,
         permission: "audit:read",
       },
+    ],
+  },
+  {
+    id: "updates",
+    label: "Updates",
+    icon: RefreshCw,
+    items: [
       {
         path: panelUpdatesPath,
-        label: "Panel updates",
-        labelKey: "panelUpdates.workspace.sidebar",
+        label: "Panel",
+        labelKey: "adminNodes.updates.inventory.panel",
         icon: RefreshCw,
         permission: "settings:read",
+        excludeActivePaths: [agentUpdatesPath],
         children: updateSidebarItems,
+      },
+      {
+        path: agentUpdatesPath,
+        label: "Agents",
+        labelKey: "adminNodes.updates.inventory.agents",
+        icon: ServerCog,
+        permission: "node:read",
       },
     ],
   },

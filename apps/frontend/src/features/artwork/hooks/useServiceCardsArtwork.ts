@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { api } from "@/shared/api/client";
 import type { ServiceArtwork } from "../artwork.api";
-import { useServicePermission } from "@/features/services/access/ServiceAccessContext";
+import { useServicePermission } from "@/entities/service/model/ServiceAccessContext";
 
 export function useServiceCardsArtwork() {
   const allowed = useServicePermission("service:appearance:view");

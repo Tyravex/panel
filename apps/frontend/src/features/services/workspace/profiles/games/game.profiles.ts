@@ -1,4 +1,4 @@
-import { Gamepad2, Headphones, Cpu } from "lucide-react";
+import { serviceProfileIcons } from "@/entities/service/presentation/profileIcons";
 import { commonSections, type WorkspaceProfile } from "../profile.types";
 export const gameProfiles: Record<
   "game" | "voice" | "other",
@@ -6,7 +6,7 @@ export const gameProfiles: Record<
 > = {
   game: {
     id: "game",
-    icon: Gamepad2,
+    icon: serviceProfileIcons.game,
     color: "border-amber-400/30 bg-amber-400/10 text-amber-300",
     accent: "#fbbf24",
     sections: commonSections,
@@ -14,7 +14,7 @@ export const gameProfiles: Record<
   },
   voice: {
     id: "voice",
-    icon: Headphones,
+    icon: serviceProfileIcons.voice,
     color: "border-violet-400/30 bg-violet-400/10 text-violet-300",
     accent: "#a78bfa",
     sections: commonSections,
@@ -22,7 +22,7 @@ export const gameProfiles: Record<
   },
   other: {
     id: "other",
-    icon: Cpu,
+    icon: serviceProfileIcons.other,
     color: "border-primary/30 bg-primary/10 text-primary",
     accent: "#8b8dff",
     sections: commonSections,

@@ -2,7 +2,7 @@ import { useScopedState } from "@/shared/lib/state/useScopedState";
 import { useState, type FormEvent } from "react";
 import axios from "axios";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { useUser } from "@/shared/store/user";
 import { updateProfileApi } from "../api/profile.api";
 import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";

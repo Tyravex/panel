@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getServiceKind } from '../serviceKind';
+import { getServiceKind } from '@/entities/service/lib/serviceKind';
 import { countServiceCategories } from '../countServiceCategories';
 import type { UserService } from '../../api/services.api';
 

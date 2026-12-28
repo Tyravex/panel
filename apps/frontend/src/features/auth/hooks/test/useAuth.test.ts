@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { useAuth } from "../useAuth";
 import { loginApi, mfaVerifyApi, meApi } from "../../api/auth.api";
 vi.mock("../../api/auth.api", () => ({

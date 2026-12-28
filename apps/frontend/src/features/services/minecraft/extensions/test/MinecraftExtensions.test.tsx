@@ -30,7 +30,7 @@ const mock = vi.hoisted(() => ({
 vi.mock("../api/minecraftExtensionsApi", () => ({
   minecraftExtensionsApi: () => mock,
 }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (select: (state: unknown) => unknown) =>
     select({ user: { id: mock.user }, sessionVersion: mock.session }),
 }));

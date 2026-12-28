@@ -1,4 +1,4 @@
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { LocationsManagement } from "@/features/locations/components/LocationsManagement";
 import { regionsApi } from "@/features/regions/api/regionsApi";
 

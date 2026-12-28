@@ -1,14 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { ServiceSection } from "../service-workspace.types";
-export type WorkspaceProfileId =
-  | "discord"
-  | "telegram"
-  | "bot"
-  | "minecraft-proxy"
-  | "minecraft"
-  | "game"
-  | "voice"
-  | "other";
+import type { ServiceProfileId as WorkspaceProfileId } from "@/entities/service/model/profileIdentity";
+export type { ServiceProfileId as WorkspaceProfileId } from "@/entities/service/model/profileIdentity";
 export type MinecraftVariant = "vanilla" | "plugins" | "modded" | "custom";
 export interface WorkspaceProfile {
   id: WorkspaceProfileId;

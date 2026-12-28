@@ -2,7 +2,7 @@ import { useObjectUrl } from "@/shared/lib/browser/useObjectUrl";
 import { useState } from "react";
 import { CheckCircle2, LoaderCircle, Save, Trash2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { useUser } from "@/shared/store/user";
 import { AvatarFilePicker } from "./AvatarFilePicker";
 import { FormSection } from "@/shared/ui/form/FormSection";

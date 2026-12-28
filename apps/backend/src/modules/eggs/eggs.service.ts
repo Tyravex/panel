@@ -1,5 +1,5 @@
 import { EggArtworkImportService } from '@/modules/artwork/eggs/egg-artwork-import.service';
-import { EggServiceUpdateService } from './catalog/egg-service-update.service';
+import { PrismaService } from '@/prisma/prisma.service';
 import {
   BadRequestException,
   ConflictException,
@@ -8,13 +8,22 @@ import {
   Optional,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { PrismaService } from '@/prisma/prisma.service';
+import {
+  createCustomEgg,
+  listMyEggs,
+} from './administration/custom-egg-operations';
+import { importEgg } from './administration/egg-import';
+import {
+  createRepository,
+  listRepositories,
+  renameRepository,
+  setRepositoryStatus,
+  type RepositoryStatus,
+} from './administration/egg-repository-operations';
+import { adaptRepositoryEgg } from './catalog/egg-repository.adapter';
+import { EggServiceUpdateService } from './catalog/egg-service-update.service';
 import { CreateEggRepositoryDto } from './dto/create-egg-repository.dto';
 import { validateEggManifest } from './egg-manifest.validator';
-import { adaptRepositoryEgg } from './catalog/egg-repository.adapter';
-import { normalizeEggRepositoryUrl } from './catalog/egg-source';
-
-type RepositoryStatus = 'ENABLED' | 'DISABLED';
 
 @Injectable()
 export class EggsService {
@@ -69,43 +78,11 @@ export class EggsService {
   }
 
   async renameRepository(actorId: number, id: string, name: string) {
-    if (!name?.trim() || name.trim().length > 100)
-      throw new BadRequestException('Invalid repository name');
-    return this.prisma.$transaction(async (tx) => {
-      const repository = await tx.eggRepository.findUnique({ where: { id } });
-      if (!repository) throw new NotFoundException('Repository not found');
-      const updated = await tx.eggRepository.update({
-        where: { id },
-        data: { name: name.trim() },
-      });
-      await tx.adminAuditLog.create({
-        data: {
-          actorId,
-          action: 'EGG_REPOSITORY_UPDATED',
-          targetType: 'EGG_REPOSITORY',
-          targetId: id,
-          metadata: { name: name.trim() },
-        },
-      });
-      return updated;
-    });
+    return renameRepository(this.prisma, actorId, id, name);
   }
 
   async listRepositories() {
-    return this.prisma.eggRepository.findMany({
-      where: { archivedAt: null },
-      select: {
-        id: true,
-        name: true,
-        url: true,
-        isOfficial: true,
-        status: true,
-        createdAt: true,
-        updatedAt: true,
-        _count: { select: { eggs: true } },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+    return listRepositories(this.prisma);
   }
 
   async listEggs(repositoryId: string) {
@@ -136,36 +113,7 @@ export class EggsService {
   }
 
   async createRepository(actorId: number, dto: CreateEggRepositoryDto) {
-    try {
-      return await this.prisma.$transaction(async (tx) => {
-        const repository = await tx.eggRepository.create({
-          data: {
-            name: dto.name,
-            url: normalizeEggRepositoryUrl(dto.url),
-            isOfficial: false,
-            status: 'DISABLED',
-          },
-        });
-        await tx.adminAuditLog.create({
-          data: {
-            actorId,
-            action: 'EGG_REPOSITORY_CREATED',
-            targetType: 'EGG_REPOSITORY',
-            targetId: repository.id,
-            metadata: { name: repository.name },
-          },
-        });
-        return repository;
-      });
-    } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
-        throw new ConflictException('Egg repository already exists');
-      }
-      throw error;
-    }
+    return createRepository(this.prisma, actorId, dto);
   }
 
   async importEgg(
@@ -175,206 +123,23 @@ export class EggsService {
     origin?: { sourceType: 'CUSTOM'; ownerId: number },
     enabled = false,
   ) {
-    const parsed = validateEggManifest(adaptRepositoryEgg(rawManifest));
-    try {
-      const imported = await this.prisma.$transaction(async (tx) => {
-        const repository = await tx.eggRepository.findUnique({
-          where: { id: repositoryId },
-          select: { id: true, url: true, status: true, archivedAt: true },
-        });
-        if (!repository)
-          throw new NotFoundException('Egg repository not found');
-        if (
-          enabled &&
-          (repository.status !== 'ENABLED' || repository.archivedAt)
-        )
-          throw new ConflictException('Enable the egg repository first');
-        if (repository.url?.startsWith('tyravex-custom:') && !origin)
-          throw new BadRequestException(
-            'Use a catalog repository for administrative imports',
-          );
-
-        // Administrative file imports are community definitions.
-        // Repository metadata cannot independently grant official provenance.
-        const egg = await tx.egg.create({
-          data: {
-            repositoryId,
-            key: parsed.key,
-            name: parsed.name,
-            description: parsed.description,
-            version: parsed.version,
-            manifest: parsed.manifest,
-            sourceType: origin?.sourceType ?? 'COMMUNITY',
-            approvalStatus: 'PENDING',
-            approvedAt: null,
-            ownerId: origin?.ownerId ?? null,
-            isEnabled: enabled,
-          },
-          select: {
-            id: true,
-            key: true,
-            name: true,
-            version: true,
-            repositoryId: true,
-            sourceType: true,
-            approvalStatus: true,
-            isEnabled: true,
-            createdAt: true,
-          },
-        });
-        await tx.adminAuditLog.create({
-          data: {
-            actorId,
-            action: 'EGG_IMPORTED',
-            targetType: 'EGG',
-            targetId: egg.id,
-            metadata: {
-              repositoryId,
-              key: egg.key,
-              version: egg.version,
-              sourceType: egg.sourceType,
-            },
-          },
-        });
-        return egg;
-      });
-      await this.artwork?.tryImport(imported.id, actorId);
-      return imported;
-    } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
-        throw new ConflictException(
-          'This egg version already exists in the repository',
-        );
-      }
-      throw error;
-    }
+    return importEgg(
+      this.prisma,
+      this.artwork,
+      actorId,
+      repositoryId,
+      rawManifest,
+      origin,
+      enabled,
+    );
   }
 
   async createCustomEgg(ownerId: number, rawManifest: unknown) {
-    // Only the authenticated user ID is accepted; never trust owner metadata
-    // from a submitted manifest or request body.
-    if (!Number.isSafeInteger(ownerId) || ownerId <= 0) {
-      throw new BadRequestException('Invalid authenticated user');
-    }
-
-    const parsed = validateEggManifest(rawManifest);
-    const repositoryUrl = `tyravex-custom://user/${ownerId}`;
-
-    try {
-      return await this.prisma.$transaction(async (tx) => {
-        // Serialize creation of the per-user virtual repository. This also
-        // ensures that the existing (repositoryId, key, version) uniqueness
-        // constraint prevents duplicate uploads by the same owner.
-        await tx.$queryRaw`
-                    SELECT 1 AS acquired
-                    FROM pg_advisory_xact_lock(67421, ${ownerId})
-                `;
-
-        let repository = await tx.eggRepository.findFirst({
-          where: { url: repositoryUrl, isOfficial: false },
-          select: { id: true },
-        });
-
-        if (!repository) {
-          repository = await tx.eggRepository.create({
-            data: {
-              name: `Custom Eggs - user ${ownerId}`,
-              // Internal scheme: this is NOT a remote repository URL.
-              url: repositoryUrl,
-              isOfficial: false,
-              // Repository and Egg availability are managed separately.
-              status: 'ENABLED',
-            },
-            select: { id: true },
-          });
-        }
-
-        const egg = await tx.egg.create({
-          data: {
-            repositoryId: repository.id,
-            key: parsed.key,
-            name: parsed.name,
-            description: parsed.description,
-            version: parsed.version,
-            manifest: parsed.manifest,
-            sourceType: 'CUSTOM',
-            ownerId,
-            approvalStatus: 'PENDING',
-            approvedAt: null,
-            isEnabled: false,
-          },
-          select: {
-            id: true,
-            key: true,
-            name: true,
-            description: true,
-            version: true,
-            repositoryId: true,
-            sourceType: true,
-            approvalStatus: true,
-            ownerId: true,
-            isEnabled: true,
-            createdAt: true,
-            updatedAt: true,
-          },
-        });
-
-        await tx.adminAuditLog.create({
-          data: {
-            actorId: ownerId,
-            action: 'EGG_CUSTOM_SUBMITTED',
-            targetType: 'EGG',
-            targetId: egg.id,
-            metadata: {
-              repositoryId: repository.id,
-              key: egg.key,
-              version: egg.version,
-              sourceType: 'CUSTOM',
-            },
-          },
-        });
-
-        return egg;
-      });
-    } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2002'
-      ) {
-        throw new ConflictException(
-          'This custom Egg version has already been submitted',
-        );
-      }
-      throw error;
-    }
+    return createCustomEgg(this.prisma, ownerId, rawManifest);
   }
 
   async listMyEggs(ownerId: number) {
-    if (!Number.isSafeInteger(ownerId) || ownerId <= 0) {
-      throw new BadRequestException('Invalid authenticated user');
-    }
-
-    return this.prisma.egg.findMany({
-      where: { ownerId, sourceType: 'CUSTOM' },
-      select: {
-        id: true,
-        key: true,
-        name: true,
-        description: true,
-        version: true,
-        repositoryId: true,
-        sourceType: true,
-        approvalStatus: true,
-        ownerId: true,
-        isEnabled: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-    });
+    return listMyEggs(this.prisma, ownerId);
   }
 
   async setRepositoryStatus(
@@ -382,43 +147,7 @@ export class EggsService {
     repositoryId: string,
     status: RepositoryStatus,
   ) {
-    return this.prisma.$transaction(async (tx) => {
-      // Serialize repository and Egg status changes.
-      const locked = await tx.$queryRaw<Array<{ id: string }>>`
-        SELECT "id" FROM "EggRepository" WHERE "id" = ${repositoryId} FOR UPDATE
-      `;
-      if (locked.length === 0)
-        throw new NotFoundException('Egg repository not found');
-      const repository = await tx.eggRepository.findUnique({
-        where: { id: repositoryId },
-        select: {
-          id: true,
-          name: true,
-          status: true,
-          updatedAt: true,
-          archivedAt: true,
-        },
-      });
-      if (!repository) throw new NotFoundException('Egg repository not found');
-      if (repository.archivedAt)
-        throw new ConflictException('Archived repositories cannot be enabled');
-      if (repository.status === status) return repository;
-      const updated = await tx.eggRepository.update({
-        where: { id: repositoryId },
-        data: { status },
-        select: { id: true, name: true, status: true, updatedAt: true },
-      });
-      await tx.adminAuditLog.create({
-        data: {
-          actorId,
-          action: 'EGG_REPOSITORY_STATUS_CHANGED',
-          targetType: 'EGG_REPOSITORY',
-          targetId: repositoryId,
-          metadata: { previousStatus: repository.status, status },
-        },
-      });
-      return updated;
-    });
+    return setRepositoryStatus(this.prisma, actorId, repositoryId, status);
   }
 
   async setEggStatus(actorId: number, eggId: string, isEnabled: boolean) {

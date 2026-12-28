@@ -2,7 +2,7 @@ import { useScopedState } from "@/shared/lib/state/useScopedState";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { SessionIdleWarning } from "./SessionIdleWarning";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { api } from "@/shared/api/client";
 import { expireSession } from "../model/expireSession";
 import { isUserActivity } from "./sessionActivity";

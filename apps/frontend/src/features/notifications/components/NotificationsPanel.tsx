@@ -14,7 +14,7 @@ import {
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { NotificationAudience } from "@shared/types";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import type { useNotifications } from "../hooks/useNotifications";
 import { notificationPresentation } from "../lib/notificationPresentation";
 import {

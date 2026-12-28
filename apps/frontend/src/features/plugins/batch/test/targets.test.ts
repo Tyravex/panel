@@ -176,4 +176,13 @@ describe("batch eligibility", () => {
         .repositoryId,
     ).toBe("official");
   });
+  it("does not select a package that changes the installed plugin type", () => {
+    expect(
+      packageBatchTargets([{ ...pkg, type: "theme" }], [installed], "en", {
+        id: "official",
+        name: "Official",
+        isOfficial: true,
+      }),
+    ).toEqual([]);
+  });
 });

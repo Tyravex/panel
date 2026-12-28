@@ -2,7 +2,7 @@ import { useScopedState } from "@/shared/lib/state/useScopedState";
 import { useCallback, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { getAdminUser } from "@/features/admin-users/api/admin-users.api";
 import { AdminUserServices } from "@/features/admin-users/components/AdminUserServices";
 import { AdminUsersBackLink } from "@/features/admin-users/components/AdminUsersBackLink";

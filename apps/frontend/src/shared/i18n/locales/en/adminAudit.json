@@ -135,7 +135,11 @@
       "SERVICE_DATABASE_BACKUP_DOWNLOADED": "Database backup downloaded",
       "SERVICE_DATABASE_BACKUP_DELETED": "Database backup deleted",
       "SERVICE_DATABASE_SCHEDULE_UPDATED": "Database backup schedule changed",
-      "SERVICE_DATABASE_BACKUP_POLICY_UPDATED": "Database backup limits changed"
+      "SERVICE_DATABASE_BACKUP_POLICY_UPDATED": "Database backup limits changed",
+      "NODE_AGENT_UPDATE_SETTINGS": "Agent update settings changed",
+      "NODE_AGENT_UPDATE_REQUESTED": "Agent update requested",
+      "NODE_AGENT_UPDATE_COMPLETED": "Agent update verified",
+      "NODE_AGENT_UPDATE_FAILED": "Agent update did not complete"
     },
     "activityHistory": "Activity history",
     "actorId": "Actor ID",

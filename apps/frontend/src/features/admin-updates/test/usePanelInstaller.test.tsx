@@ -7,7 +7,7 @@ import { AxiosError } from "axios";
 import type { PanelUpdateInstallation } from "@shared/types";
 import { usePanelInstaller } from "../hooks/usePanelInstaller";
 import { panelUpdatesApi } from "../api/panelUpdates.api";
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (select: (state: unknown) => unknown) =>
     select({
       user: { id: 1, permissions: ["settings:read"] },

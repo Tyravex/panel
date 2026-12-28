@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 
 import { api } from '@/shared/api/client';
-import { useAuthStore } from '@/app/store/auth.store';
+import { useAuthStore } from '@/shared/session/model/auth.store';
 import { useUser } from '@/shared/store/user';
 
 export const useLogout = () => {

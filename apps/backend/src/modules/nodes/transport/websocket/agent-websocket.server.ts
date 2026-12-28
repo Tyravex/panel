@@ -385,6 +385,12 @@ export class AgentWebSocketServer {
       : [];
   }
 
+  getNodeAgentVersion(nodeId: string): string | null {
+    return this.isNodeConnected(nodeId)
+      ? (this.sessions.get(nodeId)?.agentVersion ?? null)
+      : null;
+  }
+
   isCurrentNodeSession(nodeId: string, sessionId: string): boolean {
     return (
       this.isNodeConnected(nodeId) &&

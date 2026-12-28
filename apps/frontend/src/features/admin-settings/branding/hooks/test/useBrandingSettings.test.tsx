@@ -20,7 +20,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("../../api/brandingSettings.api", () => ({
   brandingSettingsApi: mocks,
 }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: Object.assign(
     (select: (state: typeof mocks.auth) => unknown) => select(mocks.auth),
     { getState: () => mocks.auth },
@@ -135,6 +135,7 @@ it("does not publish a late PATCH response into the branding cache of a new sess
   act(() => {
     saving = view.result.current.save();
   });
+  await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce());
   const signal = mocks.save.mock.calls[0][1] as AbortSignal;
   mocks.auth.sessionVersion += 1;
   view.rerender();

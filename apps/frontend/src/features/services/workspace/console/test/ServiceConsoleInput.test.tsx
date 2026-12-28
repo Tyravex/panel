@@ -25,8 +25,8 @@ const mock = vi.hoisted(() => ({
   session: 1,
   hidden: false,
 }));
-vi.mock("../../api/workspaceApi", () => ({ workspaceCommand: mock.command }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/entities/service/api/workspace.api", () => ({ workspaceCommand: mock.command }));
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (select: (state: unknown) => unknown) =>
     select({ user: { id: 7 }, sessionVersion: mock.session }),
 }));

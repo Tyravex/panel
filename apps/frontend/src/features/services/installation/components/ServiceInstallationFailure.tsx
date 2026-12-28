@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { api } from "@/shared/api/client";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { serviceInstallFailureCode, type ServiceJobSummary } from "@shared/types";
 
 export function InstallationFailureMessage({ code }: { code: unknown }) {

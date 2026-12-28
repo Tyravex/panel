@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { PanelToaster, toast } from "@/shared/ui/toast";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 
 export function ToastProvider() {
   const owner = useAuthStore(

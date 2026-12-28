@@ -2,7 +2,7 @@ import {
   ServiceModuleSettings,
   ServiceSoftwareSetup,
 } from "@/features/services/settings/ServiceModuleSettings";
-import { useServicePermission } from "@/features/services/access/ServiceAccessContext";
+import { useServicePermission } from "@/entities/service/model/ServiceAccessContext";
 import {
   Link,
   useLocation,

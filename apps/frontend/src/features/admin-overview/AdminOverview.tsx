@@ -3,7 +3,7 @@ import { PanelUpdates } from "../admin-updates/PanelUpdates";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { loadOverview } from "./overview.api";
 import { OverviewMetrics } from "./OverviewMetrics";
 import { OverviewNodes } from "./OverviewNodes";

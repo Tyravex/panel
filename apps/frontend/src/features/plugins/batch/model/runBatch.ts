@@ -21,6 +21,7 @@ export async function runPluginBatch(
   rows: PluginBatchRow[],
   active: () => boolean,
   publish: (index: number, row: PluginBatchRow) => void,
+  signal?: AbortSignal,
 ) {
   if (
     rows.length > PLUGIN_BATCH_LIMIT ||
@@ -30,14 +31,14 @@ export async function runPluginBatch(
   let forbidden = false;
   for (const [index, row] of rows.entries()) {
     if (!["pending", "failed"].includes(row.status)) continue;
-    if (!active() || forbidden) {
+    if (signal?.aborted || !active() || forbidden) {
       publish(index, { ...row, status: "cancelled" });
       continue;
     }
     publish(index, { ...row, status: "running", error: undefined });
     let sent = false;
     try {
-      const current = await batchTargetState(row.target);
+      const current = await batchTargetState(row.target, signal);
       if (targetCompleted(row.target, current)) {
         publish(index, { ...row, status: "succeeded" });
         continue;
@@ -50,7 +51,7 @@ export async function runPluginBatch(
             !["INSTALLED", "DISABLED"].includes(current.status)))
       )
         throw Error("PLUGIN_CATALOG_CHANGED");
-      if (!active()) {
+      if (signal?.aborted || !active()) {
         publish(index, { ...row, status: "cancelled" });
         continue;
       }

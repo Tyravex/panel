@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { api } from "@/shared/api/client";
 import { ServiceResourcePresetPicker } from "../ServiceResourcePresetPicker";
 vi.mock("@/shared/api/client", () => ({ api: { get: vi.fn() } }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (selector: (state: unknown) => unknown) =>
     selector({ user: { id: 42, permissions: ["service:read:any"] } }),
 }));

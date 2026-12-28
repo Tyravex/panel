@@ -5,6 +5,8 @@ import { appRoutes } from "../routes";
 
 describe("Modular route composition", () => {
   it.each([
+    ["/admin/updates/agents", "/admin/updates/agents"],
+    ["/admin/updates/agents/n1", "/admin/updates/agents/:id"],
     ["/admin/settings/maintenance/edit", "/admin/settings/maintenance/edit"],
     ["/admin/settings/alerts/edit", "/admin/settings/alerts/edit"],
     ["/admin/settings/security/login", "/admin/settings/security/login"],

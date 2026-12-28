@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
   onChanged: vi.fn(),
 }));
 
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (
     selector: (state: { user: { permissions: string[] } }) => unknown,
   ) => selector({ user: { permissions: mocks.permissions } }),

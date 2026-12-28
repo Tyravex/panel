@@ -11,6 +11,7 @@ import type { ServiceSftpCredential } from '@shared/types';
 import { PrismaService } from '@/prisma/prisma.service';
 import { AccountCredentialStore } from '@/modules/account/credentials/account-credential.store';
 import { NodesService } from '@/modules/nodes/nodes.service';
+import { assertNodeNotUpdating } from '@/modules/nodes/updates/node-update-reservation';
 import { AgentWebSocketLifecycle } from '@/modules/nodes/transport/websocket/agent-websocket.lifecycle';
 import { ServiceAccessService } from '../access/service-access.service';
 import { assertDeferredServiceActor } from '../access/deferred-actor.policy';
@@ -244,6 +245,8 @@ export class ServiceSftpService {
       >`SELECT * FROM "ServiceSftpCredential" WHERE "id"=${v.id}`;
       if (!initial[0]) throw new ForbiddenException();
       await tx.$queryRaw`SELECT "id" FROM "Service" WHERE "id"=${initial[0].serviceId} FOR UPDATE`;
+      // Keep the Service -> Node lock order shared by workspace and transfer mutations.
+      await assertNodeNotUpdating(tx, nodeId);
       await assertTransferIdle(tx, initial[0].serviceId);
       const rows = await tx.$queryRaw<
         Row[]

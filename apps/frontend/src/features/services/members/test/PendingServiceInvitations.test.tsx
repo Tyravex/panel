@@ -25,7 +25,7 @@ const mock = vi.hoisted(() => ({
 vi.mock("@/shared/api/client", () => ({
   api: { get: mock.get, post: mock.post },
 }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (select: (state: unknown) => unknown) =>
     select({
       user: mock.actor === undefined ? undefined : { id: mock.actor },

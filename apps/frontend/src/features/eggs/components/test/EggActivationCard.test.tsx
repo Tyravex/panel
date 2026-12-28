@@ -6,7 +6,7 @@ import type { AdminEgg } from "@shared/types";
 import { EggActivationCard } from '../EggActivationCard';
 const mocks = vi.hoisted(() => ({ permissions: [] as string[], approve: vi.fn(), enable: vi.fn(), t: (key: string) => key }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: mocks.t }) }));
-vi.mock('@/app/store/auth.store', () => ({ useAuthStore: (selector: (state: unknown) => unknown) => selector({ user: { permissions: mocks.permissions } }) }));
+vi.mock('@/shared/session/model/auth.store', () => ({ useAuthStore: (selector: (state: unknown) => unknown) => selector({ user: { permissions: mocks.permissions } }) }));
 vi.mock('../../api/eggsApi', () => ({ eggsApi: { approve: mocks.approve, enable: mocks.enable } }));
 const egg = { id: 'egg-1', name: 'Node', version: '1.2.0', approvalStatus: 'PENDING', isEnabled: false, repository: { id: 'repo-1', name: 'Official', status: 'ENABLED', archivedAt: null } } as AdminEgg;
 const show = (value = egg, onChanged = vi.fn()) => render(<MemoryRouter><EggActivationCard egg={value} onChanged={onChanged} /></MemoryRouter>);

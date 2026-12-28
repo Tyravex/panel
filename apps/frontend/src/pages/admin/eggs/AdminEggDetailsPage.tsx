@@ -2,7 +2,7 @@ import { EggActivationCard } from '@/features/eggs/components/EggActivationCard'
 import { EggDeleteAction } from '@/features/eggs/components/EggDeleteAction';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useAuthStore } from '@/app/store/auth.store';
+import { useAuthStore } from '@/shared/session/model/auth.store';
 import { useAdminEgg } from '@/features/eggs/hooks/useAdminEgg';
 import { EggTagAssignmentEditor } from '@/features/eggs/components/EggTagAssignmentEditor';
 import { EggVersionHistory } from '@/features/eggs/components/EggVersionHistory';

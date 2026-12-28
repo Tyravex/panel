@@ -13,7 +13,7 @@ import { PluginUninstallModal } from "@/features/plugins/components/PluginUninst
 import { PluginsTable } from "@/features/plugins/components/PluginsTable";
 import { usePlugins } from "@/features/plugins/hooks/usePlugins";
 import { useUser } from "@/shared/store/user";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import {
   PluginCatalogCheck,
   PluginCatalogSummary,

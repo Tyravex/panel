@@ -22,7 +22,7 @@ import { PersonalizationThemesCard } from "../../personalization/Personalization
 import { BrandingConflictReview } from "./BrandingConflictReview";
 import { BrandingHistory } from "./BrandingHistory";
 import { BrandingStorage } from "./BrandingStorage";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 
 export function BrandingWorkspace({
   form,

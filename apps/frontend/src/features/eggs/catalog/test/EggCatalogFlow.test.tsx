@@ -15,7 +15,7 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 const auth = vi.hoisted(() => ({ permissions: ["egg:import"] }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (
     selector: (state: {
       user: { id?: number; permissions: string[] };

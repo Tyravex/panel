@@ -29,6 +29,7 @@ export const ADMIN_NOTIFICATION_EVENT_PERMISSIONS: Readonly<
   Record<string, string>
 > = {
   nodeOffline: "node:read",
+  agentUpdateAvailable: "node:read",
   certificateExpiring: "node:read",
   backupFailed: "backup:read",
   backupStorageLow: "backup:read",

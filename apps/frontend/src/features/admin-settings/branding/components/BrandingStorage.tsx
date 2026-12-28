@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { ConfirmDialog } from "@/shared/ui/dialog/ConfirmDialog";
 import { formStyles } from "@/shared/ui/form/styles";
 import { brandingSettingsApi } from "../api/brandingSettings.api";

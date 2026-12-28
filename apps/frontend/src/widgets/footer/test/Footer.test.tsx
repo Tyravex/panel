@@ -17,13 +17,11 @@ async function mount(
   language = "pl",
 ) {
   const i18n = createInstance();
-  await i18n
-    .use(initReactI18next)
-    .init({
-      lng: language,
-      resources: { en: { translation: en }, pl: { translation: pl } },
-      interpolation: { escapeValue: false },
-    });
+  await i18n.use(initReactI18next).init({
+    lng: language,
+    resources: { en: { translation: en }, pl: { translation: pl } },
+    interpolation: { escapeValue: false },
+  });
   return render(
     <I18nextProvider i18n={i18n}>
       <MemoryRouter>
@@ -43,6 +41,28 @@ it("shows the standard translated copyright and no attribution for default brand
   ).toBeTruthy();
   expect(screen.queryByText(/Powered by/)).toBeNull();
   expect(screen.getByRole("contentinfo")).toBeTruthy();
+});
+it("resolves legacy API documentation links and preserves customized destinations", async () => {
+  await mount({
+    ...DEFAULT_PANEL_BRANDING,
+    footerLinks: [
+      {
+        kind: "documentation",
+        url: "https://github.com/Tyravex/panel/tree/main/docs",
+      },
+      { kind: "help", url: "/support" },
+      { kind: "contact", url: "https://contact.example.org/" },
+    ],
+  });
+  const links = screen
+    .getAllByRole("link")
+    .map((link) => link.getAttribute("href"));
+  expect(links).toContain("https://github.com/Tyravex/docs");
+  expect(links).toContain("/support");
+  expect(links).toContain("https://contact.example.org/");
+  expect(links).not.toContain(
+    "https://github.com/Tyravex/panel/tree/main/docs",
+  );
 });
 it.each([
   { panelName: "Nebula" },

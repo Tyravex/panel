@@ -16,7 +16,7 @@ vi.mock("@/features/plugins/sdk/slots", () => ({
   PluginSidebarSlots: () => <Link to="/admin/plugin-test">Plugin shortcut</Link>,
 }));
 vi.mock("@/features/plugins/sdk/registry", () => ({ getFrontendPlugins: () => [] }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (select: (state: unknown) => unknown) => select({ user: {
     id: 582, roles: [], permissions: ["user:read", "region:manage", "location:manage", "node:read", "domain:read", "network:read"],
   } }),

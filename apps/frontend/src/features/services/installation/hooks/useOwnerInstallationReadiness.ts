@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { api } from "@/shared/api/client";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import type { ServiceInstallCatalog } from "@shared/types";
 import { readinessPollInterval } from "../lib/readinessPolling";
 

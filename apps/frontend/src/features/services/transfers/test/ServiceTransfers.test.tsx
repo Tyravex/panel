@@ -24,7 +24,7 @@ vi.mock("../api/serviceTransfersApi", () => ({
     control: vi.fn(),
   },
 }));
-vi.mock("@/app/store/auth.store", () => ({
+vi.mock("@/shared/session/model/auth.store", () => ({
   useAuthStore: (select: (value: unknown) => unknown) =>
     select({ user: { id: 123 } }),
 }));

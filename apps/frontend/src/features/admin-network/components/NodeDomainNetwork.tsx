@@ -2,16 +2,16 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { NodeDomainEndpointInput } from "@shared/types";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { api } from "@/shared/api/client";
 import { PrivateValue } from "@/shared/privacy/ui/PrivateValue";
 import { networkApi } from "@/features/node-network/network.api";
 import { networkError } from "@/features/node-network/networkError";
-import { NodeAddressEntries } from "@/features/admin-network/addresses/NodeAddressEntries";
+import { NodeAddressEntries } from "../addresses/NodeAddressEntries";
 import {
   canManageNodeNetwork,
   canReadNodeNetwork,
-} from "@/features/admin-network/config/networkNavigation";
+} from "../config/networkNavigation";
 
 export function NodeDomainNetwork({ nodeId }: { nodeId: string }) {
   const { t } = useTranslation();

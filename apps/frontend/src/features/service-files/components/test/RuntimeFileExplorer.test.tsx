@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { ServiceAccessContext } from "@/features/services/access/ServiceAccessContext";
+import { ServiceAccessContext } from "@/entities/service/model/ServiceAccessContext";
 import { renderWithUnsavedChanges } from "@/app/test/renderWithUnsavedChanges";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -20,7 +20,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
-vi.mock("@/features/services/workspace/api/workspaceApi", () => ({
+vi.mock("@/entities/service/api/workspace.api", () => ({
   workspaceCommand: mocks.command,
   uploadRuntimeFile: mocks.upload,
   downloadRuntimeFile: mocks.download,

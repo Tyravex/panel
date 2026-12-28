@@ -2,7 +2,7 @@ import axios from "axios";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { SetupOnboardingCatalogItem, SetupOnboardingItemInput, SetupPreferences } from "@shared/types";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { onboardingApi } from "../api/onboarding.api";
 export function useSetupOnboarding(sessionKey: string) {
     const key = ["setup-onboarding", sessionKey];

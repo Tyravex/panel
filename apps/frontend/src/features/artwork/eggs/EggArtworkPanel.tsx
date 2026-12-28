@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { api } from "@/shared/api/client";
-import { useAuthStore } from "@/app/store/auth.store";
+import { useAuthStore } from "@/shared/session/model/auth.store";
 import { getApiErrorMessage } from "@/shared/lib/errors/getApiErrorMessage";
 import { ArtworkPreview } from "../ArtworkPreview";
 import type { ArtworkChoice } from "@shared/types";

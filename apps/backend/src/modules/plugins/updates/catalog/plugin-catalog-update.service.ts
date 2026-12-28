@@ -20,6 +20,10 @@ import { MarketplaceCommunityRegistryService } from '../../marketplace/marketpla
 import { PluginUpdaterService } from '../plugin-updater.service';
 import { newerPluginVersion } from '../plugin-update-version';
 import { PluginPackageDownloadService } from './plugin-package-download.service';
+import {
+  assertPluginHostCompatibility,
+  pluginHostCompatibility,
+} from '../../sdk/plugin-host-compatibility';
 
 @Injectable()
 export class PluginCatalogUpdateService {
@@ -61,6 +65,7 @@ export class PluginCatalogUpdateService {
               );
               if (
                 candidate &&
+                pluginHostCompatibility(candidate.compatibility).compatible &&
                 newerPluginVersion(candidate.version, plugin.version)
               )
                 updates.push({
@@ -161,6 +166,8 @@ export class PluginCatalogUpdateService {
     );
     if (!candidate || !newerPluginVersion(candidate.version, plugin.version))
       throw new ConflictException('PLUGIN_CATALOG_NO_UPDATE');
+    // Recheck the declaration on confirmation; catalog eligibility can change after discovery.
+    assertPluginHostCompatibility(candidate.compatibility);
     return { source, candidate };
   }
 

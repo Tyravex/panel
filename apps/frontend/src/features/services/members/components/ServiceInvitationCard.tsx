@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Clock3, ShieldCheck, UserRound } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { ServiceInvitationSummary } from "@shared/types";
-import { serviceDate } from "../../lib/serviceFormatting";
+import { serviceDate } from "@/entities/service/lib/serviceFormatting";
 import { resolveWorkspaceProfile } from "../../workspace/profiles/workspaceProfiles";
 import { ServiceIdentityIcon } from "../../identity/ServiceIdentityIcon";
 
