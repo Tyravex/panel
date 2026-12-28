@@ -81,10 +81,10 @@ this new updater has completed a 24-hour production soak.
 
 ## Deployment still required
 
-1. Publish a tested Agent release with `agent-update.json`, `agent-update.sig` and
-   its exact signed binary assets. Configure `AGENT_UPDATE_SIGNING_KEY` only in
-   the protected release environment; do not generate or distribute it through
-   browser forms.
+1. Agent `v0.5.0-rc.1` is published with `agent-update.json`, `agent-update.sig`,
+   the reviewed public key and exact platform binary assets. Linux and Windows
+   CI, including race checks, and all release build jobs passed. The private
+   signing key is supplied through the release secret, never browser forms or Git.
 2. Provision the corresponding trusted public key and install the independent
    updater on each node. Review the systemd/Windows startup template and existing
    environment, then replace the old Agent launcher with the supervisor.
@@ -118,3 +118,19 @@ credential leakage. Backend/frontend type checks, builds, targeted lint and the
 33-file German translation contract passed. Owned database test containers were
 removed. Type checking also exposed and fixed a nullable SourceFile closure in
 the existing i18n audit helper; the helper still audits TS/TSX compatibility files.
+
+## Release validation follow-up
+
+The first candidate's GitHub CI passed five jobs and exposed one failure in the
+real-browser passkey integration fixture. Chromium startup now reports bounded
+stderr and process failures, with bounded CDP startup and keep-alive cleanup.
+The disposable Linux Actions fixture uses its required Chromium sandbox flags;
+Windows Edge bypasses its compatibility relaunch so the test retains ownership of
+the browser process. Production browser and passkey security settings are unchanged.
+The isolated Windows PostgreSQL/Redis browser test passed registration,
+authentication and replay rejection and removed its owned test containers.
+The final commit must still pass all six CI jobs before the Panel tag is published.
+
+German Language Pack `1.2.31` is independently published; all three plugin CI jobs
+passed. Committing or publishing does not restart the observation already running
+against `0cb97d424b30257880b1b51224b21fc2c13750ca`, nor upgrade its frozen build.

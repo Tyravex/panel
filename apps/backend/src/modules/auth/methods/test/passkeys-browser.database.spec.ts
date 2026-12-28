@@ -38,8 +38,13 @@ browserTest(
       server: Server | undefined,
       child: ChildProcess | undefined,
       socket: WebSocket | undefined;
+    let testError: unknown;
     // Fresh CI checkouts have no ignored local-data directory; own a unique OS temp profile.
     const profile = mkdtempSync(join(tmpdir(), 'tyravex-passkey-browser-'));
+    const trace = (phase: string) => {
+      if (process.env.TYRAVEX_WEBAUTHN_DIAGNOSTICS === '1')
+        console.info(`Passkey fixture: ${phase}`);
+    };
     const sleep = (ms: number) =>
       new Promise((resolve) => setTimeout(resolve, ms));
     const complete = jest
@@ -47,6 +52,7 @@ browserTest(
       .mockResolvedValue({ success: true });
     try {
       await db.$connect();
+      trace('database connected');
       if (await db.authenticationMethodSettings.count())
         throw Error('REFUSE_EXISTING_SETTINGS');
       const marker = randomUUID();
@@ -74,6 +80,7 @@ browserTest(
         { complete } as never,
       );
       const app = express();
+      trace('account and session ready');
       app.use(express.json(), cookieParser());
       app.get('/', (_req, res) => {
         res
@@ -145,7 +152,11 @@ browserTest(
         throw Error('LISTENER_FAILED');
       const origin = `http://localhost:${address.port}`;
       process.env.PANEL_PUBLIC_URL = origin;
+      trace('HTTP server ready');
       await new MethodSettingsService(db).save(actor, true, 0);
+      trace('method settings saved');
+      let browserOutput = '';
+      let browserFailure: Error | undefined;
       child = spawn(
         binary!,
         [
@@ -154,17 +165,48 @@ browserTest(
           '--no-first-run',
           '--disable-background-networking',
           '--no-default-browser-check',
+          // Edge's Windows compatibility relaunch otherwise detaches from the owned child.
+          ...(process.platform === 'win32'
+            ? ['--edge-skip-compat-layer-relaunch']
+            : []),
+          // Only the disposable Linux CI fixture visits this loopback-only test server.
+          ...(process.platform === 'linux' &&
+          process.env.GITHUB_ACTIONS === 'true'
+            ? ['--no-sandbox', '--disable-dev-shm-usage']
+            : []),
           '--remote-debugging-address=127.0.0.1',
           '--remote-debugging-port=0',
           `--user-data-dir=${profile}`,
           'about:blank',
         ],
-        { windowsHide: true, stdio: 'ignore' },
+        { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] },
       );
+      child.once('error', (error) => {
+        browserFailure = error;
+      });
+      child.stderr?.on('data', (chunk: Buffer) => {
+        browserOutput = (browserOutput + chunk.toString('utf8')).slice(-4096);
+      });
       const activePort = join(profile, 'DevToolsActivePort');
-      for (let attempt = 0; attempt < 80 && !existsSync(activePort); attempt++)
+      for (
+        let attempt = 0;
+        attempt < 200 && !existsSync(activePort);
+        attempt++
+      ) {
+        if (
+          browserFailure ||
+          child.exitCode !== null ||
+          child.signalCode !== null
+        )
+          break;
         await sleep(100);
+      }
+      if (!existsSync(activePort))
+        throw new Error(
+          `Passkey test browser did not become ready (exit ${child.exitCode}): ${browserFailure?.message ?? browserOutput}`,
+        );
       const port = readFileSync(activePort, 'utf8').split('\n')[0];
+      trace('browser debugging port ready');
       const pages = (await (
         await fetch(`http://127.0.0.1:${port}/json/list`)
       ).json()) as { type: string; webSocketDebuggerUrl: string }[];
@@ -172,10 +214,21 @@ browserTest(
         pages.find((page) => page.type === 'page')!.webSocketDebuggerUrl,
       );
       await new Promise<void>((resolve, reject) => {
-        socket!.once('open', resolve);
-        socket!.once('error', reject);
+        const timer = setTimeout(() => {
+          socket!.terminate();
+          reject(new Error('PASSKEY_TEST_BROWSER_CONNECTION_TIMEOUT'));
+        }, 10000);
+        socket!.once('open', () => {
+          clearTimeout(timer);
+          resolve();
+        });
+        socket!.once('error', (error) => {
+          clearTimeout(timer);
+          reject(error);
+        });
       });
       let sequence = 0;
+      trace('CDP connected');
       const pending = new Map<
         number,
         {
@@ -213,6 +266,7 @@ browserTest(
           socket!.send(JSON.stringify({ id, method, params }));
         });
       await send('Page.enable');
+      trace('page enabled');
       await send('Runtime.enable');
       await send('WebAuthn.enable');
       await send('WebAuthn.addVirtualAuthenticator', {
@@ -226,6 +280,7 @@ browserTest(
         },
       });
       await send('Page.navigate', { url: origin });
+      trace('page navigation sent');
       await sleep(500);
       const response = await send('Runtime.evaluate', {
         awaitPromise: true,
@@ -249,10 +304,16 @@ browserTest(
         replay: 401,
       });
       expect(complete).toHaveBeenCalledTimes(1);
+      trace('credential and replay assertions passed');
       expect(complete.mock.calls[0][0]).toBe(actor);
       expect(await db.userPasskey.count({ where: { userId: actor } })).toBe(1);
       await send('Browser.close').catch(() => undefined);
+    } catch (error) {
+      testError = error;
+      trace(error instanceof Error ? error.message : 'browser test failed');
+      throw error;
     } finally {
+      trace('cleanup starting');
       socket?.terminate();
       if (child && child.exitCode === null && child.signalCode === null) {
         // Chromium can retain profile files while its browser process is shutting down.
@@ -262,14 +323,21 @@ browserTest(
           await waitForBrowserExit(child, 2000);
         }
       }
-      if (server)
+      child?.stderr?.destroy();
+      trace('browser closed');
+      if (server) {
+        // The isolated browser can leave HTTP keep-alive connections after closing CDP.
+        server.closeAllConnections();
         await new Promise<void>((resolve) => server!.close(() => resolve()));
+      }
       if (actor) {
+        trace('HTTP server closed');
         await db.adminAuditLog.deleteMany({ where: { actorId: actor } });
         await db.authenticationMethodSettings.deleteMany();
         await db.user.delete({ where: { id: actor } });
       }
       await db.$disconnect();
+      trace('database disconnected');
       for (const [key, value] of Object.entries({
         DATABASE_URL: previous.database,
         PANEL_PUBLIC_URL: previous.url,
@@ -280,8 +348,14 @@ browserTest(
       await rm(profile, {
         recursive: true,
         force: true,
-        maxRetries: 30,
+        maxRetries: 8,
         retryDelay: 100,
+      }).catch((error: unknown) => {
+        if (!testError) throw error;
+        // Keep the original browser failure visible instead of masking it with a profile lock.
+        console.warn(
+          'Passkey fixture profile cleanup failed after browser startup failure.',
+        );
       });
     }
   },
