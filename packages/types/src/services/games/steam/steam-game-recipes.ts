@@ -1,3 +1,4 @@
+import counter_strike_source from "./recipes/counter-strike-source.json";
 import counter_strike_1_6_vanilla from "./recipes/counter-strike-1-6-vanilla.json";
 import palworld from "./recipes/palworld.json";
 import barotrauma from "./recipes/barotrauma.json";
@@ -20,12 +21,14 @@ export interface SteamGameRecipe {
   diskMb: number;
   binary: string;
   directory: string;
+  libraryDirectories?: string[];
   configuration?: "barotrauma" | "craftopia";
   args: string[];
   ports: EggNetworkPort[];
   variables: SteamGameVariable[];
   stopCommand?: "quit";
   consoleInput?: boolean;
+  terminal?: boolean;
   stopSignal: "SIGINT" | "SIGTERM";
   stopTimeoutSeconds: number;
   readyPattern: string;
@@ -44,6 +47,7 @@ export interface SteamGameVariable {
 
 export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   aapg as SteamGameRecipe,
+  counter_strike_source as SteamGameRecipe,
   counter_strike_1_6_vanilla as SteamGameRecipe,
   palworld as SteamGameRecipe,
   barotrauma as SteamGameRecipe,

@@ -1,3 +1,4 @@
+import fixture_counter_strike_source from './fixtures/catalog-v2/counter-strike-source.json';
 import cs16 from './fixtures/catalog-v2/counter-strike-1-6-vanilla.json';
 import raw from './fixtures/catalog-v2/aapg.json';
 import colony from './fixtures/catalog-v2/colony-survival.json';
@@ -17,14 +18,17 @@ import {
 } from '@/modules/node-network/service-network.policy';
 
 describe('Reviewed native Steam recipes', () => {
-  it.each([raw, colony, avorion, barotrauma, palworld, cs16])(
-    'imports each reviewed recipe through the public adapter',
-    (source) => {
-      expect(() =>
-        validateEggManifest(adaptRepositoryEgg(source)),
-      ).not.toThrow();
-    },
-  );
+  it.each([
+    raw,
+    colony,
+    avorion,
+    barotrauma,
+    palworld,
+    cs16,
+    fixture_counter_strike_source,
+  ])('imports each reviewed recipe through the public adapter', (source) => {
+    expect(() => validateEggManifest(adaptRepositoryEgg(source))).not.toThrow();
+  });
   it('imports Colony Survival with its bounded player setting and dedicated port group', () => {
     const manifest = adaptRepositoryEgg(colony);
     expect(() => validateEggManifest(manifest)).not.toThrow();
