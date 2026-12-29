@@ -18,13 +18,14 @@ export interface SteamGameRecipe {
   diskMb: number;
   binary: string;
   directory: string;
-  configuration?: "barotrauma";
+  configuration?: "barotrauma" | "craftopia";
   args: string[];
   ports: EggNetworkPort[];
   variables: SteamGameVariable[];
   stopSignal: "SIGINT" | "SIGTERM";
   stopTimeoutSeconds: number;
   readyPattern: string;
+  readySaveDirectory?: string;
   upstream: string;
 }
 export interface SteamGameVariable {

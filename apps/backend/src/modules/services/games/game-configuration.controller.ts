@@ -43,6 +43,7 @@ export class GameConfigurationController {
       id,
       service.eggConfiguration?.environmentEncrypted,
     );
+    // Recheck after the read so a revoked membership cannot return environment values.
     const access = await resolveServiceAccess(
       this.prisma,
       req.user.id,

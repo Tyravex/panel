@@ -46,6 +46,22 @@ describe('Agent protocol payload validation', () => {
     ).toBe(false);
   });
 
+  it('accepts a bounded expanded game capability catalog', () => {
+    const capabilities = Array.from({ length: 128 }, (_, i) => `game.${i}.v1`);
+    expect(
+      isValidAgentPayload('node.hello', {
+        agentVersion: '1.0.0',
+        capabilities,
+      }),
+    ).toBe(true);
+    expect(
+      isValidAgentPayload('node.hello', {
+        agentVersion: '1.0.0',
+        capabilities: [...capabilities, 'overflow'],
+      }),
+    ).toBe(false);
+  });
+
   it('accepts valid heartbeat', () => {
     expect(
       isValidAgentPayload('node.heartbeat', {

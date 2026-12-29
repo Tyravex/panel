@@ -54,7 +54,7 @@ describe('Egg tags and privacy', () => {
       tags.create(user, { name: 'Global', color: 'blue', shared: true }),
     ).rejects.toThrow();
   });
-  it('does not allow deleting system or another user’s private tags', async () => {
+  it('does not allow deleting system or another userâ€™s private tags', async () => {
     await expect(tags.remove(user, 'system:discord-bot')).rejects.toThrow();
     db.eggTag.findUnique.mockResolvedValue({ id: 'tag-2', ownerId: 99 });
     await expect(

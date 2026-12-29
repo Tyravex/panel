@@ -71,7 +71,7 @@ describe('Reviewed native Steam recipes', () => {
   it.each<Record<string, string>>([
     { PORT: '22' },
     { SERVER_NAME: 'name\nPORT=22' },
-    { SERVER_NAME: 'ą'.repeat(51) },
+    { SERVER_NAME: 'Ă„â€¦'.repeat(51) },
   ])('rejects invalid environment %j', (values) => {
     expect(() => steamGameEnvironment(recipe, values)).toThrow(
       'STEAM_GAME_CONFIGURATION_INVALID',

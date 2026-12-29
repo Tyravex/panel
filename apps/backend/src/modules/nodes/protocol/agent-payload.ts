@@ -40,7 +40,7 @@ function hasOnlyKeys(
 function isStringArray(value: unknown): value is string[] {
   return (
     Array.isArray(value) &&
-    value.length <= 64 &&
+    value.length <= 128 &&
     value.every((item) => isNonEmptyString(item, 128))
   );
 }
