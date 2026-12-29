@@ -38,7 +38,10 @@ export function networkBindings(
           {
             name: slot.name,
             protocol: slot.protocol,
-            containerPort: slot.containerPort,
+            containerPort:
+              requirements.portMapping === 'identity'
+                ? primary.hostPort + slot.hostOffset
+                : slot.containerPort,
             hostPort: primary.hostPort + slot.hostOffset,
             ...(primary.bindIp && primary.bindIp !== '0.0.0.0'
               ? { hostIp: primary.bindIp }

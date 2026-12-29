@@ -6,6 +6,8 @@ import { requireIntegrationDatabase } from '@/test/test-database.guard';
 import {
   MINECRAFT_NETWORK,
   VALHEIM_NETWORK,
+  steamGameRecipe,
+  steamGameNetwork,
   type EggNetwork,
 } from '@shared/types';
 import { allocatePortGroup } from '../service-port-allocator';
@@ -85,6 +87,29 @@ describe('atomic Egg port groups on isolated PostgreSQL', () => {
     db.nodePortPool.create({
       data: { nodeId, protocol, startPort, endPort, isEnabled },
     });
+  it('allocates complete native Steam groups atomically with identity mappings', async () => {
+    await pool('udp', 32000, 32005);
+    const requirements = steamGameNetwork(
+      steamGameRecipe('tyravex.americasarmy.provinggrounds')!,
+    );
+    const results = await Promise.allSettled(
+      services.map((id) => allocate(id, requirements)),
+    );
+    const successes = results.filter((row) => row.status === 'fulfilled');
+    expect(successes).toHaveLength(2);
+    expect(results.filter((row) => row.status === 'rejected')).toHaveLength(1);
+    const hostPorts: number[] = [];
+    for (const result of successes) {
+      expect(result.value).toHaveLength(3);
+      for (const binding of result.value) {
+        expect(binding.containerPort).toBe(binding.hostPort);
+        hostPorts.push(binding.hostPort);
+      }
+    }
+    expect(new Set(hostPorts).size).toBe(6);
+    expect(await db.servicePortAllocation.count({ where: { nodeId } })).toBe(2);
+    expect(await db.nodePortReservation.count({ where: { nodeId } })).toBe(4);
+  });
   it('serializes competing Valheim groups without collisions or partial reservations', async () => {
     await pool('udp', 2456, 2459);
     const results = await Promise.allSettled(

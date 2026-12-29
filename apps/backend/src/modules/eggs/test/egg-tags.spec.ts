@@ -184,6 +184,7 @@ describe('Egg tags and privacy', () => {
           'tyravex.valheim.vanilla',
           'tyravex.hytale.vanilla',
           'tyravex.sevendaystodie.vanilla',
+          'tyravex.americasarmy.provinggrounds',
         ],
       },
     });

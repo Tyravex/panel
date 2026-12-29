@@ -1,11 +1,23 @@
 import { BadRequestException } from '@nestjs/common';
 import { validateValheimEnvironment } from '../steam/valheim-configuration';
+import { steamGameRecipe, steamGameEnvironment } from '@shared/types';
 
 /** Reject unsafe overrides before a snapshot or a Docker command is created. */
 export function validateGameEnvironment(
   mode: string,
   values: Record<string, string>,
+  eggKey?: string,
 ) {
+  if (mode === 'steam-game') {
+    const recipe = steamGameRecipe(eggKey);
+    if (!recipe) throw new BadRequestException('GAME_RECIPE_UNSUPPORTED');
+    try {
+      steamGameEnvironment(recipe, values);
+    } catch {
+      throw new BadRequestException('STEAM_GAME_CONFIGURATION_INVALID');
+    }
+    return;
+  }
   if (mode === 'valheim') return validateValheimEnvironment(values);
   if (mode === 'hytale') {
     if (!['release', 'pre-release'].includes(values.HYTALE_PATCHLINE))

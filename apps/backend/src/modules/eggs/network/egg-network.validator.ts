@@ -15,7 +15,8 @@ export function validateEggNetwork(
   };
   if (
     !object(value) ||
-    !fields(value, ['mode', 'ports', 'dns']) ||
+    !fields(value, ['mode', 'ports', 'dns', 'portMapping']) ||
+    (value.portMapping !== undefined && value.portMapping !== 'identity') ||
     !['none', 'optional', 'required'].includes(String(value.mode)) ||
     !Array.isArray(value.ports) ||
     value.ports.length > 8 ||

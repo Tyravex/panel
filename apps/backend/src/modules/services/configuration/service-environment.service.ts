@@ -13,6 +13,7 @@ import {
 import { PrismaService } from '@/prisma/prisma.service';
 import { validateEggManifest } from '@/modules/eggs/egg-manifest.validator';
 import type { EggManifest } from '@shared/types';
+import { steamGameRecipe, steamGameEnvironment } from '@shared/types';
 import { resolveEggVariables } from '@/modules/eggs/catalog/egg-catalog-options';
 import {
   decryptServiceEnvironment,
@@ -191,6 +192,14 @@ export class ServiceEnvironmentService {
       }
       if (Object.keys(values).length > 64)
         throw new BadRequestException('Too many environment variables');
+      const recipe = steamGameRecipe(manifest.id);
+      if (recipe) {
+        try {
+          steamGameEnvironment(recipe, values);
+        } catch {
+          throw new BadRequestException('STEAM_GAME_CONFIGURATION_INVALID');
+        }
+      }
       if (Buffer.byteLength(JSON.stringify(values)) > 65536)
         throw new BadRequestException('Environment exceeds the allowed size');
       const environmentEncrypted = encryptServiceEnvironment(serviceId, values);

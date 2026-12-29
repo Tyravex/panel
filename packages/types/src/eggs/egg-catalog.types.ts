@@ -11,6 +11,7 @@ export interface EggStartup {
     | "python-file"
     | "java-jar"
     | "valheim"
+    | "steam-game"
     | "7-days-to-die"
     | "hytale";
   entrypoint?: string;

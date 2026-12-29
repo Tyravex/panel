@@ -11,6 +11,8 @@ export interface EggNetworkPort {
 /** The first port is primary. A group is allocated and released atomically. */
 export interface EggNetwork {
   mode: "none" | "optional" | "required";
+  /** Managed native games bind the allocated host port inside the container as well. */
+  portMapping?: "identity";
   ports: EggNetworkPort[];
   dns: { mode: "none" | "address" | "srv"; service?: string };
 }

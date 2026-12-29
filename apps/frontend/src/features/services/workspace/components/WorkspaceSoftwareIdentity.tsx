@@ -15,6 +15,7 @@ const engineNames: Record<string, string> = {
   valheim: "Valheim",
   hytale: "Hytale",
   "7-days-to-die": "7 Days to Die",
+  "steam-game": "SteamCMD",
 };
 
 export function WorkspaceSoftwareIdentity({

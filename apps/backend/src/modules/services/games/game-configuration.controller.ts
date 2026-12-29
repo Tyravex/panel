@@ -11,6 +11,7 @@ import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { PrismaService } from '@/prisma/prisma.service';
 import { resolveServiceAccess } from '../access/service-access.service';
 import { decryptServiceEnvironment } from '../configuration/service-environment.crypto';
+import { steamGameRecipe } from '@shared/types';
 
 @Controller('services/:id/game/configuration')
 @UseGuards(JwtAuthGuard)
@@ -30,7 +31,9 @@ export class GameConfigurationController {
       where: { id },
       include: { egg: true, eggConfiguration: true },
     });
+    const recipe = steamGameRecipe(service.egg?.key);
     if (
+      !recipe &&
       !['tyravex.hytale.vanilla', 'tyravex.sevendaystodie.vanilla'].includes(
         service.egg?.key ?? '',
       )
@@ -46,8 +49,9 @@ export class GameConfigurationController {
       id,
       'service:environment:view',
     );
-    const names =
-      service.egg!.key === 'tyravex.hytale.vanilla'
+    const names = recipe
+      ? recipe.variables.filter((v) => !v.secret).map((v) => v.name)
+      : service.egg!.key === 'tyravex.hytale.vanilla'
         ? ['HYTALE_PATCHLINE']
         : [
             'SDTD_SERVER_NAME',
@@ -61,10 +65,17 @@ export class GameConfigurationController {
     return {
       values: Object.fromEntries(
         names
-          .filter((name) => values[name] !== undefined)
-          .map((name) => [name, values[name]]),
+          .filter((name) => values[name] !== undefined || recipe)
+          .map((name) => [
+            name,
+            values[name] ??
+              recipe?.variables.find((v) => v.name === name)?.default ??
+              '',
+          ]),
       ),
-      passwordConfigured: !!values.SDTD_PASSWORD,
+      passwordConfigured: recipe
+        ? recipe.variables.some((v) => v.secret && !!values[v.name])
+        : !!values.SDTD_PASSWORD,
       isOwner: access.isOwner,
       canManage: access.permissions.includes('service:environment:manage'),
     };

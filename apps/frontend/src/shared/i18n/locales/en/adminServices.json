@@ -69,7 +69,10 @@
       "SEVEN_DAYS_RESOURCES_REQUIRED": "7 Days to Die requires at least 8192 MiB RAM and 20480 MiB disk.",
       "SEVEN_DAYS_BINARY_REQUIRED": "The 7 Days to Die server executable is missing. Check SteamCMD installation.",
       "HYTALE_PATCHLINE_INVALID": "Choose a supported Hytale release channel.",
-      "SEVEN_DAYS_CONFIGURATION_INVALID": "Check the server name, save, world, player limit and Steam branch."
+      "SEVEN_DAYS_CONFIGURATION_INVALID": "Check the server name, save, world, player limit and Steam branch.",
+      "STEAM_GAME_RESOURCES_REQUIRED": "This Steam game requires more RAM or disk space. Check the Egg requirements.",
+      "STEAM_GAME_CONFIGURATION_INVALID": "Check the game configuration values.",
+      "STEAM_GAME_BINARY_REQUIRED": "The native game server executable is missing. Check the installation."
     },
     "jobHistory": "Recent installation jobs",
     "backToList": "Back to services",

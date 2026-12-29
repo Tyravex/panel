@@ -163,16 +163,19 @@ export function validateEggManifest(value: unknown): ValidatedEggManifest {
         ? MINECRAFT_NETWORK
         : ['steamcmd', 'hytale'].includes(String(value.catalog.install.mode))
           ? resolveEggNetwork({
+              id: String(value.id),
               catalog:
                 value.catalog as unknown as import('@shared/types').EggCatalogOptions,
             })
           : null;
     if (
       expected &&
-      !isDeepStrictEqual(
+      (!isDeepStrictEqual(
         (value.network as { ports: unknown }).ports,
         expected.ports,
-      )
+      ) ||
+        expected.portMapping !==
+          (value.network as { portMapping?: unknown }).portMapping)
     )
       throw new BadRequestException('INVALID_EGG_NETWORK');
   }

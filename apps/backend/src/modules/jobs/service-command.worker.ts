@@ -1,3 +1,4 @@
+import { steamGameRecipe } from '@shared/types';
 import {
   Injectable,
   Logger,
@@ -140,8 +141,20 @@ export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
       if (
         (job.installConfig as { project?: { kind?: string } } | null)?.project
           ?.kind === 'steam'
-      )
-        required.push('service.steamcmd.valheim.v1');
+      ) {
+        const snapshot = job.installConfig as {
+          egg?: { key?: string };
+          project?: { appId?: number };
+        } | null;
+        const recipe = steamGameRecipe(snapshot?.egg?.key);
+        required.push(
+          recipe
+            ? `service.steamcmd.${recipe.id}.v1`
+            : snapshot?.project?.appId === 294420
+              ? 'service.steamcmd.sevendaystodie.v1'
+              : 'service.steamcmd.valheim.v1',
+        );
+      }
       if (!required.every((entry) => capabilities.includes(entry))) continue;
       try {
         this.context.stage = 'prepare-command';

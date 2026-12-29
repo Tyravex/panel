@@ -119,6 +119,7 @@ export class SoftwareOperationsService {
         'nodejs',
         'python',
         'valheim',
+        'steam-game',
         '7-days-to-die',
         'hytale',
       ].includes(data.engine)

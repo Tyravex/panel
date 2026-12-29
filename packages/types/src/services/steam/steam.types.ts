@@ -4,7 +4,8 @@ export const VALHEIM_RUNTIME_IMAGE =
 export interface ServiceSteamProject {
   hostIp?: string;
   kind: "steam";
-  appId: 896660 | 294420;
+  /** The panel and agent independently validate the built-in recipe allowlist. */
+  appId: number;
   hostPort: number;
   subdirectory: ".";
   repositoryUrl?: never;

@@ -101,7 +101,11 @@ export function createServiceInstallSnapshotV2(
   if (Object.values(values).some((value) => /[\r\n\0]/.test(value)))
     throw new BadRequestException('INVALID_ENVIRONMENT_VALUE');
   if (isSteam || isHytale)
-    validateGameEnvironment(manifest.catalog!.startup.mode, values);
+    validateGameEnvironment(
+      manifest.catalog!.startup.mode,
+      values,
+      manifest.id,
+    );
   for (const variable of resolveEggVariables(manifest, selection.profileId))
     if (variable.required && !values[variable.name])
       throw new BadRequestException('REQUIRED_VARIABLES_MISSING');

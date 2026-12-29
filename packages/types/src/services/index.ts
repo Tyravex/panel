@@ -4,6 +4,7 @@ export * from "./minecraft/minecraft-engine.types";
 export * from "./minecraft/minecraft-configuration.types";
 export * from "./steam/steam.types";
 export * from "./games/game-recipes";
+export * from "./games/steam/steam-game-recipes";
 export * from "./games/hytale.types";
 export * from "./games/game-configuration.types";
 export * from "./service-membership.types";

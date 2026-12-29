@@ -1779,7 +1779,15 @@
         "HYTALE_SESSION_TOO_SHORT": "The download authorization is too short. Authorize the downloader again.",
         "HYTALE_PATCHLINE_INVALID": "Choose a supported Hytale release channel.",
         "SEVEN_DAYS_CONFIGURATION_INVALID": "Check the server name, save, world, player limit and Steam branch.",
-        "SERVICE_OPERATION_ACTIVE": "Wait for the active service operation to finish."
+        "SERVICE_OPERATION_ACTIVE": "Wait for the active service operation to finish.",
+        "STEAM_GAME_CONFIGURATION_INVALID": "Check the game configuration values."
+      }
+    },
+    "steamGames": {
+      "help": "Install the native Linux server with SteamCMD. Changes apply on the next start or restart.",
+      "portsManaged": "The panel assigns all game and query ports. Users cannot override them.",
+      "fields": {
+        "SERVER_NAME": "Server name"
       }
     }
   }

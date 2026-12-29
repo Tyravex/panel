@@ -3,6 +3,7 @@ import type { RemoteJsonService } from '@/infrastructure/http/remote-json.servic
 import { record } from './egg-catalog-options';
 import { TYRAVEX_EGGS_INDEX, eggDigest } from './egg-source';
 import { adaptRepositoryEgg } from './egg-repository.adapter';
+import { steamGameRecipe } from '@shared/types';
 
 /** Discover v2 entries without presenting declarative recipes as executable installers. */
 export async function previewOfficialV2(
@@ -72,7 +73,8 @@ export async function previewOfficialV2(
           'tyravex.valheim.vanilla',
           'tyravex.hytale.vanilla',
           'tyravex.sevendaystodie.vanilla',
-        ].includes(entry.key)
+        ].includes(entry.key) &&
+        !steamGameRecipe(entry.key)
       )
         continue;
       try {

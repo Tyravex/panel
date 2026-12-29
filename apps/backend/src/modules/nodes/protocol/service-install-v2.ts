@@ -1,5 +1,6 @@
 import {
   VALHEIM_RUNTIME_IMAGE,
+  steamGameRecipe,
   HYTALE_RUNTIME_IMAGE,
   isMinecraftSoftwareArtifact,
   isMinecraftProxyArtifact,
@@ -118,21 +119,33 @@ export function isServiceInstallPayloadV2(
       return false;
   } else if (value.project.kind === 'steam') {
     const project = value.project;
+    const recipe = steamGameRecipe(String(value.egg.key));
+    const lastPort = recipe
+      ? 65535 - Math.max(...recipe.ports.map((p) => p.hostOffset))
+      : project.appId === 294420
+        ? 65532
+        : 65534;
     if (
       !keys(project, ['kind', 'appId', 'hostPort', 'hostIp', 'subdirectory']) ||
       !Number.isSafeInteger(project.appId) ||
-      ![896660, 294420].includes(Number(project.appId)) ||
+      ![896660, 294420, ...(recipe ? [recipe.appId] : [])].includes(
+        Number(project.appId),
+      ) ||
       project.subdirectory !== '.' ||
       !Number.isSafeInteger(project.hostPort) ||
       Number(project.hostPort) < 1024 ||
-      Number(project.hostPort) > (project.appId === 294420 ? 65532 : 65534) ||
+      Number(project.hostPort) > lastPort ||
       value.runtime.image !== VALHEIM_RUNTIME_IMAGE ||
       value.egg.key !==
-        (project.appId === 294420
-          ? 'tyravex.sevendaystodie.vanilla'
-          : 'tyravex.valheim.vanilla') ||
-      Number(limits.memoryMb) < (project.appId === 294420 ? 8192 : 4096) ||
-      Number(limits.diskMb) < (project.appId === 294420 ? 20480 : 10240)
+        (recipe?.eggKey ??
+          (project.appId === 294420
+            ? 'tyravex.sevendaystodie.vanilla'
+            : 'tyravex.valheim.vanilla')) ||
+      (recipe && project.appId !== recipe.appId) ||
+      Number(limits.memoryMb) <
+        (recipe?.memoryMb ?? (project.appId === 294420 ? 8192 : 4096)) ||
+      Number(limits.diskMb) <
+        (recipe?.diskMb ?? (project.appId === 294420 ? 20480 : 10240))
     )
       return false;
   } else if (value.project.kind === 'minecraft') {
@@ -268,7 +281,14 @@ export function isServiceInstallPayloadV2(
     (value.project.kind === 'steam' &&
       (!object(catalog.startup) ||
         catalog.startup.mode !==
-          (value.project.appId === 294420 ? '7-days-to-die' : 'valheim')))
+          (steamGameRecipe(String(value.egg.key))
+            ? 'steam-game'
+            : value.project.appId === 294420
+              ? '7-days-to-die'
+              : 'valheim') ||
+        (steamGameRecipe(String(value.egg.key)) &&
+          catalog.startup.entrypoint !==
+            steamGameRecipe(String(value.egg.key))?.binary)))
   )
     return false;
   if (

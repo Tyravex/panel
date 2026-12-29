@@ -132,7 +132,10 @@ export async function allocatePortGroup(
     ...(bindIp !== WILDCARD_BIND ? { hostIp: bindIp } : {}),
     name: slot.name,
     protocol: slot.protocol,
-    containerPort: slot.containerPort,
+    containerPort:
+      requirements.portMapping === 'identity'
+        ? selected + slot.hostOffset
+        : slot.containerPort,
     hostPort: selected + slot.hostOffset,
   }));
   // The surrounding transaction rolls the entire group back on any conflict.

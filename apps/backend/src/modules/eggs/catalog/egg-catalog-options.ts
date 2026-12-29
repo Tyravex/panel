@@ -32,6 +32,16 @@ export function text(value: unknown, max = 255): value is string {
 }
 export function startup(value: unknown): asserts value is EggStartup {
   fields(value, ['mode', 'entrypoint']);
+  if (value.mode === 'steam-game') {
+    if (
+      !text(value.entrypoint, 160) ||
+      !/^[A-Za-z0-9_./-]+$/.test(value.entrypoint) ||
+      value.entrypoint.startsWith('/') ||
+      value.entrypoint.split('/').includes('..')
+    )
+      throw new BadRequestException('Invalid native game entrypoint');
+    return;
+  }
   if (['valheim', '7-days-to-die', 'hytale'].includes(String(value.mode))) {
     if (value.entrypoint !== undefined)
       throw new BadRequestException('Valheim uses a fixed entrypoint');
@@ -111,7 +121,8 @@ export function validateCatalogOptions(
   )
     throw new BadRequestException('Invalid Egg profiles or runtime versions');
   if (
-    steam !== ['valheim', '7-days-to-die'].includes(value.startup.mode) ||
+    steam !==
+      ['valheim', '7-days-to-die', 'steam-game'].includes(value.startup.mode) ||
     hytale !== (value.startup.mode === 'hytale') ||
     ((steam || hytale) &&
       (value.profiles.length ||
@@ -325,6 +336,7 @@ export function resolveEggVariables(
 }
 
 export function startupCommand(value: EggStartup): string {
+  if (value.mode === 'steam-game') return 'steam-game';
   if (value.mode === 'hytale' || value.mode === '7-days-to-die')
     return value.mode;
   if (value.mode === 'valheim') return 'valheim';

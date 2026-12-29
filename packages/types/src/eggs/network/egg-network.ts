@@ -1,5 +1,9 @@
 import type { EggNetwork } from "./egg-network.types";
 import {
+  steamGameRecipe,
+  steamGameNetwork,
+} from "../../services/games/steam/steam-game-recipes";
+import {
   HYTALE_NETWORK,
   SEVEN_DAYS_NETWORK,
 } from "../../services/games/game-recipes";
@@ -41,6 +45,7 @@ export const VALHEIM_NETWORK: EggNetwork = {
 /** Compatibility defaults for installed manifests; new manifests retain explicit requirements. */
 export function resolveEggNetwork(
   egg?: {
+    id?: string;
     category?: string;
     network?: EggNetwork;
     catalog?: { install: { mode: string }; startup?: { mode: string } };
@@ -54,9 +59,15 @@ export function resolveEggNetwork(
     return MINECRAFT_NETWORK;
   if (egg?.catalog?.install.mode === "hytale") return HYTALE_NETWORK;
   if (egg?.catalog?.install.mode === "steamcmd")
-    return egg.catalog.startup?.mode === "7-days-to-die"
-      ? SEVEN_DAYS_NETWORK
-      : VALHEIM_NETWORK;
+    if (egg.catalog.startup?.mode === "steam-game") {
+      const recipe = steamGameRecipe(egg.id);
+      return recipe
+        ? steamGameNetwork(recipe)
+        : { mode: "required", ports: [], dns: { mode: "address" } };
+    } else
+      return egg.catalog.startup?.mode === "7-days-to-die"
+        ? SEVEN_DAYS_NETWORK
+        : VALHEIM_NETWORK;
   if (egg?.category === "server")
     return { mode: "required", ports: [], dns: { mode: "address" } };
   return {

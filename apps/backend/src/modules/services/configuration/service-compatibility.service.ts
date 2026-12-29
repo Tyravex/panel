@@ -1,5 +1,6 @@
 import { decryptServiceEnvironment } from './service-environment.crypto';
 import { validateGameEnvironment } from '../games/game-environment';
+import { steamGameRecipe } from '@shared/types';
 import { ServiceWorkspaceBroker } from '../workspace/service-workspace.broker';
 import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { ConfigurationRepository } from '@/modules/system-settings/configuration/configuration.repository';
@@ -123,20 +124,26 @@ export class ServiceCompatibilityService {
     }
     if (steam) {
       const sevenDays = catalog?.startup.mode === '7-days-to-die';
-      const capability = sevenDays
-        ? 'service.steamcmd.sevendaystodie.v1'
-        : 'service.steamcmd.valheim.v1';
+      const recipe = steamGameRecipe(service.egg?.key);
+      const capability = recipe
+        ? `service.steamcmd.${recipe.id}.v1`
+        : sevenDays
+          ? 'service.steamcmd.sevendaystodie.v1'
+          : 'service.steamcmd.valheim.v1';
       requiredCapabilities.push(capability);
       if (nodeConnected && !capabilities.includes(capability))
         blockers.push('AGENT_STEAM_UNAVAILABLE');
       if (
-        (service.memoryMb ?? 0) < (sevenDays ? 8192 : 4096) ||
-        (service.diskMb ?? 0) < (sevenDays ? 20480 : 10240)
+        (service.memoryMb ?? 0) <
+          (recipe?.memoryMb ?? (sevenDays ? 8192 : 4096)) ||
+        (service.diskMb ?? 0) < (recipe?.diskMb ?? (sevenDays ? 20480 : 10240))
       )
         blockers.push(
-          sevenDays
-            ? 'SEVEN_DAYS_RESOURCES_REQUIRED'
-            : 'VALHEIM_RESOURCES_REQUIRED',
+          recipe
+            ? 'STEAM_GAME_RESOURCES_REQUIRED'
+            : sevenDays
+              ? 'SEVEN_DAYS_RESOURCES_REQUIRED'
+              : 'VALHEIM_RESOURCES_REQUIRED',
         );
       try {
         validateGameEnvironment(
@@ -145,12 +152,15 @@ export class ServiceCompatibilityService {
             serviceId,
             service.eggConfiguration?.environmentEncrypted,
           ),
+          service.egg?.key,
         );
       } catch {
         blockers.push(
-          sevenDays
-            ? 'SEVEN_DAYS_CONFIGURATION_INVALID'
-            : 'VALHEIM_CONFIGURATION_INVALID',
+          recipe
+            ? 'STEAM_GAME_CONFIGURATION_INVALID'
+            : sevenDays
+              ? 'SEVEN_DAYS_CONFIGURATION_INVALID'
+              : 'VALHEIM_CONFIGURATION_INVALID',
         );
       }
     }

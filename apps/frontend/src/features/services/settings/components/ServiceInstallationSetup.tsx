@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { DedicatedGameConfiguration } from "../../games/components/DedicatedGameConfiguration";
+import { SteamGameConfiguration } from "../../games/components/SteamGameConfiguration";
+import { steamGameRecipe } from "@shared/types";
 import { useTranslation } from "react-i18next";
 import { MinecraftProxyConfigurationForm } from "../../minecraft/proxy/MinecraftProxyConfigurationForm";
 import { MinecraftConfigurationForm } from "../../minecraft/MinecraftConfigurationForm";
@@ -66,6 +68,16 @@ export function ServiceInstallationSetup({
         serviceId={configuration.id}
         name={configuration.name}
         hytale={configuration.egg.catalog.install.mode === "hytale"}
+        disabled={disabled}
+        onSaved={onSaved}
+      />
+    );
+  const nativeSteam = steamGameRecipe(configuration.egg?.key);
+  if (nativeSteam && canEnvironment)
+    return (
+      <SteamGameConfiguration
+        serviceId={configuration.id}
+        recipe={nativeSteam}
         disabled={disabled}
         onSaved={onSaved}
       />

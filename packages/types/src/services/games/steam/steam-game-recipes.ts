@@ -1,0 +1,79 @@
+import type {
+  EggNetwork,
+  EggNetworkPort,
+} from "../../../eggs/network/egg-network.types";
+import aapg from "./recipes/americas-army-proving-grounds.json";
+
+/** Public recipe metadata is mirrored into the agent at build time, never accepted as executable catalog input. */
+export interface SteamGameRecipe {
+  id: string;
+  eggKey: string;
+  name: string;
+  appId: number;
+  memoryMb: number;
+  diskMb: number;
+  binary: string;
+  directory: string;
+  args: string[];
+  ports: EggNetworkPort[];
+  variables: SteamGameVariable[];
+  stopSignal: "SIGINT" | "SIGTERM";
+  stopTimeoutSeconds: number;
+  readyPattern: string;
+  upstream: string;
+}
+export interface SteamGameVariable {
+  name: string;
+  default: string;
+  secret: boolean;
+  maxBytes: number;
+  min?: number;
+  max?: number;
+  choices?: string[];
+}
+
+export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
+  aapg as SteamGameRecipe,
+];
+export const steamGameRecipe = (
+  eggKey?: string | null,
+): SteamGameRecipe | undefined =>
+  STEAM_GAME_RECIPES.find((recipe) => recipe.eggKey === eggKey);
+
+/** Identity bindings keep advertised Steam ports equal to the ports reserved by the panel. */
+export function steamGameNetwork(recipe: SteamGameRecipe): EggNetwork {
+  return {
+    mode: "required",
+    portMapping: "identity",
+    ports: recipe.ports.map((p) => ({ ...p })),
+    dns: { mode: "address" },
+  };
+}
+
+export function steamGameEnvironment(
+  recipe: SteamGameRecipe,
+  values: Record<string, string>,
+): Record<string, string> {
+  const result: Record<string, string> = {};
+  for (const field of recipe.variables) {
+    const value = values[field.name] ?? field.default;
+    if (
+      new TextEncoder().encode(value).length > field.maxBytes ||
+      /[\r\n\0]/.test(value) ||
+      (field.choices && !field.choices.includes(value)) ||
+      (field.min !== undefined &&
+        (!/^\d+$/.test(value) || Number(value) < field.min)) ||
+      (field.max !== undefined &&
+        (!/^\d+$/.test(value) || Number(value) > field.max))
+    )
+      throw new Error("STEAM_GAME_CONFIGURATION_INVALID");
+    result[field.name] = value;
+  }
+  if (
+    Object.keys(values).some(
+      (key) => !recipe.variables.some((field) => field.name === key),
+    )
+  )
+    throw new Error("STEAM_GAME_CONFIGURATION_INVALID");
+  return result;
+}

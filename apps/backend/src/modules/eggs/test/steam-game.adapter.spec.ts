@@ -1,0 +1,97 @@
+import raw from './fixtures/catalog-v2/aapg.json';
+import { adaptRepositoryEgg } from '../catalog/egg-repository.adapter';
+import { validateEggManifest } from '../egg-manifest.validator';
+import {
+  steamGameEnvironment,
+  steamGameNetwork,
+  steamGameRecipe,
+} from '@shared/types';
+import {
+  networkBindings,
+  networkBlockers,
+} from '@/modules/node-network/service-network.policy';
+
+describe('Reviewed native Steam recipes', () => {
+  const recipe = steamGameRecipe('tyravex.americasarmy.provinggrounds')!;
+  it('imports the catalog entry as a validated, managed-port recipe', () => {
+    const manifest = adaptRepositoryEgg(raw);
+    expect(() => validateEggManifest(manifest)).not.toThrow();
+    expect(manifest.catalog?.startup).toEqual({
+      mode: 'steam-game',
+      entrypoint: recipe.binary,
+    });
+    expect(manifest.network).toEqual(steamGameNetwork(recipe));
+  });
+  it.each([
+    ['provisioning', { ...raw.provisioning, appId: 1 }],
+    ['provisioning', { ...raw.provisioning, login: 'account' }],
+    ['runtime', { ...raw.runtime, reference: 'untrusted:latest' }],
+    [
+      'lifecycle',
+      { start: { executable: '/bin/sh', args: ['-c', 'echo injected'] } },
+    ],
+    [
+      'network',
+      { ports: [{ name: 'game', protocol: 'tcp', containerPort: 22 }] },
+    ],
+    ['variables', [{ name: 'PORT', type: 'string', required: false }]],
+  ])('rejects catalog overrides of %s', (field, value) => {
+    expect(() => adaptRepositoryEgg({ ...raw, [field]: value })).toThrow();
+  });
+  it('uses defaults and treats server-name punctuation as data', () => {
+    expect(steamGameEnvironment(recipe, {})).toEqual({
+      SERVER_NAME: 'Tyravex',
+    });
+    expect(
+      steamGameEnvironment(recipe, { SERVER_NAME: 'Friends; $(id)' }),
+    ).toEqual({ SERVER_NAME: 'Friends; $(id)' });
+  });
+  it.each<Record<string, string>>([
+    { PORT: '22' },
+    { SERVER_NAME: 'name\nPORT=22' },
+    { SERVER_NAME: 'ą'.repeat(51) },
+  ])('rejects invalid environment %j', (values) => {
+    expect(() => steamGameEnvironment(recipe, values)).toThrow(
+      'STEAM_GAME_CONFIGURATION_INVALID',
+    );
+  });
+  it('reserves the entire UDP group and advertises the actual allocated ports', () => {
+    const primary = { nodeId: 'n1', protocol: 'udp', hostPort: 32000 };
+    const reservations = recipe.ports.slice(1).map((port) => ({
+      ...primary,
+      hostPort: primary.hostPort + port.hostOffset,
+      label: port.name,
+    }));
+    const requirements = steamGameNetwork(recipe);
+    expect(
+      networkBlockers(requirements, '127.0.0.1', primary, reservations, 'n1'),
+    ).toEqual([]);
+    expect(
+      networkBindings(requirements, primary, reservations, 'n1').map(
+        (binding) => [binding.hostPort, binding.containerPort],
+      ),
+    ).toEqual([
+      [32000, 32000],
+      [32001, 32001],
+      [32002, 32002],
+    ]);
+    expect(
+      networkBlockers(
+        requirements,
+        '127.0.0.1',
+        primary,
+        reservations.slice(1),
+        'n1',
+      ),
+    ).toEqual(['NETWORK_PORT_GROUP_REQUIRED']);
+    expect(
+      networkBlockers(
+        requirements,
+        '127.0.0.1',
+        primary,
+        reservations,
+        'another-node',
+      ),
+    ).toEqual(['NETWORK_PORT_GROUP_REQUIRED']);
+  });
+});
