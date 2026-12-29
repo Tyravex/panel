@@ -1,3 +1,4 @@
+import arma_reforger from "./recipes/arma-reforger.json";
 import counter_strike_source from "./recipes/counter-strike-source.json";
 import counter_strike_1_6_vanilla from "./recipes/counter-strike-1-6-vanilla.json";
 import palworld from "./recipes/palworld.json";
@@ -22,7 +23,7 @@ export interface SteamGameRecipe {
   binary: string;
   directory: string;
   libraryDirectories?: string[];
-  configuration?: "barotrauma" | "craftopia";
+  configuration?: "barotrauma" | "craftopia" | "arma-reforger";
   args: string[];
   ports: EggNetworkPort[];
   variables: SteamGameVariable[];
@@ -32,6 +33,7 @@ export interface SteamGameRecipe {
   stopSignal: "SIGINT" | "SIGTERM";
   stopTimeoutSeconds: number;
   readyPattern: string;
+  readyProbe?: "a2s";
   readySaveDirectory?: string;
   upstream: string;
 }
@@ -47,6 +49,7 @@ export interface SteamGameVariable {
 
 export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   aapg as SteamGameRecipe,
+  arma_reforger as SteamGameRecipe,
   counter_strike_source as SteamGameRecipe,
   counter_strike_1_6_vanilla as SteamGameRecipe,
   palworld as SteamGameRecipe,

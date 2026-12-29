@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.armareforger.vanilla",
+    "name": "Arma Reforger",
+    "description": "Native Linux dedicated server installed anonymously with SteamCMD (App ID 1874900). Requires the matching Tyravex native Steam recipe. The panel assigns all game and query ports.",
+    "version": "1.0.0",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 2001
+      },
+      {
+        "name": "query",
+        "protocol": "udp",
+        "containerPort": 17777
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "arma-reforger-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "ArmaReforgerServer",
+      "args": [
+        "-config",
+        "/app/project/config.json",
+        "-profile",
+        "/app/project/profile",
+        "-maxFPS",
+        "60",
+        "-nothrow"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "SERVER_PASSWORD",
+      "type": "secret",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/arma-reforger/banner.png",
+      "sha256": "ff3018fe7d4353f4498e3d94ad0bf8eea5fe94f2c76f079d42b403c5ea667f24"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "arma-reforger",
+    "appId": 1874900,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 120
+  }
+}
