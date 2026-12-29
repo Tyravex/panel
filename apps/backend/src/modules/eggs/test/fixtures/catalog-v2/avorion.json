@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.avorion.vanilla",
+    "name": "Avorion",
+    "description": "Native Linux dedicated server installed anonymously with SteamCMD (App ID 565060). Requires the matching Tyravex native Steam recipe. The panel assigns all game and query ports.",
+    "version": "1.0.0",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 27000
+      },
+      {
+        "name": "game-tcp",
+        "protocol": "tcp",
+        "containerPort": 27000
+      },
+      {
+        "name": "query",
+        "protocol": "udp",
+        "containerPort": 27003
+      },
+      {
+        "name": "steam-master",
+        "protocol": "udp",
+        "containerPort": 27020
+      },
+      {
+        "name": "steam-query",
+        "protocol": "udp",
+        "containerPort": 27021
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "avorion-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "bin/AvorionServer",
+      "args": [
+        "--galaxy-name",
+        "Tyravex",
+        "--datapath",
+        "/app/project/galaxy",
+        "--port",
+        "{{port:game}}",
+        "--query-port",
+        "{{port:query}}",
+        "--steam-master-port",
+        "{{port:steam-master}}",
+        "--steam-query-port",
+        "{{port:steam-query}}",
+        "--max-players",
+        "{{env:MAX_PLAYERS}}",
+        "--server-name",
+        "{{env:SERVER_NAME}}",
+        "--threads",
+        "2",
+        "--listed",
+        "true"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/avorion/banner.png",
+      "sha256": "4650f3109beb1de264b8b592a4459af9a95bb4c68dc2f7f611cc50f1f572c27b"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "avorion",
+    "appId": 565060,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 120
+  }
+}

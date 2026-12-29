@@ -1,3 +1,4 @@
+import avorion from "./recipes/avorion.json";
 import colony_survival from "./recipes/colony-survival.json";
 import type {
   EggNetwork,
@@ -35,6 +36,7 @@ export interface SteamGameVariable {
 
 export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   aapg as SteamGameRecipe,
+  avorion as SteamGameRecipe,
   colony_survival as SteamGameRecipe,
 ];
 export const steamGameRecipe = (

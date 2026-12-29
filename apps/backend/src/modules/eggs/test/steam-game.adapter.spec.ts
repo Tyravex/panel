@@ -1,5 +1,6 @@
 import raw from './fixtures/catalog-v2/aapg.json';
 import colony from './fixtures/catalog-v2/colony-survival.json';
+import avorion from './fixtures/catalog-v2/avorion.json';
 import { adaptRepositoryEgg } from '../catalog/egg-repository.adapter';
 import { validateEggManifest } from '../egg-manifest.validator';
 import {
@@ -13,6 +14,14 @@ import {
 } from '@/modules/node-network/service-network.policy';
 
 describe('Reviewed native Steam recipes', () => {
+  it.each([raw, colony, avorion])(
+    'imports each reviewed recipe through the public adapter',
+    (source) => {
+      expect(() =>
+        validateEggManifest(adaptRepositoryEgg(source)),
+      ).not.toThrow();
+    },
+  );
   it('imports Colony Survival with its bounded player setting and dedicated port group', () => {
     const manifest = adaptRepositoryEgg(colony);
     expect(() => validateEggManifest(manifest)).not.toThrow();
