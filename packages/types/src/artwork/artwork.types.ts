@@ -6,14 +6,16 @@ export interface EggArtworkImage {
 export interface EggArtwork {
   banner?: EggArtworkImage;
   icon?: EggArtworkImage;
-  icons?: EggArtworkIcon[];
+  icons?: EggArtworkVariant[];
+  banners?: EggArtworkVariant[];
 }
-/** Optional icon choices use stable IDs independent of the Egg version. */
-export interface EggArtworkIcon {
+/** Optional gallery choices use stable IDs independent of the Egg version. */
+export interface EggArtworkVariant {
   id: string;
   name: string;
   image: EggArtworkImage;
 }
+export type EggArtworkIcon = EggArtworkVariant;
 export interface ArtworkAsset {
   id: string;
   name: string;

@@ -143,7 +143,11 @@ export class EggArtworkImportService {
       prepared.push({
         id: `egg-artwork-${createHash('sha256')
           .update(
-            entry.iconId ? `${targetKey}:icon:${entry.iconId}` : targetKey,
+            entry.bannerId
+              ? `${targetKey}:banner:${entry.bannerId}`
+              : entry.iconId
+                ? `${targetKey}:icon:${entry.iconId}`
+                : targetKey,
           )
           .digest('hex')}`,
         data: {

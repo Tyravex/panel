@@ -1,3 +1,4 @@
+import palworld from "./recipes/palworld.json";
 import barotrauma from "./recipes/barotrauma.json";
 import avorion from "./recipes/avorion.json";
 import colony_survival from "./recipes/colony-survival.json";
@@ -38,6 +39,7 @@ export interface SteamGameVariable {
 
 export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   aapg as SteamGameRecipe,
+  palworld as SteamGameRecipe,
   barotrauma as SteamGameRecipe,
   avorion as SteamGameRecipe,
   colony_survival as SteamGameRecipe,

@@ -1,5 +1,7 @@
 export type {
   EggArtworkImage,
+  EggArtworkVariant,
+  EggArtworkIcon,
   EggArtwork,
   ArtworkAsset,
   ArtworkChoice,

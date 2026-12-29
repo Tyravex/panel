@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.palworld.vanilla",
+    "name": "Palworld",
+    "description": "Native Linux dedicated server installed anonymously with SteamCMD (App ID 2394010). Requires the matching Tyravex native Steam recipe. The panel assigns all game and query ports.",
+    "version": "1.0.0",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 8211
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "palworld-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "Pal/Binaries/Linux/PalServer-Linux-Shipping",
+      "args": [
+        "Pal",
+        "-port={{port:game}}",
+        "-publicport={{port:game}}",
+        "-servername={{env:SERVER_NAME}}",
+        "-players={{env:MAX_PLAYERS}}",
+        "-log",
+        "-useperfthreads",
+        "-NoAsyncLoadingThread",
+        "-UseMultithreadForDS"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/palworld/banner.png",
+      "sha256": "1ef0dafd45fb20bb90da2c234446bcd0b85ece4bbce29980d84ce7b298d28f17"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "palworld",
+    "appId": 2394010,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 120
+  }
+}

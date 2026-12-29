@@ -6,6 +6,7 @@ export function eggArtworkEntries(name: string, artwork: EggArtwork) {
   validateEggArtwork(artwork);
   const entries: {
     iconId?: string;
+    bannerId?: string;
     name: string;
     artwork: EggArtwork;
     isDefault: boolean;
@@ -17,6 +18,17 @@ export function eggArtworkEntries(name: string, artwork: EggArtwork) {
       artwork: { banner: artwork.banner, icon: artwork.icon },
       isDefault: true,
       sortOrder: 0,
+    });
+  }
+  for (const banner of artwork.banners ?? []) {
+    // The primary banner already has a stable default choice; variants remain independent.
+    if (artwork.banner?.sha256 === banner.image.sha256) continue;
+    entries.push({
+      bannerId: banner.id,
+      name: banner.name,
+      artwork: { banner: banner.image },
+      isDefault: entries.length === 0,
+      sortOrder: entries.length,
     });
   }
   for (const icon of artwork.icons ?? []) {

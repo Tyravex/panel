@@ -10,22 +10,27 @@ export function validateEggArtwork(
   if (
     !Object.keys(fields).length ||
     Object.keys(fields).some(
-      (key) => !['banner', 'icon', 'icons'].includes(key),
+      (key) => !['banner', 'icon', 'icons', 'banners'].includes(key),
     )
   )
     throw new BadRequestException('INVALID_EGG_ARTWORK');
   for (const kind of ['banner', 'icon']) {
     if (fields[kind] !== undefined) validateImage(fields[kind]);
   }
-  if (fields.icons !== undefined) {
+  for (const [kind, maximum] of [
+    ['icons', 32],
+    ['banners', 8],
+  ] as const) {
+    const gallery = fields[kind];
+    if (gallery === undefined) continue;
     if (
-      !Array.isArray(fields.icons) ||
-      fields.icons.length < 1 ||
-      fields.icons.length > 32
+      !Array.isArray(gallery) ||
+      gallery.length < 1 ||
+      gallery.length > maximum
     )
       throw new BadRequestException('INVALID_EGG_ARTWORK');
     const ids = new Set<string>();
-    for (const item of fields.icons) {
+    for (const item of gallery) {
       if (!item || typeof item !== 'object' || Array.isArray(item))
         throw new BadRequestException('INVALID_EGG_ARTWORK');
       const entry = item as Record<string, unknown>;
