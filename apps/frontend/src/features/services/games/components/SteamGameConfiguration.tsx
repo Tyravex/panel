@@ -76,9 +76,11 @@ export function SteamGameConfiguration({
                   <label key={field.name} className="space-y-1 text-sm">
                     <span className="block">
                       {t(
-                        field.name === "MAX_PLAYERS"
-                          ? "services.games.fields.SDTD_MAX_PLAYERS"
-                          : `services.steamGames.fields.${field.name}`,
+                        field.name === "SERVER_PASSWORD"
+                          ? "services.games.fields.SDTD_PASSWORD"
+                          : field.name === "MAX_PLAYERS"
+                            ? "services.games.fields.SDTD_MAX_PLAYERS"
+                            : `services.steamGames.fields.${field.name}`,
                         {
                           defaultValue: field.name,
                         },

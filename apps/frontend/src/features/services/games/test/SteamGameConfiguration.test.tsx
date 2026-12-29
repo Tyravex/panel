@@ -36,18 +36,39 @@ afterEach(() => {
   cleanup();
   client.clear();
 });
-const open = () =>
+const open = (key = "tyravex.americasarmy.provinggrounds") =>
   renderWithUnsavedChanges(
     <QueryClientProvider client={client}>
       <SteamGameConfiguration
         serviceId="s1"
-        recipe={steamGameRecipe("tyravex.americasarmy.provinggrounds")!}
+        recipe={steamGameRecipe(key)!}
         disabled={false}
         onSaved={async () => {}}
       />
     </QueryClientProvider>,
   );
 describe("Native Steam game configuration", () => {
+  it("keeps stored passwords hidden and clears them only after an explicit action", async () => {
+    mocks.configuration.mockResolvedValue({
+      values: { SERVER_NAME: "Friends", MAX_PLAYERS: "16" },
+      passwordConfigured: true,
+      isOwner: true,
+      canManage: true,
+    });
+    open("tyravex.barotrauma.vanilla");
+    const password = (await screen.findByLabelText(
+      "services.games.fields.SDTD_PASSWORD",
+    )) as HTMLInputElement;
+    expect(password.type).toBe("password");
+    expect(password.value).toBe("");
+    fireEvent.click(
+      screen.getByRole("button", { name: "services.games.clearPassword" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+    await waitFor(() =>
+      expect(mocks.save).toHaveBeenCalledWith("s1", { SERVER_PASSWORD: null }),
+    );
+  });
   it("loads the server name and sends only the edited value without any port fields", async () => {
     open();
     const input = await screen.findByLabelText(

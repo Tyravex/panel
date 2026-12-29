@@ -1,6 +1,7 @@
 import raw from './fixtures/catalog-v2/aapg.json';
 import colony from './fixtures/catalog-v2/colony-survival.json';
 import avorion from './fixtures/catalog-v2/avorion.json';
+import barotrauma from './fixtures/catalog-v2/barotrauma.json';
 import { adaptRepositoryEgg } from '../catalog/egg-repository.adapter';
 import { validateEggManifest } from '../egg-manifest.validator';
 import {
@@ -14,7 +15,7 @@ import {
 } from '@/modules/node-network/service-network.policy';
 
 describe('Reviewed native Steam recipes', () => {
-  it.each([raw, colony, avorion])(
+  it.each([raw, colony, avorion, barotrauma])(
     'imports each reviewed recipe through the public adapter',
     (source) => {
       expect(() =>

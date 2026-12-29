@@ -1,3 +1,4 @@
+import barotrauma from "./recipes/barotrauma.json";
 import avorion from "./recipes/avorion.json";
 import colony_survival from "./recipes/colony-survival.json";
 import type {
@@ -16,6 +17,7 @@ export interface SteamGameRecipe {
   diskMb: number;
   binary: string;
   directory: string;
+  configuration?: "barotrauma";
   args: string[];
   ports: EggNetworkPort[];
   variables: SteamGameVariable[];
@@ -36,6 +38,7 @@ export interface SteamGameVariable {
 
 export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   aapg as SteamGameRecipe,
+  barotrauma as SteamGameRecipe,
   avorion as SteamGameRecipe,
   colony_survival as SteamGameRecipe,
 ];
