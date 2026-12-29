@@ -1,3 +1,4 @@
+import fistful_of_frags from "./recipes/fistful-of-frags.json";
 import arma_reforger from "./recipes/arma-reforger.json";
 import counter_strike_source from "./recipes/counter-strike-source.json";
 import counter_strike_1_6_vanilla from "./recipes/counter-strike-1-6-vanilla.json";
@@ -49,6 +50,7 @@ export interface SteamGameVariable {
 
 export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   aapg as SteamGameRecipe,
+  fistful_of_frags as SteamGameRecipe,
   arma_reforger as SteamGameRecipe,
   counter_strike_source as SteamGameRecipe,
   counter_strike_1_6_vanilla as SteamGameRecipe,

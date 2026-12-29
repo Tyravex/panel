@@ -1,3 +1,4 @@
+import fixture_fistful_of_frags from './fixtures/catalog-v2/fistful-of-frags.json';
 import fixture_arma_reforger from './fixtures/catalog-v2/arma-reforger.json';
 import fixture_counter_strike_source from './fixtures/catalog-v2/counter-strike-source.json';
 import cs16 from './fixtures/catalog-v2/counter-strike-1-6-vanilla.json';
@@ -28,6 +29,7 @@ describe('Reviewed native Steam recipes', () => {
     cs16,
     fixture_counter_strike_source,
     fixture_arma_reforger,
+    fixture_fistful_of_frags,
   ])('imports each reviewed recipe through the public adapter', (source) => {
     expect(() => validateEggManifest(adaptRepositoryEgg(source))).not.toThrow();
   });

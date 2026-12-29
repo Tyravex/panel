@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.fistfuloffrags.vanilla",
+    "name": "Fistful of Frags",
+    "description": "Native Linux dedicated server installed anonymously with SteamCMD (App ID 295230). Requires the matching Tyravex native Steam recipe. The panel assigns all game and query ports.",
+    "version": "1.0.0",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 27015
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "fistful-of-frags-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "srcds_linux64",
+      "args": [
+        "-game",
+        "fof",
+        "-console",
+        "-strictportbind",
+        "-ip",
+        "0.0.0.0",
+        "-port",
+        "{{port:game}}",
+        "+map",
+        "fof_revenge",
+        "+maxplayers",
+        "{{env:MAX_PLAYERS}}"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/fistful-of-frags/banner.png",
+      "sha256": "dbab27c3fcc412b8e17c261c2e51a06bc4a50e652aa4e7bc7425810b5809db41"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "fistful-of-frags",
+    "appId": 295230,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 120,
+    "stopCommand": "quit",
+    "terminal": true
+  }
+}

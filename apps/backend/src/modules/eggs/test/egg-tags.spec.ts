@@ -185,6 +185,7 @@ describe('Egg tags and privacy', () => {
           'tyravex.hytale.vanilla',
           'tyravex.sevendaystodie.vanilla',
           'tyravex.americasarmy.provinggrounds',
+          'tyravex.fistfuloffrags.vanilla',
           'tyravex.armareforger.vanilla',
           'tyravex.counterstrike.source',
           'tyravex.counterstrike16.vanilla',
