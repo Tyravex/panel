@@ -1,3 +1,4 @@
+import fixture_citadel_forged_with_fire from './fixtures/catalog-v2/citadel-forged-with-fire.json';
 import fixture_fistful_of_frags from './fixtures/catalog-v2/fistful-of-frags.json';
 import fixture_arma_reforger from './fixtures/catalog-v2/arma-reforger.json';
 import fixture_counter_strike_source from './fixtures/catalog-v2/counter-strike-source.json';
@@ -30,6 +31,7 @@ describe('Reviewed native Steam recipes', () => {
     fixture_counter_strike_source,
     fixture_arma_reforger,
     fixture_fistful_of_frags,
+    fixture_citadel_forged_with_fire,
   ])('imports each reviewed recipe through the public adapter', (source) => {
     expect(() => validateEggManifest(adaptRepositoryEgg(source))).not.toThrow();
   });

@@ -1,3 +1,4 @@
+import citadel_forged_with_fire from "./recipes/citadel-forged-with-fire.json";
 import fistful_of_frags from "./recipes/fistful-of-frags.json";
 import arma_reforger from "./recipes/arma-reforger.json";
 import counter_strike_source from "./recipes/counter-strike-source.json";
@@ -24,7 +25,7 @@ export interface SteamGameRecipe {
   binary: string;
   directory: string;
   libraryDirectories?: string[];
-  configuration?: "barotrauma" | "craftopia" | "arma-reforger";
+  configuration?: "barotrauma" | "craftopia" | "arma-reforger" | "citadel";
   args: string[];
   ports: EggNetworkPort[];
   variables: SteamGameVariable[];
@@ -50,6 +51,7 @@ export interface SteamGameVariable {
 
 export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   aapg as SteamGameRecipe,
+  citadel_forged_with_fire as SteamGameRecipe,
   fistful_of_frags as SteamGameRecipe,
   arma_reforger as SteamGameRecipe,
   counter_strike_source as SteamGameRecipe,

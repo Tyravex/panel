@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.citadel.vanilla",
+    "name": "Citadel: Forged with Fire",
+    "description": "Native Linux dedicated server installed anonymously with SteamCMD (App ID 489650). Requires the matching Tyravex native Steam recipe. The panel assigns all game and query ports.",
+    "version": "1.0.0",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 7777
+      },
+      {
+        "name": "query",
+        "protocol": "udp",
+        "containerPort": 27015
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "citadel-forged-with-fire-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "Citadel/Binaries/Linux/CitadelServer-Linux-Shipping",
+      "args": [
+        "Citadel",
+        "-server",
+        "-nosteamclient",
+        "-log",
+        "-port={{port:game}}",
+        "-QueryPort={{port:query}}"
+      ]
+    }
+  },
+  "variables": [],
+  "artwork": {
+    "banner": {
+      "path": "artwork/citadel-forged-with-fire/banner.png",
+      "sha256": "6fda930b49362e9035f23d2a351133826e972e260d84e371eca477ae97d4694b"
+    },
+    "banners": [
+      {
+        "id": "variant-2",
+        "name": "Banner 2",
+        "image": {
+          "path": "artwork/citadel-forged-with-fire/banner-2.png",
+          "sha256": "f90864ccb98411173257661c816b91fdc44be1694e5335a4111a0eee317af51f"
+        }
+      }
+    ]
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "citadel-forged-with-fire",
+    "appId": 489650,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 120
+  }
+}
