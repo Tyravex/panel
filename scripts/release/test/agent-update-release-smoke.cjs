@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const assert = require("node:assert/strict");
 const crypto = require("node:crypto");
+const { CANARY_COMMAND } = require("./helpers/canary-heartbeat.cjs");
 const {
   isolatedAgentStack,
   until,
@@ -197,7 +198,7 @@ async function main() {
       "busybox:1.37",
       "sh",
       "-c",
-      "echo preserved >/data/marker; while :; do date +%s >/data/heartbeat; sleep 1; done",
+      CANARY_COMMAND,
     ]);
     const inspectCanary = () => {
       const value = JSON.parse(
