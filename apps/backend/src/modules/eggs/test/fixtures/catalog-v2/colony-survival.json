@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.colonysurvival.vanilla",
+    "name": "Colony Survival",
+    "description": "Native Linux dedicated server installed anonymously with SteamCMD (App ID 748090). Requires the matching Tyravex native Steam recipe. The panel assigns all game and query ports.",
+    "version": "1.0.0",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 27004
+      },
+      {
+        "name": "query",
+        "protocol": "udp",
+        "containerPort": 27005
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "colony-survival-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "colonyserver.x86_64",
+      "args": [
+        "-batchmode",
+        "-nographics",
+        "+server.world",
+        "Tyravex",
+        "+server.networktype",
+        "SteamOnline",
+        "+server.name",
+        "{{env:SERVER_NAME}}",
+        "+server.maxplayers",
+        "{{env:MAX_PLAYERS}}",
+        "+server.gameport",
+        "{{port:game}}",
+        "+server.ip",
+        "0.0.0.0",
+        "+server.steamport",
+        "{{port:query}}"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/colony-survival/banner.png",
+      "sha256": "692281ef47dca20dc76838012ce0f4e529abafd022db402b7f83c7b155406e73"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "colony-survival",
+    "appId": 748090,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 120
+  }
+}

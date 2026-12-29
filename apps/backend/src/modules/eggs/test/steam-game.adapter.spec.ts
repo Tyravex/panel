@@ -1,4 +1,5 @@
 import raw from './fixtures/catalog-v2/aapg.json';
+import colony from './fixtures/catalog-v2/colony-survival.json';
 import { adaptRepositoryEgg } from '../catalog/egg-repository.adapter';
 import { validateEggManifest } from '../egg-manifest.validator';
 import {
@@ -12,6 +13,16 @@ import {
 } from '@/modules/node-network/service-network.policy';
 
 describe('Reviewed native Steam recipes', () => {
+  it('imports Colony Survival with its bounded player setting and dedicated port group', () => {
+    const manifest = adaptRepositoryEgg(colony);
+    expect(() => validateEggManifest(manifest)).not.toThrow();
+    expect(manifest.id).toBe('tyravex.colonysurvival.vanilla');
+    const recipe = steamGameRecipe(manifest.id)!;
+    expect(manifest.network).toEqual(steamGameNetwork(recipe));
+    expect(steamGameEnvironment(recipe, {}).MAX_PLAYERS).toBe('10');
+    for (const MAX_PLAYERS of ['0', '33', '1;id'])
+      expect(() => steamGameEnvironment(recipe, { MAX_PLAYERS })).toThrow();
+  });
   const recipe = steamGameRecipe('tyravex.americasarmy.provinggrounds')!;
   it('imports the catalog entry as a validated, managed-port recipe', () => {
     const manifest = adaptRepositoryEgg(raw);
