@@ -28,6 +28,10 @@ export function adaptDedicatedGame(raw: Record<string, unknown>): EggManifest {
   if (
     !record(raw.metadata) ||
     !record(raw.provisioning) ||
+    typeof raw.metadata.name !== 'string' ||
+    typeof raw.metadata.version !== 'string' ||
+    (raw.metadata.description !== undefined &&
+      typeof raw.metadata.description !== 'string') ||
     raw.metadata.category !== 'games'
   )
     throw new BadRequestException('Unsupported dedicated game');
@@ -129,7 +133,7 @@ export function adaptDedicatedGame(raw: Record<string, unknown>): EggManifest {
     id: String(raw.metadata.id),
     name: String(raw.metadata.name),
     version: String(raw.metadata.version),
-    description: String(raw.metadata.description ?? ''),
+    description: raw.metadata.description ?? '',
     category: 'server',
     runtime: { image, startup: hytale ? 'hytale' : '7-days-to-die' },
     resources: {
@@ -151,6 +155,6 @@ export function adaptDedicatedGame(raw: Record<string, unknown>): EggManifest {
       versions: [],
       profiles: [],
     },
-    ...(raw.artwork ? { artwork: raw.artwork as EggManifest['artwork'] } : {}),
+    ...(raw.artwork ? { artwork: raw.artwork } : {}),
   };
 }

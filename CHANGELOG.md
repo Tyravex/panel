@@ -6,6 +6,14 @@ This project intends to follow the [Keep a Changelog](https://keepachangelog.com
 
 ## [Unreleased]
 
+## [1.0.0-rc.13] - 2026-12-29
+
+### Fixed
+
+- Validate dedicated-game metadata types and remove unsafe test mock types caught
+  by the backend CI lint gate. Keep Hytale authorization and port allocation
+  behavior unchanged.
+
 ## [1.0.0-rc.12] - 2026-12-29
 
 ### Added

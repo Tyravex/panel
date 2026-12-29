@@ -16,7 +16,7 @@ describe('Dedicated game catalog recipes', () => {
   it.each([hytale, sevenDays])(
     'rejects arbitrary runtime commands ($metadata.id)',
     (raw) => {
-      const invalid = JSON.parse(JSON.stringify(raw));
+      const invalid = JSON.parse(JSON.stringify(raw)) as typeof raw;
       invalid.lifecycle.start.executable = 'sh';
       expect(() => adaptRepositoryEgg(invalid)).toThrow();
     },

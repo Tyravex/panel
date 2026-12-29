@@ -168,7 +168,10 @@ describe('Hytale authorization ownership and durable state on PostgreSQL', () =>
     const values = await db.$transaction((tx) =>
       service.environment(tx, id, owner, true),
     );
-    const credentials = JSON.parse(values.HYTALE_DOWNLOAD_CREDENTIALS!);
+    const credentials = JSON.parse(values.HYTALE_DOWNLOAD_CREDENTIALS!) as {
+      access_token: unknown;
+      expires_at: unknown;
+    };
     expect(credentials.access_token).toBe('private-access');
     expect(Number.isInteger(credentials.expires_at)).toBe(true);
     expect(JSON.stringify(values)).not.toContain('private-refresh');
@@ -256,40 +259,42 @@ describe('Hytale authorization ownership and durable state on PostgreSQL', () =>
           callback({
             ...tx,
             agentCommand: {
-              findUnique: async () => ({
-                nodeId: 'test-node',
-                sessionId: 'test-session',
-                operation: 'service.start',
-                status: 'ACCEPTED',
-                serviceId: id,
-                jobId: 'test-job',
-                job: {
-                  type: 'START',
-                  status: 'RUNNING',
+              findUnique: () =>
+                Promise.resolve({
+                  nodeId: 'test-node',
+                  sessionId: 'test-session',
+                  operation: 'service.start',
+                  status: 'ACCEPTED',
                   serviceId: id,
-                  createdAt: new Date(),
-                  installConfig: {
-                    nodeId: 'test-node',
-                    egg: { id: eggId, key: 'tyravex.hytale.vanilla' },
-                    variables: [],
+                  jobId: 'test-job',
+                  job: {
+                    type: 'START',
+                    status: 'RUNNING',
+                    serviceId: id,
+                    createdAt: new Date(),
+                    installConfig: {
+                      nodeId: 'test-node',
+                      egg: { id: eggId, key: 'tyravex.hytale.vanilla' },
+                      variables: [],
+                    },
                   },
-                },
-              }),
+                }),
             },
             service: {
-              findUnique: async () => ({
-                id,
-                nodeId: 'test-node',
-                eggId,
-                userId: owner,
-              }),
+              findUnique: () =>
+                Promise.resolve({
+                  id,
+                  nodeId: 'test-node',
+                  eggId,
+                  userId: owner,
+                }),
             },
           }),
         ),
     };
     const delivery = new AgentEnvironmentService(
       bridge as never,
-      { authenticateNode: async () => true } as never,
+      { authenticateNode: () => Promise.resolve(true) } as never,
       { isCurrentNodeSession: () => true } as never,
       service,
     );

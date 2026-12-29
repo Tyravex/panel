@@ -140,7 +140,7 @@ export class ServiceCompatibilityService {
         );
       try {
         validateGameEnvironment(
-          catalog!.startup.mode,
+          catalog.startup.mode,
           decryptServiceEnvironment(
             serviceId,
             service.eggConfiguration?.environmentEncrypted,

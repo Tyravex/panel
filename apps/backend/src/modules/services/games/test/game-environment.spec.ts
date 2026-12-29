@@ -39,7 +39,7 @@ describe('Dedicated game configuration', () => {
   });
   it('keeps QUIC and Steam port groups distinct from Valheim', () => {
     expect(
-      resolveEggNetwork({ catalog: { install: { mode: 'hytale' } } } as never),
+      resolveEggNetwork({ catalog: { install: { mode: 'hytale' } } }),
     ).toEqual(HYTALE_NETWORK);
     expect(
       resolveEggNetwork({
@@ -47,7 +47,7 @@ describe('Dedicated game configuration', () => {
           install: { mode: 'steamcmd' },
           startup: { mode: '7-days-to-die' },
         },
-      } as never),
+      }),
     ).toEqual(SEVEN_DAYS_NETWORK);
     expect(
       SEVEN_DAYS_NETWORK.ports.map((p) => [p.protocol, p.containerPort]),

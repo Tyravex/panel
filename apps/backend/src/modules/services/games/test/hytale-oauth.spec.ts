@@ -5,9 +5,9 @@ import {
 
 describe('Hytale device authorization provider boundary', () => {
   const original = global.fetch;
-  let fetchMock: jest.Mock;
+  let fetchMock: jest.MockedFunction<typeof fetch>;
   beforeEach(() => {
-    fetchMock = jest.fn();
+    fetchMock = jest.fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>();
     global.fetch = fetchMock;
   });
   afterEach(() => {
@@ -28,7 +28,9 @@ describe('Hytale device authorization provider boundary', () => {
       expect(result.interval).toBe(5);
       const [url, options] = fetchMock.mock.calls[0];
       expect(url).toBe('https://oauth.accounts.hytale.com/oauth2/device/auth');
-      expect(options.redirect).toBe('error');
+      expect(options?.redirect).toBe('error');
+      if (!(options?.body instanceof URLSearchParams))
+        throw new Error('Expected URL-encoded OAuth request');
       expect(options.body.get('client_id')).toBe(
         purpose === 'download' ? 'hytale-downloader' : 'hytale-server',
       );
