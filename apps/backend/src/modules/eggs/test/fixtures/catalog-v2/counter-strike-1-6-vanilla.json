@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.counterstrike16.vanilla",
+    "name": "Counter-Strike 1.6 - Vanilla",
+    "description": "Native Linux dedicated server installed anonymously with SteamCMD (App ID 90). Requires the matching Tyravex native Steam recipe. The panel assigns all game and query ports.",
+    "version": "1.0.0",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 27015
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "counter-strike-1-6-vanilla-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "hlds_linux",
+      "args": [
+        "-game",
+        "cstrike",
+        "-console",
+        "-strictportbind",
+        "-ip",
+        "0.0.0.0",
+        "-port",
+        "{{port:game}}",
+        "+map",
+        "de_dust2",
+        "+maxplayers",
+        "{{env:MAX_PLAYERS}}"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/counter-strike-1-6-vanilla/banner.png",
+      "sha256": "281dc1f902f2fc498b1c9566e451cd4aa72bc6b93d5d234079d98c2e041254a4"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "counter-strike-1-6-vanilla",
+    "appId": 90,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 120,
+    "stopCommand": "quit"
+  }
+}

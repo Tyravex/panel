@@ -47,6 +47,7 @@ export function adaptSteamGame(raw: Record<string, unknown>): EggManifest {
       branch: 'public',
       platform: 'linux',
       architecture: 'amd64',
+      ...(recipe.stopCommand ? { stopCommand: recipe.stopCommand } : {}),
       stopSignal: recipe.stopSignal,
       stopTimeoutSeconds: recipe.stopTimeoutSeconds,
     }) ||

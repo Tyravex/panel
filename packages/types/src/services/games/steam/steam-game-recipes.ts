@@ -1,3 +1,4 @@
+import counter_strike_1_6_vanilla from "./recipes/counter-strike-1-6-vanilla.json";
 import palworld from "./recipes/palworld.json";
 import barotrauma from "./recipes/barotrauma.json";
 import avorion from "./recipes/avorion.json";
@@ -14,6 +15,7 @@ export interface SteamGameRecipe {
   eggKey: string;
   name: string;
   appId: number;
+  steamMod?: "cstrike";
   memoryMb: number;
   diskMb: number;
   binary: string;
@@ -22,6 +24,8 @@ export interface SteamGameRecipe {
   args: string[];
   ports: EggNetworkPort[];
   variables: SteamGameVariable[];
+  stopCommand?: "quit";
+  consoleInput?: boolean;
   stopSignal: "SIGINT" | "SIGTERM";
   stopTimeoutSeconds: number;
   readyPattern: string;
@@ -40,6 +44,7 @@ export interface SteamGameVariable {
 
 export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   aapg as SteamGameRecipe,
+  counter_strike_1_6_vanilla as SteamGameRecipe,
   palworld as SteamGameRecipe,
   barotrauma as SteamGameRecipe,
   avorion as SteamGameRecipe,

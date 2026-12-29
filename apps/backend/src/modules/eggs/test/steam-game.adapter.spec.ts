@@ -1,3 +1,4 @@
+import cs16 from './fixtures/catalog-v2/counter-strike-1-6-vanilla.json';
 import raw from './fixtures/catalog-v2/aapg.json';
 import colony from './fixtures/catalog-v2/colony-survival.json';
 import avorion from './fixtures/catalog-v2/avorion.json';
@@ -16,7 +17,7 @@ import {
 } from '@/modules/node-network/service-network.policy';
 
 describe('Reviewed native Steam recipes', () => {
-  it.each([raw, colony, avorion, barotrauma, palworld])(
+  it.each([raw, colony, avorion, barotrauma, palworld, cs16])(
     'imports each reviewed recipe through the public adapter',
     (source) => {
       expect(() =>
@@ -60,6 +61,20 @@ describe('Reviewed native Steam recipes', () => {
   ])('rejects catalog overrides of %s', (field, value) => {
     expect(() => adaptRepositoryEgg({ ...raw, [field]: value })).toThrow();
   });
+  it('rejects a missing or overridden GoldSrc shutdown command', () => {
+    for (const stopCommand of [
+      undefined,
+      'kill',
+      'quit; touch /tmp/untrusted',
+    ]) {
+      expect(() =>
+        adaptRepositoryEgg({
+          ...cs16,
+          provisioning: { ...cs16.provisioning, stopCommand },
+        }),
+      ).toThrow();
+    }
+  });
   it('uses defaults and treats server-name punctuation as data', () => {
     expect(steamGameEnvironment(recipe, {})).toEqual({
       SERVER_NAME: 'Tyravex',
@@ -71,7 +86,7 @@ describe('Reviewed native Steam recipes', () => {
   it.each<Record<string, string>>([
     { PORT: '22' },
     { SERVER_NAME: 'name\nPORT=22' },
-    { SERVER_NAME: 'Ă„â€¦'.repeat(51) },
+    { SERVER_NAME: '\u0105'.repeat(51) },
   ])('rejects invalid environment %j', (values) => {
     expect(() => steamGameEnvironment(recipe, values)).toThrow(
       'STEAM_GAME_CONFIGURATION_INVALID',
