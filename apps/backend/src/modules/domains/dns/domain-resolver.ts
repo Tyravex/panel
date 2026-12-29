@@ -24,6 +24,7 @@ export class DomainResolver {
       () => resolver.resolve6(hostname),
       () => resolver.resolveCname(hostname),
       () => resolver.resolveSrv(`_minecraft._tcp.${hostname}`),
+      () => resolver.resolveSrv(`_hytale._udp.${hostname}`),
     ];
     return (
       await Promise.all(

@@ -1,5 +1,6 @@
 import {
   VALHEIM_RUNTIME_IMAGE,
+  HYTALE_RUNTIME_IMAGE,
   isMinecraftSoftwareArtifact,
   isMinecraftProxyArtifact,
   isMinecraftProxySettings,
@@ -88,7 +89,7 @@ export function isServiceInstallPayloadV2(
   if (
     !isOptionalHostIp(value.project.hostIp) ||
     (value.project.hostIp !== undefined &&
-      !['minecraft', 'minecraft-proxy', 'steam'].includes(
+      !['minecraft', 'minecraft-proxy', 'steam', 'hytale'].includes(
         String(value.project.kind),
       ))
   )
@@ -96,24 +97,42 @@ export function isServiceInstallPayloadV2(
   if (
     value.network !== undefined &&
     (!isServicePortBindings(value.network) ||
-      ['minecraft', 'minecraft-proxy', 'steam'].includes(
+      ['minecraft', 'minecraft-proxy', 'steam', 'hytale'].includes(
         String(value.project.kind),
       ))
   )
     return false;
-  if (value.project.kind === 'steam') {
+  if (value.project.kind === 'hytale') {
     const project = value.project;
     if (
-      !keys(project, ['kind', 'appId', 'hostPort', 'hostIp', 'subdirectory']) ||
-      project.appId !== 896660 ||
+      !keys(project, ['kind', 'hostPort', 'hostIp', 'subdirectory']) ||
       project.subdirectory !== '.' ||
       !Number.isSafeInteger(project.hostPort) ||
       Number(project.hostPort) < 1024 ||
-      Number(project.hostPort) > 65534 ||
-      value.runtime.image !== VALHEIM_RUNTIME_IMAGE ||
-      value.egg.key !== 'tyravex.valheim.vanilla' ||
+      Number(project.hostPort) > 65535 ||
+      value.runtime.image !== HYTALE_RUNTIME_IMAGE ||
+      value.egg.key !== 'tyravex.hytale.vanilla' ||
       Number(limits.memoryMb) < 4096 ||
-      Number(limits.diskMb) < 10240
+      Number(limits.diskMb) < 16384
+    )
+      return false;
+  } else if (value.project.kind === 'steam') {
+    const project = value.project;
+    if (
+      !keys(project, ['kind', 'appId', 'hostPort', 'hostIp', 'subdirectory']) ||
+      !Number.isSafeInteger(project.appId) ||
+      ![896660, 294420].includes(Number(project.appId)) ||
+      project.subdirectory !== '.' ||
+      !Number.isSafeInteger(project.hostPort) ||
+      Number(project.hostPort) < 1024 ||
+      Number(project.hostPort) > (project.appId === 294420 ? 65532 : 65534) ||
+      value.runtime.image !== VALHEIM_RUNTIME_IMAGE ||
+      value.egg.key !==
+        (project.appId === 294420
+          ? 'tyravex.sevendaystodie.vanilla'
+          : 'tyravex.valheim.vanilla') ||
+      Number(limits.memoryMb) < (project.appId === 294420 ? 8192 : 4096) ||
+      Number(limits.diskMb) < (project.appId === 294420 ? 20480 : 10240)
     )
       return false;
   } else if (value.project.kind === 'minecraft') {
@@ -241,6 +260,17 @@ export function isServiceInstallPayloadV2(
   )
     return false;
   const catalog = value.catalog;
+  if (
+    (value.project.kind === 'hytale') !==
+      (object(catalog.install) && catalog.install.mode === 'hytale') ||
+    (value.project.kind === 'hytale' &&
+      (catalog.runtimeVersion !== null || catalog.profileId !== null)) ||
+    (value.project.kind === 'steam' &&
+      (!object(catalog.startup) ||
+        catalog.startup.mode !==
+          (value.project.appId === 294420 ? '7-days-to-die' : 'valheim')))
+  )
+    return false;
   if (
     (value.project.kind === 'minecraft-proxy') !==
       (object(catalog.install) && catalog.install.mode === 'minecraft-proxy') ||

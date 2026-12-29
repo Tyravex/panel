@@ -68,7 +68,11 @@ export async function previewOfficialV2(
           entry.key,
         ) &&
         !/^tyravex\.minecraft\.proxy\.(velocity|bungeecord)$/.test(entry.key) &&
-        entry.key !== 'tyravex.valheim.vanilla'
+        ![
+          'tyravex.valheim.vanilla',
+          'tyravex.hytale.vanilla',
+          'tyravex.sevendaystodie.vanilla',
+        ].includes(entry.key)
       )
         continue;
       try {
@@ -90,7 +94,7 @@ export async function previewOfficialV2(
         });
       } catch {
         entry.state = 'INVALID';
-        entry.error = 'Minecraft Egg is unavailable or invalid';
+        entry.error = 'Game Egg is unavailable or invalid';
       }
     }
     return { entries, warnings: [] };

@@ -2,13 +2,17 @@ import type { PrismaService } from '@/prisma/prisma.service';
 import type { AgentWebSocketLifecycle } from '@/modules/nodes/transport/websocket/agent-websocket.lifecycle';
 import { adaptRepositoryEgg } from '@/modules/eggs/catalog/egg-repository.adapter';
 import discord from '@/modules/eggs/test/fixtures/catalog-v1/discord-nodejs.json';
+import hytale from '@/modules/eggs/test/fixtures/catalog-v2/hytale.json';
 import type { ServiceEnvironmentService } from '../configuration/service-environment.service';
 import { ServiceCompatibilityService } from '../configuration/service-compatibility.service';
 import type { ServiceWorkspaceBroker } from '../workspace/service-workspace.broker';
 
 describe('Service readiness connection and capability blockers', () => {
   const previousFlag = process.env.SERVICE_AGENT_COMMANDS_ENABLED;
-  const prisma = { service: { findUnique: jest.fn() } };
+  const prisma = {
+    service: { findUnique: jest.fn() },
+    serviceGameAuthorization: { findMany: jest.fn() },
+  };
   const environment = { metadata: jest.fn() };
   const agent = { isNodeConnected: jest.fn(), getNodeCapabilities: jest.fn() };
   const capabilities = [
@@ -79,6 +83,30 @@ describe('Service readiness connection and capability blockers', () => {
     expect((await service.get('service-1')).blockers).toEqual([
       'PUBLIC_GIT_PROJECT_REQUIRED',
     ]);
+  });
+  it('uses Hytale account authorization instead of requiring a Git repository or uploaded project', async () => {
+    const base = fixture();
+    prisma.service.findUnique.mockResolvedValue({
+      ...base,
+      memoryMb: 4096,
+      diskMb: 16384,
+      egg: {
+        ...base.egg,
+        manifest: adaptRepositoryEgg(JSON.parse(JSON.stringify(hytale))),
+      },
+      eggConfiguration: { sourceType: 'FILES' },
+    });
+    prisma.serviceGameAuthorization.findMany.mockResolvedValue([]);
+    agent.getNodeCapabilities.mockReturnValue([
+      ...capabilities,
+      'service.hytale.v1',
+    ]);
+    const result = await service.get('service-1');
+    expect(result.blockers).toContain('HYTALE_DOWNLOAD_AUTH_REQUIRED');
+    expect(result.blockers).toContain('HYTALE_SERVER_AUTH_REQUIRED');
+    expect(result.blockers).not.toContain('PUBLIC_GIT_PROJECT_REQUIRED');
+    expect(result.blockers).not.toContain('AGENT_FILE_SOURCE_UNAVAILABLE');
+    expect(result.startBlockers).not.toContain('PROJECT_FILES_REQUIRED');
   });
   it('checks pnpm support only after a connection is established', async () => {
     const input = fixture();

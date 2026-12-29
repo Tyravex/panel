@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.sevendaystodie.vanilla",
+    "name": "7 Days to Die - Vanilla",
+    "description": "7 Days to Die dedicated server, installed from Steam app 294420. Requires the matching Tyravex agent recipe and TCP/UDP port group. Worlds and the managed configuration persist across restarts.",
+    "version": "1.0.0",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "tcp",
+        "containerPort": 26900
+      },
+      {
+        "name": "game-udp",
+        "protocol": "udp",
+        "containerPort": 26900
+      },
+      {
+        "name": "game-udp-1",
+        "protocol": "udp",
+        "containerPort": 26901
+      },
+      {
+        "name": "game-udp-2",
+        "protocol": "udp",
+        "containerPort": 26902
+      },
+      {
+        "name": "game-udp-3",
+        "protocol": "udp",
+        "containerPort": 26903
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "sevendaystodie-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "7DaysToDieServer.x86_64",
+      "args": [
+        "-quit",
+        "-batchmode",
+        "-nographics",
+        "-dedicated",
+        "-configfile=/app/project/tyravex-serverconfig.xml",
+        "-logfile",
+        "-"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SDTD_SERVER_NAME",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "SDTD_GAME_NAME",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "SDTD_WORLD",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "SDTD_MAX_PLAYERS",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "SDTD_BRANCH",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "SDTD_PASSWORD",
+      "type": "secret",
+      "required": false
+    },
+    {
+      "name": "SDTD_PLATFORM",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/7-days-to-die-vanilla/banner.png",
+      "sha256": "0eac0e0900d3ce7f71e58458b96d8442dc3d702eb517ea1425d4b179a074914a"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "7-days-to-die",
+    "appId": 294420,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 120
+  }
+}

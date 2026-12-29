@@ -156,7 +156,11 @@ export class CloudflareDnsProvider {
     const path = await this.zone(zone);
     const marker = `tyravex-domain:${domainId}`;
     await this.removeOwnedIds(path, marker, previousIds);
-    for (const name of [hostname, `_minecraft._tcp.${hostname}`])
+    for (const name of [
+      hostname,
+      `_minecraft._tcp.${hostname}`,
+      `_hytale._udp.${hostname}`,
+    ])
       for (const record of await this.records(path, name)) {
         if (record.comment === marker)
           await this.api(`${path}/${record.id}`, 'DELETE');

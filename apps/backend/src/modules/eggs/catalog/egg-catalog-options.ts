@@ -32,7 +32,7 @@ export function text(value: unknown, max = 255): value is string {
 }
 export function startup(value: unknown): asserts value is EggStartup {
   fields(value, ['mode', 'entrypoint']);
-  if (value.mode === 'valheim') {
+  if (['valheim', '7-days-to-die', 'hytale'].includes(String(value.mode))) {
     if (value.entrypoint !== undefined)
       throw new BadRequestException('Valheim uses a fixed entrypoint');
     return;
@@ -87,10 +87,13 @@ export function validateCatalogOptions(
   const steam =
     value.install.mode === 'steamcmd' &&
     value.install.packageManager === 'none';
+  const hytale =
+    value.install.mode === 'hytale' && value.install.packageManager === 'none';
   if (
     !minecraft &&
     !proxy &&
     !steam &&
+    !hytale &&
     !(
       (value.install.mode === 'nodejs' &&
         ['npm', 'pnpm'].includes(String(value.install.packageManager))) ||
@@ -108,8 +111,9 @@ export function validateCatalogOptions(
   )
     throw new BadRequestException('Invalid Egg profiles or runtime versions');
   if (
-    steam !== (value.startup.mode === 'valheim') ||
-    (steam &&
+    steam !== ['valheim', '7-days-to-die'].includes(value.startup.mode) ||
+    hytale !== (value.startup.mode === 'hytale') ||
+    ((steam || hytale) &&
       (value.profiles.length ||
         value.versions.length ||
         value.defaultProfile !== undefined ||
@@ -290,6 +294,7 @@ export function validateCatalogOptions(
       !minecraft &&
       !proxy &&
       !steam &&
+      !hytale &&
       (value.install.mode === 'nodejs') ===
         (configuration.mode === 'python-file')
     )
@@ -320,6 +325,8 @@ export function resolveEggVariables(
 }
 
 export function startupCommand(value: EggStartup): string {
+  if (value.mode === 'hytale' || value.mode === '7-days-to-die')
+    return value.mode;
   if (value.mode === 'valheim') return 'valheim';
   if (value.mode === 'java-jar')
     return 'java -Xms128M -XX:MaxRAMPercentage=75.0 -jar server.jar nogui';

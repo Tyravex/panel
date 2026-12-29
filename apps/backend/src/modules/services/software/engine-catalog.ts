@@ -35,6 +35,7 @@ export function softwareFamily(
           : 'other';
 }
 export function eggEngine(key: string, manifest: EggManifest | null): string {
+  if (manifest?.catalog?.install.mode === 'hytale') return 'hytale';
   const family = softwareFamily(manifest);
   if (family === 'minecraft-proxy')
     return manifest?.catalog?.proxy?.engine ?? 'velocity';
@@ -42,7 +43,9 @@ export function eggEngine(key: string, manifest: EggManifest | null): string {
     return (
       manifest?.catalog?.minecraft?.engine ?? key.split('.').pop() ?? 'vanilla'
     );
-  return family === 'steam' ? 'valheim' : family;
+  return family === 'steam'
+    ? (manifest?.catalog?.startup.mode ?? 'valheim')
+    : family;
 }
 export function validateSoftwareTransition(
   before: string,

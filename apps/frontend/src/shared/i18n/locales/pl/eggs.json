@@ -141,7 +141,9 @@
       "nodejs": "Node.js",
       "python": "Python",
       "game-server": "Serwer gry",
-      "application": "Aplikacja"
+      "application": "Aplikacja",
+      "hytale": "Hytale",
+      "7-days-to-die": "7 Days to Die"
     },
     "invalidManifest": "Nie można pobrać manifestu lub jego format jest nieprawidłowy albo nieobsługiwany.",
     "contractV2Required": "Ten Egg korzysta z kontraktu instalacji v2. Wymagania i rzeczywiste blokady sprawdzisz w widoku instalacji konkretnej usługi.",

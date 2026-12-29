@@ -1,6 +1,7 @@
 import { Resolver } from 'node:dns/promises';
 import { DomainResolver } from '../dns/domain-resolver';
 import { desiredRecords } from '../dns/domain-records';
+import { HYTALE_NETWORK } from '@shared/types';
 jest.mock('node:dns/promises', () => ({ Resolver: jest.fn() }));
 
 describe('DNS verification failures and ownership', () => {
@@ -42,6 +43,28 @@ describe('DNS verification failures and ownership', () => {
       { name: 'old.example.net', port: 25565 },
     ]);
     expect(await new DomainResolver().absent('mc.example.net')).toBe(false);
+  });
+  it('creates Hytale UDP SRV and keeps a name reserved while that record still exists', async () => {
+    expect(
+      desiredRecords(
+        'hy.example.net',
+        { ipv4: '1.1.1.1', ipv6: null },
+        5521,
+        HYTALE_NETWORK,
+      ),
+    ).toContainEqual({
+      type: 'SRV',
+      name: '_hytale._udp.hy.example.net',
+      content: '0 0 5521 hy.example.net',
+      port: 5521,
+      target: 'hy.example.net',
+    });
+    dns.resolveSrv.mockImplementation(async (name: string) => {
+      if (name.startsWith('_hytale.'))
+        return [{ name: 'node.example.net', port: 5521 }];
+      return noData();
+    });
+    expect(await new DomainResolver().absent('hy.example.net')).toBe(false);
   });
   it('rejects an unexpected IPv6 route even when IPv4 matches', async () => {
     dns.resolve4.mockResolvedValue(['1.1.1.1']);

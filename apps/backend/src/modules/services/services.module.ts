@@ -1,4 +1,5 @@
 import { PluginRuntimeModule } from '@/modules/plugins/sdk/plugin-runtime.module';
+import { ServiceGamesModule } from './games/service-games.module';
 import { ServiceBotIdentityService } from './identity/service-bot-identity.service';
 import { ServiceAccessModule } from './access/service-access.module';
 import { ServiceDatabasesModule } from './databases/service-databases.module';
@@ -90,6 +91,7 @@ import {
   // Minecraft configuration remains separate from bot source configuration.
   exports: [ServiceProjectFilesService, ServiceWorkspaceModule],
   imports: [
+    ServiceGamesModule,
     PluginRuntimeModule,
     NodesModule,
     ServiceWorkspaceModule,

@@ -1714,6 +1714,73 @@
         "TRANSFER_COMMAND_ALREADY_CLAIMED": "The operation cannot continue in its current state. Refresh its status before taking another action.",
         "TRANSFER_CANCEL_REQUESTED": "The operation cannot continue in its current state. Refresh its status before taking another action."
       }
+    },
+    "games": {
+      "configurationHelp": "Save the game settings before installation. The panel allocates the public address and ports; the game always uses its managed internal ports.",
+      "passwordStored": "Password saved — enter a new value to replace it",
+      "passwordOptional": "Optional server password",
+      "clearPassword": "Remove server password on save",
+      "fields": {
+        "HYTALE_PATCHLINE": "Release channel",
+        "SDTD_SERVER_NAME": "Server name",
+        "SDTD_GAME_NAME": "Save name",
+        "SDTD_WORLD": "World / map",
+        "SDTD_MAX_PLAYERS": "Maximum players",
+        "SDTD_BRANCH": "Steam branch",
+        "SDTD_PASSWORD": "Server password",
+        "SDTD_PLATFORM": "Online services"
+      },
+      "help": {
+        "HYTALE_PATCHLINE": "Preview releases may be unstable. Changing this setting does not replace installed game files.",
+        "SDTD_SERVER_NAME": "Public name, up to 64 characters.",
+        "SDTD_GAME_NAME": "Letters, digits, underscores and hyphens; keep this name to reuse the existing save.",
+        "SDTD_WORLD": "Navezgane, RWG or an installed world name.",
+        "SDTD_MAX_PLAYERS": "Between 1 and 64 players. Adjust RAM for your world and player count.",
+        "SDTD_BRANCH": "public, latest_experimental or an available version branch. Applied on installation; saving does not update game files.",
+        "SDTD_PLATFORM": "Keep Epic enabled for normal operation. Steam-only is an explicit fallback during provider outages."
+      },
+      "sevenDays": {
+        "title": "7 Days to Die configuration",
+        "epic": "Epic Online Services (default)",
+        "steamOnly": "Steam only (no crossplay / EAC)",
+        "steamOnlyWarning": "Steam-only disables Epic sign-in, console crossplay and Easy Anti-Cheat. Player identities can differ: keep a backup before switching. This option is never enabled automatically."
+      },
+      "hytale": {
+        "title": "Hytale configuration",
+        "authorization": "Your Hytale account",
+        "authorizationHelp": "Authorize the official downloader and the game server separately. Open the provider page and enter the displayed code. Tyravex never asks for your Hytale password; encrypted refresh tokens stay in the panel.",
+        "purposes": {
+          "download": "Download game files",
+          "server": "Authenticate the server"
+        },
+        "connected": "Connected",
+        "notConnected": "Not connected",
+        "selectProfile": "Use profile {{name}}",
+        "openAuthorization": "Open Hytale authorization",
+        "waiting": "Waiting for approval in the browser. The code expires automatically.",
+        "disconnect": "Disconnect / authorize again",
+        "connect": "Connect account",
+        "disconnectHelp": "Disconnecting removes the saved authorization from Tyravex. It does not stop a running game or revoke its current session.",
+        "ownerOnly": "Only the service owner can link a Hytale account.",
+        "release": "Stable release",
+        "prerelease": "Preview release"
+      },
+      "errors": {
+        "generic": "The game configuration could not be updated. Refresh and try again.",
+        "HYTALE_PROVIDER_UNAVAILABLE": "Hytale is temporarily unavailable. Try again shortly.",
+        "HYTALE_PROVIDER_INVALID": "Hytale returned an unexpected response. Try again or check the provider status.",
+        "HYTALE_REAUTHORIZE_REQUIRED": "The authorization expired or was revoked. Disconnect and connect your account again.",
+        "HYTALE_CODE_EXPIRED": "This code expired. Start a new authorization.",
+        "HYTALE_AUTHORIZATION_DENIED": "Authorization was declined. Connect again when you are ready.",
+        "HYTALE_AUTHORIZATION_REQUIRED": "Connect your Hytale account first.",
+        "HYTALE_PROFILE_INVALID": "Choose a profile belonging to the authorized Hytale account.",
+        "HYTALE_PROFILE_REQUIRED": "Choose your Hytale profile.",
+        "HYTALE_OWNER_REQUIRED": "Only the service owner can connect a Hytale account.",
+        "HYTALE_SESSION_TOO_SHORT": "The download authorization is too short. Authorize the downloader again.",
+        "HYTALE_PATCHLINE_INVALID": "Choose a supported Hytale release channel.",
+        "SEVEN_DAYS_CONFIGURATION_INVALID": "Check the server name, save, world, player limit and Steam branch.",
+        "SERVICE_OPERATION_ACTIVE": "Wait for the active service operation to finish."
+      }
     }
   }
 }

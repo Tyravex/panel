@@ -1,5 +1,5 @@
 import { decryptServiceEnvironment } from './service-environment.crypto';
-import { validateValheimEnvironment } from '../steam/valheim-configuration';
+import { validateGameEnvironment } from '../games/game-environment';
 import { ServiceWorkspaceBroker } from '../workspace/service-workspace.broker';
 import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { ConfigurationRepository } from '@/modules/system-settings/configuration/configuration.repository';
@@ -89,6 +89,7 @@ export class ServiceCompatibilityService {
         blockers.push('PROXY_CONFIGURATION_REQUIRED');
     }
     const steam = catalog?.install.mode === 'steamcmd';
+    const hytale = catalog?.install.mode === 'hytale';
     const requirements = resolveEggNetwork(
       service.egg?.manifest as unknown as EggManifest | undefined,
     );
@@ -115,29 +116,79 @@ export class ServiceCompatibilityService {
       )
         blockers.push('AGENT_NETWORK_UNAVAILABLE');
     }
-    if (!minecraft && !proxy && !steam && service.portAllocation) {
+    if (!minecraft && !proxy && !steam && !hytale && service.portAllocation) {
       requiredCapabilities.push('service.network.v1');
       if (nodeConnected && !capabilities.includes('service.network.v1'))
         blockers.push('AGENT_NETWORK_UNAVAILABLE');
     }
     if (steam) {
-      requiredCapabilities.push('service.steamcmd.valheim.v1');
-      if (
-        nodeConnected &&
-        !capabilities.includes('service.steamcmd.valheim.v1')
-      )
+      const sevenDays = catalog?.startup.mode === '7-days-to-die';
+      const capability = sevenDays
+        ? 'service.steamcmd.sevendaystodie.v1'
+        : 'service.steamcmd.valheim.v1';
+      requiredCapabilities.push(capability);
+      if (nodeConnected && !capabilities.includes(capability))
         blockers.push('AGENT_STEAM_UNAVAILABLE');
-      if ((service.memoryMb ?? 0) < 4096 || (service.diskMb ?? 0) < 10240)
-        blockers.push('VALHEIM_RESOURCES_REQUIRED');
+      if (
+        (service.memoryMb ?? 0) < (sevenDays ? 8192 : 4096) ||
+        (service.diskMb ?? 0) < (sevenDays ? 20480 : 10240)
+      )
+        blockers.push(
+          sevenDays
+            ? 'SEVEN_DAYS_RESOURCES_REQUIRED'
+            : 'VALHEIM_RESOURCES_REQUIRED',
+        );
       try {
-        validateValheimEnvironment(
+        validateGameEnvironment(
+          catalog!.startup.mode,
           decryptServiceEnvironment(
             serviceId,
             service.eggConfiguration?.environmentEncrypted,
           ),
         );
       } catch {
-        blockers.push('VALHEIM_CONFIGURATION_INVALID');
+        blockers.push(
+          sevenDays
+            ? 'SEVEN_DAYS_CONFIGURATION_INVALID'
+            : 'VALHEIM_CONFIGURATION_INVALID',
+        );
+      }
+    }
+    if (hytale) {
+      requiredCapabilities.push('service.hytale.v1');
+      if ((service.memoryMb ?? 0) < 4096 || (service.diskMb ?? 0) < 16384)
+        blockers.push('HYTALE_RESOURCES_REQUIRED');
+      const authorized = await this.prisma.serviceGameAuthorization.findMany({
+        where: {
+          serviceId,
+          ownerUserId: service.userId ?? -1,
+          credentialsEncrypted: { not: null },
+        },
+        select: { purpose: true, credentialsEncrypted: true },
+      });
+      if (!authorized.some((row) => row.purpose === 'download'))
+        blockers.push('HYTALE_DOWNLOAD_AUTH_REQUIRED');
+      if (
+        !authorized.some(
+          (row) =>
+            row.purpose === 'server' &&
+            decryptServiceEnvironment(
+              `hytale:server:${serviceId}`,
+              row.credentialsEncrypted,
+            ).profileId,
+        )
+      )
+        blockers.push('HYTALE_SERVER_AUTH_REQUIRED');
+      try {
+        validateGameEnvironment(
+          'hytale',
+          decryptServiceEnvironment(
+            serviceId,
+            service.eggConfiguration?.environmentEncrypted,
+          ),
+        );
+      } catch {
+        blockers.push('HYTALE_PATCHLINE_INVALID');
       }
     }
     if (minecraft) {
@@ -193,7 +244,14 @@ export class ServiceCompatibilityService {
       service.eggConfiguration?.projectCommit
         ? 'GIT'
         : 'FILES');
-    if (catalog && !minecraft && !proxy && !steam && sourceType === 'FILES') {
+    if (
+      catalog &&
+      !minecraft &&
+      !proxy &&
+      !steam &&
+      !hytale &&
+      sourceType === 'FILES'
+    ) {
       requiredCapabilities.push('service.project-files.v1');
       if (nodeConnected && !capabilities.includes('service.project-files.v1'))
         blockers.push('AGENT_FILE_SOURCE_UNAVAILABLE');
@@ -202,6 +260,7 @@ export class ServiceCompatibilityService {
       !minecraft &&
       !proxy &&
       !steam &&
+      !hytale &&
       !service.eggConfiguration?.projectCommit
     )
       blockers.push(
@@ -241,7 +300,13 @@ export class ServiceCompatibilityService {
       } catch {
         startBlockers.push('AGENT_WORKSPACE_UNAVAILABLE');
       }
-    } else if (sourceType === 'FILES' && !minecraft && !proxy && !steam)
+    } else if (
+      sourceType === 'FILES' &&
+      !minecraft &&
+      !proxy &&
+      !steam &&
+      !hytale
+    )
       startBlockers.push(
         ...(this.files
           ? await this.files.blockers(service)

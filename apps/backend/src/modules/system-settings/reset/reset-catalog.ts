@@ -44,6 +44,7 @@ export const RESET_TABLE_GROUPS: Record<PanelResetGroup, readonly string[]> = {
     'ServiceDatabaseBackupSchedule',
     'ServiceDatabaseBackupPolicy',
     'ServiceEggConfiguration',
+    'ServiceGameAuthorization',
     'ServiceMinecraftConfiguration',
     'ServicePortAllocation',
     'ServiceSchedule',

@@ -141,7 +141,9 @@
       "nodejs": "Node.js",
       "python": "Python",
       "game-server": "Game server",
-      "application": "Application"
+      "application": "Application",
+      "hytale": "Hytale",
+      "7-days-to-die": "7 Days to Die"
     },
     "invalidManifest": "The manifest is unavailable, invalid, or uses an unsupported format.",
     "contractV2Required": "This Egg uses installation contract v2. Check requirements and actual blockers on the installation page of a specific service.",

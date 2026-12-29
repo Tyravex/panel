@@ -6,7 +6,13 @@ import type { ServiceSteamProject } from "./steam/steam.types";
 export interface ServiceInstallCatalog {
   workingDirectory: "/app";
   install: {
-    mode: "nodejs" | "python" | "minecraft" | "minecraft-proxy" | "steamcmd";
+    mode:
+      | "nodejs"
+      | "python"
+      | "minecraft"
+      | "minecraft-proxy"
+      | "steamcmd"
+      | "hytale";
     packageManager: "npm" | "pnpm" | "pip" | "none";
   };
   startup: EggStartup;
@@ -63,7 +69,8 @@ export interface ServiceInstallPayloadV2 {
     | ServiceFilesProject
     | ServiceMinecraftProject
     | import("./minecraft/minecraft-proxy.types").ServiceMinecraftProxyProject
-    | ServiceSteamProject;
+    | ServiceSteamProject
+    | import("./games/hytale.types").ServiceHytaleProject;
   diskPolicy: "MONITORED_STOP";
   variables: { key: string; required: boolean }[];
   network?: import("../eggs/network/egg-network.types").ServicePortBinding[];

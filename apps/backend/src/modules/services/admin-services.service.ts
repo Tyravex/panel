@@ -122,6 +122,7 @@ export class AdminServicesService {
             where: { id },
             include: {
               category: true,
+              egg: true,
               minecraftConfiguration: true,
               portAllocation: true,
               eggConfiguration: {
@@ -347,6 +348,41 @@ export class AdminServicesService {
         await tx.serviceEggConfiguration.deleteMany({
           where: { serviceId: id },
         });
+      if (
+        id &&
+        previous?.eggId !== eggId &&
+        previous?.egg?.key === 'tyravex.hytale.vanilla'
+      ) {
+        // Account grants belong to this game, not a future workload reusing the service ID.
+        const nextEgg = eggId
+          ? await tx.egg.findUnique({
+              where: { id: eggId },
+              select: { key: true },
+            })
+          : null;
+        if (nextEgg?.key !== previous.egg.key)
+          await tx.serviceGameAuthorization.deleteMany({
+            where: { serviceId: id },
+          });
+      }
+      if (
+        id &&
+        previous?.egg &&
+        ['tyravex.hytale.vanilla', 'tyravex.sevendaystodie.vanilla'].includes(
+          previous.egg.key,
+        ) &&
+        (previous.eggId !== eggId || previous.nodeId !== nodeId)
+      ) {
+        await tx.servicePortAllocation.deleteMany({ where: { serviceId: id } });
+        await tx.nodePortReservation.deleteMany({
+          where: {
+            serviceId: id,
+            label: {
+              in: ['game-udp', 'game-udp-1', 'game-udp-2', 'game-udp-3'],
+            },
+          },
+        });
+      }
       if (
         id &&
         previous?.minecraftConfiguration &&

@@ -13,10 +13,16 @@ const blockersByPermission: Record<string, readonly string[]> = {
   'service:resources:view': [
     'INVALID_RESOURCE_LIMITS',
     'VALHEIM_RESOURCES_REQUIRED',
+    'HYTALE_RESOURCES_REQUIRED',
+    'SEVEN_DAYS_RESOURCES_REQUIRED',
   ],
   'service:environment:view': [
     'REQUIRED_VARIABLES_MISSING',
     'VALHEIM_CONFIGURATION_INVALID',
+    'SEVEN_DAYS_CONFIGURATION_INVALID',
+    'HYTALE_PATCHLINE_INVALID',
+    'HYTALE_DOWNLOAD_AUTH_REQUIRED',
+    'HYTALE_SERVER_AUTH_REQUIRED',
   ],
   'service:software:view': [
     'EGG_REQUIRED',
@@ -40,6 +46,8 @@ const blockersByPermission: Record<string, readonly string[]> = {
     'MINECRAFT_FILES_REQUIRED',
     'MINECRAFT_EULA_REQUIRED',
     'VALHEIM_BINARY_REQUIRED',
+    'HYTALE_FILES_REQUIRED',
+    'SEVEN_DAYS_BINARY_REQUIRED',
   ],
 };
 const commonBlockers = new Set([

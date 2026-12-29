@@ -3,7 +3,7 @@ import type { Prisma } from '@prisma/client';
 import { validateCatalogOptions } from './catalog/egg-catalog-options';
 import { validateEggArtwork } from '../artwork/eggs/egg-artwork-manifest';
 import { validateEggNetwork } from './network/egg-network.validator';
-import { MINECRAFT_NETWORK, VALHEIM_NETWORK } from '@shared/types';
+import { MINECRAFT_NETWORK, resolveEggNetwork } from '@shared/types';
 import { isDeepStrictEqual } from 'node:util';
 
 const CATEGORIES = new Set(['server', 'discord_bot', 'telegram_bot', 'other']);
@@ -161,8 +161,11 @@ export function validateEggManifest(value: unknown): ValidatedEggManifest {
     const expected =
       value.catalog.install.mode === 'minecraft'
         ? MINECRAFT_NETWORK
-        : value.catalog.install.mode === 'steamcmd'
-          ? VALHEIM_NETWORK
+        : ['steamcmd', 'hytale'].includes(String(value.catalog.install.mode))
+          ? resolveEggNetwork({
+              catalog:
+                value.catalog as unknown as import('@shared/types').EggCatalogOptions,
+            })
           : null;
     if (
       expected &&

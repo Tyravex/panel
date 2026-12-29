@@ -6,6 +6,37 @@ This project intends to follow the [Keep a Changelog](https://keepachangelog.com
 
 ## [Unreleased]
 
+## [1.0.0-rc.12] - 2026-12-29
+
+### Added
+
+- Hytale and 7 Days to Die catalog recipes, game-specific configuration forms,
+  managed port groups and original Egg artwork.
+- Owner-bound Hytale browser device authorization for downloads and server
+  sessions, encrypted credentials and explicit account profile selection.
+- Hytale UDP/SRV DNS support, 7 Days to Die SteamCMD readiness checks, shared
+  contracts, audit labels and PL/EN text with German language pack 1.2.32.
+
+### Fixed
+
+- Preserve rotated Hytale refresh credentials when later session creation fails.
+- Do not require Git repositories or uploaded projects for dedicated game recipes.
+- Publish service ownership before durable command dispatch and publish canary
+  heartbeats atomically.
+
+### Validation and limitations
+
+- Backend: 447 suites / 3854 tests; frontend: 334 files / 1607 tests; shared types:
+  32 tests. Six Hytale authorization tests passed on disposable PostgreSQL/Redis.
+- Production builds, agent tests, Egg checks and German translation parity passed.
+- A real 7 Days to Die V3.5.0 server installed, loaded its world, accepted a private
+  console command and shut down gracefully in explicitly selected Steam-only mode.
+  Epic remains the default; Steam-only disables EAC and console crossplay.
+- Hytale still requires a live test with the owner's entitled account. The separate
+  interrupted agent observation is not counted as a successful soak test.
+- Existing agents must be updated to a build advertising the matching game
+  capability. Saving a game channel or branch does not reinstall existing services.
+
 ## [1.0.0-rc.9] - 2026-12-20
 
 ### Added

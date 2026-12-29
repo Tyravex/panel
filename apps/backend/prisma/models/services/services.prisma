@@ -63,6 +63,7 @@ model Service {
   notificationPreferences NotificationPreference[]
   jobs                   Job[]
   eggConfiguration       ServiceEggConfiguration?
+  gameAuthorizations     ServiceGameAuthorization[]
   minecraftConfiguration ServiceMinecraftConfiguration?
   portAllocation         ServicePortAllocation?
   portReservations       NodePortReservation[]

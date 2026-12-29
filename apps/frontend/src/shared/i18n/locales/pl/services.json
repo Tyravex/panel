@@ -1714,6 +1714,73 @@
         "TRANSFER_COMMAND_ALREADY_CLAIMED": "Operacja nie może być kontynuowana w obecnym stanie. Odśwież jej status przed kolejnym działaniem.",
         "TRANSFER_CANCEL_REQUESTED": "Operacja nie może być kontynuowana w obecnym stanie. Odśwież jej status przed kolejnym działaniem."
       }
+    },
+    "games": {
+      "configurationHelp": "Zapisz ustawienia gry przed instalacją. Panel przydziela publiczny adres i porty; gra zawsze używa zarządzanych portów wewnętrznych.",
+      "passwordStored": "Hasło zapisane — wpisz nowe, aby je zastąpić",
+      "passwordOptional": "Opcjonalne hasło serwera",
+      "clearPassword": "Usuń hasło serwera przy zapisie",
+      "fields": {
+        "HYTALE_PATCHLINE": "Kanał wydania",
+        "SDTD_SERVER_NAME": "Nazwa serwera",
+        "SDTD_GAME_NAME": "Nazwa zapisu",
+        "SDTD_WORLD": "Świat / mapa",
+        "SDTD_MAX_PLAYERS": "Maksymalna liczba graczy",
+        "SDTD_BRANCH": "Gałąź Steam",
+        "SDTD_PASSWORD": "Hasło serwera",
+        "SDTD_PLATFORM": "Usługi sieciowe"
+      },
+      "help": {
+        "HYTALE_PATCHLINE": "Wydania testowe mogą być niestabilne. Zmiana tego ustawienia nie zastępuje zainstalowanych plików gry.",
+        "SDTD_SERVER_NAME": "Publiczna nazwa, do 64 znaków.",
+        "SDTD_GAME_NAME": "Litery, cyfry, podkreślenia i myślniki. Zachowaj nazwę, aby korzystać z istniejącego zapisu.",
+        "SDTD_WORLD": "Navezgane, RWG albo nazwa zainstalowanego świata.",
+        "SDTD_MAX_PLAYERS": "Od 1 do 64 graczy. Dopasuj RAM do świata i liczby graczy.",
+        "SDTD_BRANCH": "public, latest_experimental albo dostępna gałąź wersji. Stosowana podczas instalacji; zapis nie aktualizuje plików gry.",
+        "SDTD_PLATFORM": "Podczas zwykłej pracy pozostaw Epic. Steam-only to świadomy wybór na czas awarii dostawcy."
+      },
+      "sevenDays": {
+        "title": "Konfiguracja 7 Days to Die",
+        "epic": "Epic Online Services (domyślnie)",
+        "steamOnly": "Tylko Steam (bez crossplay / EAC)",
+        "steamOnlyWarning": "Tryb Steam-only wyłącza logowanie Epic, grę między platformami i Easy Anti-Cheat. Identyfikatory graczy mogą się różnić: przed zmianą zachowaj kopię. Ten tryb nigdy nie włącza się automatycznie."
+      },
+      "hytale": {
+        "title": "Konfiguracja Hytale",
+        "authorization": "Twoje konto Hytale",
+        "authorizationHelp": "Osobno autoryzuj oficjalny program pobierający i serwer gry. Otwórz stronę dostawcy i wpisz wyświetlony kod. Tyravex nie prosi o hasło do Hytale; zaszyfrowane tokeny odświeżania pozostają w panelu.",
+        "purposes": {
+          "download": "Pobieranie plików gry",
+          "server": "Uwierzytelnianie serwera"
+        },
+        "connected": "Połączono",
+        "notConnected": "Niepołączone",
+        "selectProfile": "Użyj profilu {{name}}",
+        "openAuthorization": "Otwórz autoryzację Hytale",
+        "waiting": "Oczekiwanie na zgodę w przeglądarce. Kod wygasa automatycznie.",
+        "disconnect": "Rozłącz / autoryzuj ponownie",
+        "connect": "Połącz konto",
+        "disconnectHelp": "Rozłączenie usuwa zapisaną autoryzację z Tyravex. Nie zatrzymuje uruchomionej gry ani nie unieważnia jej bieżącej sesji.",
+        "ownerOnly": "Tylko właściciel usługi może połączyć konto Hytale.",
+        "release": "Wydanie stabilne",
+        "prerelease": "Wydanie testowe"
+      },
+      "errors": {
+        "generic": "Nie udało się zmienić konfiguracji gry. Odśwież i spróbuj ponownie.",
+        "HYTALE_PROVIDER_UNAVAILABLE": "Hytale jest chwilowo niedostępne. Spróbuj ponownie za chwilę.",
+        "HYTALE_PROVIDER_INVALID": "Hytale zwróciło nieoczekiwaną odpowiedź. Spróbuj ponownie lub sprawdź stan dostawcy.",
+        "HYTALE_REAUTHORIZE_REQUIRED": "Autoryzacja wygasła albo została cofnięta. Rozłącz i połącz konto ponownie.",
+        "HYTALE_CODE_EXPIRED": "Kod wygasł. Rozpocznij nową autoryzację.",
+        "HYTALE_AUTHORIZATION_DENIED": "Odmówiono autoryzacji. Połącz konto ponownie, gdy będziesz gotowy.",
+        "HYTALE_AUTHORIZATION_REQUIRED": "Najpierw połącz konto Hytale.",
+        "HYTALE_PROFILE_INVALID": "Wybierz profil należący do autoryzowanego konta Hytale.",
+        "HYTALE_PROFILE_REQUIRED": "Wybierz swój profil Hytale.",
+        "HYTALE_OWNER_REQUIRED": "Tylko właściciel usługi może połączyć konto Hytale.",
+        "HYTALE_SESSION_TOO_SHORT": "Autoryzacja pobierania jest zbyt krótka. Autoryzuj program pobierający ponownie.",
+        "HYTALE_PATCHLINE_INVALID": "Wybierz obsługiwany kanał wydania Hytale.",
+        "SEVEN_DAYS_CONFIGURATION_INVALID": "Sprawdź nazwę serwera, zapis, świat, limit graczy i gałąź Steam.",
+        "SERVICE_OPERATION_ACTIVE": "Poczekaj na zakończenie trwającej operacji usługi."
+      }
     }
   }
 }

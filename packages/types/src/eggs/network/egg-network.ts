@@ -1,4 +1,8 @@
 import type { EggNetwork } from "./egg-network.types";
+import {
+  HYTALE_NETWORK,
+  SEVEN_DAYS_NETWORK,
+} from "../../services/games/game-recipes";
 
 export const MINECRAFT_NETWORK: EggNetwork = {
   mode: "required",
@@ -39,7 +43,7 @@ export function resolveEggNetwork(
   egg?: {
     category?: string;
     network?: EggNetwork;
-    catalog?: { install: { mode: string } };
+    catalog?: { install: { mode: string }; startup?: { mode: string } };
   } | null,
 ): EggNetwork {
   if (!egg) return { mode: "none", ports: [], dns: { mode: "none" } };
@@ -48,7 +52,11 @@ export function resolveEggNetwork(
     ["minecraft", "minecraft-proxy"].includes(egg?.catalog?.install.mode ?? "")
   )
     return MINECRAFT_NETWORK;
-  if (egg?.catalog?.install.mode === "steamcmd") return VALHEIM_NETWORK;
+  if (egg?.catalog?.install.mode === "hytale") return HYTALE_NETWORK;
+  if (egg?.catalog?.install.mode === "steamcmd")
+    return egg.catalog.startup?.mode === "7-days-to-die"
+      ? SEVEN_DAYS_NETWORK
+      : VALHEIM_NETWORK;
   if (egg?.category === "server")
     return { mode: "required", ports: [], dns: { mode: "address" } };
   return {

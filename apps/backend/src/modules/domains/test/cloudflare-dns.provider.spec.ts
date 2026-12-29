@@ -82,6 +82,7 @@ describe('Cloudflare ownership protection', () => {
         ]),
       )
       .mockResolvedValueOnce(response({ id: 'owned' }))
+      .mockResolvedValueOnce(response([]))
       .mockResolvedValueOnce(response([]));
     global.fetch = fetch;
     await new CloudflareDnsProvider().remove(zone, 'domain-1', record.name);

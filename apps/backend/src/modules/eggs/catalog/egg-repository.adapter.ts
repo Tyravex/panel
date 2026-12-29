@@ -11,10 +11,21 @@ import { validateEggManifest } from '../egg-manifest.validator';
 import { adaptMinecraftProxyEgg } from './minecraft-proxy-egg.adapter';
 import { adaptMinecraftEgg } from './minecraft-egg.adapter';
 import { adaptValheimEgg } from './valheim-egg.adapter';
+import { adaptDedicatedGame } from './games/dedicated-game.adapter';
 
 /** Validate the repository format without discarding installer or profile semantics. */
 export function adaptRepositoryEgg(raw: unknown): EggManifest {
   if (record(raw) && raw.schemaVersion === 2) {
+    if (
+      record(raw.metadata) &&
+      ['tyravex.hytale.vanilla', 'tyravex.sevendaystodie.vanilla'].includes(
+        String(raw.metadata.id),
+      )
+    ) {
+      const manifest = adaptDedicatedGame(raw);
+      validateEggManifest(manifest);
+      return manifest;
+    }
     const manifest =
       record(raw.provisioning) && raw.provisioning.kind === 'steamcmd'
         ? adaptValheimEgg(raw)

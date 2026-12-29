@@ -13,6 +13,8 @@ const engineNames: Record<string, string> = {
   nodejs: "Node.js",
   python: "Python",
   valheim: "Valheim",
+  hytale: "Hytale",
+  "7-days-to-die": "7 Days to Die",
 };
 
 export function WorkspaceSoftwareIdentity({

@@ -179,7 +179,12 @@ describe('Egg tags and privacy', () => {
     });
     expect(systemTagFilter('system:vanilla')).toEqual({
       key: {
-        in: ['tyravex.minecraft.java.vanilla', 'tyravex.valheim.vanilla'],
+        in: [
+          'tyravex.minecraft.java.vanilla',
+          'tyravex.valheim.vanilla',
+          'tyravex.hytale.vanilla',
+          'tyravex.sevendaystodie.vanilla',
+        ],
       },
     });
     expect(systemTagFilter('system:steamcmd')).toEqual({

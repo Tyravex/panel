@@ -31,9 +31,12 @@ export const OwnerInstallationReadiness = ({
               ? "services.proxy.help"
               : query.data.catalog?.install.mode === "minecraft"
                 ? "services.minecraft.help"
-                : query.data.catalog?.install.mode === "steamcmd"
-                  ? "services.steam.configurationHelp"
-                  : "services.sources.installEmpty",
+                : query.data.catalog?.install.mode === "hytale" ||
+                    query.data.catalog?.startup.mode === "7-days-to-die"
+                  ? "services.games.configurationHelp"
+                  : query.data.catalog?.install.mode === "steamcmd"
+                    ? "services.steam.configurationHelp"
+                    : "services.sources.installEmpty",
           )}
         </p>
       )}
@@ -71,6 +74,10 @@ export const OwnerInstallationReadiness = ({
           (code) =>
             ![
               "VALHEIM_CONFIGURATION_INVALID",
+              "SEVEN_DAYS_CONFIGURATION_INVALID",
+              "HYTALE_PATCHLINE_INVALID",
+              "HYTALE_DOWNLOAD_AUTH_REQUIRED",
+              "HYTALE_SERVER_AUTH_REQUIRED",
               "REQUIRED_VARIABLES_MISSING",
               "PUBLIC_GIT_PROJECT_REQUIRED",
               "APPLICATION_PROFILE_REQUIRED",

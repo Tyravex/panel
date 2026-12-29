@@ -1,0 +1,31 @@
+import { BadRequestException } from '@nestjs/common';
+import { validateValheimEnvironment } from '../steam/valheim-configuration';
+
+/** Reject unsafe overrides before a snapshot or a Docker command is created. */
+export function validateGameEnvironment(
+  mode: string,
+  values: Record<string, string>,
+) {
+  if (mode === 'valheim') return validateValheimEnvironment(values);
+  if (mode === 'hytale') {
+    if (!['release', 'pre-release'].includes(values.HYTALE_PATCHLINE))
+      throw new BadRequestException('HYTALE_PATCHLINE_INVALID');
+    return;
+  }
+  if (mode !== '7-days-to-die')
+    throw new BadRequestException('GAME_RECIPE_UNSUPPORTED');
+  if (
+    !values.SDTD_SERVER_NAME?.trim() ||
+    Buffer.byteLength(values.SDTD_SERVER_NAME) > 64 ||
+    !/^[A-Za-z0-9_-]{1,64}$/.test(values.SDTD_GAME_NAME ?? '') ||
+    !/^[A-Za-z0-9_ -]{1,64}$/.test(values.SDTD_WORLD ?? '') ||
+    !/^(?:[1-9]|[1-5][0-9]|6[0-4])$/.test(values.SDTD_MAX_PLAYERS ?? '') ||
+    !/^(?:public|latest_experimental|(?:alpha|v)?[0-9][A-Za-z0-9_.-]{0,62})$/.test(
+      values.SDTD_BRANCH ?? '',
+    ) ||
+    !['epic', 'steam-only'].includes(values.SDTD_PLATFORM ?? 'epic') ||
+    Buffer.byteLength(values.SDTD_PASSWORD ?? '') > 128 ||
+    Object.values(values).some((value) => /[\r\n\0]/.test(value))
+  )
+    throw new BadRequestException('SEVEN_DAYS_CONFIGURATION_INVALID');
+}

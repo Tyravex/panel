@@ -5,6 +5,8 @@ import type { Prisma } from '@prisma/client';
 const VANILLA_EGG_KEYS = [
   'tyravex.minecraft.java.vanilla',
   'tyravex.valheim.vanilla',
+  'tyravex.hytale.vanilla',
+  'tyravex.sevendaystodie.vanilla',
 ];
 // Register a key here when its executable modded recipe is supported.
 const MODDED_EGG_KEYS = ['fabric', 'forge', 'neoforge'].map(
@@ -12,6 +14,20 @@ const MODDED_EGG_KEYS = ['fabric', 'forge', 'neoforge'].map(
 );
 
 export const SYSTEM_EGG_TAGS: EggTag[] = [
+  {
+    id: 'system:hytale',
+    name: 'Hytale',
+    color: 'slate',
+    system: true,
+    ownerId: null,
+  },
+  {
+    id: 'system:7-days-to-die',
+    name: '7 Days to Die',
+    color: 'slate',
+    system: true,
+    ownerId: null,
+  },
   {
     id: 'system:discord-bot',
     name: 'Discord Bot',
@@ -106,6 +122,10 @@ export function systemTagFilter(id: string): Prisma.EggWhereInput | null {
       return category('other');
     case 'system:valheim':
       return { key: 'tyravex.valheim.vanilla' };
+    case 'system:hytale':
+      return { key: 'tyravex.hytale.vanilla' };
+    case 'system:7-days-to-die':
+      return { key: 'tyravex.sevendaystodie.vanilla' };
     case 'system:steamcmd':
       return {
         manifest: { path: ['catalog', 'install', 'mode'], equals: 'steamcmd' },
@@ -174,6 +194,8 @@ export function inferSystemEggTags(
   }[manifest.category];
   if (categoryTag) ids.add(`system:${categoryTag}`);
   if (key === 'tyravex.valheim.vanilla') ids.add('system:valheim');
+  if (key === 'tyravex.hytale.vanilla') ids.add('system:hytale');
+  if (key === 'tyravex.sevendaystodie.vanilla') ids.add('system:7-days-to-die');
   if (manifest.catalog?.install.mode === 'steamcmd') ids.add('system:steamcmd');
   if (VANILLA_EGG_KEYS.includes(key)) ids.add('system:vanilla');
   if (MODDED_EGG_KEYS.includes(key)) ids.add('system:modded');

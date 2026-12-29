@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { DedicatedGameConfiguration } from "../../games/components/DedicatedGameConfiguration";
 import { useTranslation } from "react-i18next";
 import { MinecraftProxyConfigurationForm } from "../../minecraft/proxy/MinecraftProxyConfigurationForm";
 import { MinecraftConfigurationForm } from "../../minecraft/MinecraftConfigurationForm";
@@ -8,6 +9,7 @@ import { OwnerServiceEnvironmentEditor } from "../../configuration/components/Ow
 import { useServiceNetwork } from "@/features/node-network/hooks/useServiceNetwork";
 import type { OwnerServiceConfiguration } from "../../configuration/api/serviceConfigurationApi";
 import { useServicePermission } from "../../access/ServiceAccessContext";
+import { ServicePermissionNotice } from "../../access/ServicePermissionNotice";
 export function ServiceInstallationSetup({
   configuration,
   disabled,
@@ -26,6 +28,13 @@ export function ServiceInstallationSetup({
   const canEnvironment = useServicePermission("service:environment:view");
   const { t } = useTranslation(),
     network = useServiceNetwork(configuration.id, false, canNetwork);
+  if (
+    ["hytale", "steamcmd"].includes(
+      configuration.egg?.catalog?.install.mode ?? "",
+    ) &&
+    !canEnvironment
+  )
+    return <ServicePermissionNotice />;
   if (configuration.egg?.catalog?.install.mode === "minecraft-proxy")
     return (
       <MinecraftProxyConfigurationForm
@@ -44,6 +53,21 @@ export function ServiceInstallationSetup({
         onSaved={async () => {
           await onSaved();
         }}
+      />
+    );
+  if (
+    (configuration.egg?.catalog?.install.mode === "hytale" ||
+      configuration.egg?.catalog?.startup.mode === "7-days-to-die") &&
+    canEnvironment
+  )
+    return (
+      <DedicatedGameConfiguration
+        key={configuration.id}
+        serviceId={configuration.id}
+        name={configuration.name}
+        hytale={configuration.egg.catalog.install.mode === "hytale"}
+        disabled={disabled}
+        onSaved={onSaved}
       />
     );
   if (configuration.egg?.catalog?.install.mode === "steamcmd" && canEnvironment)

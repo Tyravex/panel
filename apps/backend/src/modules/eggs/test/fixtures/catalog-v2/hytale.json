@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.hytale.vanilla",
+    "name": "Hytale - Vanilla",
+    "description": "Hytale dedicated server with Java 25, official authenticated downloads and a panel-managed UDP allocation. Each service owner connects their own Hytale account using browser device authorization.",
+    "version": "1.0.0",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/library/eclipse-temurin@sha256:24dd15ea22d69a0e802f9ed1dea120a2778de842c327586c9395e47d57a8f788",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 5520
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "hytale-vanilla-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "java",
+      "args": [
+        "-XX:MaxRAMPercentage=75.0",
+        "-jar",
+        "Server/HytaleServer.jar",
+        "--assets",
+        "Assets.zip",
+        "--bind",
+        "0.0.0.0:5520"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "HYTALE_PATCHLINE",
+      "type": "string",
+      "required": true
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/hytale-vanilla/banner.png",
+      "sha256": "36d4de2a3bf1c1d0cbe97ad7ad46ae9b5bced6b455facd43292e68b0b8793aea"
+    }
+  },
+  "provisioning": {
+    "kind": "hytale",
+    "javaMajor": 25,
+    "platform": "linux",
+    "architecture": "amd64",
+    "authentication": "owner-device-code",
+    "downloaderUrl": "https://downloader.hytale.com/hytale-downloader.zip",
+    "downloaderSha256": "9f6939cce346d2ad09490728bbd4b8a5bbe5cb3fd7f3934f2b52e3f2fa0b0aaf"
+  }
+}

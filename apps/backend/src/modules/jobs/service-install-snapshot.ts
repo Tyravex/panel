@@ -11,7 +11,8 @@ import type {
   ServiceSteamProject,
   ServicePortBinding,
 } from '@shared/types';
-import { validateValheimEnvironment } from '@/modules/services/steam/valheim-configuration';
+import { validateGameEnvironment } from '@/modules/services/games/game-environment';
+import { HYTALE_AUTH_VARIABLES } from '@shared/types';
 import {
   buildInstallCatalog,
   resolveEggSelection,
@@ -46,6 +47,7 @@ export function createServiceInstallSnapshotV2(
   minecraft?:
     | ServiceMinecraftProject
     | ServiceSteamProject
+    | import('@shared/types').ServiceHytaleProject
     | import('@shared/types').ServiceMinecraftProxyProject,
   network?: ServicePortBinding[],
 ) {
@@ -53,6 +55,9 @@ export function createServiceInstallSnapshotV2(
   const isProxy = manifest.catalog?.install.mode === 'minecraft-proxy';
   if (isProxy && minecraft?.kind !== 'minecraft-proxy')
     throw new BadRequestException('PROXY_CONFIGURATION_REQUIRED');
+  const isHytale = manifest.catalog?.install.mode === 'hytale';
+  if (isHytale && minecraft?.kind !== 'hytale')
+    throw new BadRequestException('HYTALE_CONFIGURATION_REQUIRED');
   const isSteam = manifest.catalog?.install.mode === 'steamcmd';
   if (
     isMinecraft &&
@@ -71,6 +76,7 @@ export function createServiceInstallSnapshotV2(
   const files = readFilesManifest(configuration.filesManifest);
   if (
     !isSteam &&
+    !isHytale &&
     sourceType !== 'FILES' &&
     (!configuration.projectRepositoryUrl ||
       !configuration.projectRef ||
@@ -94,7 +100,8 @@ export function createServiceInstallSnapshotV2(
   );
   if (Object.values(values).some((value) => /[\r\n\0]/.test(value)))
     throw new BadRequestException('INVALID_ENVIRONMENT_VALUE');
-  if (isSteam) validateValheimEnvironment(values);
+  if (isSteam || isHytale)
+    validateGameEnvironment(manifest.catalog!.startup.mode, values);
   for (const variable of resolveEggVariables(manifest, selection.profileId))
     if (variable.required && !values[variable.name])
       throw new BadRequestException('REQUIRED_VARIABLES_MISSING');
@@ -113,7 +120,7 @@ export function createServiceInstallSnapshotV2(
       diskMb: service.diskMb,
     },
     project:
-      isMinecraft || isProxy || isSteam
+      isMinecraft || isProxy || isSteam || isHytale
         ? minecraft
         : sourceType === 'FILES'
           ? filesDescriptor(files ?? emptyFilesManifest())
@@ -124,11 +131,18 @@ export function createServiceInstallSnapshotV2(
               subdirectory: configuration.projectSubdirectory ?? '.',
             },
     diskPolicy: 'MONITORED_STOP',
-    ...(!isMinecraft && !isProxy && !isSteam && network?.length
+    ...(!isMinecraft && !isProxy && !isSteam && !isHytale && network?.length
       ? { network }
       : {}),
     // Persist variable declarations only; plaintext values do not belong in the durable job snapshot.
     variables: [
+      ...(isHytale
+        ? HYTALE_AUTH_VARIABLES.map((name) => ({
+            name,
+            required: false,
+            secret: true,
+          }))
+        : []),
       ...resolveEggVariables(manifest, selection.profileId),
       ...Object.keys(values)
         .filter(

@@ -1,4 +1,4 @@
-import { steamInstallProject } from '@/modules/services/steam/steam-install-project';
+import { gameInstallProject } from '@/modules/services/games/game-install-project';
 import { resolveServiceAccess } from '@/modules/services/access/service-access.service';
 import { AgentWebSocketLifecycle } from '@/modules/nodes/transport/websocket/agent-websocket.lifecycle';
 import { ServiceProjectFilesService } from '@/modules/services/files/service-project-files.service';
@@ -528,9 +528,16 @@ export class ServiceJobsService {
             service,
             { id: egg.id, key: egg.key, version: egg.version },
             egg.manifest as unknown as EggManifest,
-            (egg.manifest as unknown as EggManifest).catalog?.install.mode ===
-              'steamcmd'
-              ? await steamInstallProject(tx, service.id, service.nodeId)
+            ['steamcmd', 'hytale'].includes(
+              (egg.manifest as unknown as EggManifest).catalog?.install.mode ??
+                '',
+            )
+              ? await gameInstallProject(
+                  tx,
+                  service.id,
+                  service.nodeId,
+                  egg.manifest as unknown as EggManifest,
+                )
               : (egg.manifest as unknown as EggManifest).catalog?.install
                     .mode === 'minecraft'
                 ? await minecraftInstallProject(tx, service.id, service.nodeId)

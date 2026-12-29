@@ -119,6 +119,8 @@ export class SoftwareOperationsService {
         'nodejs',
         'python',
         'valheim',
+        '7-days-to-die',
+        'hytale',
       ].includes(data.engine)
     )
       softwareError('SOFTWARE_DETECTION_INVALID');

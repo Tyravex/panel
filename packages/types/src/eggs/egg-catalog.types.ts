@@ -5,7 +5,14 @@ export interface EggApplicationCatalog {
 }
 
 export interface EggStartup {
-  mode: "npm-start" | "node-file" | "python-file" | "java-jar" | "valheim";
+  mode:
+    | "npm-start"
+    | "node-file"
+    | "python-file"
+    | "java-jar"
+    | "valheim"
+    | "7-days-to-die"
+    | "hytale";
   entrypoint?: string;
 }
 
@@ -58,7 +65,13 @@ export interface EggCatalogOptions {
   contractVersion: 2;
   workingDirectory: "/app";
   install: {
-    mode: "nodejs" | "python" | "minecraft" | "minecraft-proxy" | "steamcmd";
+    mode:
+      | "nodejs"
+      | "python"
+      | "minecraft"
+      | "minecraft-proxy"
+      | "steamcmd"
+      | "hytale";
     packageManager: "npm" | "pnpm" | "pip" | "none";
   };
   startup: EggStartup;
