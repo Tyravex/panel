@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.limbo.vanilla",
+    "name": "Limbo Minecraft Lobby (ALPHA)",
+    "version": "1.0.0",
+    "description": "Official Limbo 2026.0.6-ALPHA for Minecraft 26.4.1: standalone AFK/waiting-room server, not a survival engine.",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game-tcp",
+        "protocol": "tcp",
+        "containerPort": 25565
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "limbo-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "server.jar",
+      "args": [
+        "-Xms64M",
+        "-XX:MaxRAMPercentage=70",
+        "-jar",
+        "server.jar",
+        "--nogui"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/limbo/banner.png",
+      "sha256": "1f2021c6661f7d98ecda90c18ee8a6bc7d761f0268af39d8a41915a382227ec8"
+    }
+  },
+  "provisioning": {
+    "kind": "native-archive",
+    "game": "limbo",
+    "artifact": {
+      "url": "https://cdn.modrinth.com/data/gIDqs3gn/versions/ok8llpBH/Limbo-2026.0.6-ALPHA-26.4.1.jar",
+      "bytes": 9051179,
+      "sha256": "b19bfe2f32f7419cba7e4a3f5ca05547939e84a33b30f588415bc38647d15a0a",
+      "format": "jar",
+      "mainClass": "com.loohp.limbo.Limbo",
+      "maxEntries": 8000,
+      "maxUnpackedBytes": 67108864
+    },
+    "javaMajor": 21,
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 60,
+    "stopCommand": "stop",
+    "consoleInput": true,
+    "terminal": true
+  }
+}

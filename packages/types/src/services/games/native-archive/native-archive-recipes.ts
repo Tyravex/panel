@@ -7,6 +7,7 @@ import beammp from "./recipes/beammp.json";
 import cs2d from "./recipes/cs2d.json";
 import gtac from "./recipes/gtac.json";
 import mindustry from "./recipes/mindustry.json";
+import limbo from "./recipes/limbo.json";
 import type {
   EggNetwork,
   EggNetworkPort,
@@ -34,7 +35,7 @@ export interface NativeArchiveRecipe {
   variables: GameVariable[];
   stopSignal: "SIGINT" | "SIGTERM";
   /** Fixed application shutdown command; never supplied by a catalog or end user. */
-  stopCommand?: "exit";
+  stopCommand?: "exit" | "stop";
   stopTimeoutSeconds: number;
   readyPattern: string;
   readySaveDirectory?: string;
@@ -44,6 +45,8 @@ export interface NativeArchiveRecipe {
   artifact: {
     url: string;
     sha256: string;
+    /** Reviewed Java entrypoint, pinned alongside the artifact digest. */
+    mainClass?: "com.loohp.limbo.Limbo";
     bytes: number;
     format: "tar.bz2" | "tar.xz" | "tar.gz" | "zip" | "elf" | "jar";
     maxEntries: number;
@@ -67,6 +70,7 @@ export const NATIVE_ARCHIVE_RECIPES: readonly NativeArchiveRecipe[] = [
   cs2d as NativeArchiveRecipe,
   gtac as NativeArchiveRecipe,
   mindustry as NativeArchiveRecipe,
+  limbo as NativeArchiveRecipe,
 ];
 export const nativeArchiveRecipe = (key?: string | null) =>
   NATIVE_ARCHIVE_RECIPES.find((recipe) => recipe.eggKey === key);

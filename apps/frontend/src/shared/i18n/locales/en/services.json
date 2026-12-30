@@ -1841,6 +1841,9 @@
         },
         "mindustry": {
           "help": "Mindustry 160.9 on pinned Java 21. The panel forces allocated TCP and UDP. The first start hosts a map; later starts load config/saves/tyravex.msav. Normal stop waits for an acknowledged world save. Save failure leaves the server running for recovery; Kill bypasses this protection. Owner startCommands are disabled; other valid settings are preserved."
+        },
+        "limbo": {
+          "help": "Limbo 2026.0.6-ALPHA for Minecraft 26.4.1 on Java 21. A standalone waiting-room/AFK server, not a survival engine. Requires one allocated TCP port. The panel forces bind address, port, slots and MOTD while preserving other valid properties. Vanilla/Paper world, mod and plugin tools are not offered. Prefer a private network behind a proxy; configure identity forwarding according to Limbo documentation. The provider labels this release ALPHA."
         }
       }
     }

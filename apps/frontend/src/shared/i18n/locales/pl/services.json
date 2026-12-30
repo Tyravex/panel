@@ -1841,6 +1841,9 @@
         },
         "mindustry": {
           "help": "Mindustry 160.9 na przypiętej Javie 21. Panel wymusza przydzielony port TCP i UDP. Pierwszy start tworzy mapę; kolejne wczytują config/saves/tyravex.msav. Zwykłe zatrzymanie czeka na potwierdzony zapis świata. Brak zapisu pozostawia serwer uruchomiony do diagnostyki; Kill pomija tę ochronę. Własne startCommands są wyłączane, pozostałe poprawne ustawienia pozostają zachowane."
+        },
+        "limbo": {
+          "help": "Limbo 2026.0.6-ALPHA dla Minecraft 26.4.1 na Javie 21. Osobny serwer poczekalni/AFK, nie silnik survival. Wymaga jednego przydzielonego portu TCP. Panel wymusza adres, port, limit graczy i MOTD; pozostałe poprawne właściwości pozostają zachowane. Narzędzia światów, modów i pluginów Vanilla/Paper nie są oferowane. Zalecana prywatna sieć za proxy; przekazywanie tożsamości skonfiguruj zgodnie z dokumentacją Limbo. Dostawca oznacza to wydanie jako ALPHA."
         }
       }
     }
