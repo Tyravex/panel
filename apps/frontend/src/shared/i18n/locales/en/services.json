@@ -1820,6 +1820,9 @@
         },
         "factorio": {
           "help": "The panel assigns UDP and creates the first base-game world only when no save exists. Saves and mods persist in factorio/userdata. Public registration needs your own Factorio username and token; player account verification stays enabled. This recipe does not update mods automatically."
+        },
+        "kissmp": {
+          "help": "Native Linux KissMP for BeamNG.drive. The panel assigns UDP and enforces its port at each start. Owner map, mods and other config.json settings persist in linux/. Public listing and UPnP are off by default. Players need the matching KissMP client mod and bridge. Console input is not enabled for this recipe."
         }
       }
     }
