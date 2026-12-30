@@ -1,3 +1,4 @@
+import half_life_2_deathmatch from "./recipes/half-life-2-deathmatch.json";
 import { validateGameVariables, type GameVariable } from "../game-variables";
 import archean from "./recipes/archean.json";
 import dont_starve_together from "./recipes/dont-starve-together.json";
@@ -54,6 +55,7 @@ export type SteamGameVariable = GameVariable;
 
 export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   aapg as SteamGameRecipe,
+  half_life_2_deathmatch as SteamGameRecipe,
   archean as SteamGameRecipe,
   dont_starve_together as SteamGameRecipe,
   citadel_forged_with_fire as SteamGameRecipe,

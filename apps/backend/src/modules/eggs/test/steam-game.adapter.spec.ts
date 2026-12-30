@@ -1,3 +1,4 @@
+import fixture_half_life_2_deathmatch from './fixtures/catalog-v2/half-life-2-deathmatch.json';
 import fixture_archean from './fixtures/catalog-v2/archean.json';
 import fixture_dont_starve_together from './fixtures/catalog-v2/dont-starve-together.json';
 import fixture_citadel_forged_with_fire from './fixtures/catalog-v2/citadel-forged-with-fire.json';
@@ -81,6 +82,7 @@ describe('Reviewed native Steam recipes', () => {
     fixture_citadel_forged_with_fire,
     fixture_dont_starve_together,
     fixture_archean,
+    fixture_half_life_2_deathmatch,
   ])('imports each reviewed recipe through the public adapter', (source) => {
     expect(() => validateEggManifest(adaptRepositoryEgg(source))).not.toThrow();
   });

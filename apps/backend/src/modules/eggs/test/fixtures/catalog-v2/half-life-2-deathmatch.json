@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.halflife2.deathmatch",
+    "name": "Half-Life 2: Deathmatch",
+    "description": "Native Linux dedicated server installed anonymously with SteamCMD (App ID 232370). Requires the matching Tyravex native Steam recipe. The panel assigns all game and query ports.",
+    "version": "1.0.0",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 27015
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "half-life-2-deathmatch-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "srcds_linux",
+      "args": [
+        "-game",
+        "hl2mp",
+        "-console",
+        "-strictportbind",
+        "-ip",
+        "0.0.0.0",
+        "-port",
+        "{{port:game}}",
+        "+map",
+        "dm_lockdown",
+        "+maxplayers",
+        "{{env:MAX_PLAYERS}}"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/half-life-2-deathmatch/banner.png",
+      "sha256": "da76c194980375e6a30f440784f9f56fc1632d47dd72bf181c18ce271cdb5f1d"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "half-life-2-deathmatch",
+    "appId": 232370,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 120,
+    "stopCommand": "quit",
+    "terminal": true
+  }
+}
