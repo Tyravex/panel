@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.gtac.vanilla",
+    "name": "Grand Theft Auto Connected",
+    "version": "1.0.0",
+    "description": "Official GTA Connected 1.7.3 Linux amd64 sandbox server with allocated gameplay UDP and HTTP resource transfer.",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game-udp",
+        "protocol": "udp",
+        "containerPort": 22000
+      },
+      {
+        "name": "resources-http",
+        "protocol": "tcp",
+        "containerPort": 22000
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "gtac-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "Server",
+      "args": [
+        "-noinput",
+        "-port",
+        "{game}",
+        "-httpport",
+        "{game}",
+        "-maxplayers",
+        "{MAX_PLAYERS}"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "LAN_ONLY",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "GAME_TYPE",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/gtac/banner.png",
+      "sha256": "cd0bb1aa25cc17c4e2605f1f61192c238c3fc67e3546736799dba9670275e264"
+    }
+  },
+  "provisioning": {
+    "kind": "native-archive",
+    "game": "gtac",
+    "artifact": {
+      "url": "https://gtaconnected.com/downloads/server/GTAC-Server-Linux-1.7.3.tar.gz",
+      "sha256": "033b9e7ba00695f35948bd75d10e44b8c616d535c314b26c48f5b0f972dac3ba",
+      "bytes": 13446184,
+      "format": "tar.gz",
+      "maxEntries": 20,
+      "maxUnpackedBytes": 67108864
+    },
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 60
+  }
+}

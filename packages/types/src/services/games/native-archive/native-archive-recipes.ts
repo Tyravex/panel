@@ -5,6 +5,7 @@ import kissmp from "./recipes/kissmp.json";
 import cuberite from "./recipes/cuberite.json";
 import beammp from "./recipes/beammp.json";
 import cs2d from "./recipes/cs2d.json";
+import gtac from "./recipes/gtac.json";
 import type {
   EggNetwork,
   EggNetworkPort,
@@ -61,6 +62,7 @@ export const NATIVE_ARCHIVE_RECIPES: readonly NativeArchiveRecipe[] = [
   cuberite as NativeArchiveRecipe,
   beammp as NativeArchiveRecipe,
   cs2d as NativeArchiveRecipe,
+  gtac as NativeArchiveRecipe,
 ];
 export const nativeArchiveRecipe = (key?: string | null) =>
   NATIVE_ARCHIVE_RECIPES.find((recipe) => recipe.eggKey === key);
