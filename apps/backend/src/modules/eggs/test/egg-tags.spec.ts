@@ -201,6 +201,7 @@ describe('Egg tags and privacy', () => {
           'tyravex.ddnet.vanilla',
           'tyravex.factorio.vanilla',
           'tyravex.kissmp.vanilla',
+          'tyravex.cuberite.vanilla',
         ],
       },
     });

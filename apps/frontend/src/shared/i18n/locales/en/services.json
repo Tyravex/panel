@@ -1823,6 +1823,9 @@
         },
         "kissmp": {
           "help": "Native Linux KissMP for BeamNG.drive. The panel assigns UDP and enforces its port at each start. Owner map, mods and other config.json settings persist in linux/. Public listing and UPnP are off by default. Players need the matching KissMP client mod and bridge. Console input is not enabled for this recipe."
+        },
+        "cuberite": {
+          "help": "Native C++ Cuberite server, official Linux build 445, for Minecraft Java clients 1.8–1.12.2. This is not a Java/Paper server. The panel assigns TCP, keeps player authentication enabled and disables WebAdmin, RCON and query ports. Worlds and Lua plugins persist. Java Minecraft Tools, JAR plugins and version switching are not enabled for this Egg."
         }
       }
     }

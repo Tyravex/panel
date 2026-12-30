@@ -2,6 +2,7 @@ import assaultcube from "./recipes/assaultcube.json";
 import ddnet from "./recipes/ddnet.json";
 import factorio from "./recipes/factorio.json";
 import kissmp from "./recipes/kissmp.json";
+import cuberite from "./recipes/cuberite.json";
 import type {
   EggNetwork,
   EggNetworkPort,
@@ -32,7 +33,7 @@ export interface NativeArchiveRecipe {
     url: string;
     sha256: string;
     bytes: number;
-    format: "tar.bz2" | "tar.xz" | "zip";
+    format: "tar.bz2" | "tar.xz" | "tar.gz" | "zip";
     maxEntries: number;
     maxUnpackedBytes: number;
   };
@@ -49,6 +50,7 @@ export const NATIVE_ARCHIVE_RECIPES: readonly NativeArchiveRecipe[] = [
   ddnet as NativeArchiveRecipe,
   factorio as NativeArchiveRecipe,
   kissmp as NativeArchiveRecipe,
+  cuberite as NativeArchiveRecipe,
 ];
 export const nativeArchiveRecipe = (key?: string | null) =>
   NATIVE_ARCHIVE_RECIPES.find((recipe) => recipe.eggKey === key);
