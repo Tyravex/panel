@@ -4,7 +4,7 @@ import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { steamGameRecipe } from "@shared/types";
 import { renderWithUnsavedChanges } from "@/app/test/renderWithUnsavedChanges";
-import { SteamGameConfiguration } from "../components/SteamGameConfiguration";
+import { ReviewedGameConfiguration } from "../components/ReviewedGameConfiguration";
 
 const mocks = vi.hoisted(() => ({ configuration: vi.fn(), save: vi.fn() }));
 vi.mock("react-i18next", () => ({
@@ -39,7 +39,7 @@ afterEach(() => {
 const open = (key = "tyravex.americasarmy.provinggrounds") =>
   renderWithUnsavedChanges(
     <QueryClientProvider client={client}>
-      <SteamGameConfiguration
+      <ReviewedGameConfiguration
         serviceId="s1"
         recipe={steamGameRecipe(key)!}
         disabled={false}

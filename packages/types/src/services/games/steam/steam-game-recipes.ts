@@ -1,3 +1,4 @@
+import { validateGameVariables, type GameVariable } from "../game-variables";
 import archean from "./recipes/archean.json";
 import dont_starve_together from "./recipes/dont-starve-together.json";
 import citadel_forged_with_fire from "./recipes/citadel-forged-with-fire.json";
@@ -49,15 +50,7 @@ export interface SteamGameRecipe {
   readySaveDirectory?: string;
   upstream: string;
 }
-export interface SteamGameVariable {
-  name: string;
-  default: string;
-  secret: boolean;
-  maxBytes: number;
-  min?: number;
-  max?: number;
-  choices?: string[];
-}
+export type SteamGameVariable = GameVariable;
 
 export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   aapg as SteamGameRecipe,
@@ -95,27 +88,11 @@ export function steamGameEnvironment(
   recipe: SteamGameRecipe,
   values: Record<string, string>,
 ): Record<string, string> {
-  const result: Record<string, string> = {};
-  for (const field of recipe.variables) {
-    const value = values[field.name] ?? field.default;
-    if (
-      new TextEncoder().encode(value).length > field.maxBytes ||
-      /[\r\n\0]/.test(value) ||
-      (field.choices && !field.choices.includes(value)) ||
-      (field.min !== undefined &&
-        (!/^\d+$/.test(value) || Number(value) < field.min)) ||
-      (field.max !== undefined &&
-        (!/^\d+$/.test(value) || Number(value) > field.max))
-    )
-      throw new Error("STEAM_GAME_CONFIGURATION_INVALID");
-    result[field.name] = value;
-  }
-  if (
-    Object.keys(values).some(
-      (key) => !recipe.variables.some((field) => field.name === key),
-    )
-  )
-    throw new Error("STEAM_GAME_CONFIGURATION_INVALID");
+  const result = validateGameVariables(
+    recipe.variables,
+    values,
+    "STEAM_GAME_CONFIGURATION_INVALID",
+  );
   if (
     recipe.id === "dont-starve-together" &&
     ((result.LAN_ONLY === "false" && !result.CLUSTER_TOKEN) ||

@@ -12,7 +12,8 @@ export interface ServiceInstallCatalog {
       | "minecraft"
       | "minecraft-proxy"
       | "steamcmd"
-      | "hytale";
+      | "hytale"
+      | "native-archive";
     packageManager: "npm" | "pnpm" | "pip" | "none";
   };
   startup: EggStartup;
@@ -69,6 +70,7 @@ export interface ServiceInstallPayloadV2 {
     | ServiceFilesProject
     | ServiceMinecraftProject
     | import("./minecraft/minecraft-proxy.types").ServiceMinecraftProxyProject
+    | import("./games/native-archive/native-archive-recipes").ServiceNativeArchiveProject
     | ServiceSteamProject
     | import("./games/hytale.types").ServiceHytaleProject;
   diskPolicy: "MONITORED_STOP";

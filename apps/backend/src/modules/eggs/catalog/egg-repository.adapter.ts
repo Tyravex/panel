@@ -13,11 +13,17 @@ import { adaptMinecraftEgg } from './minecraft-egg.adapter';
 import { adaptValheimEgg } from './valheim-egg.adapter';
 import { adaptDedicatedGame } from './games/dedicated-game.adapter';
 import { adaptSteamGame } from './games/steam-game.adapter';
-import { steamGameRecipe } from '@shared/types';
+import { adaptNativeArchive } from './games/native-archive.adapter';
+import { nativeArchiveRecipe, steamGameRecipe } from '@shared/types';
 
 /** Validate the repository format without discarding installer or profile semantics. */
 export function adaptRepositoryEgg(raw: unknown): EggManifest {
   if (record(raw) && raw.schemaVersion === 2) {
+    if (record(raw.metadata) && nativeArchiveRecipe(String(raw.metadata.id))) {
+      const manifest = adaptNativeArchive(raw);
+      validateEggManifest(manifest);
+      return manifest;
+    }
     if (
       record(raw.metadata) &&
       typeof raw.metadata.id === 'string' &&

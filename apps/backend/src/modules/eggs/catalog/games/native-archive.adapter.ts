@@ -1,0 +1,26 @@
+import { BadRequestException } from '@nestjs/common';
+import { nativeArchiveRecipe, nativeArchiveNetwork } from '@shared/types';
+import { adaptCompiledGame } from './compiled-game.adapter';
+
+/** A catalog may describe a reviewed artifact, but cannot change its URL, digest, size or executable. */
+export function adaptNativeArchive(raw: Record<string, unknown>) {
+  const recipe = nativeArchiveRecipe((raw.metadata as { id?: string })?.id);
+  if (!recipe) throw new BadRequestException('GAME_RECIPE_UNSUPPORTED');
+  return adaptCompiledGame(
+    raw,
+    recipe,
+    {
+      kind: 'native-archive',
+      game: recipe.id,
+      artifact: recipe.artifact,
+      platform: 'linux',
+      architecture: 'amd64',
+      ...(recipe.terminal ? { terminal: true } : {}),
+      stopSignal: recipe.stopSignal,
+      stopTimeoutSeconds: recipe.stopTimeoutSeconds,
+    },
+    nativeArchiveNetwork(recipe),
+    'native-archive',
+    'native-game',
+  );
+}

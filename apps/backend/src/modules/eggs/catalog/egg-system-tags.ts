@@ -1,5 +1,10 @@
 import type { EggManifest, EggTag } from '@shared/types';
-import { STEAM_GAME_RECIPES, steamGameRecipe } from '@shared/types';
+import {
+  NATIVE_ARCHIVE_RECIPES,
+  nativeArchiveRecipe,
+  STEAM_GAME_RECIPES,
+  steamGameRecipe,
+} from '@shared/types';
 import type { Prisma } from '@prisma/client';
 
 // Variant tags use known recipes rather than guessing from editable display names.
@@ -9,6 +14,7 @@ const VANILLA_EGG_KEYS = [
   'tyravex.hytale.vanilla',
   'tyravex.sevendaystodie.vanilla',
   ...STEAM_GAME_RECIPES.map((recipe) => recipe.eggKey),
+  ...NATIVE_ARCHIVE_RECIPES.map((recipe) => recipe.eggKey),
 ];
 // Register a key here when its executable modded recipe is supported.
 const MODDED_EGG_KEYS = ['fabric', 'forge', 'neoforge'].map(
@@ -16,7 +22,7 @@ const MODDED_EGG_KEYS = ['fabric', 'forge', 'neoforge'].map(
 );
 
 export const SYSTEM_EGG_TAGS: EggTag[] = [
-  ...STEAM_GAME_RECIPES.map((recipe) => ({
+  ...[...STEAM_GAME_RECIPES, ...NATIVE_ARCHIVE_RECIPES].map((recipe) => ({
     id: `system:${recipe.id}`,
     name: recipe.name,
     color: 'slate' as const,
@@ -117,7 +123,9 @@ export const SYSTEM_EGG_TAGS: EggTag[] = [
 ];
 
 export function systemTagFilter(id: string): Prisma.EggWhereInput | null {
-  const recipe = STEAM_GAME_RECIPES.find((r) => id === `system:${r.id}`);
+  const recipe = [...STEAM_GAME_RECIPES, ...NATIVE_ARCHIVE_RECIPES].find(
+    (r) => id === `system:${r.id}`,
+  );
   if (recipe) return { key: recipe.eggKey };
   const category = (key: string): Prisma.EggWhereInput => ({
     manifest: { path: ['category'], equals: key },
@@ -197,7 +205,7 @@ export function inferSystemEggTags(
   manifest: EggManifest,
 ): EggTag[] {
   const ids = new Set<string>();
-  const recipe = steamGameRecipe(key);
+  const recipe = steamGameRecipe(key) ?? nativeArchiveRecipe(key);
   if (recipe) ids.add(`system:${recipe.id}`);
   const categoryTag = {
     discord_bot: 'discord-bot',

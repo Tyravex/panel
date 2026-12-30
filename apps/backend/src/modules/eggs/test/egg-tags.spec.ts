@@ -196,6 +196,7 @@ describe('Egg tags and privacy', () => {
           'tyravex.barotrauma.vanilla',
           'tyravex.avorion.vanilla',
           'tyravex.colonysurvival.vanilla',
+          'tyravex.assaultcube.vanilla',
         ],
       },
     });

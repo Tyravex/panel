@@ -1,6 +1,7 @@
 import {
   VALHEIM_RUNTIME_IMAGE,
   steamGameRecipe,
+  nativeArchiveRecipe,
   HYTALE_RUNTIME_IMAGE,
   isMinecraftSoftwareArtifact,
   isMinecraftProxyArtifact,
@@ -90,20 +91,45 @@ export function isServiceInstallPayloadV2(
   if (
     !isOptionalHostIp(value.project.hostIp) ||
     (value.project.hostIp !== undefined &&
-      !['minecraft', 'minecraft-proxy', 'steam', 'hytale'].includes(
-        String(value.project.kind),
-      ))
+      ![
+        'minecraft',
+        'minecraft-proxy',
+        'steam',
+        'hytale',
+        'native-game',
+      ].includes(String(value.project.kind)))
   )
     return false;
   if (
     value.network !== undefined &&
     (!isServicePortBindings(value.network) ||
-      ['minecraft', 'minecraft-proxy', 'steam', 'hytale'].includes(
-        String(value.project.kind),
-      ))
+      [
+        'minecraft',
+        'minecraft-proxy',
+        'steam',
+        'hytale',
+        'native-game',
+      ].includes(String(value.project.kind)))
   )
     return false;
-  if (value.project.kind === 'hytale') {
+  if (value.project.kind === 'native-game') {
+    const p = value.project,
+      r = nativeArchiveRecipe(String(value.egg.key));
+    if (
+      !r ||
+      !keys(p, ['kind', 'recipeId', 'hostPort', 'hostIp', 'subdirectory']) ||
+      p.recipeId !== r.id ||
+      p.subdirectory !== '.' ||
+      !Number.isSafeInteger(p.hostPort) ||
+      Number(p.hostPort) < 1024 ||
+      Number(p.hostPort) >
+        65535 - Math.max(...r.ports.map((port) => port.hostOffset)) ||
+      value.runtime.image !== VALHEIM_RUNTIME_IMAGE ||
+      Number(limits.memoryMb) < r.memoryMb ||
+      Number(limits.diskMb) < r.diskMb
+    )
+      return false;
+  } else if (value.project.kind === 'hytale') {
     const project = value.project;
     if (
       !keys(project, ['kind', 'hostPort', 'hostIp', 'subdirectory']) ||
@@ -276,6 +302,18 @@ export function isServiceInstallPayloadV2(
   )
     return false;
   const catalog = value.catalog;
+  if (
+    (value.project.kind === 'native-game') !==
+      (object(catalog.install) && catalog.install.mode === 'native-archive') ||
+    (value.project.kind === 'native-game' &&
+      (catalog.profileId !== null ||
+        catalog.runtimeVersion !== null ||
+        !object(catalog.startup) ||
+        catalog.startup.mode !== 'native-game' ||
+        catalog.startup.entrypoint !==
+          nativeArchiveRecipe(String(value.egg.key))?.binary))
+  )
+    return false;
   if (
     (value.project.kind === 'hytale') !==
       (object(catalog.install) && catalog.install.mode === 'hytale') ||

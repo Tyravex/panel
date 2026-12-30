@@ -1,6 +1,6 @@
 import { decryptServiceEnvironment } from './service-environment.crypto';
 import { validateGameEnvironment } from '../games/game-environment';
-import { steamGameRecipe } from '@shared/types';
+import { nativeArchiveRecipe, steamGameRecipe } from '@shared/types';
 import { ServiceWorkspaceBroker } from '../workspace/service-workspace.broker';
 import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { ConfigurationRepository } from '@/modules/system-settings/configuration/configuration.repository';
@@ -89,6 +89,7 @@ export class ServiceCompatibilityService {
       if (!(row?.runtime as { proxyDefinition?: unknown })?.proxyDefinition)
         blockers.push('PROXY_CONFIGURATION_REQUIRED');
     }
+    const nativeArchive = catalog?.install.mode === 'native-archive';
     const steam = catalog?.install.mode === 'steamcmd';
     const hytale = catalog?.install.mode === 'hytale';
     const requirements = resolveEggNetwork(
@@ -117,10 +118,41 @@ export class ServiceCompatibilityService {
       )
         blockers.push('AGENT_NETWORK_UNAVAILABLE');
     }
-    if (!minecraft && !proxy && !steam && !hytale && service.portAllocation) {
+    if (
+      !minecraft &&
+      !proxy &&
+      !steam &&
+      !nativeArchive &&
+      !hytale &&
+      service.portAllocation
+    ) {
       requiredCapabilities.push('service.network.v1');
       if (nodeConnected && !capabilities.includes('service.network.v1'))
         blockers.push('AGENT_NETWORK_UNAVAILABLE');
+    }
+    if (nativeArchive) {
+      const recipe = nativeArchiveRecipe(service.egg?.key);
+      if (!recipe) blockers.push('GAME_RECIPE_UNSUPPORTED');
+      else {
+        requiredCapabilities.push(`service.native-archive.${recipe.id}.v1`);
+        if (
+          (service.memoryMb ?? 0) < recipe.memoryMb ||
+          (service.diskMb ?? 0) < recipe.diskMb
+        )
+          blockers.push('INVALID_RESOURCE_LIMITS');
+        try {
+          validateGameEnvironment(
+            'native-game',
+            decryptServiceEnvironment(
+              serviceId,
+              service.eggConfiguration?.environmentEncrypted,
+            ),
+            service.egg?.key,
+          );
+        } catch {
+          blockers.push('NATIVE_GAME_CONFIGURATION_INVALID');
+        }
+      }
     }
     if (steam) {
       const sevenDays = catalog?.startup.mode === '7-days-to-die';
@@ -259,6 +291,7 @@ export class ServiceCompatibilityService {
       !minecraft &&
       !proxy &&
       !steam &&
+      !nativeArchive &&
       !hytale &&
       sourceType === 'FILES'
     ) {
@@ -270,6 +303,7 @@ export class ServiceCompatibilityService {
       !minecraft &&
       !proxy &&
       !steam &&
+      !nativeArchive &&
       !hytale &&
       !service.eggConfiguration?.projectCommit
     )
@@ -315,6 +349,7 @@ export class ServiceCompatibilityService {
       !minecraft &&
       !proxy &&
       !steam &&
+      !nativeArchive &&
       !hytale
     )
       startBlockers.push(

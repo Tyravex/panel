@@ -32,7 +32,7 @@ export function text(value: unknown, max = 255): value is string {
 }
 export function startup(value: unknown): asserts value is EggStartup {
   fields(value, ['mode', 'entrypoint']);
-  if (value.mode === 'steam-game') {
+  if (value.mode === 'steam-game' || value.mode === 'native-game') {
     if (
       !text(value.entrypoint, 160) ||
       !/^[A-Za-z0-9_./-]+$/.test(value.entrypoint) ||
@@ -97,12 +97,16 @@ export function validateCatalogOptions(
   const steam =
     value.install.mode === 'steamcmd' &&
     value.install.packageManager === 'none';
+  const nativeArchive =
+    value.install.mode === 'native-archive' &&
+    value.install.packageManager === 'none';
   const hytale =
     value.install.mode === 'hytale' && value.install.packageManager === 'none';
   if (
     !minecraft &&
     !proxy &&
     !steam &&
+    !nativeArchive &&
     !hytale &&
     !(
       (value.install.mode === 'nodejs' &&
@@ -124,7 +128,8 @@ export function validateCatalogOptions(
     steam !==
       ['valheim', '7-days-to-die', 'steam-game'].includes(value.startup.mode) ||
     hytale !== (value.startup.mode === 'hytale') ||
-    ((steam || hytale) &&
+    nativeArchive !== (value.startup.mode === 'native-game') ||
+    ((steam || hytale || nativeArchive) &&
       (value.profiles.length ||
         value.versions.length ||
         value.defaultProfile !== undefined ||
@@ -305,6 +310,7 @@ export function validateCatalogOptions(
       !minecraft &&
       !proxy &&
       !steam &&
+      !nativeArchive &&
       !hytale &&
       (value.install.mode === 'nodejs') ===
         (configuration.mode === 'python-file')
@@ -336,7 +342,8 @@ export function resolveEggVariables(
 }
 
 export function startupCommand(value: EggStartup): string {
-  if (value.mode === 'steam-game') return 'steam-game';
+  if (value.mode === 'steam-game' || value.mode === 'native-game')
+    return value.mode;
   if (value.mode === 'hytale' || value.mode === '7-days-to-die')
     return value.mode;
   if (value.mode === 'valheim') return 'valheim';

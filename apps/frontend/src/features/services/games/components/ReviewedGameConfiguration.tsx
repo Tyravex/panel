@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import type { SteamGameRecipe } from "@shared/types";
+import { nativeArchiveRecipe, type GameVariable } from "@shared/types";
 import { useAuthStore } from "@/shared/session/model/auth.store";
 import { useUnsavedChanges } from "@/shared/lib/unsaved-changes/useUnsavedChanges";
 import { ownerServiceEnvironmentApi } from "../../api/serviceEnvironmentApi";
@@ -9,14 +9,19 @@ import { gameConfigurationApi } from "../api/gameConfigurationApi";
 import { gameError } from "../lib/gameError";
 
 /** Fixed recipe fields are public; persisted secrets are replaced explicitly and never fetched. */
-export function SteamGameConfiguration({
+export function ReviewedGameConfiguration({
   serviceId,
   recipe,
   disabled,
   onSaved,
 }: {
   serviceId: string;
-  recipe: SteamGameRecipe;
+  recipe: {
+    id: string;
+    eggKey: string;
+    name: string;
+    variables: GameVariable[];
+  };
   disabled: boolean;
   onSaved: () => Promise<unknown>;
 }) {
@@ -34,9 +39,13 @@ export function SteamGameConfiguration({
     retry: false,
   });
   const locked = disabled || busy || !query.data?.canManage;
-  const recipeHelp = t(`services.steamGames.recipes.${recipe.id}.help`, {
-    defaultValue: "",
-  });
+  const isArchive = !!nativeArchiveRecipe(recipe.eggKey);
+  const recipeHelp = t(
+    `services.${isArchive ? "nativeGames" : "steamGames"}.recipes.${recipe.id}.help`,
+    {
+      defaultValue: "",
+    },
+  );
   async function save() {
     setBusy(true);
     setError("");
@@ -56,7 +65,9 @@ export function SteamGameConfiguration({
     <section className="space-y-4 rounded-xl border border-border-subtle bg-surface p-4">
       <h3 className="font-semibold">{recipe.name}</h3>
       <p className="text-sm text-text-secondary">
-        {t("services.steamGames.help")}
+        {t(
+          isArchive ? "services.nativeGames.help" : "services.steamGames.help",
+        )}
       </p>
       {recipeHelp && (
         <p className="text-sm text-text-secondary">{recipeHelp}</p>
@@ -89,7 +100,7 @@ export function SteamGameConfiguration({
                           ? "services.games.fields.SDTD_PASSWORD"
                           : field.name === "MAX_PLAYERS"
                             ? "services.games.fields.SDTD_MAX_PLAYERS"
-                            : `services.steamGames.fields.${field.name}`,
+                            : `services.${isArchive ? "nativeGames" : "steamGames"}.fields.${field.name}`,
                         {
                           defaultValue: field.name,
                         },

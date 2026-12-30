@@ -8,6 +8,8 @@ import {
   VALHEIM_NETWORK,
   steamGameRecipe,
   steamGameNetwork,
+  nativeArchiveRecipe,
+  nativeArchiveNetwork,
   type EggNetwork,
 } from '@shared/types';
 import { allocatePortGroup } from '../service-port-allocator';
@@ -87,6 +89,36 @@ describe('atomic Egg port groups on isolated PostgreSQL', () => {
     db.nodePortPool.create({
       data: { nodeId, protocol, startPort, endPort, isEnabled },
     });
+  it('reserves the complete archive UDP pair and rolls back an unavailable third pair', async () => {
+    await pool('udp', 32170, 32173);
+    const network = nativeArchiveNetwork(
+      nativeArchiveRecipe('tyravex.assaultcube.vanilla')!,
+    );
+    const attempts = await Promise.allSettled(
+      services.map((id) => allocate(id, network)),
+    );
+    const successful = attempts.filter(
+      (result) => result.status === 'fulfilled',
+    );
+    expect(successful).toHaveLength(2);
+    expect(
+      attempts.filter((result) => result.status === 'rejected'),
+    ).toHaveLength(1);
+    expect(
+      successful
+        .flatMap((result) => result.value.map((binding) => binding.hostPort))
+        .sort(),
+    ).toEqual([32170, 32171, 32172, 32173]);
+    for (const result of successful) {
+      expect(result.value).toHaveLength(2);
+      for (const binding of result.value) {
+        expect(binding.protocol).toBe('udp');
+        expect(binding.containerPort).toBe(binding.hostPort);
+      }
+    }
+    expect(await db.servicePortAllocation.count({ where: { nodeId } })).toBe(2);
+    expect(await db.nodePortReservation.count({ where: { nodeId } })).toBe(2);
+  });
   it('allocates DST inside the vendor range and reserves all three ports', async () => {
     await pool('udp', 10990, 11022);
     const network = steamGameNetwork(

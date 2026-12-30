@@ -72,7 +72,9 @@
       "SEVEN_DAYS_CONFIGURATION_INVALID": "Sprawdź nazwę serwera, zapis, świat, limit graczy i gałąź Steam.",
       "STEAM_GAME_RESOURCES_REQUIRED": "Ta gra Steam wymaga więcej pamięci RAM lub miejsca na dysku. Sprawdź wymagania Egg.",
       "STEAM_GAME_CONFIGURATION_INVALID": "Sprawdź wartości konfiguracji gry.",
-      "STEAM_GAME_BINARY_REQUIRED": "Brakuje pliku wykonywalnego serwera gry. Sprawdź instalację."
+      "STEAM_GAME_BINARY_REQUIRED": "Brakuje pliku wykonywalnego serwera gry. Sprawdź instalację.",
+      "NATIVE_GAME_CONFIGURATION_INVALID": "Sprawdź konfigurację serwera i prywatny klucz AssaultCube.",
+      "NATIVE_GAME_BINARY_REQUIRED": "Brakuje pliku wykonywalnego serwera gry. Sprawdź instalację."
     },
     "jobHistory": "Ostatnie zadania instalacji",
     "backToList": "Wróć do usług",

@@ -1,3 +1,7 @@
+import {
+  nativeArchiveRecipe,
+  nativeArchiveNetwork,
+} from "../../services/games/native-archive/native-archive-recipes";
 import type { EggNetwork } from "./egg-network.types";
 import {
   steamGameRecipe,
@@ -57,6 +61,12 @@ export function resolveEggNetwork(
     ["minecraft", "minecraft-proxy"].includes(egg?.catalog?.install.mode ?? "")
   )
     return MINECRAFT_NETWORK;
+  if (egg.catalog?.install.mode === "native-archive") {
+    const recipe = nativeArchiveRecipe(egg.id);
+    return recipe
+      ? nativeArchiveNetwork(recipe)
+      : { mode: "required", ports: [], dns: { mode: "address" } };
+  }
   if (egg?.catalog?.install.mode === "hytale") return HYTALE_NETWORK;
   if (egg?.catalog?.install.mode === "steamcmd")
     if (egg.catalog.startup?.mode === "steam-game") {

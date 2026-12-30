@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { DedicatedGameConfiguration } from "../../games/components/DedicatedGameConfiguration";
-import { SteamGameConfiguration } from "../../games/components/SteamGameConfiguration";
-import { steamGameRecipe } from "@shared/types";
+import { ReviewedGameConfiguration } from "../../games/components/ReviewedGameConfiguration";
+import { nativeArchiveRecipe, steamGameRecipe } from "@shared/types";
 import { useTranslation } from "react-i18next";
 import { MinecraftProxyConfigurationForm } from "../../minecraft/proxy/MinecraftProxyConfigurationForm";
 import { MinecraftConfigurationForm } from "../../minecraft/MinecraftConfigurationForm";
@@ -31,7 +31,7 @@ export function ServiceInstallationSetup({
   const { t } = useTranslation(),
     network = useServiceNetwork(configuration.id, false, canNetwork);
   if (
-    ["hytale", "steamcmd"].includes(
+    ["hytale", "steamcmd", "native-archive"].includes(
       configuration.egg?.catalog?.install.mode ?? "",
     ) &&
     !canEnvironment
@@ -72,10 +72,12 @@ export function ServiceInstallationSetup({
         onSaved={onSaved}
       />
     );
-  const nativeSteam = steamGameRecipe(configuration.egg?.key);
+  const nativeSteam =
+    steamGameRecipe(configuration.egg?.key) ??
+    nativeArchiveRecipe(configuration.egg?.key);
   if (nativeSteam && canEnvironment)
     return (
-      <SteamGameConfiguration
+      <ReviewedGameConfiguration
         serviceId={configuration.id}
         recipe={nativeSteam}
         disabled={disabled}

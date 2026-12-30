@@ -35,6 +35,8 @@ export function softwareFamily(
           : 'other';
 }
 export function eggEngine(key: string, manifest: EggManifest | null): string {
+  if (manifest?.catalog?.install.mode === 'native-archive')
+    return 'native-game';
   if (manifest?.catalog?.install.mode === 'hytale') return 'hytale';
   const family = softwareFamily(manifest);
   if (family === 'minecraft-proxy')

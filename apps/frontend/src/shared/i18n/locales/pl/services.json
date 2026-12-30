@@ -1780,7 +1780,8 @@
         "HYTALE_PATCHLINE_INVALID": "Wybierz obsługiwany kanał wydania Hytale.",
         "SEVEN_DAYS_CONFIGURATION_INVALID": "Sprawdź nazwę serwera, zapis, świat, limit graczy i gałąź Steam.",
         "SERVICE_OPERATION_ACTIVE": "Poczekaj na zakończenie trwającej operacji usługi.",
-        "STEAM_GAME_CONFIGURATION_INVALID": "Sprawdź wartości konfiguracji gry."
+        "STEAM_GAME_CONFIGURATION_INVALID": "Sprawdź wartości konfiguracji gry.",
+        "NATIVE_GAME_CONFIGURATION_INVALID": "Sprawdź nazwę serwera, limit graczy i klucz serwera. Publiczna lista AssaultCube wymaga własnego 64-znakowego klucza szesnastkowego."
       }
     },
     "steamGames": {
@@ -1797,6 +1798,19 @@
       "recipes": {
         "dont-starve-together": {
           "help": "Domyślnie działa jeden lokalny świat Master, bez jaskiń. Tryb online wymaga własnego tokenu serwera z konta Klei. Token pozostaje ukryty po zapisie; zmiany działają od następnego uruchomienia. Porty przydziela administrator. Połączenie gracza i tryb online wymagają osobnego sprawdzenia. Administrator musi udostępnić pulę UDP obejmującą wolny port główny z zakresu 10998–11018 i dwa kolejne porty. Ten Egg zachowuje zakres w obu trybach, ponieważ lokalny DST poza nim sam przełącza port na 10999."
+        }
+      }
+    },
+    "nativeGames": {
+      "help": "Natywny serwer Linux jest instalowany ze sprawdzonego archiwum producenta. Zmiany zostaną zastosowane przy następnym uruchomieniu lub restarcie.",
+      "fields": {
+        "SERVER_NAME": "Nazwa serwera",
+        "LAN_ONLY": "Tryb lokalny (LAN)",
+        "SERVER_KEY": "Prywatny klucz serwera AssaultCube"
+      },
+      "recipes": {
+        "assaultcube": {
+          "help": "Domyślnie serwer działa lokalnie i nie jest zgłaszany do publicznej listy. Aby włączyć publikację, utwórz własny klucz poleceniem „authkey new server” w oficjalnym kliencie AssaultCube, skopiuj 64-znakowy prywatny klucz z config/authkeys.cfg i wyłącz tryb LAN. Zapisany klucz pozostaje ukryty; nie przesyłaj go w zgłoszeniach. Panel przydziela oba porty UDP. Publiczna dostępność i połączenie gracza wymagają sprawdzenia w sieci docelowej."
         }
       }
     }

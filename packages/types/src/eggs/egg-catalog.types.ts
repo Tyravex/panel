@@ -11,6 +11,7 @@ export interface EggStartup {
     | "python-file"
     | "java-jar"
     | "valheim"
+    | "native-game"
     | "steam-game"
     | "7-days-to-die"
     | "hytale";
@@ -72,7 +73,8 @@ export interface EggCatalogOptions {
       | "minecraft"
       | "minecraft-proxy"
       | "steamcmd"
-      | "hytale";
+      | "hytale"
+      | "native-archive";
     packageManager: "npm" | "pnpm" | "pip" | "none";
   };
   startup: EggStartup;

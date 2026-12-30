@@ -1,6 +1,11 @@
 import { BadRequestException } from '@nestjs/common';
 import { validateValheimEnvironment } from '../steam/valheim-configuration';
-import { steamGameRecipe, steamGameEnvironment } from '@shared/types';
+import {
+  nativeArchiveRecipe,
+  nativeArchiveEnvironment,
+  steamGameRecipe,
+  steamGameEnvironment,
+} from '@shared/types';
 
 /** Reject unsafe overrides before a snapshot or a Docker command is created. */
 export function validateGameEnvironment(
@@ -8,6 +13,16 @@ export function validateGameEnvironment(
   values: Record<string, string>,
   eggKey?: string,
 ) {
+  if (mode === 'native-game') {
+    const recipe = nativeArchiveRecipe(eggKey);
+    if (!recipe) throw new BadRequestException('GAME_RECIPE_UNSUPPORTED');
+    try {
+      nativeArchiveEnvironment(recipe, values);
+    } catch {
+      throw new BadRequestException('NATIVE_GAME_CONFIGURATION_INVALID');
+    }
+    return;
+  }
   if (mode === 'steam-game') {
     const recipe = steamGameRecipe(eggKey);
     if (!recipe) throw new BadRequestException('GAME_RECIPE_UNSUPPORTED');

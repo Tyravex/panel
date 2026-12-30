@@ -1,6 +1,9 @@
 import type { Prisma } from '@prisma/client';
 import {
   HYTALE_NETWORK,
+  nativeArchiveRecipe,
+  nativeArchiveNetwork,
+  type ServiceNativeArchiveProject,
   type EggManifest,
   type ServiceHytaleProject,
 } from '@shared/types';
@@ -14,6 +17,23 @@ export async function gameInstallProject(
   nodeId: string,
   manifest: EggManifest,
 ) {
+  if (manifest.catalog?.install.mode === 'native-archive') {
+    const recipe = nativeArchiveRecipe(manifest.id);
+    if (!recipe) throw new Error('GAME_RECIPE_UNSUPPORTED');
+    const [primary] = await allocatePortGroup(
+      tx,
+      serviceId,
+      nodeId,
+      nativeArchiveNetwork(recipe),
+    );
+    return {
+      kind: 'native-game',
+      recipeId: recipe.id,
+      hostPort: primary.hostPort,
+      ...(primary.hostIp ? { hostIp: primary.hostIp } : {}),
+      subdirectory: '.',
+    } satisfies ServiceNativeArchiveProject;
+  }
   if (manifest.catalog?.install.mode !== 'hytale')
     return steamInstallProject(tx, serviceId, nodeId, manifest);
   const [primary] = await allocatePortGroup(

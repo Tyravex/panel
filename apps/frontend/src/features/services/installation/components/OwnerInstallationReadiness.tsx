@@ -34,9 +34,11 @@ export const OwnerInstallationReadiness = ({
                 : query.data.catalog?.install.mode === "hytale" ||
                     query.data.catalog?.startup.mode === "7-days-to-die"
                   ? "services.games.configurationHelp"
-                  : query.data.catalog?.install.mode === "steamcmd"
-                    ? "services.steam.configurationHelp"
-                    : "services.sources.installEmpty",
+                  : query.data.catalog?.install.mode === "native-archive"
+                    ? "services.nativeGames.help"
+                    : query.data.catalog?.install.mode === "steamcmd"
+                      ? "services.steam.configurationHelp"
+                      : "services.sources.installEmpty",
           )}
         </p>
       )}

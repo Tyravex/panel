@@ -3,6 +3,7 @@ import type { AgentWebSocketLifecycle } from '@/modules/nodes/transport/websocke
 import { adaptRepositoryEgg } from '@/modules/eggs/catalog/egg-repository.adapter';
 import discord from '@/modules/eggs/test/fixtures/catalog-v1/discord-nodejs.json';
 import hytale from '@/modules/eggs/test/fixtures/catalog-v2/hytale.json';
+import assaultcube from '@/modules/eggs/test/fixtures/catalog-v2/assaultcube.json';
 import type { ServiceEnvironmentService } from '../configuration/service-environment.service';
 import { ServiceCompatibilityService } from '../configuration/service-compatibility.service';
 import type { ServiceWorkspaceBroker } from '../workspace/service-workspace.broker';
@@ -62,6 +63,35 @@ describe('Service readiness connection and capability blockers', () => {
     agent.isNodeConnected.mockReturnValue(false);
     expect((await service.get('service-1')).blockers).toEqual(['NODE_OFFLINE']);
     expect(agent.getNodeCapabilities).not.toHaveBeenCalled();
+  });
+  it('requires the archive capability but no Git/file-source capability for a fully allocated native game', async () => {
+    const row = fixture();
+    const manifest = adaptRepositoryEgg(assaultcube);
+    prisma.service.findUnique.mockResolvedValue({
+      ...row,
+      egg: { ...row.egg, key: manifest.id, manifest },
+      eggConfiguration: {
+        ...row.eggConfiguration,
+        profileId: null,
+        runtimeVersion: null,
+        sourceType: 'FILES',
+        projectCommit: null,
+      },
+      node: { connectionHost: 'localhost' },
+      portAllocation: { nodeId: 'node-1', protocol: 'udp', hostPort: 32170 },
+      portReservations: [
+        { nodeId: 'node-1', protocol: 'udp', hostPort: 32171, label: 'query' },
+      ],
+    });
+    agent.getNodeCapabilities.mockReturnValue([
+      ...capabilities,
+      'service.native-archive.assaultcube.v1',
+    ]);
+    expect((await service.get('service-1')).blockers).toEqual([]);
+    agent.getNodeCapabilities.mockReturnValue(capabilities);
+    expect((await service.get('service-1')).blockers).toEqual([
+      'AGENT_INSTALL_EXECUTION_UNAVAILABLE',
+    ]);
   });
   it('reports a missing assignment instead of an offline unassigned node', async () => {
     prisma.service.findUnique.mockResolvedValue({ ...fixture(), nodeId: null });

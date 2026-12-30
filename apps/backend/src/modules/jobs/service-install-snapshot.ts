@@ -46,6 +46,7 @@ export function createServiceInstallSnapshotV2(
   manifest: EggManifest,
   minecraft?:
     | ServiceMinecraftProject
+    | import('@shared/types').ServiceNativeArchiveProject
     | ServiceSteamProject
     | import('@shared/types').ServiceHytaleProject
     | import('@shared/types').ServiceMinecraftProxyProject,
@@ -58,6 +59,9 @@ export function createServiceInstallSnapshotV2(
   const isHytale = manifest.catalog?.install.mode === 'hytale';
   if (isHytale && minecraft?.kind !== 'hytale')
     throw new BadRequestException('HYTALE_CONFIGURATION_REQUIRED');
+  const isNativeArchive = manifest.catalog?.install.mode === 'native-archive';
+  if (isNativeArchive && minecraft?.kind !== 'native-game')
+    throw new BadRequestException('PORT_ALLOCATION_REQUIRED');
   const isSteam = manifest.catalog?.install.mode === 'steamcmd';
   if (
     isMinecraft &&
@@ -76,6 +80,7 @@ export function createServiceInstallSnapshotV2(
   const files = readFilesManifest(configuration.filesManifest);
   if (
     !isSteam &&
+    !isNativeArchive &&
     !isHytale &&
     sourceType !== 'FILES' &&
     (!configuration.projectRepositoryUrl ||
@@ -100,7 +105,7 @@ export function createServiceInstallSnapshotV2(
   );
   if (Object.values(values).some((value) => /[\r\n\0]/.test(value)))
     throw new BadRequestException('INVALID_ENVIRONMENT_VALUE');
-  if (isSteam || isHytale)
+  if (isSteam || isNativeArchive || isHytale)
     validateGameEnvironment(
       manifest.catalog!.startup.mode,
       values,
@@ -124,7 +129,7 @@ export function createServiceInstallSnapshotV2(
       diskMb: service.diskMb,
     },
     project:
-      isMinecraft || isProxy || isSteam || isHytale
+      isMinecraft || isProxy || isSteam || isNativeArchive || isHytale
         ? minecraft
         : sourceType === 'FILES'
           ? filesDescriptor(files ?? emptyFilesManifest())
@@ -135,7 +140,12 @@ export function createServiceInstallSnapshotV2(
               subdirectory: configuration.projectSubdirectory ?? '.',
             },
     diskPolicy: 'MONITORED_STOP',
-    ...(!isMinecraft && !isProxy && !isSteam && !isHytale && network?.length
+    ...(!isMinecraft &&
+    !isProxy &&
+    !isSteam &&
+    !isNativeArchive &&
+    !isHytale &&
+    network?.length
       ? { network }
       : {}),
     // Persist variable declarations only; plaintext values do not belong in the durable job snapshot.

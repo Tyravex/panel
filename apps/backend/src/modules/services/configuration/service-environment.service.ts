@@ -13,7 +13,12 @@ import {
 import { PrismaService } from '@/prisma/prisma.service';
 import { validateEggManifest } from '@/modules/eggs/egg-manifest.validator';
 import type { EggManifest } from '@shared/types';
-import { steamGameRecipe, steamGameEnvironment } from '@shared/types';
+import {
+  nativeArchiveRecipe,
+  nativeArchiveEnvironment,
+  steamGameRecipe,
+  steamGameEnvironment,
+} from '@shared/types';
 import { resolveEggVariables } from '@/modules/eggs/catalog/egg-catalog-options';
 import {
   decryptServiceEnvironment,
@@ -193,6 +198,14 @@ export class ServiceEnvironmentService {
       if (Object.keys(values).length > 64)
         throw new BadRequestException('Too many environment variables');
       const recipe = steamGameRecipe(manifest.id);
+      const nativeRecipe = nativeArchiveRecipe(manifest.id);
+      if (nativeRecipe) {
+        try {
+          nativeArchiveEnvironment(nativeRecipe, values);
+        } catch {
+          throw new BadRequestException('NATIVE_GAME_CONFIGURATION_INVALID');
+        }
+      }
       if (recipe) {
         try {
           steamGameEnvironment(recipe, values);

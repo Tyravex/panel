@@ -528,7 +528,7 @@ export class ServiceJobsService {
             service,
             { id: egg.id, key: egg.key, version: egg.version },
             egg.manifest as unknown as EggManifest,
-            ['steamcmd', 'hytale'].includes(
+            ['steamcmd', 'hytale', 'native-archive'].includes(
               (egg.manifest as unknown as EggManifest).catalog?.install.mode ??
                 '',
             )

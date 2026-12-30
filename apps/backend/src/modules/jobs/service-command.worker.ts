@@ -1,4 +1,4 @@
-import { steamGameRecipe } from '@shared/types';
+import { nativeArchiveRecipe, steamGameRecipe } from '@shared/types';
 import {
   Injectable,
   Logger,
@@ -155,6 +155,11 @@ export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
               : 'service.steamcmd.valheim.v1',
         );
       }
+      const nativeKey = (job.installConfig as { egg?: { key?: string } } | null)
+        ?.egg?.key;
+      const nativeRecipe = nativeArchiveRecipe(nativeKey);
+      if (nativeRecipe)
+        required.push(`service.native-archive.${nativeRecipe.id}.v1`);
       if (!required.every((entry) => capabilities.includes(entry))) continue;
       try {
         this.context.stage = 'prepare-command';

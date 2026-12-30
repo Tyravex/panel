@@ -161,7 +161,9 @@ export function validateEggManifest(value: unknown): ValidatedEggManifest {
     const expected =
       value.catalog.install.mode === 'minecraft'
         ? MINECRAFT_NETWORK
-        : ['steamcmd', 'hytale'].includes(String(value.catalog.install.mode))
+        : ['steamcmd', 'hytale', 'native-archive'].includes(
+              String(value.catalog.install.mode),
+            )
           ? resolveEggNetwork({
               id: String(value.id),
               catalog:

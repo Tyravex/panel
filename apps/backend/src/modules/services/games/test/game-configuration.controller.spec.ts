@@ -81,6 +81,28 @@ describe('Native game configuration access and secret projection', () => {
     expect(JSON.stringify(result)).not.toContain('CUSTOM_TOKEN');
   });
 
+  it('projects the native archive server key as presence without returning its value', async () => {
+    service.findUniqueOrThrow.mockResolvedValue({
+      egg: { key: 'tyravex.assaultcube.vanilla' },
+      eggConfiguration: { environmentEncrypted: 'opaque-ciphertext' },
+    });
+    jest.mocked(decryptServiceEnvironment).mockReturnValue({
+      SERVER_NAME: 'Friends',
+      LAN_ONLY: 'false',
+      SERVER_KEY: 'ab'.repeat(32),
+      CUSTOM_TOKEN: 'never-returned',
+    });
+    const result = await controller.get(request, 's1');
+    expect(result.secretPresence).toEqual({ SERVER_KEY: true });
+    expect(result.values).toEqual({
+      SERVER_NAME: 'Friends',
+      MAX_PLAYERS: '8',
+      LAN_ONLY: 'false',
+    });
+    expect(JSON.stringify(result)).not.toContain('ab'.repeat(32));
+    expect(JSON.stringify(result)).not.toContain('CUSTOM_TOKEN');
+  });
+
   it('projects public recipe defaults without exposing unrelated values', async () => {
     service.findUniqueOrThrow.mockResolvedValue({
       egg: { key: 'tyravex.palworld.vanilla' },

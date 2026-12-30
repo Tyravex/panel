@@ -11,7 +11,7 @@ import { JwtAuthGuard } from '@/modules/auth/guards/jwt-auth.guard';
 import { PrismaService } from '@/prisma/prisma.service';
 import { resolveServiceAccess } from '../access/service-access.service';
 import { decryptServiceEnvironment } from '../configuration/service-environment.crypto';
-import { steamGameRecipe } from '@shared/types';
+import { nativeArchiveRecipe, steamGameRecipe } from '@shared/types';
 
 @Controller('services/:id/game/configuration')
 @UseGuards(JwtAuthGuard)
@@ -31,7 +31,9 @@ export class GameConfigurationController {
       where: { id },
       include: { egg: true, eggConfiguration: true },
     });
-    const recipe = steamGameRecipe(service.egg?.key);
+    const recipe =
+      steamGameRecipe(service.egg?.key) ??
+      nativeArchiveRecipe(service.egg?.key);
     if (
       !recipe &&
       !['tyravex.hytale.vanilla', 'tyravex.sevendaystodie.vanilla'].includes(

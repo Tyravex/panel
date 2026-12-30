@@ -125,7 +125,7 @@ export function createServiceLifecycleJob(
           version: service.egg.version,
         },
         service.egg.manifest as unknown as EggManifest,
-        ['steamcmd', 'hytale'].includes(
+        ['steamcmd', 'hytale', 'native-archive'].includes(
           (service.egg.manifest as unknown as EggManifest).catalog?.install
             .mode ?? '',
         )

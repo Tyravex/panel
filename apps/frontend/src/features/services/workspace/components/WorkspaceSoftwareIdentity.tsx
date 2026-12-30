@@ -28,11 +28,13 @@ export function WorkspaceSoftwareIdentity({
   const { t } = useTranslation();
   const engine = identity?.detectedEngine ?? identity?.engine;
   const name =
-    engine === "custom"
-      ? t("services.workspace.customSoftware")
-      : engine && engine !== "other"
-        ? (engineNames[engine] ?? engine)
-        : (service.egg?.name ?? service.category?.name);
+    engine === "native-archive" || engine === "native-game"
+      ? (service.egg?.name ?? service.category?.name)
+      : engine === "custom"
+        ? t("services.workspace.customSoftware")
+        : engine && engine !== "other"
+          ? (engineNames[engine] ?? engine)
+          : (service.egg?.name ?? service.category?.name);
   if (!name) return null;
   const version =
     identity?.detectedVersion ??

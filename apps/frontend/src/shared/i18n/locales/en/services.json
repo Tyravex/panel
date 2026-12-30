@@ -1780,7 +1780,8 @@
         "HYTALE_PATCHLINE_INVALID": "Choose a supported Hytale release channel.",
         "SEVEN_DAYS_CONFIGURATION_INVALID": "Check the server name, save, world, player limit and Steam branch.",
         "SERVICE_OPERATION_ACTIVE": "Wait for the active service operation to finish.",
-        "STEAM_GAME_CONFIGURATION_INVALID": "Check the game configuration values."
+        "STEAM_GAME_CONFIGURATION_INVALID": "Check the game configuration values.",
+        "NATIVE_GAME_CONFIGURATION_INVALID": "Check the server name, player limit and server key. Public AssaultCube discovery requires your own 64-character hexadecimal key."
       }
     },
     "steamGames": {
@@ -1797,6 +1798,19 @@
       "recipes": {
         "dont-starve-together": {
           "help": "One local Master world is configured by default, without caves. Online mode requires your own server token from your Klei account. The token stays hidden after saving; changes apply on the next start. Ports are assigned by the administrator. Player joins and online mode require separate acceptance. The administrator must provide a UDP pool covering an available primary port in 10998–11018 and the next two ports. This recipe keeps that range in both modes because offline DST otherwise silently switches to 10999."
+        }
+      }
+    },
+    "nativeGames": {
+      "help": "The native Linux server is installed from a verified vendor archive. Changes apply on the next start or restart.",
+      "fields": {
+        "SERVER_NAME": "Server name",
+        "LAN_ONLY": "Local mode (LAN)",
+        "SERVER_KEY": "AssaultCube private server key"
+      },
+      "recipes": {
+        "assaultcube": {
+          "help": "The server starts in local, unlisted mode. To enable public discovery, create your own key with “authkey new server” in the official AssaultCube client, copy the 64-character private key from config/authkeys.cfg and disable LAN mode. Saved keys remain hidden; never include them in support requests. The panel assigns both UDP ports. Public discovery and player joins require target-network acceptance."
         }
       }
     }
