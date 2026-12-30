@@ -1838,6 +1838,9 @@
         },
         "gtac": {
           "help": "GTA Connected 1.7.3 dla Linux x64. Wybierz obsługiwaną grę; panel wymusza przydzielony port UDP oraz TCP do pobierania zasobów. Domyślnie serwer prywatny, RCON wyłączone. Zasoby i własne reguły pozostają w resources/ i server.xml. To osobny projekt, nie FiveM ani alt:V."
+        },
+        "mindustry": {
+          "help": "Mindustry 160.9 na przypiętej Javie 21. Panel wymusza przydzielony port TCP i UDP. Pierwszy start tworzy mapę; kolejne wczytują config/saves/tyravex.msav. Zwykłe zatrzymanie czeka na potwierdzony zapis świata. Brak zapisu pozostawia serwer uruchomiony do diagnostyki; Kill pomija tę ochronę. Własne startCommands są wyłączane, pozostałe poprawne ustawienia pozostają zachowane."
         }
       }
     }

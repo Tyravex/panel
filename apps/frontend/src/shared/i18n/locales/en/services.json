@@ -1838,6 +1838,9 @@
         },
         "gtac": {
           "help": "GTA Connected 1.7.3 for Linux x64. Choose a supported game; the panel forces allocated gameplay UDP and TCP resource transfer. Private discovery and disabled RCON are the defaults. Owner resources and other rules stay in resources/ and server.xml. This is separate from FiveM and alt:V."
+        },
+        "mindustry": {
+          "help": "Mindustry 160.9 on pinned Java 21. The panel forces allocated TCP and UDP. The first start hosts a map; later starts load config/saves/tyravex.msav. Normal stop waits for an acknowledged world save. Save failure leaves the server running for recovery; Kill bypasses this protection. Owner startCommands are disabled; other valid settings are preserved."
         }
       }
     }

@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.mindustry.vanilla",
+    "name": "Mindustry",
+    "version": "1.0.0",
+    "description": "Official Mindustry 160.9 headless Java server, allocated TCP/UDP and acknowledged world-save shutdown.",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game-tcp",
+        "protocol": "tcp",
+        "containerPort": 6567
+      },
+      {
+        "name": "game-udp",
+        "protocol": "udp",
+        "containerPort": 6567
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "mindustry-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "server.jar",
+      "args": [
+        "-Xms64M",
+        "-XX:MaxRAMPercentage=70",
+        "-jar",
+        "server.jar",
+        "config port {game},playerlimit {MAX_PLAYERS},config name {SERVER_NAME},config autosave true,config autosaveSpacing 300,{world}"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/mindustry/banner.png",
+      "sha256": "73144e1bc5f8c52c6d0b5320b8f83dff5b1dee44927a91144c40355734ab57c5"
+    }
+  },
+  "provisioning": {
+    "kind": "native-archive",
+    "game": "mindustry",
+    "artifact": {
+      "url": "https://github.com/Anuken/Mindustry/releases/download/v160.9/server-release.jar",
+      "sha256": "426719062d280a3c5cef02a203ea37d708b829873ea8055877932e10a651839d",
+      "bytes": 19359009,
+      "format": "jar",
+      "maxEntries": 6000,
+      "maxUnpackedBytes": 67108864
+    },
+    "javaMajor": 21,
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 60,
+    "stopCommand": "exit",
+    "consoleInput": true,
+    "terminal": true
+  }
+}

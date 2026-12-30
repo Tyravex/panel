@@ -6,6 +6,7 @@ import cuberite from "./recipes/cuberite.json";
 import beammp from "./recipes/beammp.json";
 import cs2d from "./recipes/cs2d.json";
 import gtac from "./recipes/gtac.json";
+import mindustry from "./recipes/mindustry.json";
 import type {
   EggNetwork,
   EggNetworkPort,
@@ -22,6 +23,8 @@ export interface NativeArchiveRecipe {
   binary: string;
   directory: string;
   terminal?: boolean;
+  /** Selects a pinned, built-in Java runtime; catalogs cannot supply arbitrary images. */
+  javaMajor?: 21;
   /** Application stdin support is separate from allocating a TTY. */
   consoleInput?: boolean;
   /** Docker init forwards signals and reaps children for reviewed native servers. */
@@ -42,7 +45,7 @@ export interface NativeArchiveRecipe {
     url: string;
     sha256: string;
     bytes: number;
-    format: "tar.bz2" | "tar.xz" | "tar.gz" | "zip" | "elf";
+    format: "tar.bz2" | "tar.xz" | "tar.gz" | "zip" | "elf" | "jar";
     maxEntries: number;
     maxUnpackedBytes: number;
   };
@@ -63,6 +66,7 @@ export const NATIVE_ARCHIVE_RECIPES: readonly NativeArchiveRecipe[] = [
   beammp as NativeArchiveRecipe,
   cs2d as NativeArchiveRecipe,
   gtac as NativeArchiveRecipe,
+  mindustry as NativeArchiveRecipe,
 ];
 export const nativeArchiveRecipe = (key?: string | null) =>
   NATIVE_ARCHIVE_RECIPES.find((recipe) => recipe.eggKey === key);
@@ -97,6 +101,8 @@ export function nativeArchiveEnvironment(
   )
     throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
   if (recipe.id === "cs2d" && /[\x00-\x1f\x7f";\\]/.test(result.SERVER_NAME))
+    throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
+  if (recipe.id === "mindustry" && /[\x00-\x1f\x7f,]/.test(result.SERVER_NAME))
     throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
   return result;
 }

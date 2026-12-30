@@ -205,6 +205,7 @@ describe('Egg tags and privacy', () => {
           'tyravex.beammp.vanilla',
           'tyravex.cs2d.vanilla',
           'tyravex.gtac.vanilla',
+          'tyravex.mindustry.vanilla',
         ],
       },
     });

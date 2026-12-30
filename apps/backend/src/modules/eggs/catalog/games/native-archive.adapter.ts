@@ -13,6 +13,7 @@ export function adaptNativeArchive(raw: Record<string, unknown>) {
       kind: 'native-archive',
       game: recipe.id,
       artifact: recipe.artifact,
+      ...(recipe.javaMajor ? { javaMajor: recipe.javaMajor } : {}),
       ...(recipe.supportArtifact
         ? { supportArtifact: recipe.supportArtifact }
         : {}),
