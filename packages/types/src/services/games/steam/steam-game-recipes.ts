@@ -1,3 +1,4 @@
+import archean from "./recipes/archean.json";
 import dont_starve_together from "./recipes/dont-starve-together.json";
 import citadel_forged_with_fire from "./recipes/citadel-forged-with-fire.json";
 import fistful_of_frags from "./recipes/fistful-of-frags.json";
@@ -31,7 +32,8 @@ export interface SteamGameRecipe {
     | "craftopia"
     | "arma-reforger"
     | "citadel"
-    | "dont-starve-together";
+    | "dont-starve-together"
+    | "archean";
   args: string[];
   /** Vendor-supported primary ports; auxiliary offsets still require complete pool coverage. */
   primaryPortRange?: { minimum: number; maximum: number };
@@ -59,6 +61,7 @@ export interface SteamGameVariable {
 
 export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   aapg as SteamGameRecipe,
+  archean as SteamGameRecipe,
   dont_starve_together as SteamGameRecipe,
   citadel_forged_with_fire as SteamGameRecipe,
   fistful_of_frags as SteamGameRecipe,

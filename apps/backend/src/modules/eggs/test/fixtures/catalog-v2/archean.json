@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.archean.vanilla",
+    "name": "Archean",
+    "description": "Native Linux dedicated server installed anonymously with SteamCMD (App ID 3557220). Requires the matching Tyravex native Steam recipe. The panel assigns all game and query ports.",
+    "version": "1.0.0",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 8881
+      },
+      {
+        "name": "game-tcp",
+        "protocol": "tcp",
+        "containerPort": 8881
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "archean-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "Archean-game/Archean_server",
+      "args": []
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "SERVER_PASSWORD",
+      "type": "secret",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/archean/banner.png",
+      "sha256": "46d610ad7f0501e6ed87c401a92a8e1e77a28ff8e882bf9c9818588905640776"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "archean",
+    "appId": 3557220,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 120
+  }
+}

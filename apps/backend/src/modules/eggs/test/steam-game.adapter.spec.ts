@@ -1,3 +1,4 @@
+import fixture_archean from './fixtures/catalog-v2/archean.json';
 import fixture_dont_starve_together from './fixtures/catalog-v2/dont-starve-together.json';
 import fixture_citadel_forged_with_fire from './fixtures/catalog-v2/citadel-forged-with-fire.json';
 import fixture_fistful_of_frags from './fixtures/catalog-v2/fistful-of-frags.json';
@@ -79,6 +80,7 @@ describe('Reviewed native Steam recipes', () => {
     fixture_fistful_of_frags,
     fixture_citadel_forged_with_fire,
     fixture_dont_starve_together,
+    fixture_archean,
   ])('imports each reviewed recipe through the public adapter', (source) => {
     expect(() => validateEggManifest(adaptRepositoryEgg(source))).not.toThrow();
   });
