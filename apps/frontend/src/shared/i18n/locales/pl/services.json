@@ -1807,7 +1807,9 @@
         "SERVER_NAME": "Nazwa serwera",
         "LAN_ONLY": "Tryb lokalny (LAN)",
         "SERVER_KEY": "Prywatny klucz serwera AssaultCube",
-        "RCON_PASSWORD": "Hasło zdalnej konsoli (opcjonalne)"
+        "RCON_PASSWORD": "Hasło zdalnej konsoli (opcjonalne)",
+        "FACTORIO_USERNAME": "Nazwa konta Factorio (do publicznej listy)",
+        "FACTORIO_TOKEN": "Token Factorio (do publicznej listy)"
       },
       "recipes": {
         "assaultcube": {
@@ -1815,6 +1817,9 @@
         },
         "ddnet": {
           "help": "Panel przydziela port UDP. Tryb lokalny wyłącza publiczną rejestrację. Początkowa mapa to Tutorial; rankingi i konfiguracja pozostają w userdata. W razie potrzeby ustaw własne chronione hasło RCON; w przeciwnym razie zostanie wygenerowane prywatnie, bez wyświetlania."
+        },
+        "factorio": {
+          "help": "Panel przydziela UDP i tworzy pierwszy świat podstawowej gry tylko wtedy, gdy nie ma zapisu. Światy i mody pozostają w factorio/userdata. Publiczna lista wymaga własnego konta i tokenu Factorio; weryfikacja kont graczy pozostaje włączona. Ten Egg nie aktualizuje modów automatycznie."
         }
       }
     }

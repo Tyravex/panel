@@ -1807,7 +1807,9 @@
         "SERVER_NAME": "Server name",
         "LAN_ONLY": "Local mode (LAN)",
         "SERVER_KEY": "AssaultCube private server key",
-        "RCON_PASSWORD": "Remote console password (optional)"
+        "RCON_PASSWORD": "Remote console password (optional)",
+        "FACTORIO_USERNAME": "Factorio username (for public listing)",
+        "FACTORIO_TOKEN": "Factorio token (for public listing)"
       },
       "recipes": {
         "assaultcube": {
@@ -1815,6 +1817,9 @@
         },
         "ddnet": {
           "help": "The panel assigns the UDP port. Local-only mode disables public registration. Tutorial is the initial map; persistent ranks and owner configuration are stored in userdata. Set your own protected RCON password if needed; otherwise a private password is generated without printing it."
+        },
+        "factorio": {
+          "help": "The panel assigns UDP and creates the first base-game world only when no save exists. Saves and mods persist in factorio/userdata. Public registration needs your own Factorio username and token; player account verification stays enabled. This recipe does not update mods automatically."
         }
       }
     }

@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.factorio.vanilla",
+    "name": "Factorio Headless",
+    "version": "1.0.0",
+    "description": "Native Linux Factorio Headless from a reviewed official release with persistent saves and managed UDP.",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 34197
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "factorio-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "factorio/bin/x64/factorio",
+      "args": [
+        "--config",
+        "/app/.native-factorio/config.ini",
+        "--mod-directory",
+        "/app/project/factorio/userdata/mods",
+        "--start-server-load-latest",
+        "--server-settings",
+        "/app/.native-factorio/server-settings.json",
+        "--port",
+        "{game}",
+        "--bind",
+        "0.0.0.0"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "LAN_ONLY",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "SERVER_PASSWORD",
+      "type": "secret",
+      "required": false
+    },
+    {
+      "name": "FACTORIO_USERNAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "FACTORIO_TOKEN",
+      "type": "secret",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/factorio/banner.png",
+      "sha256": "518246360d60d52bfa7734d3399f8d126d2ce6b7365d7617d5646881e0dddeaf"
+    }
+  },
+  "provisioning": {
+    "kind": "native-archive",
+    "game": "factorio",
+    "artifact": {
+      "url": "https://factorio.com/get-download/2.1.28/headless/linux64",
+      "bytes": 62999124,
+      "sha256": "5f207455970c4cfb9eee40c258c08122c7544a2b1f2bcf9d02bb94d901c33cbb",
+      "format": "tar.xz",
+      "maxEntries": 8000,
+      "maxUnpackedBytes": 536870912
+    },
+    "platform": "linux",
+    "architecture": "amd64",
+    "terminal": true,
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 120
+  }
+}

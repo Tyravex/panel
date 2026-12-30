@@ -1,5 +1,6 @@
 import assaultcube from "./recipes/assaultcube.json";
 import ddnet from "./recipes/ddnet.json";
+import factorio from "./recipes/factorio.json";
 import type {
   EggNetwork,
   EggNetworkPort,
@@ -22,6 +23,7 @@ export interface NativeArchiveRecipe {
   stopSignal: "SIGINT" | "SIGTERM";
   stopTimeoutSeconds: number;
   readyPattern: string;
+  readySaveDirectory?: string;
   upstream: string;
   artifact: {
     url: string;
@@ -42,6 +44,7 @@ export interface ServiceNativeArchiveProject {
 export const NATIVE_ARCHIVE_RECIPES: readonly NativeArchiveRecipe[] = [
   assaultcube as NativeArchiveRecipe,
   ddnet as NativeArchiveRecipe,
+  factorio as NativeArchiveRecipe,
 ];
 export const nativeArchiveRecipe = (key?: string | null) =>
   NATIVE_ARCHIVE_RECIPES.find((recipe) => recipe.eggKey === key);
@@ -58,6 +61,12 @@ export function nativeArchiveEnvironment(
     recipe.id === "assaultcube" &&
     ((result.SERVER_KEY !== "" && !/^[0-9a-f]{64}$/.test(result.SERVER_KEY)) ||
       (result.LAN_ONLY === "false" && !result.SERVER_KEY))
+  )
+    throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
+  if (
+    recipe.id === "factorio" &&
+    result.LAN_ONLY === "false" &&
+    (!result.FACTORIO_USERNAME || !result.FACTORIO_TOKEN)
   )
     throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
   return result;
