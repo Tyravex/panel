@@ -177,6 +177,7 @@ export class TransferWorkerService implements OnModuleInit, OnModuleDestroy {
           source.configuration,
           row.targetNodeId,
           plan.targetPorts,
+          plan.targetAdvertisedIp,
         );
         await this.phase(row.id, 'PREPARING');
         await this.step(row, row.targetNodeId, 'target-prepare', {

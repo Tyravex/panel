@@ -74,7 +74,8 @@
       "STEAM_GAME_CONFIGURATION_INVALID": "Sprawdź wartości konfiguracji gry.",
       "STEAM_GAME_BINARY_REQUIRED": "Brakuje pliku wykonywalnego serwera gry. Sprawdź instalację.",
       "NATIVE_GAME_CONFIGURATION_INVALID": "Sprawdź konfigurację serwera i prywatny klucz AssaultCube.",
-      "NATIVE_GAME_BINARY_REQUIRED": "Brakuje pliku wykonywalnego serwera gry. Sprawdź instalację."
+      "NATIVE_GAME_BINARY_REQUIRED": "Brakuje pliku wykonywalnego serwera gry. Sprawdź instalację.",
+      "NETWORK_ADVERTISED_IPV4_REQUIRED": "Poproś administratora o ustawienie IPv4 przy przypisanym adresie węzła. Impostor musi podawać konkretny przydzielony adres, a nie adres nasłuchu na wszystkich interfejsach ani niezweryfikowaną nazwę DNS."
     },
     "jobHistory": "Ostatnie zadania instalacji",
     "backToList": "Wróć do usług",

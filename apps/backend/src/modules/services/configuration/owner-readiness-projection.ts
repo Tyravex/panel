@@ -4,6 +4,7 @@ const blockersByPermission: Record<string, readonly string[]> = {
   'service:network:view': [
     'NETWORK_REQUIREMENTS_MISSING',
     'NETWORK_ADDRESS_REQUIRED',
+    'NETWORK_ADVERTISED_IPV4_REQUIRED',
     'NETWORK_PORT_GROUP_REQUIRED',
     'AGENT_NETWORK_UNAVAILABLE',
     'MINECRAFT_PORT_INVALID',

@@ -1,5 +1,6 @@
 import { decryptServiceEnvironment } from './service-environment.crypto';
 import { validateGameEnvironment } from '../games/game-environment';
+import { selectAdvertisedImpostorIPv4 } from '../games/impostor-public-address';
 import { nativeArchiveRecipe, steamGameRecipe } from '@shared/types';
 import { ServiceWorkspaceBroker } from '../workspace/service-workspace.broker';
 import { Injectable, NotFoundException, Optional } from '@nestjs/common';
@@ -135,6 +136,21 @@ export class ServiceCompatibilityService {
       if (!recipe) blockers.push('GAME_RECIPE_UNSUPPORTED');
       else {
         requiredCapabilities.push(`service.native-archive.${recipe.id}.v1`);
+        if (recipe.id === 'impostor') {
+          const address = service.portAllocation?.address;
+          try {
+            selectAdvertisedImpostorIPv4(
+              address
+                ? [address.ipv4, address.host]
+                : [
+                    service.node?.domainEndpoint?.ipv4,
+                    service.node?.connectionHost,
+                  ],
+            );
+          } catch {
+            blockers.push('NETWORK_ADVERTISED_IPV4_REQUIRED');
+          }
+        }
         if (
           (service.memoryMb ?? 0) < recipe.memoryMb ||
           (service.diskMb ?? 0) < recipe.diskMb

@@ -1844,6 +1844,9 @@
         },
         "limbo": {
           "help": "Limbo 2026.0.6-ALPHA for Minecraft 26.4.1 on Java 21. A standalone waiting-room/AFK server, not a survival engine. Requires one allocated TCP port. The panel forces bind address, port, slots and MOTD while preserving other valid properties. Vanilla/Paper world, mod and plugin tools are not offered. Prefer a private network behind a proxy; configure identity forwarding according to Limbo documentation. The provider labels this release ALPHA."
+        },
+        "impostor": {
+          "help": "Impostor 1.10.10 for Among Us on pinned ASP.NET Core 10. Requires the same allocated TCP/UDP number and an administrator-configured IPv4 address. Matchmaking advertises the assigned address and port automatically. Other valid config.json options and plugins remain preserved. Modern Among Us clients require a separately configured HTTPS reverse proxy and a region file; direct HTTP is for local diagnostics only. Client joins and mod compatibility require separate testing. Console stdin is not advertised."
         }
       }
     }

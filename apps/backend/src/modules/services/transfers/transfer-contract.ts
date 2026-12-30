@@ -1,3 +1,4 @@
+import { isIP } from 'node:net';
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import type { ServiceTransfer, Prisma } from '@prisma/client';
 import type { ServicePortBinding, ServiceTransferSummary } from '@shared/types';
@@ -28,6 +29,7 @@ export interface TransferPlan {
   sourcePorts: ServicePortBinding[];
   targetPorts: ServicePortBinding[];
   addressId?: string;
+  targetAdvertisedIp?: string;
   sourceConfigurationRevision: string | null;
   sourceSoftwareRevision: string | null;
   sourceEngine: string;
@@ -58,6 +60,7 @@ export function retargetTransferConfiguration(
   configuration: Record<string, unknown>,
   nodeId: string,
   ports: ServicePortBinding[],
+  advertisedIp?: string,
 ) {
   const result = structuredClone(configuration);
   result.nodeId = nodeId;
@@ -66,13 +69,22 @@ export function retargetTransferConfiguration(
   if (
     transferObject(result.project) &&
     ports.length &&
-    ['minecraft', 'minecraft-proxy', 'steam'].includes(
+    ['minecraft', 'minecraft-proxy', 'steam', 'native-game', 'hytale'].includes(
       String(result.project.kind),
     )
   ) {
     result.project.hostPort = ports[0].hostPort;
     if (ports[0].hostIp) result.project.hostIp = ports[0].hostIp;
     else delete result.project.hostIp;
+  }
+  if (
+    transferObject(result.project) &&
+    result.project.kind === 'native-game' &&
+    result.project.recipeId === 'impostor'
+  ) {
+    if (!advertisedIp || isIP(advertisedIp) !== 4 || advertisedIp === '0.0.0.0')
+      transferError('NETWORK_ADVERTISED_IPV4_REQUIRED');
+    result.project.advertisedIp = advertisedIp;
   }
   return result;
 }

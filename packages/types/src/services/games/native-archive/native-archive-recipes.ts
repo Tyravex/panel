@@ -8,6 +8,7 @@ import cs2d from "./recipes/cs2d.json";
 import gtac from "./recipes/gtac.json";
 import mindustry from "./recipes/mindustry.json";
 import limbo from "./recipes/limbo.json";
+import impostor from "./recipes/impostor.json";
 import type {
   EggNetwork,
   EggNetworkPort,
@@ -26,6 +27,8 @@ export interface NativeArchiveRecipe {
   terminal?: boolean;
   /** Selects a pinned, built-in Java runtime; catalogs cannot supply arbitrary images. */
   javaMajor?: 21;
+  /** Selects only the pinned ASP.NET Core runtime compiled for Impostor. */
+  dotnetMajor?: 10;
   /** Application stdin support is separate from allocating a TTY. */
   consoleInput?: boolean;
   /** Docker init forwards signals and reaps children for reviewed native servers. */
@@ -58,6 +61,8 @@ export interface ServiceNativeArchiveProject {
   recipeId: string;
   hostPort: number;
   hostIp?: string;
+  /** Administrator-owned address advertised to clients; separate from a wildcard Docker bind. */
+  advertisedIp?: string;
   subdirectory: ".";
 }
 export const NATIVE_ARCHIVE_RECIPES: readonly NativeArchiveRecipe[] = [
@@ -71,6 +76,7 @@ export const NATIVE_ARCHIVE_RECIPES: readonly NativeArchiveRecipe[] = [
   gtac as NativeArchiveRecipe,
   mindustry as NativeArchiveRecipe,
   limbo as NativeArchiveRecipe,
+  impostor as NativeArchiveRecipe,
 ];
 export const nativeArchiveRecipe = (key?: string | null) =>
   NATIVE_ARCHIVE_RECIPES.find((recipe) => recipe.eggKey === key);

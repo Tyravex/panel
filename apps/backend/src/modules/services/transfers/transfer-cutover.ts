@@ -1,3 +1,4 @@
+import { advertisedImpostorAddress } from '../games/impostor-public-address';
 import { Prisma, type ServiceTransfer } from '@prisma/client';
 import type { PrismaService } from '@/prisma/prisma.service';
 import { resolveEggNetwork, type EggManifest } from '@shared/types';
@@ -71,6 +72,12 @@ export async function cutoverTransfer(
       await tx.servicePortAllocation.deleteMany({
         where: { serviceId: row.serviceId },
       });
+    if (
+      service.egg?.key === 'tyravex.impostor.vanilla' &&
+      (await advertisedImpostorAddress(tx, row.serviceId, row.targetNodeId)) !==
+        plan.targetAdvertisedIp
+    )
+      transferError('TRANSFER_PORTS_CHANGED');
     await tx.service.update({
       where: { id: row.serviceId },
       data: { nodeId: row.targetNodeId },
@@ -86,6 +93,7 @@ export async function cutoverTransfer(
               runtime.payload,
               row.targetNodeId,
               plan.targetPorts,
+              plan.targetAdvertisedIp,
             ),
           }),
         },

@@ -105,7 +105,8 @@
       "NETWORK_ADDRESS_NOT_FOUND": "Node address not found.",
       "NETWORK_ADDRESS_LIMIT": "The node limit of 100 addresses has been reached.",
       "NETWORK_ADDRESS_DUPLICATE": "This connection address already exists on the node.",
-      "NETWORK_ADMIN_MANAGED": "Only an administrator can change the address or ports."
+      "NETWORK_ADMIN_MANAGED": "Only an administrator can change the address or ports.",
+      "NETWORK_ADVERTISED_IPV4_REQUIRED": "Ask an administrator to set an IPv4 address on the assigned node address. Impostor must advertise a concrete allocated address, not a wildcard bind or an unverified DNS name."
     },
     "publishedMapping": "Published by the agent",
     "ui": {

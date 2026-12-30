@@ -1,3 +1,4 @@
+import { advertisedImpostorAddress } from './impostor-public-address';
 import type { Prisma } from '@prisma/client';
 import {
   HYTALE_NETWORK,
@@ -31,6 +32,15 @@ export async function gameInstallProject(
       recipeId: recipe.id,
       hostPort: primary.hostPort,
       ...(primary.hostIp ? { hostIp: primary.hostIp } : {}),
+      ...(recipe.id === 'impostor'
+        ? {
+            advertisedIp: await advertisedImpostorAddress(
+              tx,
+              serviceId,
+              nodeId,
+            ),
+          }
+        : {}),
       subdirectory: '.',
     } satisfies ServiceNativeArchiveProject;
   }

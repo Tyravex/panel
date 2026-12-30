@@ -14,6 +14,7 @@ export function adaptNativeArchive(raw: Record<string, unknown>) {
       game: recipe.id,
       artifact: recipe.artifact,
       ...(recipe.javaMajor ? { javaMajor: recipe.javaMajor } : {}),
+      ...(recipe.dotnetMajor ? { dotnetMajor: recipe.dotnetMajor } : {}),
       ...(recipe.supportArtifact
         ? { supportArtifact: recipe.supportArtifact }
         : {}),

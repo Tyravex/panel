@@ -58,6 +58,42 @@ describe('node transfer boundaries', () => {
     });
     expect(original.project.hostIp).toBe('127.0.0.1');
   });
+  it('retargets native/Hytale allocation and requires the target Impostor address', () => {
+    const port = {
+      name: 'game',
+      protocol: 'udp' as const,
+      hostPort: 32171,
+      containerPort: 32171,
+    };
+    for (const kind of ['native-game', 'hytale'])
+      expect(
+        retargetTransferConfiguration(
+          { project: { kind, hostPort: 32170 } },
+          'target',
+          [port],
+        ).project,
+      ).toEqual({ kind, hostPort: 32171 });
+    const source = {
+      project: {
+        kind: 'native-game',
+        recipeId: 'impostor',
+        hostPort: 32170,
+        advertisedIp: '192.0.2.31',
+      },
+    };
+    expect(() =>
+      retargetTransferConfiguration(source, 'target', [port]),
+    ).toThrow('NETWORK_ADVERTISED_IPV4_REQUIRED');
+    expect(
+      retargetTransferConfiguration(source, 'target', [port], '192.0.2.32')
+        .project,
+    ).toEqual({
+      ...source.project,
+      hostPort: 32171,
+      advertisedIp: '192.0.2.32',
+    });
+    expect(source.project.advertisedIp).toBe('192.0.2.31');
+  });
   it('requires a separate permission from changing the service owner', () => {
     expect(RBAC_V2_PERMISSION_GROUPS.services).toContain('service:migrate:any');
     expect(RBAC_V2_PERMISSION_GROUPS.services).toContain(

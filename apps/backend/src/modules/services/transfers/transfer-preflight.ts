@@ -1,3 +1,4 @@
+import { selectAdvertisedImpostorIPv4 } from '../games/impostor-public-address';
 import { Prisma } from '@prisma/client';
 import { randomUUID } from 'node:crypto';
 import type { PrismaService } from '@/prisma/prisma.service';
@@ -241,6 +242,23 @@ export async function prepareTransferPreview(
         sourcePorts,
         targetPorts,
         addressId: address?.id,
+        ...(source.egg?.key === 'tyravex.impostor.vanilla'
+          ? {
+              targetAdvertisedIp: selectAdvertisedImpostorIPv4(
+                address
+                  ? [address.ipv4, address.host]
+                  : [
+                      (
+                        await tx.nodeDomainEndpoint.findUnique({
+                          where: { nodeId: target.id },
+                          select: { ipv4: true },
+                        })
+                      )?.ipv4,
+                      target.connectionHost,
+                    ],
+              ),
+            }
+          : {}),
         sourceEngine: observed.engineId as string,
         targetEngine: destination.engineId as string,
         architecture: observed.architecture as string,

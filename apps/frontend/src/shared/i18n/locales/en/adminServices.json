@@ -74,7 +74,8 @@
       "STEAM_GAME_CONFIGURATION_INVALID": "Check the game configuration values.",
       "STEAM_GAME_BINARY_REQUIRED": "The native game server executable is missing. Check the installation.",
       "NATIVE_GAME_CONFIGURATION_INVALID": "Check the server configuration and the private AssaultCube key.",
-      "NATIVE_GAME_BINARY_REQUIRED": "The native game server executable is missing. Check the installation."
+      "NATIVE_GAME_BINARY_REQUIRED": "The native game server executable is missing. Check the installation.",
+      "NETWORK_ADVERTISED_IPV4_REQUIRED": "Ask an administrator to set an IPv4 address on the assigned node address. Impostor must advertise a concrete allocated address, not a wildcard bind or an unverified DNS name."
     },
     "jobHistory": "Recent installation jobs",
     "backToList": "Back to services",
