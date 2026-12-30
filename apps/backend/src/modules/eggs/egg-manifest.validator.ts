@@ -175,7 +175,11 @@ export function validateEggManifest(value: unknown): ValidatedEggManifest {
         expected.ports,
       ) ||
         expected.portMapping !==
-          (value.network as { portMapping?: unknown }).portMapping)
+          (value.network as { portMapping?: unknown }).portMapping ||
+        !isDeepStrictEqual(
+          expected.primaryPortRange,
+          (value.network as { primaryPortRange?: unknown }).primaryPortRange,
+        ))
     )
       throw new BadRequestException('INVALID_EGG_NETWORK');
   }

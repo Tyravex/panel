@@ -135,6 +135,9 @@ export function isServiceInstallPayloadV2(
       !Number.isSafeInteger(project.hostPort) ||
       Number(project.hostPort) < 1024 ||
       Number(project.hostPort) > lastPort ||
+      (recipe?.primaryPortRange !== undefined &&
+        (Number(project.hostPort) < recipe.primaryPortRange.minimum ||
+          Number(project.hostPort) > recipe.primaryPortRange.maximum)) ||
       value.runtime.image !== VALHEIM_RUNTIME_IMAGE ||
       value.egg.key !==
         (recipe?.eggKey ??

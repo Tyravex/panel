@@ -77,6 +77,16 @@ export class GameConfigurationController {
       passwordConfigured: recipe
         ? recipe.variables.some((v) => v.secret && !!values[v.name])
         : !!values.SDTD_PASSWORD,
+      secretPresence: Object.fromEntries(
+        (recipe
+          ? recipe.variables
+              .filter((field) => field.secret)
+              .map((field) => field.name)
+          : service.egg!.key === 'tyravex.sevendaystodie.vanilla'
+            ? ['SDTD_PASSWORD']
+            : []
+        ).map((name) => [name, !!values[name]]),
+      ),
       isOwner: access.isOwner,
       canManage: access.permissions.includes('service:environment:manage'),
     };

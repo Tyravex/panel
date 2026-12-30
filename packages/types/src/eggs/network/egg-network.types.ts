@@ -13,6 +13,8 @@ export interface EggNetwork {
   mode: "none" | "optional" | "required";
   /** Managed native games bind the allocated host port inside the container as well. */
   portMapping?: "identity";
+  /** Applied to the primary allocation, before expanding auxiliary offsets. */
+  primaryPortRange?: { minimum: number; maximum: number };
   ports: EggNetworkPort[];
   dns: { mode: "none" | "address" | "srv"; service?: string };
 }

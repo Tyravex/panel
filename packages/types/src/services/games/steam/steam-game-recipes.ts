@@ -1,3 +1,4 @@
+import dont_starve_together from "./recipes/dont-starve-together.json";
 import citadel_forged_with_fire from "./recipes/citadel-forged-with-fire.json";
 import fistful_of_frags from "./recipes/fistful-of-frags.json";
 import arma_reforger from "./recipes/arma-reforger.json";
@@ -25,11 +26,18 @@ export interface SteamGameRecipe {
   binary: string;
   directory: string;
   libraryDirectories?: string[];
-  configuration?: "barotrauma" | "craftopia" | "arma-reforger" | "citadel";
+  configuration?:
+    | "barotrauma"
+    | "craftopia"
+    | "arma-reforger"
+    | "citadel"
+    | "dont-starve-together";
   args: string[];
+  /** Vendor-supported primary ports; auxiliary offsets still require complete pool coverage. */
+  primaryPortRange?: { minimum: number; maximum: number };
   ports: EggNetworkPort[];
   variables: SteamGameVariable[];
-  stopCommand?: "quit";
+  stopCommand?: "quit" | "c_shutdown()";
   consoleInput?: boolean;
   terminal?: boolean;
   stopSignal: "SIGINT" | "SIGTERM";
@@ -51,6 +59,7 @@ export interface SteamGameVariable {
 
 export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   aapg as SteamGameRecipe,
+  dont_starve_together as SteamGameRecipe,
   citadel_forged_with_fire as SteamGameRecipe,
   fistful_of_frags as SteamGameRecipe,
   arma_reforger as SteamGameRecipe,
@@ -71,6 +80,9 @@ export function steamGameNetwork(recipe: SteamGameRecipe): EggNetwork {
   return {
     mode: "required",
     portMapping: "identity",
+    ...(recipe.primaryPortRange
+      ? { primaryPortRange: { ...recipe.primaryPortRange } }
+      : {}),
     ports: recipe.ports.map((p) => ({ ...p })),
     dns: { mode: "address" },
   };
@@ -99,6 +111,13 @@ export function steamGameEnvironment(
     Object.keys(values).some(
       (key) => !recipe.variables.some((field) => field.name === key),
     )
+  )
+    throw new Error("STEAM_GAME_CONFIGURATION_INVALID");
+  if (
+    recipe.id === "dont-starve-together" &&
+    ((result.LAN_ONLY === "false" && !result.CLUSTER_TOKEN) ||
+      (result.CLUSTER_TOKEN !== "" &&
+        /[^\x21-\x7e]/.test(result.CLUSTER_TOKEN)))
   )
     throw new Error("STEAM_GAME_CONFIGURATION_INVALID");
   return result;

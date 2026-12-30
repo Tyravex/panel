@@ -42,6 +42,7 @@ describe('Native game configuration access and secret projection', () => {
     expect(result).toEqual({
       values: { SERVER_NAME: 'Friends', MAX_PLAYERS: '16' },
       passwordConfigured: true,
+      secretPresence: { SERVER_PASSWORD: true },
       isOwner: false,
       canManage: false,
     });
@@ -57,6 +58,27 @@ describe('Native game configuration access and secret projection', () => {
     );
     expect(service.findUniqueOrThrow).not.toHaveBeenCalled();
     expect(decryptServiceEnvironment).not.toHaveBeenCalled();
+  });
+
+  it('projects only the presence of the owner Klei token', async () => {
+    service.findUniqueOrThrow.mockResolvedValue({
+      egg: { key: 'tyravex.dontstarvetogether.vanilla' },
+      eggConfiguration: { environmentEncrypted: 'opaque-ciphertext' },
+    });
+    jest.mocked(decryptServiceEnvironment).mockReturnValue({
+      SERVER_NAME: 'Friends',
+      CLUSTER_TOKEN: 'dummy-private-token',
+      CUSTOM_TOKEN: 'never-returned',
+    });
+    const result = await controller.get(request, 's1');
+    expect(result.secretPresence).toEqual({ CLUSTER_TOKEN: true });
+    expect(result.values).toEqual({
+      SERVER_NAME: 'Friends',
+      MAX_PLAYERS: '6',
+      LAN_ONLY: 'true',
+    });
+    expect(JSON.stringify(result)).not.toContain('dummy-private-token');
+    expect(JSON.stringify(result)).not.toContain('CUSTOM_TOKEN');
   });
 
   it('projects public recipe defaults without exposing unrelated values', async () => {

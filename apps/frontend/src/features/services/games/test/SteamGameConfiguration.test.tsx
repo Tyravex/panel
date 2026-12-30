@@ -48,6 +48,28 @@ const open = (key = "tyravex.americasarmy.provinggrounds") =>
     </QueryClientProvider>,
   );
 describe("Native Steam game configuration", () => {
+  it("keeps the Klei token hidden and clears only its declared secret", async () => {
+    mocks.configuration.mockResolvedValue({
+      values: { SERVER_NAME: "Friends", MAX_PLAYERS: "6", LAN_ONLY: "true" },
+      passwordConfigured: true,
+      secretPresence: { CLUSTER_TOKEN: true },
+      isOwner: true,
+      canManage: true,
+    });
+    open("tyravex.dontstarvetogether.vanilla");
+    const token = (await screen.findByLabelText(
+      "services.steamGames.fields.CLUSTER_TOKEN",
+    )) as HTMLInputElement;
+    expect(token.type).toBe("password");
+    expect(token.value).toBe("");
+    fireEvent.click(
+      screen.getByRole("button", { name: "services.steamGames.clearSecret" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+    await waitFor(() =>
+      expect(mocks.save).toHaveBeenCalledWith("s1", { CLUSTER_TOKEN: null }),
+    );
+  });
   it("keeps stored passwords hidden and clears them only after an explicit action", async () => {
     mocks.configuration.mockResolvedValue({
       values: { SERVER_NAME: "Friends", MAX_PLAYERS: "16" },
@@ -62,7 +84,7 @@ describe("Native Steam game configuration", () => {
     expect(password.type).toBe("password");
     expect(password.value).toBe("");
     fireEvent.click(
-      screen.getByRole("button", { name: "services.games.clearPassword" }),
+      screen.getByRole("button", { name: "services.steamGames.clearSecret" }),
     );
     fireEvent.click(screen.getByRole("button", { name: "common.save" }));
     await waitFor(() =>

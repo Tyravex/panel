@@ -1,3 +1,4 @@
+import fixture_dont_starve_together from './fixtures/catalog-v2/dont-starve-together.json';
 import fixture_citadel_forged_with_fire from './fixtures/catalog-v2/citadel-forged-with-fire.json';
 import fixture_fistful_of_frags from './fixtures/catalog-v2/fistful-of-frags.json';
 import fixture_arma_reforger from './fixtures/catalog-v2/arma-reforger.json';
@@ -21,6 +22,51 @@ import {
 } from '@/modules/node-network/service-network.policy';
 
 describe('Reviewed native Steam recipes', () => {
+  it('retains the vendor DST range and rejects widening or removing it', () => {
+    const manifest = adaptRepositoryEgg(fixture_dont_starve_together);
+    expect(manifest.network?.primaryPortRange).toEqual({
+      minimum: 10998,
+      maximum: 11018,
+    });
+    for (const range of [
+      undefined,
+      { minimum: 1024, maximum: 65533 },
+      { minimum: 10998, maximum: 11019 },
+    ]) {
+      const invalid = structuredClone(manifest);
+      invalid.network!.primaryPortRange = range;
+      expect(() => validateEggManifest(invalid)).toThrow('INVALID_EGG_NETWORK');
+    }
+    const requirements = steamGameNetwork(steamGameRecipe(manifest.id)!);
+    expect(
+      networkBindings(
+        requirements,
+        { nodeId: 'node', protocol: 'udp', hostPort: 32170 },
+        [],
+        'node',
+      ),
+    ).toEqual([]);
+  });
+  it('requires an owner token for online DST and preserves its fixed stop command', () => {
+    const dst = steamGameRecipe('tyravex.dontstarvetogether.vanilla')!;
+    expect(steamGameEnvironment(dst, {}).LAN_ONLY).toBe('true');
+    const invalidValues: Record<string, string>[] = [
+      { LAN_ONLY: 'false' },
+      { CLUSTER_TOKEN: 'invalid token' },
+      { CLUSTER_TOKEN: 'ą' },
+    ];
+    for (const values of invalidValues)
+      expect(() => steamGameEnvironment(dst, values)).toThrow(
+        'STEAM_GAME_CONFIGURATION_INVALID',
+      );
+    expect(
+      steamGameEnvironment(dst, {
+        LAN_ONLY: 'false',
+        CLUSTER_TOKEN: 'pds-g^TEST^dummy-test-token',
+      }).LAN_ONLY,
+    ).toBe('false');
+    expect(dst.stopCommand).toBe('c_shutdown()');
+  });
   it.each([
     raw,
     colony,
@@ -32,6 +78,7 @@ describe('Reviewed native Steam recipes', () => {
     fixture_arma_reforger,
     fixture_fistful_of_frags,
     fixture_citadel_forged_with_fire,
+    fixture_dont_starve_together,
   ])('imports each reviewed recipe through the public adapter', (source) => {
     expect(() => validateEggManifest(adaptRepositoryEgg(source))).not.toThrow();
   });

@@ -20,7 +20,10 @@ export function networkBindings(
   if (
     !primary ||
     primary.nodeId !== nodeId ||
-    primary.protocol !== requirements.ports[0]?.protocol
+    primary.protocol !== requirements.ports[0]?.protocol ||
+    (requirements.primaryPortRange !== undefined &&
+      (primary.hostPort < requirements.primaryPortRange.minimum ||
+        primary.hostPort > requirements.primaryPortRange.maximum))
   )
     return [];
   return requirements.ports.flatMap((slot, index) =>

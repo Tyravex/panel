@@ -87,6 +87,35 @@ describe('atomic Egg port groups on isolated PostgreSQL', () => {
     db.nodePortPool.create({
       data: { nodeId, protocol, startPort, endPort, isEnabled },
     });
+  it('allocates DST inside the vendor range and reserves all three ports', async () => {
+    await pool('udp', 10990, 11022);
+    const network = steamGameNetwork(
+      steamGameRecipe('tyravex.dontstarvetogether.vanilla')!,
+    );
+    for (const invalid of [10997, 11019, 32170])
+      await expect(allocate(services[0], network, invalid)).rejects.toThrow(
+        'NETWORK_PORT_GROUP_UNAVAILABLE',
+      );
+    expect(await db.servicePortAllocation.count({ where: { nodeId } })).toBe(0);
+    const results = await Promise.all(
+      services.map((id) => allocate(id, network)),
+    );
+    expect(results.map((group) => group[0].hostPort).sort()).toEqual([
+      10998, 11001, 11004,
+    ]);
+    expect(new Set(results.flat().map((row) => row.hostPort)).size).toBe(9);
+  });
+  it('refuses a DST range with no complete pool group and keeps existing data', async () => {
+    await pool('udp', 11018, 11019);
+    const network = steamGameNetwork(
+      steamGameRecipe('tyravex.dontstarvetogether.vanilla')!,
+    );
+    await expect(allocate(services[0], network)).rejects.toThrow(
+      'NETWORK_PORT_GROUP_UNAVAILABLE',
+    );
+    expect(await db.servicePortAllocation.count({ where: { nodeId } })).toBe(0);
+    expect(await db.nodePortReservation.count({ where: { nodeId } })).toBe(0);
+  });
   it('allocates complete native Steam groups atomically with identity mappings', async () => {
     await pool('udp', 32000, 32005);
     const requirements = steamGameNetwork(

@@ -34,6 +34,9 @@ export function SteamGameConfiguration({
     retry: false,
   });
   const locked = disabled || busy || !query.data?.canManage;
+  const recipeHelp = t(`services.steamGames.recipes.${recipe.id}.help`, {
+    defaultValue: "",
+  });
   async function save() {
     setBusy(true);
     setError("");
@@ -55,6 +58,9 @@ export function SteamGameConfiguration({
       <p className="text-sm text-text-secondary">
         {t("services.steamGames.help")}
       </p>
+      {recipeHelp && (
+        <p className="text-sm text-text-secondary">{recipeHelp}</p>
+      )}
       {(error || query.isError) && (
         <p role="alert" className="text-red-400">
           {error || gameError(query.error, t)}
@@ -67,6 +73,9 @@ export function SteamGameConfiguration({
           <>
             <div className="grid gap-4 md:grid-cols-2">
               {recipe.variables.map((field) => {
+                const secretStored =
+                  query.data.secretPresence?.[field.name] ??
+                  (field.secret && query.data.passwordConfigured);
                 const value =
                   changes[field.name] ??
                   (field.secret
@@ -100,7 +109,11 @@ export function SteamGameConfiguration({
                       >
                         {field.choices.map((choice) => (
                           <option key={choice} value={choice}>
-                            {choice}
+                            {choice === "true"
+                              ? t("common.yes")
+                              : choice === "false"
+                                ? t("common.no")
+                                : choice}
                           </option>
                         ))}
                       </select>
@@ -120,9 +133,9 @@ export function SteamGameConfiguration({
                         placeholder={
                           field.secret
                             ? t(
-                                query.data.passwordConfigured
-                                  ? "services.games.passwordStored"
-                                  : "services.games.passwordOptional",
+                                secretStored
+                                  ? "services.steamGames.secretStored"
+                                  : "services.steamGames.secretOptional",
                               )
                             : undefined
                         }
@@ -136,7 +149,7 @@ export function SteamGameConfiguration({
                         }
                       />
                     )}
-                    {field.secret && query.data.passwordConfigured && (
+                    {field.secret && secretStored && (
                       <button
                         type="button"
                         disabled={locked}
@@ -145,7 +158,7 @@ export function SteamGameConfiguration({
                           setChanges({ ...changes, [field.name]: null })
                         }
                       >
-                        {t("services.games.clearPassword")}
+                        {t("services.steamGames.clearSecret")}
                       </button>
                     )}
                   </label>

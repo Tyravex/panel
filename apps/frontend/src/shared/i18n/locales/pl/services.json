@@ -1787,7 +1787,17 @@
       "help": "Zainstaluj natywny serwer Linux przez SteamCMD. Zmiany będą zastosowane przy następnym uruchomieniu lub restarcie.",
       "portsManaged": "Panel przydziela wszystkie porty gry i zapytań. Użytkownik nie może ich zmieniać.",
       "fields": {
-        "SERVER_NAME": "Nazwa serwera"
+        "SERVER_NAME": "Nazwa serwera",
+        "LAN_ONLY": "Tryb lokalny (offline)",
+        "CLUSTER_TOKEN": "Token serwera Klei"
+      },
+      "secretStored": "Wartość zapisana — wpisz nową, aby ją zastąpić",
+      "secretOptional": "Nie zapisano wartości",
+      "clearSecret": "Usuń zapisaną wartość",
+      "recipes": {
+        "dont-starve-together": {
+          "help": "Domyślnie działa jeden lokalny świat Master, bez jaskiń. Tryb online wymaga własnego tokenu serwera z konta Klei. Token pozostaje ukryty po zapisie; zmiany działają od następnego uruchomienia. Porty przydziela administrator. Połączenie gracza i tryb online wymagają osobnego sprawdzenia. Administrator musi udostępnić pulę UDP obejmującą wolny port główny z zakresu 10998–11018 i dwa kolejne porty. Ten Egg zachowuje zakres w obu trybach, ponieważ lokalny DST poza nim sam przełącza port na 10999."
+        }
       }
     }
   }

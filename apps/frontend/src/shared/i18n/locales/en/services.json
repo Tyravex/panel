@@ -1787,7 +1787,17 @@
       "help": "Install the native Linux server with SteamCMD. Changes apply on the next start or restart.",
       "portsManaged": "The panel assigns all game and query ports. Users cannot override them.",
       "fields": {
-        "SERVER_NAME": "Server name"
+        "SERVER_NAME": "Server name",
+        "LAN_ONLY": "Local mode (offline)",
+        "CLUSTER_TOKEN": "Klei server token"
+      },
+      "secretStored": "Value saved — enter a new value to replace it",
+      "secretOptional": "No value saved",
+      "clearSecret": "Remove saved value",
+      "recipes": {
+        "dont-starve-together": {
+          "help": "One local Master world is configured by default, without caves. Online mode requires your own server token from your Klei account. The token stays hidden after saving; changes apply on the next start. Ports are assigned by the administrator. Player joins and online mode require separate acceptance. The administrator must provide a UDP pool covering an available primary port in 10998–11018 and the next two ports. This recipe keeps that range in both modes because offline DST otherwise silently switches to 10999."
+        }
       }
     }
   }

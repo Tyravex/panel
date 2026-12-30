@@ -15,7 +15,13 @@ export function validateEggNetwork(
   };
   if (
     !object(value) ||
-    !fields(value, ['mode', 'ports', 'dns', 'portMapping']) ||
+    !fields(value, [
+      'mode',
+      'ports',
+      'dns',
+      'portMapping',
+      'primaryPortRange',
+    ]) ||
     (value.portMapping !== undefined && value.portMapping !== 'identity') ||
     !['none', 'optional', 'required'].includes(String(value.mode)) ||
     !Array.isArray(value.ports) ||
@@ -25,6 +31,20 @@ export function validateEggNetwork(
     !['none', 'address', 'srv'].includes(String(value.dns.mode))
   )
     return fail();
+  if (value.primaryPortRange !== undefined) {
+    const range = value.primaryPortRange;
+    if (
+      !object(range) ||
+      !fields(range, ['minimum', 'maximum']) ||
+      !Number.isSafeInteger(range.minimum) ||
+      !Number.isSafeInteger(range.maximum) ||
+      Number(range.minimum) < 1024 ||
+      Number(range.maximum) > 65535 ||
+      Number(range.minimum) > Number(range.maximum) ||
+      value.portMapping !== 'identity'
+    )
+      return fail();
+  }
   if (category === 'server' && value.mode !== 'required') return fail();
   if (
     value.mode === 'none'
@@ -56,6 +76,11 @@ export function validateEggNetwork(
       Number(port.hostOffset) > 16 ||
       (index === 0 && port.hostOffset !== 0) ||
       !['game', 'query', 'http', 'admin'].includes(String(port.purpose))
+    )
+      return fail();
+    if (
+      object(value.primaryPortRange) &&
+      Number(value.primaryPortRange.maximum) + Number(port.hostOffset) > 65535
     )
       return fail();
     const slot = `${String(port.protocol)}:${String(port.hostOffset)}`,

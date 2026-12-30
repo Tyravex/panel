@@ -81,6 +81,9 @@ export async function allocatePortGroup(
     ]),
   );
   const available = (base: number) =>
+    (!requirements.primaryPortRange ||
+      (base >= requirements.primaryPortRange.minimum &&
+        base <= requirements.primaryPortRange.maximum)) &&
     requirements.ports.every((slot) => {
       const port = base + slot.hostOffset;
       return (
@@ -115,8 +118,13 @@ export async function allocatePortGroup(
         pool.isEnabled && pool.protocol === requirements.ports[0].protocol,
     )) {
       for (
-        let port = Math.max(1024, pool.startPort);
-        port <= pool.endPort;
+        let port = Math.max(
+          1024,
+          pool.startPort,
+          requirements.primaryPortRange?.minimum ?? 1024,
+        );
+        port <=
+        Math.min(pool.endPort, requirements.primaryPortRange?.maximum ?? 65535);
         port++
       )
         if (available(port)) {
