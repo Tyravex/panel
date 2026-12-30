@@ -4,6 +4,7 @@ import factorio from "./recipes/factorio.json";
 import kissmp from "./recipes/kissmp.json";
 import cuberite from "./recipes/cuberite.json";
 import beammp from "./recipes/beammp.json";
+import cs2d from "./recipes/cs2d.json";
 import type {
   EggNetwork,
   EggNetworkPort,
@@ -34,6 +35,8 @@ export interface NativeArchiveRecipe {
   readyPattern: string;
   readySaveDirectory?: string;
   upstream: string;
+  /** Optional, separately pinned base assets for the reviewed CS2D server. */
+  supportArtifact?: NativeArchiveRecipe["artifact"];
   artifact: {
     url: string;
     sha256: string;
@@ -57,6 +60,7 @@ export const NATIVE_ARCHIVE_RECIPES: readonly NativeArchiveRecipe[] = [
   kissmp as NativeArchiveRecipe,
   cuberite as NativeArchiveRecipe,
   beammp as NativeArchiveRecipe,
+  cs2d as NativeArchiveRecipe,
 ];
 export const nativeArchiveRecipe = (key?: string | null) =>
   NATIVE_ARCHIVE_RECIPES.find((recipe) => recipe.eggKey === key);
@@ -89,6 +93,8 @@ export function nativeArchiveEnvironment(
       )) ||
       (result.LAN_ONLY === "false" && !result.AUTH_KEY))
   )
+    throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
+  if (recipe.id === "cs2d" && /[\x00-\x1f\x7f";\\]/.test(result.SERVER_NAME))
     throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
   return result;
 }

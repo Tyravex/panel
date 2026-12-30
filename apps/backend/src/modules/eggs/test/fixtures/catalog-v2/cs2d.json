@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.cs2d.vanilla",
+    "name": "CS2D",
+    "version": "1.0.0",
+    "description": "Official CS2D 1.0.1.8 native Linux dedicated server with separately verified base assets and allocated UDP.",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 36963
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "cs2d-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "cs2d_dedicated",
+      "args": [
+        "-port",
+        "{game}"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "LAN_ONLY",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/cs2d/banner.png",
+      "sha256": "353eefd7f395cf8a92f1ca38fa854fae7d6c84f370fda74e60b4f6e486416a25"
+    }
+  },
+  "provisioning": {
+    "kind": "native-archive",
+    "game": "cs2d",
+    "artifact": {
+      "url": "https://www.unrealsoftware.de/files_pub/cs2d_dedicated_linux.zip",
+      "sha256": "a1b39e1f0aaca1903dc150dd9dfbfe67fcae67a264de56c3de1a7ba3b20ca7b0",
+      "bytes": 3903595,
+      "format": "zip",
+      "maxEntries": 2,
+      "maxUnpackedBytes": 16777216
+    },
+    "supportArtifact": {
+      "url": "https://www.unrealsoftware.de/get.php?get=cs2d_1018_linux.zip&p=1",
+      "sha256": "855314b79c1cca60e93834461784882464fe00bf6a5aa2e86017c4ecbc4b16b1",
+      "bytes": 29404443,
+      "format": "zip",
+      "maxEntries": 1500,
+      "maxUnpackedBytes": 83886080
+    },
+    "platform": "linux",
+    "architecture": "amd64",
+    "terminal": true,
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 60
+  }
+}

@@ -1831,6 +1831,9 @@
         },
         "beammp": {
           "help": "Oficjalny BeamMP 3.9.3 dla BeamNG.drive. Panel przydziela ten sam numer TCP i UDP oraz wymusza go przy każdym starcie. Tryb prywatny działa bez klucza listy publicznej. Lista publiczna wymaga własnego klucza Keymaster; zapisany klucz pozostaje ukryty. Mapę i pozostałe ustawienia edytuj w ServerConfig.toml; serwer używa chronionej kopii poza plikami projektu. Zasoby i pluginy Lua są zachowywane. Polecenia konsoli trafiają do BeamMP, a normalne zatrzymanie używa exit. Wejście graczy i publiczna lista wymagają osobnego sprawdzenia."
+        },
+        "cs2d": {
+          "help": "Natywny serwer CS2D 1.0.1.8 dla Linux x64. Instalator weryfikuje osobno pliki bazowe i serwer; panel wymusza przydzielony port UDP. Domyślnie tryb prywatny/LAN. Mapy i reguły zmienisz w sys/server.cfg; zdalne sterowanie RCON wymaga osobnej konfiguracji."
         }
       }
     }

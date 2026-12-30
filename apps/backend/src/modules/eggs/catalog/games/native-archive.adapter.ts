@@ -13,6 +13,9 @@ export function adaptNativeArchive(raw: Record<string, unknown>) {
       kind: 'native-archive',
       game: recipe.id,
       artifact: recipe.artifact,
+      ...(recipe.supportArtifact
+        ? { supportArtifact: recipe.supportArtifact }
+        : {}),
       platform: 'linux',
       architecture: 'amd64',
       ...(recipe.terminal ? { terminal: true } : {}),

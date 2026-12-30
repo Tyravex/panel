@@ -1831,6 +1831,9 @@
         },
         "beammp": {
           "help": "Official BeamMP 3.9.3 for BeamNG.drive. The panel assigns one number for TCP and UDP and forces it on every start. Private mode starts without a public-listing key. Public listing requires your own Keymaster key; it remains hidden. Edit map and other settings in ServerConfig.toml; the runtime uses a protected copy outside project files. Resources and Lua plugins persist. Console commands go to BeamMP, and normal stop uses its exit command. Real player joins and public listing require separate acceptance."
+        },
+        "cs2d": {
+          "help": "Native CS2D 1.0.1.8 Linux x64 server. The installer verifies base assets and server separately; the panel forces the allocated UDP port. Private/LAN mode is the default. Edit maps and rules in sys/server.cfg; RCON needs separate configuration."
         }
       }
     }
