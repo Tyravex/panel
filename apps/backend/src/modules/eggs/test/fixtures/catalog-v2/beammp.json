@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.beammp.vanilla",
+    "name": "BeamMP Server",
+    "version": "1.0.0",
+    "description": "Official BeamMP 3.9.3 native Linux server for BeamNG.drive, managed TCP/UDP and private owner authentication.",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game-tcp",
+        "protocol": "tcp",
+        "containerPort": 30814
+      },
+      {
+        "name": "game-udp",
+        "protocol": "udp",
+        "containerPort": 30814
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "beammp-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "BeamMP-Server",
+      "args": [
+        "--port={game}",
+        "--config=/app/.native-beammp/ServerConfig.toml"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_CARS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "LAN_ONLY",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "AUTH_KEY",
+      "type": "secret",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/beammp/banner.png",
+      "sha256": "f76d0f63d4fefa8d63f90580715bbfd02fb1246b5af5a77bd6c4a5b8ad22bb84"
+    }
+  },
+  "provisioning": {
+    "kind": "native-archive",
+    "game": "beammp",
+    "artifact": {
+      "url": "https://github.com/BeamMP/BeamMP-Server/releases/download/v3.9.3/BeamMP-Server.ubuntu.24.04.x86_64",
+      "bytes": 12331560,
+      "sha256": "7de765ccbb9c2ae685c5394c70518a1a948801fb488ea419150fb54f5b41bd0b",
+      "format": "elf",
+      "maxEntries": 1,
+      "maxUnpackedBytes": 16777216
+    },
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 60,
+    "stopCommand": "exit",
+    "consoleInput": true,
+    "terminal": true
+  }
+}

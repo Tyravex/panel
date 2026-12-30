@@ -1809,7 +1809,9 @@
         "SERVER_KEY": "AssaultCube private server key",
         "RCON_PASSWORD": "Remote console password (optional)",
         "FACTORIO_USERNAME": "Factorio username (for public listing)",
-        "FACTORIO_TOKEN": "Factorio token (for public listing)"
+        "FACTORIO_TOKEN": "Factorio token (for public listing)",
+        "AUTH_KEY": "BeamMP authentication key (public listing)",
+        "MAX_CARS": "Maximum vehicles per player"
       },
       "recipes": {
         "assaultcube": {
@@ -1826,6 +1828,9 @@
         },
         "cuberite": {
           "help": "Native C++ Cuberite server, official Linux build 445, for Minecraft Java clients 1.8–1.12.2. This is not a Java/Paper server. The panel assigns TCP, keeps player authentication enabled and disables WebAdmin, RCON and query ports. Worlds and Lua plugins persist. Java Minecraft Tools, JAR plugins and version switching are not enabled for this Egg."
+        },
+        "beammp": {
+          "help": "Official BeamMP 3.9.3 for BeamNG.drive. The panel assigns one number for TCP and UDP and forces it on every start. Private mode starts without a public-listing key. Public listing requires your own Keymaster key; it remains hidden. Edit map and other settings in ServerConfig.toml; the runtime uses a protected copy outside project files. Resources and Lua plugins persist. Console commands go to BeamMP, and normal stop uses its exit command. Real player joins and public listing require separate acceptance."
         }
       }
     }

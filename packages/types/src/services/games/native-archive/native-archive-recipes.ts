@@ -3,6 +3,7 @@ import ddnet from "./recipes/ddnet.json";
 import factorio from "./recipes/factorio.json";
 import kissmp from "./recipes/kissmp.json";
 import cuberite from "./recipes/cuberite.json";
+import beammp from "./recipes/beammp.json";
 import type {
   EggNetwork,
   EggNetworkPort,
@@ -19,12 +20,16 @@ export interface NativeArchiveRecipe {
   binary: string;
   directory: string;
   terminal?: boolean;
+  /** Application stdin support is separate from allocating a TTY. */
+  consoleInput?: boolean;
   /** Docker init forwards signals and reaps children for reviewed native servers. */
   init?: boolean;
   args: string[];
   ports: EggNetworkPort[];
   variables: GameVariable[];
   stopSignal: "SIGINT" | "SIGTERM";
+  /** Fixed application shutdown command; never supplied by a catalog or end user. */
+  stopCommand?: "exit";
   stopTimeoutSeconds: number;
   readyPattern: string;
   readySaveDirectory?: string;
@@ -33,7 +38,7 @@ export interface NativeArchiveRecipe {
     url: string;
     sha256: string;
     bytes: number;
-    format: "tar.bz2" | "tar.xz" | "tar.gz" | "zip";
+    format: "tar.bz2" | "tar.xz" | "tar.gz" | "zip" | "elf";
     maxEntries: number;
     maxUnpackedBytes: number;
   };
@@ -51,6 +56,7 @@ export const NATIVE_ARCHIVE_RECIPES: readonly NativeArchiveRecipe[] = [
   factorio as NativeArchiveRecipe,
   kissmp as NativeArchiveRecipe,
   cuberite as NativeArchiveRecipe,
+  beammp as NativeArchiveRecipe,
 ];
 export const nativeArchiveRecipe = (key?: string | null) =>
   NATIVE_ARCHIVE_RECIPES.find((recipe) => recipe.eggKey === key);
@@ -73,6 +79,15 @@ export function nativeArchiveEnvironment(
     recipe.id === "factorio" &&
     result.LAN_ONLY === "false" &&
     (!result.FACTORIO_USERNAME || !result.FACTORIO_TOKEN)
+  )
+    throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
+  if (
+    recipe.id === "beammp" &&
+    ((result.AUTH_KEY !== "" &&
+      !/^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$/.test(
+        result.AUTH_KEY,
+      )) ||
+      (result.LAN_ONLY === "false" && !result.AUTH_KEY))
   )
     throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
   return result;

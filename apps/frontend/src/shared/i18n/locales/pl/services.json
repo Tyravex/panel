@@ -1809,7 +1809,9 @@
         "SERVER_KEY": "Prywatny klucz serwera AssaultCube",
         "RCON_PASSWORD": "Hasło zdalnej konsoli (opcjonalne)",
         "FACTORIO_USERNAME": "Nazwa konta Factorio (do publicznej listy)",
-        "FACTORIO_TOKEN": "Token Factorio (do publicznej listy)"
+        "FACTORIO_TOKEN": "Token Factorio (do publicznej listy)",
+        "AUTH_KEY": "Klucz uwierzytelniania BeamMP (lista publiczna)",
+        "MAX_CARS": "Maksymalna liczba pojazdów na gracza"
       },
       "recipes": {
         "assaultcube": {
@@ -1826,6 +1828,9 @@
         },
         "cuberite": {
           "help": "Natywny serwer C++ Cuberite, oficjalna kompilacja Linux 445, dla klientów Minecraft Java 1.8–1.12.2. To osobny silnik, odmienny od serwerów Java/Paper. Panel przydziela TCP, utrzymuje weryfikację graczy oraz wyłącza WebAdmin, RCON i port zapytań. Światy i pluginy Lua są zachowywane. Narzędzia Java Minecraft, pluginy JAR i zmiana wersji nie są dostępne dla tego Egg."
+        },
+        "beammp": {
+          "help": "Oficjalny BeamMP 3.9.3 dla BeamNG.drive. Panel przydziela ten sam numer TCP i UDP oraz wymusza go przy każdym starcie. Tryb prywatny działa bez klucza listy publicznej. Lista publiczna wymaga własnego klucza Keymaster; zapisany klucz pozostaje ukryty. Mapę i pozostałe ustawienia edytuj w ServerConfig.toml; serwer używa chronionej kopii poza plikami projektu. Zasoby i pluginy Lua są zachowywane. Polecenia konsoli trafiają do BeamMP, a normalne zatrzymanie używa exit. Wejście graczy i publiczna lista wymagają osobnego sprawdzenia."
         }
       }
     }
