@@ -4,6 +4,7 @@ import { PrismaService } from '@/prisma/prisma.service';
 
 import { EggRepositorySyncService } from '../egg-repository-sync.service';
 import { TYRAVEX_EGGS_INDEX } from '../catalog/egg-source';
+import { PANEL_BUILD } from '@/modules/panel-updates/panel-build';
 
 describe('Egg repository synchronization', () => {
   const manifest = {
@@ -64,6 +65,72 @@ describe('Egg repository synchronization', () => {
     expect(remote.getJson).toHaveBeenCalledWith(
       'https://example.com/catalog/eggs/sample.json',
     );
+    expect(db.egg.create).not.toHaveBeenCalled();
+  });
+  it('enforces repository minimums again during import, including existing definitions', async () => {
+    const previous = { ...PANEL_BUILD };
+    Object.assign(PANEL_BUILD, {
+      version: '1.0.0-rc.9',
+      channel: 'prerelease',
+    });
+    remote.getJson.mockImplementation((url: string) =>
+      Promise.resolve(
+        url === repository.url
+          ? {
+              schemaVersion: 1,
+              eggs: [
+                {
+                  id: manifest.id,
+                  name: manifest.name,
+                  version: manifest.version,
+                  category: manifest.category,
+                  path: 'eggs/sample.json',
+                  minPanelVersion: '1.0.0-rc.10',
+                },
+              ],
+            }
+          : manifest,
+      ),
+    );
+    db.egg.findFirst.mockResolvedValue({ manifest });
+    try {
+      const preview = await sync.preview('repo-1');
+      expect(preview.entries[0]).toMatchObject({
+        minPanelVersion: '1.0.0-rc.10',
+        state: 'UNSUPPORTED',
+        error: 'EGG_PANEL_VERSION_REQUIRED',
+      });
+      expect(preview.entries[0].manifest).toEqual(manifest);
+      await expect(
+        sync.sync(7, 'repo-1', ['eggs/sample.json'], preview.digest),
+      ).rejects.toBeInstanceOf(ConflictException);
+      expect(db.egg.create).not.toHaveBeenCalled();
+      expect(db.$queryRaw).not.toHaveBeenCalled();
+    } finally {
+      Object.assign(PANEL_BUILD, previous);
+    }
+  });
+  it('rejects invalid requirement metadata instead of ignoring it', async () => {
+    remote.getJson.mockImplementation((url: string) =>
+      Promise.resolve(
+        url === repository.url
+          ? {
+              schemaVersion: 1,
+              eggs: [
+                {
+                  id: manifest.id,
+                  name: manifest.name,
+                  version: manifest.version,
+                  category: manifest.category,
+                  path: 'eggs/sample.json',
+                  minPanelVersion: 'v1.0.0',
+                },
+              ],
+            }
+          : manifest,
+      ),
+    );
+    expect((await sync.preview('repo-1')).entries[0].state).toBe('INVALID');
     expect(db.egg.create).not.toHaveBeenCalled();
   });
   it.each([true, false])(

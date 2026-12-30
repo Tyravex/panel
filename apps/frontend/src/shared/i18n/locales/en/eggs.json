@@ -21,7 +21,10 @@
         "updates": "Updates"
       },
       "nextStep": "Egg added. Enable it to make it available for services.",
-      "catalogVersion": "Catalog version: {{version}}"
+      "catalogVersion": "Catalog version: {{version}}",
+      "minimumPanelVersion": "Requires Tyravex Panel {{version}} or newer",
+      "panelUpdateRequired": "Update the panel to {{version}} or newer before adding this Egg.",
+      "developmentCompatibility": "Development build: release compatibility is not verified; installer capabilities are still checked."
     },
     "catalogFlow": {
       "addFromCatalog": "Add from catalog",

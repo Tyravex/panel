@@ -98,6 +98,18 @@ export function EggMarketplaceCard({
           </p>
         </div>
       )}
+      {entry.minPanelVersion && (
+        <p className="text-sm text-text-secondary">
+          {t("eggs.marketplace.minimumPanelVersion", {
+            version: entry.minPanelVersion,
+          })}
+        </p>
+      )}
+      {entry.panelCompatibility === "DEVELOPMENT" && (
+        <p className="text-xs text-text-secondary">
+          {t("eggs.marketplace.developmentCompatibility")}
+        </p>
+      )}
       {state.updateAvailable && (
         <p className="text-sm font-medium text-amber-300">
           {t("eggs.updateAvailable", { version: entry.version })}
@@ -111,7 +123,11 @@ export function EggMarketplaceCard({
       )}
       {entry.state === "UNSUPPORTED" && (
         <p className="text-sm text-amber-300">
-          {t("eggs.catalogFlow.unsupported")}
+          {entry.error === "EGG_PANEL_VERSION_REQUIRED"
+            ? t("eggs.marketplace.panelUpdateRequired", {
+                version: entry.minPanelVersion,
+              })
+            : t("eggs.catalogFlow.unsupported")}
         </p>
       )}
       <div className="flex flex-wrap items-center gap-3">

@@ -18,6 +18,10 @@ import { OFFICIAL_EGG_AUTO_UPDATE_KEY } from '../settings/egg-update.constants';
 import { TYRAVEX_EGGS_INDEX } from './egg-source';
 import { previewOfficialV2 } from './egg-v2-catalog-preview';
 import { newerEggVersion } from './egg-system-tags';
+import {
+  applyEggPanelRequirement,
+  readEggMinimumPanelVersion,
+} from './egg-panel-compatibility';
 
 @Injectable()
 export class EggRepositorySyncService {
@@ -101,7 +105,11 @@ export class EggRepositorySyncService {
               let original: unknown;
               let manifest: ReturnType<typeof adaptRepositoryEgg>;
               let parsed: ReturnType<typeof validateEggManifest>;
+              let minPanelVersion: string | undefined;
               try {
+                minPanelVersion = readEggMinimumPanelVersion(
+                  entry.metadata?.minPanelVersion,
+                );
                 original = await this.remote.getJson(entry.url);
                 manifest = adaptRepositoryEgg(original);
                 parsed = validateEggManifest(manifest);
@@ -144,6 +152,7 @@ export class EggRepositorySyncService {
                 version: parsed.version,
                 sha256: eggDigest(original),
                 sourceUrl: entry.url,
+                ...(minPanelVersion ? { minPanelVersion } : {}),
                 state: existing
                   ? eggDigest(existing.manifest) === eggDigest(manifest)
                     ? 'EXISTS'
@@ -170,6 +179,8 @@ export class EggRepositorySyncService {
             : 'CONFLICT';
     }
     entries.push(...additional.entries);
+    // Apply after existing-version checks so synchronization cannot bypass the gate.
+    for (const entry of entries) applyEggPanelRequirement(entry);
     const identities = entries
       .filter((entry) => entry.state !== 'INVALID')
       .map((entry) => `${entry.key}@${entry.version}`);

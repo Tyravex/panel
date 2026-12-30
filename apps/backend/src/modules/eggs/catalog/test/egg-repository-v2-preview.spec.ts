@@ -50,6 +50,37 @@ describe('Pinned official v2 catalog visibility', () => {
     ).toEqual({ entries: [], warnings: [] });
     expect(getJson).not.toHaveBeenCalled();
   });
+  it('retains the declared minimum outside the normalized immutable manifest', async () => {
+    getJson.mockImplementation((url: string) =>
+      Promise.resolve(
+        url.endsWith('registry.v2.json')
+          ? {
+              schemaVersion: 2,
+              eggs: [{ ...entry, minPanelVersion: '1.0.0-rc.1' }],
+            }
+          : minecraftEggV2,
+      ),
+    );
+    const result = await previewOfficialV2(
+      TYRAVEX_EGGS_INDEX,
+      source,
+      remote(),
+    );
+    expect(result.entries[0]).toMatchObject({
+      state: 'NEW',
+      minPanelVersion: '1.0.0-rc.1',
+    });
+    expect(result.entries[0].manifest).not.toHaveProperty('minPanelVersion');
+  });
+  it('rejects invalid minimum versions in the official index', async () => {
+    getJson.mockResolvedValue({
+      schemaVersion: 2,
+      eggs: [{ ...entry, minPanelVersion: '1.0.0-rc.01' }],
+    });
+    expect(
+      (await previewOfficialV2(TYRAVEX_EGGS_INDEX, source, remote())).warnings,
+    ).toEqual(['EGG_V2_CATALOG_UNAVAILABLE']);
+  });
   it('preserves the usable v1 catalog when the optional v2 document is unavailable', async () => {
     getJson.mockRejectedValue(new Error('unavailable'));
     expect(

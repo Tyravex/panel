@@ -4,6 +4,7 @@ import { record } from './egg-catalog-options';
 import { TYRAVEX_EGGS_INDEX, eggDigest } from './egg-source';
 import { adaptRepositoryEgg } from './egg-repository.adapter';
 import { nativeArchiveRecipe, steamGameRecipe } from '@shared/types';
+import { readEggMinimumPanelVersion } from './egg-panel-compatibility';
 
 /** Discover v2 entries without presenting declarative recipes as executable installers. */
 export async function previewOfficialV2(
@@ -53,6 +54,7 @@ export async function previewOfficialV2(
         key: entry.id,
         name: entry.name,
         version: entry.version,
+        minPanelVersion: readEggMinimumPanelVersion(entry.minPanelVersion),
         manifest: null,
         state: 'UNSUPPORTED',
         error: 'EGG_V2_INSTALLER_NOT_READY',

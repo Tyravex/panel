@@ -68,6 +68,33 @@ describe("Egg catalog workflow", () => {
         <EggRepositoryCatalog repositoryId="repo" enabled {...props} />
       </MemoryRouter>,
     );
+  it("explains the required panel upgrade and never offers a blocked import", async () => {
+    vi.mocked(eggsApi.preview).mockResolvedValue({
+      repositoryId: "repo",
+      digest: "reviewed",
+      commit: null,
+      entries: [
+        {
+          ...rows[0],
+          minPanelVersion: "1.0.0-rc.15",
+          panelCompatibility: "UPDATE_REQUIRED",
+          state: "UNSUPPORTED",
+          error: "EGG_PANEL_VERSION_REQUIRED",
+        },
+      ],
+    } as unknown as Awaited<ReturnType<typeof eggsApi.preview>>);
+    mount();
+    fireEvent.click(screen.getByRole("button", { name: "eggs.loadCatalog" }));
+    await screen.findByText("eggs.marketplace.minimumPanelVersion");
+    expect(
+      screen.getByText("eggs.marketplace.panelUpdateRequired"),
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: "eggs.catalogFlow.add" }),
+    ).toBeNull();
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(eggsApi.sync).not.toHaveBeenCalled();
+  });
   it("allows one-click import and links the next approval step", async () => {
     mount();
     fireEvent.click(screen.getByRole("button", { name: "eggs.loadCatalog" }));

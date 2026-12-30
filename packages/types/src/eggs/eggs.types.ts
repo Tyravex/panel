@@ -83,6 +83,9 @@ export interface EggRepositoryPreview {
     key: string;
     version: string;
     name?: string;
+    /** Repository-owned requirement; kept outside immutable imported manifests. */
+    minPanelVersion?: string;
+    panelCompatibility?: "COMPATIBLE" | "UPDATE_REQUIRED" | "DEVELOPMENT";
     manifest: EggManifest | null;
     state: "NEW" | "EXISTS" | "CONFLICT" | "INVALID" | "UNSUPPORTED";
     error?: string;
