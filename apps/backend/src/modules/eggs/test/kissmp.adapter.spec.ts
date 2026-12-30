@@ -18,7 +18,8 @@ describe('KissMP reviewed native ZIP', () => {
       (v: typeof raw) =>
         (v.provisioning.artifact.url = 'https://example.test/latest.zip'),
       (v: typeof raw) => (v.provisioning.artifact.sha256 = '0'.repeat(64)),
-      (v: typeof raw) => (v.lifecycle.start.args as string[]).push('--unreviewed'),
+      (v: typeof raw) =>
+        (v.lifecycle.start.args as string[]).push('--unreviewed'),
     ]) {
       const invalid = structuredClone(raw);
       mutate(invalid);
