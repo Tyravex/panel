@@ -1,4 +1,5 @@
 import assaultcube from "./recipes/assaultcube.json";
+import ddnet from "./recipes/ddnet.json";
 import type {
   EggNetwork,
   EggNetworkPort,
@@ -26,7 +27,7 @@ export interface NativeArchiveRecipe {
     url: string;
     sha256: string;
     bytes: number;
-    format: "tar.bz2";
+    format: "tar.bz2" | "tar.xz";
     maxEntries: number;
     maxUnpackedBytes: number;
   };
@@ -40,6 +41,7 @@ export interface ServiceNativeArchiveProject {
 }
 export const NATIVE_ARCHIVE_RECIPES: readonly NativeArchiveRecipe[] = [
   assaultcube as NativeArchiveRecipe,
+  ddnet as NativeArchiveRecipe,
 ];
 export const nativeArchiveRecipe = (key?: string | null) =>
   NATIVE_ARCHIVE_RECIPES.find((recipe) => recipe.eggKey === key);

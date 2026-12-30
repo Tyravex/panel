@@ -1806,11 +1806,15 @@
       "fields": {
         "SERVER_NAME": "Nazwa serwera",
         "LAN_ONLY": "Tryb lokalny (LAN)",
-        "SERVER_KEY": "Prywatny klucz serwera AssaultCube"
+        "SERVER_KEY": "Prywatny klucz serwera AssaultCube",
+        "RCON_PASSWORD": "Hasło zdalnej konsoli (opcjonalne)"
       },
       "recipes": {
         "assaultcube": {
           "help": "Domyślnie serwer działa lokalnie i nie jest zgłaszany do publicznej listy. Aby włączyć publikację, utwórz własny klucz poleceniem „authkey new server” w oficjalnym kliencie AssaultCube, skopiuj 64-znakowy prywatny klucz z config/authkeys.cfg i wyłącz tryb LAN. Zapisany klucz pozostaje ukryty; nie przesyłaj go w zgłoszeniach. Panel przydziela oba porty UDP. Publiczna dostępność i połączenie gracza wymagają sprawdzenia w sieci docelowej."
+        },
+        "ddnet": {
+          "help": "Panel przydziela port UDP. Tryb lokalny wyłącza publiczną rejestrację. Początkowa mapa to Tutorial; rankingi i konfiguracja pozostają w userdata. W razie potrzeby ustaw własne chronione hasło RCON; w przeciwnym razie zostanie wygenerowane prywatnie, bez wyświetlania."
         }
       }
     }

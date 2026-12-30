@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.ddnet.vanilla",
+    "name": "DDraceNetwork (DDNet)",
+    "version": "1.0.0",
+    "description": "Native Linux DDNet server from a reviewed official release archive.",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 8303
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "ddnet-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "DDNet-20.3-linux_x86_64/DDNet-Server",
+      "args": [
+        "-f",
+        "/app/.native-ddnet/managed.cfg"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "LAN_ONLY",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "RCON_PASSWORD",
+      "type": "secret",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/ddnet/banner.png",
+      "sha256": "abcaacb7843dff0fdb1184be448edfcdc529d69b9f75304912fd9703fa5586b8"
+    },
+    "banners": [
+      {
+        "id": "ddnet",
+        "name": "DDNet",
+        "image": {
+          "path": "artwork/ddnet/banner.png",
+          "sha256": "abcaacb7843dff0fdb1184be448edfcdc529d69b9f75304912fd9703fa5586b8"
+        }
+      },
+      {
+        "id": "ddracenetwork",
+        "name": "DDraceNetwork",
+        "image": {
+          "path": "artwork/ddnet/banner-alternative.png",
+          "sha256": "e2b785824b2df0b4bbdd39e7c696ec3a821a11c209f97d3a16e6fc0de9a90549"
+        }
+      }
+    ]
+  },
+  "provisioning": {
+    "kind": "native-archive",
+    "game": "ddnet",
+    "artifact": {
+      "url": "https://ddnet.org/downloads/DDNet-20.3-linux_x86_64.tar.xz",
+      "sha256": "b99e55ba3acd1f83aa7a175ef6ec022eeabae02b3c02b37fff85a533d590691d",
+      "bytes": 46164876,
+      "format": "tar.xz",
+      "maxEntries": 2000,
+      "maxUnpackedBytes": 201326592
+    },
+    "platform": "linux",
+    "architecture": "amd64",
+    "terminal": true,
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 60
+  }
+}

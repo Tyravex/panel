@@ -1806,11 +1806,15 @@
       "fields": {
         "SERVER_NAME": "Server name",
         "LAN_ONLY": "Local mode (LAN)",
-        "SERVER_KEY": "AssaultCube private server key"
+        "SERVER_KEY": "AssaultCube private server key",
+        "RCON_PASSWORD": "Remote console password (optional)"
       },
       "recipes": {
         "assaultcube": {
           "help": "The server starts in local, unlisted mode. To enable public discovery, create your own key with “authkey new server” in the official AssaultCube client, copy the 64-character private key from config/authkeys.cfg and disable LAN mode. Saved keys remain hidden; never include them in support requests. The panel assigns both UDP ports. Public discovery and player joins require target-network acceptance."
+        },
+        "ddnet": {
+          "help": "The panel assigns the UDP port. Local-only mode disables public registration. Tutorial is the initial map; persistent ranks and owner configuration are stored in userdata. Set your own protected RCON password if needed; otherwise a private password is generated without printing it."
         }
       }
     }
