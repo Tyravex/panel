@@ -8,6 +8,7 @@ import cs2d from "./recipes/cs2d.json";
 import gtac from "./recipes/gtac.json";
 import mindustry from "./recipes/mindustry.json";
 import limbo from "./recipes/limbo.json";
+import nanolimbo from "./recipes/nanolimbo.json";
 import impostor from "./recipes/impostor.json";
 import type {
   EggNetwork,
@@ -49,7 +50,7 @@ export interface NativeArchiveRecipe {
     url: string;
     sha256: string;
     /** Reviewed Java entrypoint, pinned alongside the artifact digest. */
-    mainClass?: "com.loohp.limbo.Limbo";
+    mainClass?: "com.loohp.limbo.Limbo" | "ua.nanit.limbo.NanoLimbo";
     bytes: number;
     format: "tar.bz2" | "tar.xz" | "tar.gz" | "zip" | "elf" | "jar";
     maxEntries: number;
@@ -76,6 +77,7 @@ export const NATIVE_ARCHIVE_RECIPES: readonly NativeArchiveRecipe[] = [
   gtac as NativeArchiveRecipe,
   mindustry as NativeArchiveRecipe,
   limbo as NativeArchiveRecipe,
+  nanolimbo as NativeArchiveRecipe,
   impostor as NativeArchiveRecipe,
 ];
 export const nativeArchiveRecipe = (key?: string | null) =>

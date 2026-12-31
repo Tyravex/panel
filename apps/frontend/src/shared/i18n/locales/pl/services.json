@@ -1847,6 +1847,9 @@
         },
         "impostor": {
           "help": "Impostor 1.10.10 dla Among Us na przypiętym ASP.NET Core 10. Wymaga tego samego przydzielonego numeru TCP/UDP i adresu IPv4 ustawionego przez administratora. Matchmaking automatycznie podaje przypisany adres i port. Pozostałe poprawne opcje config.json oraz pluginy pozostają zachowane. Współczesny klient Among Us wymaga osobnego reverse proxy HTTPS i pliku regionu; bezpośredni HTTP służy wyłącznie lokalnej diagnostyce. Połączenia klientów i zgodność modów wymagają osobnych testów. Wejście konsoli nie jest oferowane."
+        },
+        "nanolimbo": {
+          "help": "NanoLimbo 1.14.0 na Javie 21 to osobne, lekkie lobby/poczekalnia Minecraft, nie serwer survival ani proxy. Wymaga jednego przydzielonego portu TCP. Panel ponownie ustawia adres, port, liczbę miejsc i opis; pozostałe poprawne ustawienia YAML blokowego pozostają zachowane. Złożone lub niejednoznaczne klucze konfiguracji są odrzucane bez nadpisywania pliku. Zwykłe zatrzymanie używa komendy stop. Przekazywanie tożsamości i zabezpieczenia proxy skonfiguruj osobno; narzędzia światów i modów nie dotyczą tego lobby."
         }
       }
     }

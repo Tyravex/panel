@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.nanolimbo.vanilla",
+    "name": "NanoLimbo",
+    "version": "1.0.0",
+    "category": "games",
+    "description": "Official NanoLimbo 1.14.0 standalone Minecraft lobby on pinned Java 21, allocated TCP and persistent owner settings. This is not a survival engine or proxy."
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game-tcp",
+        "protocol": "tcp",
+        "containerPort": 25565
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "nanolimbo-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "server.jar",
+      "args": [
+        "-Xms16M",
+        "-XX:MaxRAMPercentage=50",
+        "-XX:ActiveProcessorCount=1",
+        "-jar",
+        "server.jar"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/nanolimbo/banner.png",
+      "sha256": "b5cc93bc07e22bf08fe68f3dab855c2f89d1d0a1297ba54863f0eaae4b0bfa24"
+    }
+  },
+  "provisioning": {
+    "kind": "native-archive",
+    "game": "nanolimbo",
+    "artifact": {
+      "url": "https://github.com/Nan1t/NanoLimbo/releases/download/v1.14.0/NanoLimbo.jar",
+      "bytes": 5447859,
+      "sha256": "5d821d704271022dff02db6480be35852b071454677c5002a6bc2f022c995113",
+      "format": "jar",
+      "mainClass": "ua.nanit.limbo.NanoLimbo",
+      "maxEntries": 8000,
+      "maxUnpackedBytes": 67108864
+    },
+    "javaMajor": 21,
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 60,
+    "stopCommand": "stop",
+    "consoleInput": true,
+    "terminal": true
+  }
+}

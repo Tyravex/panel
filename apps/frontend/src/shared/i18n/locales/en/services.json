@@ -1847,6 +1847,9 @@
         },
         "impostor": {
           "help": "Impostor 1.10.10 for Among Us on pinned ASP.NET Core 10. Requires the same allocated TCP/UDP number and an administrator-configured IPv4 address. Matchmaking advertises the assigned address and port automatically. Other valid config.json options and plugins remain preserved. Modern Among Us clients require a separately configured HTTPS reverse proxy and a region file; direct HTTP is for local diagnostics only. Client joins and mod compatibility require separate testing. Console stdin is not advertised."
+        },
+        "nanolimbo": {
+          "help": "NanoLimbo 1.14.0 on Java 21 is a small standalone Minecraft waiting-room lobby, not a survival engine or proxy. One allocated TCP port is required. The panel reapplies bind address, port, slots and description while preserving other valid block-style YAML settings. Complex or ambiguous mapping keys are rejected without overwriting the file. Normal stop uses the stop command. Configure identity forwarding and proxy protection separately; survival world and mod tools do not apply to this lobby."
         }
       }
     }
