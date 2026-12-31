@@ -27,6 +27,8 @@ function recipe(manifest: EggManifest, selection: ServiceEggSelection) {
     startup: profile?.startup ?? manifest.catalog?.startup,
     install: profile?.install ?? manifest.catalog?.install,
     workingDirectory: manifest.catalog?.workingDirectory,
+    gameRecipe: manifest.catalog?.gameRecipe,
+    automation: profile?.automation,
     network: manifest.network,
     minecraft: manifest.catalog?.minecraft,
     variables: [...resolveEggVariables(manifest, selection.profileId)].sort(

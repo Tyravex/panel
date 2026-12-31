@@ -204,4 +204,63 @@ describe('Scheduled backup state machine', () => {
       }),
     );
   });
+  it('executes a fixed wipe scope only after stopping and requires a verified backup result', async () => {
+    workspace.execute.mockImplementation(async (_actor, _service, operation) =>
+      operation === 'backup.list'
+        ? { backups: [], limit: 5 }
+        : { backup: { id: 'backup-1' }, verified: true },
+    );
+    await advance(run({ action: 'RUST_WIPE_MAP', stopForBackup: true }));
+    expect(workspace.execute).toHaveBeenCalledWith(
+      7,
+      'service-1',
+      'rust.wipe',
+      { path: 'map', force: true },
+      false,
+      'run-1',
+    );
+    expect(db.serviceScheduleRun.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: { phase: 'BACKUP_DONE', backupId: 'backup-1' },
+      }),
+    );
+  });
+  it('never resumes after a failed destructive wipe even when resume was requested', async () => {
+    workspace.execute.mockRejectedValue(
+      new Error('RUST_WIPE_SAFETY_BACKUP_AVAILABLE'),
+    );
+    await advance(
+      run({
+        action: 'RUST_WIPE_ALL',
+        phase: 'WAIT_STOP',
+        jobId: 'stop-1',
+        wasRunning: true,
+        stopForBackup: true,
+        resumeAfterBackup: true,
+      }),
+    );
+    // A completed stop proceeds to the destructive step; a failed step cannot enter BACKUP_DONE.
+    db.job.findUnique.mockResolvedValue({ status: 'COMPLETED' });
+    await advance(
+      run({
+        action: 'RUST_WIPE_ALL',
+        phase: 'WAIT_STOP',
+        jobId: 'stop-1',
+        wasRunning: true,
+        stopForBackup: true,
+        resumeAfterBackup: true,
+      }),
+    );
+    expect(jobs.createScheduledLifecycle).not.toHaveBeenCalled();
+    expect(db.serviceScheduleRun.update).not.toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ phase: 'BACKUP_DONE' }),
+      }),
+    );
+    expect(db.serviceScheduleRun.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ status: 'FAILED' }),
+      }),
+    );
+  });
 });

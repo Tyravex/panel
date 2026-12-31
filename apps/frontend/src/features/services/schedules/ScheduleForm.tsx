@@ -9,16 +9,18 @@ import {
 } from "./schedulesApi";
 import { localDateTime, scheduleDateToUtc } from "./scheduleDates";
 import { workspaceError } from "@/entities/service/lib/workspaceError";
-import { useInstanceDefaults } from '@/shared/config/instanceDefaults';
+import { useInstanceDefaults } from "@/shared/config/instanceDefaults";
 
 export function ScheduleForm({
   serviceId,
   previous,
+  rustWipeAvailable = false,
   onSaved,
   onCancel,
 }: {
   serviceId: string;
   previous?: ServiceSchedule;
+  rustWipeAvailable?: boolean;
   onSaved: () => Promise<unknown>;
   onCancel: () => void;
 }) {
@@ -70,6 +72,15 @@ export function ScheduleForm({
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
+    // Keep consent enforcement explicit even when submission bypasses native form validation.
+    if (
+      draft.enabled &&
+      draft.action.startsWith("RUST_WIPE_") &&
+      !draft.wipeConfirmed
+    ) {
+      setError(t("services.live.errors.RUST_WIPE_CONFIRMATION_REQUIRED"));
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -126,12 +137,20 @@ export function ScheduleForm({
               onChange={(event) =>
                 set({
                   action: event.target.value as ScheduleDraft["action"],
-                  stopForBackup: false,
+                  stopForBackup: event.target.value.startsWith("RUST_WIPE_"),
+                  wipeConfirmed: false,
                   resumeAfterBackup: false,
                 })
               }
             >
-              {(["RESTART", "STOP", "BACKUP"] as const).map((action) => (
+              {[
+                "RESTART",
+                "STOP",
+                "BACKUP",
+                ...(rustWipeAvailable
+                  ? ["RUST_WIPE_MAP", "RUST_WIPE_ALL"]
+                  : []),
+              ].map((action) => (
                 <option key={action} value={action}>
                   {tr(`actions.${action}`)}
                 </option>
@@ -208,12 +227,14 @@ export function ScheduleForm({
             ))}
           </div>
         )}
-        {draft.action === "BACKUP" && (
+        {(draft.action === "BACKUP" ||
+          draft.action.startsWith("RUST_WIPE_")) && (
           <div className="space-y-3 rounded-xl border border-border-subtle p-4">
             <p className="text-sm text-text-secondary">{tr("backupNote")}</p>
             <label className="flex items-center gap-2 text-sm">
               <input
                 type="checkbox"
+                disabled={draft.action.startsWith("RUST_WIPE_")}
                 checked={draft.stopForBackup}
                 onChange={(event) =>
                   set({
@@ -238,6 +259,17 @@ export function ScheduleForm({
               {tr("resumeAfterBackup")}
             </label>
           </div>
+        )}
+        {draft.action.startsWith("RUST_WIPE_") && (
+          <label className="flex items-start gap-2 rounded-xl border border-amber-400/30 p-4 text-sm text-amber-200">
+            <input
+              type="checkbox"
+              required={draft.enabled}
+              checked={draft.wipeConfirmed ?? false}
+              onChange={(event) => set({ wipeConfirmed: event.target.checked })}
+            />
+            <span>{tr("rustWipeConsent")}</span>
+          </label>
         )}
         <label className="flex items-center gap-2 text-sm">
           <input

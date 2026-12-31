@@ -85,6 +85,13 @@ export async function executeWorkspaceOperation(
     )
       throw new ConflictException('AGENT_WORKSPACE_UNAVAILABLE');
     if (
+      operation === 'rust.wipe' &&
+      !context.agent
+        .getNodeCapabilities(service.nodeId)
+        .includes('service.steamcmd.rust.v1')
+    )
+      throw new ConflictException('RUST_WIPE_AGENT_REQUIRED');
+    if (
       ['runtime.input', 'runtime.console'].includes(operation) &&
       !context.agent
         .getNodeCapabilities(service.nodeId)
@@ -224,7 +231,9 @@ export async function executeWorkspaceOperation(
         status: 'SENT',
         expiresAt: new Date(
           Date.now() +
-            (operation === 'software.apply' || operation.startsWith('backup.')
+            (operation === 'software.apply' ||
+            operation === 'rust.wipe' ||
+            operation.startsWith('backup.')
               ? 960000
               : 180000),
         ),
@@ -302,7 +311,9 @@ export async function executeWorkspaceOperation(
           ),
         );
       },
-      operation === 'software.apply' || operation.startsWith('backup.')
+      operation === 'software.apply' ||
+        operation === 'rust.wipe' ||
+        operation.startsWith('backup.')
         ? 920000
         : ['files.copy', 'files.archive', 'files.extract'].includes(operation)
           ? 125000

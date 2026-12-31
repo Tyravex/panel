@@ -22,6 +22,7 @@ export const WORKSPACE_READS = [
 export const WORKSPACE_WRITES = [
   ...MINECRAFT_TOOL_WRITES,
   'software.apply',
+  'rust.wipe',
   'runtime.input',
   'files.write',
   'files.mkdir',
@@ -45,6 +46,16 @@ export function validateWorkspaceRequest(
   operation: string,
   args: Record<string, unknown>,
 ) {
+  if (operation === 'rust.wipe') {
+    if (
+      !args ||
+      Object.keys(args).length !== 2 ||
+      !['map', 'map-and-blueprints'].includes(String(args.path)) ||
+      args.force !== true
+    )
+      throw new BadRequestException('RUST_WIPE_SCOPE_INVALID');
+    return;
+  }
   if (['backup.check', 'backup.prune', 'backup.list'].includes(operation)) {
     if (
       !args ||

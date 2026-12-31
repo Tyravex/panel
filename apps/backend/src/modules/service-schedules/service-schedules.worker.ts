@@ -341,7 +341,7 @@ export class ServiceSchedulesWorker implements OnModuleInit, OnModuleDestroy {
       });
       if (run.phase === 'CLAIMED') {
         const status = await this.workspace.status(actorId, run.serviceId);
-        if (run.action !== 'BACKUP') {
+        if (run.action !== 'BACKUP' && !run.action.startsWith('RUST_WIPE_')) {
           await this.lifecycle(
             run,
             run.action === 'STOP' ? 'STOP' : 'RESTART',
@@ -437,19 +437,33 @@ export class ServiceSchedulesWorker implements OnModuleInit, OnModuleDestroy {
         phase: run.phase,
         workerId: this.id,
       },
-      data: { phase: 'BACKUP_EXECUTING' },
+      data: {
+        phase: 'BACKUP_EXECUTING',
+        expiresAt: new Date(Date.now() + 1200000),
+      },
     });
     if (!claimed.count) return;
     try {
       const result = await this.workspace.execute(
         await scheduleRunActor(this.prisma, run),
         run.serviceId,
-        'backup.create',
-        {},
+        run.action.startsWith('RUST_WIPE_') ? 'rust.wipe' : 'backup.create',
+        run.action.startsWith('RUST_WIPE_')
+          ? {
+              path:
+                run.action === 'RUST_WIPE_ALL' ? 'map-and-blueprints' : 'map',
+              force: true,
+            }
+          : {},
         false,
         run.id,
       );
       const backup = result.backup as { id?: string } | undefined;
+      if (
+        run.action.startsWith('RUST_WIPE_') &&
+        (result.verified !== true || typeof backup?.id !== 'string')
+      )
+        throw new Error('RUST_WIPE_OUTCOME_UNKNOWN');
       await this.prisma.serviceScheduleRun.update({
         where: { id: run.id },
         data: {
@@ -464,6 +478,11 @@ export class ServiceSchedulesWorker implements OnModuleInit, OnModuleDestroy {
           : 'WORKSPACE_OPERATION_FAILED';
       if (/UNKNOWN|TIMEOUT/.test(code)) {
         await this.finish(run, 'UNKNOWN', code);
+        return;
+      }
+      // Failed or uncertain destructive runs must never automatically restart a partially changed world.
+      if (run.action.startsWith('RUST_WIPE_')) {
+        await this.finish(run, 'FAILED', code);
         return;
       }
       // A definitive backup failure may still safely resume a service stopped by this run.

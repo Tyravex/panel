@@ -24,6 +24,16 @@ export function workspacePermissions(
   operation: string,
   args: Record<string, unknown> = {},
 ): string[] {
+  if (operation === 'rust.wipe')
+    return [
+      'service:view',
+      'service:schedules:manage',
+      'service:files:write',
+      'service:files:secrets',
+      'service:backups:view',
+      'service:backups:create',
+      'service:power:stop',
+    ];
   if (operation.startsWith('minecraft.'))
     return ['service:view', ...minecraftWorkspacePermissions(operation, args)];
   const permission =

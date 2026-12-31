@@ -1,3 +1,4 @@
+import rust from "./recipes/rust.json";
 import half_life_2_deathmatch from "./recipes/half-life-2-deathmatch.json";
 import { validateGameVariables, type GameVariable } from "../game-variables";
 import archean from "./recipes/archean.json";
@@ -19,10 +20,18 @@ import aapg from "./recipes/americas-army-proving-grounds.json";
 
 /** Public recipe metadata is mirrored into the agent at build time, never accepted as executable catalog input. */
 export interface SteamGameRecipe {
+  profiles?: {
+    id: string;
+    name: string;
+    automation?: "rust-wipe";
+    artwork?: import("../../../artwork").EggArtwork;
+  }[];
   id: string;
   eggKey: string;
   name: string;
   appId: number;
+  /** Compiled host budget for large public depots; never accepted from an Egg or user payload. */
+  installTimeoutSeconds?: number;
   steamMod?: "cstrike";
   memoryMb: number;
   diskMb: number;
@@ -35,7 +44,8 @@ export interface SteamGameRecipe {
     | "arma-reforger"
     | "citadel"
     | "dont-starve-together"
-    | "archean";
+    | "archean"
+    | "rust";
   args: string[];
   /** Vendor-supported primary ports; auxiliary offsets still require complete pool coverage. */
   primaryPortRange?: { minimum: number; maximum: number };
@@ -55,6 +65,7 @@ export type SteamGameVariable = GameVariable;
 
 export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   aapg as SteamGameRecipe,
+  rust as SteamGameRecipe,
   half_life_2_deathmatch as SteamGameRecipe,
   archean as SteamGameRecipe,
   dont_starve_together as SteamGameRecipe,

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { installationResponseTimeout } from './installation-response-timeout';
 import { WebSocket } from 'ws';
 
 import {
@@ -65,7 +66,10 @@ export class AgentCommandDispatcher {
       sessionId: session.sessionId,
       createdAt: Date.now(),
       ...(command.parameters.formatVersion === 2
-        ? { installationV2: true }
+        ? {
+            installationV2: true,
+            responseTimeoutMs: installationResponseTimeout(command),
+          }
         : {}),
     });
 
@@ -191,7 +195,10 @@ export class AgentCommandDispatcher {
       sessionId: session.sessionId,
       createdAt: Date.now(),
       ...(command.parameters.formatVersion === 2
-        ? { installationV2: true }
+        ? {
+            installationV2: true,
+            responseTimeoutMs: installationResponseTimeout(command),
+          }
         : {}),
     });
 

@@ -112,4 +112,65 @@ describe("Service schedules", () => {
       ),
     );
   });
+  it("offers destructive scopes only for Auto Wipe and requires a fresh consent before each save", async () => {
+    mocks.list.mockResolvedValue({
+      schedules: [],
+      runs: [],
+      limit: 20,
+      rustWipeAvailable: true,
+    });
+    render();
+    const create = await screen.findByRole("button", {
+      name: "services.schedules.create",
+    });
+    await waitFor(() =>
+      expect((create as HTMLButtonElement).disabled).toBe(false),
+    );
+    fireEvent.click(create);
+    fireEvent.change(screen.getByLabelText("services.schedules.name"), {
+      target: { value: "Weekly map" },
+    });
+    fireEvent.change(screen.getByLabelText("services.schedules.action"), {
+      target: { value: "RUST_WIPE_MAP" },
+    });
+    const stop = screen.getByLabelText(
+      "services.schedules.stopForBackup",
+    ) as HTMLInputElement;
+    expect(stop.checked).toBe(true);
+    expect(stop.disabled).toBe(true);
+    const save = screen.getByRole("button", { name: "common.save" });
+    fireEvent.submit(save.closest("form")!);
+    expect(mocks.save).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert").textContent).toContain(
+      "RUST_WIPE_CONFIRMATION_REQUIRED",
+    );
+    fireEvent.click(
+      screen.getByLabelText("services.schedules.rustWipeConsent"),
+    );
+    fireEvent.submit(save.closest("form")!);
+    await waitFor(() =>
+      expect(mocks.save).toHaveBeenCalledWith(
+        "service-1",
+        expect.objectContaining({
+          action: "RUST_WIPE_MAP",
+          wipeConfirmed: true,
+          stopForBackup: true,
+          resumeAfterBackup: false,
+        }),
+        undefined,
+      ),
+    );
+  });
+  it("does not offer wipe actions to ordinary services", async () => {
+    render();
+    await screen.findByText("Night restart");
+    fireEvent.click(
+      screen.getByRole("button", { name: "services.schedules.create" }),
+    );
+    expect(
+      screen.queryByRole("option", {
+        name: "services.schedules.actions.RUST_WIPE_MAP",
+      }),
+    ).toBeNull();
+  });
 });

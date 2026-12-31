@@ -6,6 +6,8 @@ export type PendingAgentCommand = {
   sessionId: string;
   createdAt: number;
   installationV2?: boolean;
+  /** Server-derived execution budget; absent for ordinary commands. */
+  responseTimeoutMs?: number;
 };
 
 type TrackedCommand = PendingAgentCommand & {
@@ -27,7 +29,12 @@ export class AgentPendingCommands {
       !command.sessionId.trim() ||
       !Number.isSafeInteger(command.createdAt) ||
       command.createdAt < 0 ||
-      this.commands.has(command.commandId)
+      this.commands.has(command.commandId) ||
+      (command.responseTimeoutMs !== undefined &&
+        (!command.installationV2 ||
+          !Number.isSafeInteger(command.responseTimeoutMs) ||
+          command.responseTimeoutMs < 1 ||
+          command.responseTimeoutMs > 126 * 60_000))
     ) {
       return false;
     }
@@ -145,7 +152,8 @@ export class AgentPendingCommands {
     for (const [commandId, command] of this.commands) {
       if (
         now - command.createdAt <
-        (command.installationV2 ? installationTimeoutMs : timeoutMs)
+        (command.responseTimeoutMs ??
+          (command.installationV2 ? installationTimeoutMs : timeoutMs))
       ) {
         continue;
       }

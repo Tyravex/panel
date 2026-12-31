@@ -1,4 +1,6 @@
 import { BadRequestException } from '@nestjs/common';
+import { STEAM_GAME_RECIPES } from '@shared/types';
+import { isDeepStrictEqual } from 'node:util';
 import { validateEggArtwork } from '@/modules/artwork/eggs/egg-artwork-manifest';
 import { validateMinecraftVersionPolicy } from '@/modules/services/minecraft/minecraft-version-policy';
 import type {
@@ -74,6 +76,7 @@ export function validateCatalogOptions(
   value: unknown,
 ): asserts value is EggCatalogOptions {
   fields(value, [
+    'gameRecipe',
     'contractVersion',
     'workingDirectory',
     'install',
@@ -124,15 +127,36 @@ export function validateCatalogOptions(
     value.profiles.length > 16
   )
     throw new BadRequestException('Invalid Egg profiles or runtime versions');
+  const gameRecipe = STEAM_GAME_RECIPES.find(
+    (recipe) => recipe.id === value.gameRecipe,
+  );
+  const gameProfiles = !!(steam && gameRecipe?.profiles?.length);
+  if (
+    value.gameRecipe !== undefined &&
+    (!gameProfiles ||
+      !isDeepStrictEqual(
+        value.profiles,
+        gameRecipe!.profiles!.map((profile) => ({
+          ...profile,
+          startup: { mode: 'steam-game', entrypoint: gameRecipe!.binary },
+        })),
+      ) ||
+      value.defaultProfile !== gameRecipe!.profiles![0].id ||
+      !isDeepStrictEqual(value.startup, {
+        mode: 'steam-game',
+        entrypoint: gameRecipe!.binary,
+      }))
+  )
+    throw new BadRequestException('Invalid compiled game profiles');
   if (
     steam !==
       ['valheim', '7-days-to-die', 'steam-game'].includes(value.startup.mode) ||
     hytale !== (value.startup.mode === 'hytale') ||
     nativeArchive !== (value.startup.mode === 'native-game') ||
     ((steam || hytale || nativeArchive) &&
-      (value.profiles.length ||
+      ((!gameProfiles && value.profiles.length) ||
         value.versions.length ||
-        value.defaultProfile !== undefined ||
+        (!gameProfiles && value.defaultProfile !== undefined) ||
         value.defaultVersion !== undefined))
   )
     throw new BadRequestException('Invalid Steam catalog');
@@ -216,7 +240,13 @@ export function validateCatalogOptions(
       'variables',
       'install',
       'artwork',
+      'automation',
     ]);
+    if (
+      profile.automation !== undefined &&
+      (!gameProfiles || profile.automation !== 'rust-wipe')
+    )
+      throw new BadRequestException('Unsupported profile automation');
     if (profile.artwork !== undefined) validateEggArtwork(profile.artwork);
     if (
       !text(profile.id, 64) ||

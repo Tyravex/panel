@@ -57,7 +57,9 @@ export async function loadScheduleHistory(
         query.status as string,
       )) ||
     (query.action &&
-      !['RESTART', 'STOP', 'BACKUP'].includes(query.action as string))
+      !['RESTART', 'STOP', 'BACKUP', 'RUST_WIPE_MAP', 'RUST_WIPE_ALL'].includes(
+        query.action as string,
+      ))
   )
     throw new BadRequestException('INVALID_HISTORY_FILTER');
   const where: Prisma.ServiceScheduleRunWhereInput = {

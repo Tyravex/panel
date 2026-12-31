@@ -29,6 +29,7 @@ export function adaptCompiledGame(
     'variables',
     'artwork',
     'provisioning',
+    'profiles',
   ]);
   if (
     !record(raw.metadata) ||
@@ -70,6 +71,9 @@ export function adaptCompiledGame(
     )
   )
     throw new BadRequestException('GAME_RECIPE_UNSUPPORTED');
+  const profiles = 'profiles' in recipe ? (recipe.profiles ?? []) : [];
+  if (!isDeepStrictEqual(raw.profiles ?? [], profiles))
+    throw new BadRequestException('GAME_RECIPE_UNSUPPORTED');
   return {
     format: 'tyravex-egg',
     formatVersion: 1,
@@ -96,7 +100,13 @@ export function adaptCompiledGame(
       install: { mode: installMode, packageManager: 'none' },
       startup: { mode: startupMode, entrypoint: recipe.binary },
       versions: [],
-      profiles: [],
+      profiles: profiles.map((profile) => ({
+        ...profile,
+        startup: { mode: startupMode, entrypoint: recipe.binary },
+      })),
+      ...(profiles.length
+        ? { gameRecipe: recipe.id, defaultProfile: profiles[0].id }
+        : {}),
     },
     ...(raw.artwork ? { artwork: raw.artwork } : {}),
   };

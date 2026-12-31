@@ -90,6 +90,7 @@ export function ServiceSchedules({ serviceId }: { serviceId: string }) {
           key={editing === "new" ? "new" : `${editing.id}:${editing.version}`}
           serviceId={serviceId}
           previous={editing === "new" ? undefined : editing}
+          rustWipeAvailable={query.data?.rustWipeAvailable}
           onCancel={() => setEditing(null)}
           onSaved={async () => {
             setEditing(null);
@@ -179,7 +180,10 @@ export function ServiceSchedules({ serviceId }: { serviceId: string }) {
                   disabled={busy || !canManage}
                   className={button}
                   onClick={() =>
-                    void run(() => schedulesApi.toggle(serviceId, schedule))
+                    !schedule.enabled &&
+                    schedule.action.startsWith("RUST_WIPE_")
+                      ? guard.requestAction(() => setEditing(schedule))
+                      : void run(() => schedulesApi.toggle(serviceId, schedule))
                   }
                 >
                   <Power size={15} />

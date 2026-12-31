@@ -1,7 +1,7 @@
 export interface ServiceConsoleAvailability {
   supported: boolean;
   running: boolean;
-  transport: "rcon" | "stdin" | "telnet" | "none";
+  transport: "rcon" | "webrcon" | "stdin" | "telnet" | "none";
   reason?:
     | "STOPPED"
     | "STDIN_NOT_ENABLED"

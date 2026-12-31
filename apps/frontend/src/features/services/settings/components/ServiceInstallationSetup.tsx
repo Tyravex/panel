@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { CompiledGameProfilePicker } from "../../games/components/CompiledGameProfilePicker";
 import { DedicatedGameConfiguration } from "../../games/components/DedicatedGameConfiguration";
 import { ReviewedGameConfiguration } from "../../games/components/ReviewedGameConfiguration";
 import { nativeArchiveRecipe, steamGameRecipe } from "@shared/types";
@@ -77,12 +78,20 @@ export function ServiceInstallationSetup({
     nativeArchiveRecipe(configuration.egg?.key);
   if (nativeSteam && canEnvironment)
     return (
-      <ReviewedGameConfiguration
-        serviceId={configuration.id}
-        recipe={nativeSteam}
-        disabled={disabled}
-        onSaved={onSaved}
-      />
+      <div className="space-y-4">
+        <CompiledGameProfilePicker
+          key={configuration.updatedAt}
+          configuration={configuration}
+          disabled={disabled}
+          onSaved={onSaved}
+        />
+        <ReviewedGameConfiguration
+          serviceId={configuration.id}
+          recipe={nativeSteam}
+          disabled={disabled}
+          onSaved={onSaved}
+        />
+      </div>
     );
   if (configuration.egg?.catalog?.install.mode === "steamcmd" && canEnvironment)
     return (

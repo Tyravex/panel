@@ -29,6 +29,8 @@ export interface EggApplication {
 }
 
 export interface EggProfile {
+  /** Reviewed automation preset only; selection never enables a schedule or removes data. */
+  automation?: "rust-wipe";
   artwork?: import("../artwork").EggArtwork;
   id: string;
   name: string;
@@ -57,6 +59,8 @@ export interface EggApplicationListing {
 }
 
 export interface EggCatalogOptions {
+  /** Binds game profiles to a compiled recipe, never to catalog-supplied executable code. */
+  gameRecipe?: string;
   proxy?: {
     engine: import("../services/minecraft/minecraft-proxy.types").MinecraftProxyEngine;
   };

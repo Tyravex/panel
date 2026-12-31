@@ -13,16 +13,25 @@ type ScheduleAction = {
 export function schedulePermissions(input: ScheduleAction) {
   return [
     'service:schedules:manage',
-    ...(input.action === 'STOP'
-      ? ['service:power:stop']
-      : input.action === 'RESTART'
-        ? ['service:power:restart']
-        : [
-            'service:backups:view',
-            'service:backups:create',
-            ...(input.stopForBackup ? ['service:power:stop'] : []),
-            ...(input.resumeAfterBackup ? ['service:power:start'] : []),
-          ]),
+    ...(input.action.startsWith('RUST_WIPE_')
+      ? [
+          'service:files:write',
+          'service:files:secrets',
+          'service:backups:view',
+          'service:backups:create',
+          'service:power:stop',
+          ...(input.resumeAfterBackup ? ['service:power:start'] : []),
+        ]
+      : input.action === 'STOP'
+        ? ['service:power:stop']
+        : input.action === 'RESTART'
+          ? ['service:power:restart']
+          : [
+              'service:backups:view',
+              'service:backups:create',
+              ...(input.stopForBackup ? ['service:power:stop'] : []),
+              ...(input.resumeAfterBackup ? ['service:power:start'] : []),
+            ]),
   ];
 }
 export async function scheduleAuthorsReady(db: Pick<Database, '$queryRaw'>) {

@@ -672,7 +672,16 @@
         "BACKUP_ENGINE_OUTPUT_LIMIT": "The backup engine returned too much diagnostic output. Check the node logs.",
         "BACKUP_DELETION_PENDING": "Deletion of this backup was interrupted. Retry deleting it before using it again.",
         "BACKUP_DOWNLOAD_INVALID": "The backup download is incomplete or failed integrity verification. No complete download was confirmed. Refresh and retry.",
-        "SERVICE_TRANSFER_ACTIVE": "The service or node is busy, unavailable or reserved by an active transfer."
+        "SERVICE_TRANSFER_ACTIVE": "The service or node is busy, unavailable or reserved by an active transfer.",
+        "RUST_WIPE_PROFILE_REQUIRED": "Select the Auto Wipe profile before installation to configure wipe schedules.",
+        "RUST_WIPE_CONFIRMATION_REQUIRED": "Review and explicitly confirm the destructive wipe scope.",
+        "RUST_WIPE_SCOPE_INVALID": "Choose map only or map and blueprints.",
+        "RUST_WIPE_NO_SAVES": "No supported Rust map saves were found; no files were removed.",
+        "RUST_WIPE_AGENT_REQUIRED": "Update the node agent to a version supporting Rust.",
+        "RUST_WIPE_OUTCOME_UNKNOWN": "The wipe outcome is unconfirmed. Check the operation and backup before retrying.",
+        "RUST_WIPE_SAFETY_BACKUP_AVAILABLE": "Wipe did not complete. A verified safety backup is available; inspect files before restarting.",
+        "RUST_CONTROLS_UNAVAILABLE": "Private Rust controls are unavailable. Check the node helper and restart configuration.",
+        "RUST_SHUTDOWN_UNCONFIRMED": "Rust save and shutdown could not be confirmed. Check the logs and service state before another operation."
       },
       "fullVolumeBackup": "Full software and data snapshot",
       "backupStorage": {
@@ -725,7 +734,9 @@
       "actions": {
         "RESTART": "Restart service",
         "STOP": "Shut down service",
-        "BACKUP": "Create backup"
+        "BACKUP": "Create backup",
+        "RUST_WIPE_MAP": "Rust: wipe map (keep blueprints)",
+        "RUST_WIPE_ALL": "Rust: wipe map and blueprints"
       },
       "cadences": {
         "ONCE": "Once",
@@ -773,7 +784,8 @@
       "allResults": "All results",
       "showAllRules": "Show all schedules",
       "toggleNote": "Disabling prevents future occurrences. An active execution finishes using its existing settings.",
-      "firstPage": "First history page"
+      "firstPage": "First history page",
+      "rustWipeConsent": "I authorize each scheduled run to stop the service, create and verify a complete project backup, then remove the selected map saves and, only for the second scope, blueprints. Configuration, admins, bans and Rust+ tokens are retained. The service stays stopped unless resume is selected."
     },
     "envFile": {
       "loaded": "Values from the .env file have been loaded into the fields.",
@@ -1790,7 +1802,9 @@
       "fields": {
         "SERVER_NAME": "Server name",
         "LAN_ONLY": "Local mode (offline)",
-        "CLUSTER_TOKEN": "Klei server token"
+        "CLUSTER_TOKEN": "Klei server token",
+        "WORLD_SEED": "World seed",
+        "WORLD_SIZE": "World size"
       },
       "secretStored": "Value saved — enter a new value to replace it",
       "secretOptional": "No value saved",
@@ -1798,6 +1812,9 @@
       "recipes": {
         "dont-starve-together": {
           "help": "One local Master world is configured by default, without caves. Online mode requires your own server token from your Klei account. The token stays hidden after saving; changes apply on the next start. Ports are assigned by the administrator. Player joins and online mode require separate acceptance. The administrator must provide a UDP pool covering an available primary port in 10998–11018 and the next two ports. This recipe keeps that range in both modes because offline DST otherwise silently switches to 10999."
+        },
+        "rust": {
+          "help": "Native Linux Rust (12 GiB RAM minimum). Game/query UDP ports are assigned by the panel. WebRCON is private; Rust+ and third-party mod loaders are not enabled."
         }
       }
     },
@@ -1858,6 +1875,11 @@
           "help": "Luanti 5.18.0 headless build by ROllerozxa, linked from the official server documentation, with pinned official Minetest Game sources. The panel assigns one UDP port and preserves the world and simple minetest.conf settings. LAN_ONLY disables public-list announcement, not access. Console output is available; interactive ncurses input is not enabled. First support: panel 1.0.0-rc.24 and agent 0.5.0-rc.13."
         }
       }
+    },
+    "rust": {
+      "profileTitle": "Rust profile",
+      "profileHelp": "Standard and Auto Wipe use the same Rust installer, storage and public ports. Select the profile before installation.",
+      "noImplicitWipe": "Auto Wipe does not create or enable a schedule. After installation, choose the scope and time in Schedules and explicitly confirm data removal."
     }
   }
 }

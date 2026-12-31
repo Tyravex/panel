@@ -55,7 +55,13 @@ export function ScheduleHistory({ serviceId }: { serviceId: string }) {
             onChange={(event) => update("action", event.target.value)}
           >
             <option value="">{tr("allActions")}</option>
-            {["RESTART", "STOP", "BACKUP"].map((action) => (
+            {[
+              "RESTART",
+              "STOP",
+              "BACKUP",
+              "RUST_WIPE_MAP",
+              "RUST_WIPE_ALL",
+            ].map((action) => (
               <option key={action} value={action}>
                 {tr(`actions.${action}`)}
               </option>

@@ -22,6 +22,7 @@ const fields = [
   'resumeAfterBackup',
   'enabled',
   'version',
+  'wipeConfirmed',
 ];
 @Injectable()
 export class ServiceSchedulesService {
@@ -60,6 +61,14 @@ export class ServiceSchedulesService {
         lastRun: runs[0] ?? null,
       })),
       limit: 20,
+      rustWipeAvailable: !!(await this.prisma.service.findFirst({
+        where: {
+          id: serviceId,
+          egg: { key: 'tyravex.rust.vanilla' },
+          eggConfiguration: { profileId: 'auto-wipe' },
+        },
+        select: { id: true },
+      })),
     };
   }
   history(
@@ -96,7 +105,12 @@ export class ServiceSchedulesService {
       await tx.$queryRaw`SELECT "id" FROM "Service" WHERE "id" = ${serviceId} FOR UPDATE`;
       const service = await tx.service.findUnique({
         where: { id: serviceId },
-        select: { userId: true, installStatus: true },
+        select: {
+          userId: true,
+          installStatus: true,
+          egg: { select: { key: true } },
+          eggConfiguration: { select: { profileId: true } },
+        },
       });
       if (!service?.userId) throw new NotFoundException('Service not found');
       if (service.installStatus !== 'INSTALLED')
@@ -140,6 +154,15 @@ export class ServiceSchedulesService {
           ? new Date(previous.at.getTime() - 1)
           : now;
       const input = validateSchedule(merged, validateAt);
+      if (input.action.startsWith('RUST_WIPE_')) {
+        if (
+          service.egg?.key !== 'tyravex.rust.vanilla' ||
+          service.eggConfiguration?.profileId !== 'auto-wipe'
+        )
+          throw new ConflictException('RUST_WIPE_PROFILE_REQUIRED');
+        if (input.enabled && raw.wipeConfirmed !== true)
+          throw new BadRequestException('RUST_WIPE_CONFIRMATION_REQUIRED');
+      }
       await resolveServiceAccess(
         tx,
         actorId,

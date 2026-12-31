@@ -57,7 +57,9 @@ export function validateSchedule(
   )
     throw new BadRequestException('INVALID_SCHEDULE_NAME');
   if (
-    !['RESTART', 'STOP', 'BACKUP'].includes(String(raw.action)) ||
+    !['RESTART', 'STOP', 'BACKUP', 'RUST_WIPE_MAP', 'RUST_WIPE_ALL'].includes(
+      String(raw.action),
+    ) ||
     !['ONCE', 'DAILY', 'WEEKLY'].includes(String(raw.cadence))
   )
     throw new BadRequestException('INVALID_SCHEDULE_ACTION');
@@ -83,8 +85,11 @@ export function validateSchedule(
     time: null,
     days: [],
   } as ScheduleInput;
+  if (input.action.startsWith('RUST_WIPE_') && !input.stopForBackup)
+    throw new BadRequestException('INVALID_SCHEDULE_OPTIONS');
   if (
     (input.action !== 'BACKUP' &&
+      !input.action.startsWith('RUST_WIPE_') &&
       (input.stopForBackup || input.resumeAfterBackup)) ||
     (input.resumeAfterBackup && !input.stopForBackup)
   )

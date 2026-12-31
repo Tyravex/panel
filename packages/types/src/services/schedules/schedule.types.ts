@@ -1,6 +1,8 @@
 export interface ScheduleDraft {
+  /** One-request consent; never inferred from selecting an Egg profile. */
+  wipeConfirmed?: boolean;
   name: string;
-  action: "RESTART" | "STOP" | "BACKUP";
+  action: "RESTART" | "STOP" | "BACKUP" | "RUST_WIPE_MAP" | "RUST_WIPE_ALL";
   cadence: "ONCE" | "DAILY" | "WEEKLY";
   timezone: string;
   at: string | null;
@@ -37,6 +39,7 @@ export interface ScheduleRun {
 }
 
 export interface ScheduleList {
+  rustWipeAvailable?: boolean;
   schedules: ServiceSchedule[];
   limit: number;
 }

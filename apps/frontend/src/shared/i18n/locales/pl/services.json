@@ -672,7 +672,16 @@
         "BACKUP_ENGINE_OUTPUT_LIMIT": "Silnik kopii zwrócił zbyt wiele danych diagnostycznych. Sprawdź logi węzła.",
         "BACKUP_DELETION_PENDING": "Usuwanie tej kopii zostało przerwane. Ponów jej usunięcie przed dalszym użyciem.",
         "BACKUP_DOWNLOAD_INVALID": "Pobieranie kopii jest niekompletne lub weryfikacja integralności nie powiodła się. Nie potwierdzono pełnego pobrania. Odśwież i spróbuj ponownie.",
-        "SERVICE_TRANSFER_ACTIVE": "Usługa lub węzeł są zajęte, niedostępne albo zarezerwowane przez aktywny transfer."
+        "SERVICE_TRANSFER_ACTIVE": "Usługa lub węzeł są zajęte, niedostępne albo zarezerwowane przez aktywny transfer.",
+        "RUST_WIPE_PROFILE_REQUIRED": "Aby ustawić harmonogramy wipe, wybierz profil Auto Wipe przed instalacją.",
+        "RUST_WIPE_CONFIRMATION_REQUIRED": "Sprawdź zakres i jawnie potwierdź usuwanie danych.",
+        "RUST_WIPE_SCOPE_INVALID": "Wybierz samą mapę albo mapę i blueprinty.",
+        "RUST_WIPE_NO_SAVES": "Nie znaleziono obsługiwanych zapisów mapy Rust; niczego nie usunięto.",
+        "RUST_WIPE_AGENT_REQUIRED": "Zaktualizuj agenta węzła do wersji obsługującej Rust.",
+        "RUST_WIPE_OUTCOME_UNKNOWN": "Wynik wipe nie został potwierdzony. Sprawdź operację i kopię przed ponowieniem.",
+        "RUST_WIPE_SAFETY_BACKUP_AVAILABLE": "Wipe nie został ukończony. Dostępna jest sprawdzona kopia bezpieczeństwa; sprawdź pliki przed uruchomieniem.",
+        "RUST_CONTROLS_UNAVAILABLE": "Prywatne sterowanie Rust jest niedostępne. Sprawdź helper agenta i konfigurację uruchamiania.",
+        "RUST_SHUTDOWN_UNCONFIRMED": "Nie potwierdzono poprawnego zapisania i zatrzymania Rust. Sprawdź logi oraz stan usługi przed kolejną operacją."
       },
       "fullVolumeBackup": "Pełna kopia oprogramowania i danych",
       "backupStorage": {
@@ -725,7 +734,9 @@
       "actions": {
         "RESTART": "Restart usługi",
         "STOP": "Wyłączenie usługi",
-        "BACKUP": "Kopia zapasowa"
+        "BACKUP": "Kopia zapasowa",
+        "RUST_WIPE_MAP": "Rust: wyczyść mapę (zachowaj blueprinty)",
+        "RUST_WIPE_ALL": "Rust: wyczyść mapę i blueprinty"
       },
       "cadences": {
         "ONCE": "Jednorazowo",
@@ -773,7 +784,8 @@
       "allResults": "Wszystkie wyniki",
       "showAllRules": "Pokaż wszystkie harmonogramy",
       "toggleNote": "Wyłączenie blokuje kolejne terminy. Trwające wykonanie dokończy się według dotychczasowych ustawień.",
-      "firstPage": "Początek historii"
+      "firstPage": "Początek historii",
+      "rustWipeConsent": "Zezwalam przy każdym wykonaniu na zatrzymanie usługi, utworzenie i sprawdzenie pełnej kopii projektu, a następnie usunięcie zapisów wybranej mapy oraz, wyłącznie w drugim wariancie, blueprintów. Konfiguracja, administratorzy, bany i tokeny Rust+ zostaną zachowane. Usługa pozostanie zatrzymana, chyba że zaznaczę wznowienie."
     },
     "envFile": {
       "loaded": "Wartości z pliku .env zostały wczytane do pól.",
@@ -1790,7 +1802,9 @@
       "fields": {
         "SERVER_NAME": "Nazwa serwera",
         "LAN_ONLY": "Tryb lokalny (offline)",
-        "CLUSTER_TOKEN": "Token serwera Klei"
+        "CLUSTER_TOKEN": "Token serwera Klei",
+        "WORLD_SEED": "Seed świata",
+        "WORLD_SIZE": "Rozmiar świata"
       },
       "secretStored": "Wartość zapisana — wpisz nową, aby ją zastąpić",
       "secretOptional": "Nie zapisano wartości",
@@ -1798,6 +1812,9 @@
       "recipes": {
         "dont-starve-together": {
           "help": "Domyślnie działa jeden lokalny świat Master, bez jaskiń. Tryb online wymaga własnego tokenu serwera z konta Klei. Token pozostaje ukryty po zapisie; zmiany działają od następnego uruchomienia. Porty przydziela administrator. Połączenie gracza i tryb online wymagają osobnego sprawdzenia. Administrator musi udostępnić pulę UDP obejmującą wolny port główny z zakresu 10998–11018 i dwa kolejne porty. Ten Egg zachowuje zakres w obu trybach, ponieważ lokalny DST poza nim sam przełącza port na 10999."
+        },
+        "rust": {
+          "help": "Natywny serwer Rust dla Linuxa (minimum 12 GiB RAM). Porty UDP gry i zapytań przydziela panel. WebRCON jest prywatny; Rust+ i zewnętrzne loadery modów nie są włączone."
         }
       }
     },
@@ -1858,6 +1875,11 @@
           "help": "Serwer Luanti 5.18.0 bez klienta, kompilacja ROllerozxa wskazana w oficjalnej dokumentacji, z przypiętymi źródłami Minetest Game. Panel przydziela jeden port UDP i zachowuje świat oraz proste ustawienia minetest.conf. LAN_ONLY wyłącza ogłaszanie na liście publicznej, a nie dostęp. Konsola pokazuje logi; interaktywne wejście ncurses nie jest włączone. Obsługa od panelu 1.0.0-rc.24 i agenta 0.5.0-rc.13."
         }
       }
+    },
+    "rust": {
+      "profileTitle": "Profil Rust",
+      "profileHelp": "Standard i Auto Wipe korzystają z tego samego instalatora Rust, danych i portów publicznych. Wybierz profil przed instalacją.",
+      "noImplicitWipe": "Auto Wipe nie tworzy ani nie włącza harmonogramu. Po instalacji wybierz zakres i termin w Harmonogramach oraz jawnie potwierdź usuwanie danych."
     }
   }
 }

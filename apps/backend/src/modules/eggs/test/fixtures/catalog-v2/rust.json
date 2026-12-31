@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.rust.vanilla",
+    "name": "Rust",
+    "description": "Native Linux Rust dedicated server with Standard and explicit opt-in Auto Wipe profiles. Scheduled map and blueprint resets require a verified project backup and owner confirmation; profile selection never deletes data. Private WebRCON is not publicly allocated.",
+    "version": "1.0.0",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 28015
+      },
+      {
+        "name": "query",
+        "protocol": "udp",
+        "containerPort": 28016
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "rust-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "RustDedicated",
+      "args": [
+        "-batchmode",
+        "-nographics",
+        "+server.identity",
+        "tyravex",
+        "+server.ip",
+        "0.0.0.0",
+        "+server.port",
+        "{{port:game}}",
+        "+server.queryport",
+        "{{port:query}}",
+        "+server.hostname",
+        "{{env:SERVER_NAME}}",
+        "+server.maxplayers",
+        "{{env:MAX_PLAYERS}}",
+        "+server.seed",
+        "{{env:WORLD_SEED}}",
+        "+server.worldsize",
+        "{{env:WORLD_SIZE}}"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "WORLD_SEED",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "WORLD_SIZE",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "rust",
+    "appId": 258550,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopCommand": "quit",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 120
+  },
+  "profiles": [
+    {
+      "id": "standard",
+      "name": "Standard"
+    },
+    {
+      "id": "auto-wipe",
+      "name": "Auto Wipe",
+      "automation": "rust-wipe",
+      "artwork": {
+        "banner": {
+          "path": "artwork/rust/auto-wipe.png",
+          "sha256": "e9367e7f5d86ddfb45db764e005cda30077ec1a4d4ff014bf58f62a951eb8add"
+        }
+      }
+    }
+  ]
+}
