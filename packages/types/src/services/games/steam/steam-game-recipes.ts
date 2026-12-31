@@ -1,3 +1,4 @@
+import project_zomboid from "./recipes/project-zomboid.json";
 import quake_live from "./recipes/quake-live.json";
 import nmrih from "./recipes/no-more-room-in-hell.json";
 import left4dead from "./recipes/left-4-dead.json";
@@ -53,7 +54,8 @@ export interface SteamGameRecipe {
     | "archean"
     | "rust"
     | "necesse"
-    | "quake-live";
+    | "quake-live"
+    | "project-zomboid";
   args: string[];
   /** Vendor-supported primary ports; auxiliary offsets still require complete pool coverage. */
   primaryPortRange?: { minimum: number; maximum: number };
@@ -80,6 +82,7 @@ export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   garrys_mod as SteamGameRecipe,
   left4dead2 as SteamGameRecipe,
   left4dead as SteamGameRecipe,
+  project_zomboid as SteamGameRecipe,
   half_life_2_deathmatch as SteamGameRecipe,
   archean as SteamGameRecipe,
   dont_starve_together as SteamGameRecipe,
@@ -130,6 +133,13 @@ export function steamGameEnvironment(
     ((result.LAN_ONLY === "false" && !result.CLUSTER_TOKEN) ||
       (result.CLUSTER_TOKEN !== "" &&
         /[^\x21-\x7e]/.test(result.CLUSTER_TOKEN)))
+  )
+    throw new Error("STEAM_GAME_CONFIGURATION_INVALID");
+  // World identity is a bounded path component; no default administrator credential is installed.
+  if (
+    recipe.id === "project-zomboid" &&
+    (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/.test(result.WORLD_NAME) ||
+      new TextEncoder().encode(result.ADMIN_PASSWORD).length < 8)
   )
     throw new Error("STEAM_GAME_CONFIGURATION_INVALID");
   return result;

@@ -1841,6 +1841,9 @@
         },
         "left-4-dead": {
           "help": "Native Linux Left 4 Dead from official Steam App 222840. Reviewed Co-op starts: No Mercy or Blood Harvest. Stock slots are controlled by the game; no extra-slot mods are installed. LAN_ONLY=1 is local mode; choose 0 deliberately for Internet use and verify routing and Steam lobbies separately. The panel assigns gameplay/query UDP; TCP RCON, SourceTV and fixed LAN/client sockets are not published. Use native application commands; stop sends quit. Owner files persist, but back them up before Steam validation. Other modes require compatible maps and separate acceptance. Requires panel 1.0.0-rc.34 and agent 0.5.0-rc.23."
+        },
+        "project-zomboid": {
+          "help": "Native Linux Project Zomboid from official Steam App 380870, stable public branch, with bundled Java. Requires 4 GiB RAM and 16 GiB disk plus player, world and backup headroom. ADMIN_PASSWORD must be your own secret of at least 8 bytes; the current game reapplies it to the admin account at startup, so treat it as the managed administrator password. WORLD_NAME is a bounded save identity: changing it selects a different world. The panel assigns both consecutive UDP ports and disables UPnP and RCON. PUBLIC=false disables the in-game public listing, not Steam integration or authentication. Owner INI settings and Lua sandbox files persist; back up data before validation or updates. Native console supports players, save and quit. No Workshop mods are installed automatically. Requires panel 1.0.0-rc.35 and agent 0.5.0-rc.24."
         }
       }
     },

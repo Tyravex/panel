@@ -1841,6 +1841,9 @@
         },
         "left-4-dead": {
           "help": "Natywny Left 4 Dead na Linux z oficjalnego Steam App 222840. Sprawdzone początki kampanii Co-op: No Mercy lub Blood Harvest. Gra ustala standardowy limit graczy; nie instalujemy modyfikacji limitu. LAN_ONLY=1 to tryb lokalny; dla Internetu wybierz świadomie 0 i sprawdź przekierowanie portów oraz lobby Steam. Panel przydziela UDP gry i zapytań; TCP RCON, SourceTV i stałe porty LAN/klienta nie są publikowane. Konsola przyjmuje polecenia gry; zatrzymanie wysyła quit. Pliki właściciela pozostają, ale przed walidacją Steam wykonaj kopię. Pozostałe tryby wymagają zgodnych map i osobnych testów. Wymaga panelu 1.0.0-rc.34 i agenta 0.5.0-rc.23."
+        },
+        "project-zomboid": {
+          "help": "Natywny Project Zomboid na Linux z oficjalnego Steam App 380870, stabilna gałąź public, z dołączoną Javą. Wymaga 4 GiB RAM i 16 GiB dysku oraz zapasu na graczy, świat i kopie. ADMIN_PASSWORD musi być własnym sekretem o długości co najmniej 8 bajtów; obecna gra stosuje je do konta admin przy starcie, dlatego traktuj je jako zarządzane hasło administratora. WORLD_NAME określa zapis świata: zmiana nazwy wybiera inny świat. Panel przydziela dwa kolejne porty UDP oraz wyłącza UPnP i RCON. PUBLIC=false wyłącza publiczną listę w grze, a nie integrację i uwierzytelnianie Steam. Ustawienia INI właściciela i pliki Lua pozostają; wykonaj kopię danych przed walidacją i aktualizacją. Konsola obsługuje players, save i quit. Mody Workshop nie są instalowane automatycznie. Wymaga panelu 1.0.0-rc.35 i agenta 0.5.0-rc.24."
         }
       }
     },

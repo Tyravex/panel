@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.projectzomboid.vanilla",
+    "name": "Project Zomboid",
+    "description": "Official native Linux Project Zomboid dedicated server with bundled Java, managed two-port UDP, private owner administrator credentials, persistent worlds, application console and saved quit. Stable public Steam branch; original Tyravex adapter.",
+    "version": "1.0.0",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 16261
+      },
+      {
+        "name": "direct",
+        "protocol": "udp",
+        "containerPort": 16262
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "project-zomboid-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "jre64/bin/java",
+      "args": [
+        "--enable-native-access=ALL-UNNAMED",
+        "-Djava.awt.headless=true",
+        "-Djava.io.tmpdir=/app/project/data/native-tmp",
+        "-Duser.home=/app/project/data",
+        "-Xms256M",
+        "-XX:MaxRAMPercentage=60.0",
+        "-XX:ActiveProcessorCount=2",
+        "-Dzomboid.steam=1",
+        "-Dzomboid.znetlog=1",
+        "-Djava.library.path=linux64/",
+        "-Djava.security.egd=file:/dev/urandom",
+        "-XX:-OmitStackTraceInFastThrow",
+        "-cp",
+        "java/.:java/projectzomboid.jar",
+        "zombie.network.GameServer",
+        "-cachedir=/app/project/data",
+        "-servername",
+        "{{env:WORLD_NAME}}",
+        "-adminusername",
+        "admin",
+        "-adminpassword",
+        "{{env:ADMIN_PASSWORD}}",
+        "-port",
+        "{{port:game}}",
+        "-udpport",
+        "{{port:direct}}"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "WORLD_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "ADMIN_PASSWORD",
+      "type": "secret",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "PUBLIC",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "PAUSE_WHEN_EMPTY",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/project-zomboid/banner.png",
+      "sha256": "b8e18265fa3f9106ff43c1c19ea5631f10ae86716c6fd492c75409a06f9daec2"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "project-zomboid",
+    "appId": 380870,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 120,
+    "stopCommand": "quit",
+    "terminal": true
+  }
+}
