@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.insurgency.sandstorm",
+    "name": "Insurgency: Sandstorm",
+    "description": "Official native Linux Insurgency: Sandstorm stock Farmhouse Checkpoint Security server. Authoritative adjacent UDP game/query ports, 1–8 human slots, private bounded owner configuration and verified signal shutdown. Voice and RCON disabled in this initial profile.",
+    "version": "1.0.0",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 27102
+      },
+      {
+        "name": "query",
+        "protocol": "udp",
+        "containerPort": 27103
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "insurgency-sandstorm-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "Insurgency/Binaries/Linux/InsurgencyServer-Linux-Shipping",
+      "args": [
+        "Farmhouse?Scenario=Scenario_Farmhouse_Checkpoint_Security?MaxPlayers={{env:MAX_PLAYERS}}",
+        "-Port={{port:game}}",
+        "-QueryPort={{port:query}}",
+        "-log",
+        "-NoCrashDialog",
+        "-unattended",
+        "-NoSound",
+        "-nosplash",
+        "-LogCmds=LogPros off,LogRedstoneSocket off,LogVOIP off,LogRedstoneVoiceChat off,LogRedstoneVoiceChatLib off"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/insurgency-sandstorm/banner.png",
+      "sha256": "68594a1a13c517a6c49595c8d81e8702db34157826b56d5c47ce9cad28f3b220"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "insurgency-sandstorm",
+    "appId": 581330,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGTERM",
+    "stopTimeoutSeconds": 60,
+    "terminal": true
+  }
+}

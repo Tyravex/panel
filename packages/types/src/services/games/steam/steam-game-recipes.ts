@@ -1,3 +1,4 @@
+import sandstorm from "./recipes/insurgency-sandstorm.json";
 import puck from "./recipes/puck.json";
 import project_zomboid from "./recipes/project-zomboid.json";
 import quake_live from "./recipes/quake-live.json";
@@ -57,7 +58,8 @@ export interface SteamGameRecipe {
     | "necesse"
     | "quake-live"
     | "project-zomboid"
-    | "puck";
+    | "puck"
+    | "insurgency-sandstorm";
   args: string[];
   /** Vendor-supported primary ports; auxiliary offsets still require complete pool coverage. */
   primaryPortRange?: { minimum: number; maximum: number };
@@ -86,6 +88,7 @@ export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   left4dead as SteamGameRecipe,
   project_zomboid as SteamGameRecipe,
   puck as SteamGameRecipe,
+  sandstorm as SteamGameRecipe,
   half_life_2_deathmatch as SteamGameRecipe,
   archean as SteamGameRecipe,
   dont_starve_together as SteamGameRecipe,
@@ -147,6 +150,12 @@ export function steamGameEnvironment(
     throw new Error("STEAM_GAME_CONFIGURATION_INVALID");
   if (
     recipe.id === "puck" &&
+    (!result.SERVER_NAME.trim() ||
+      /[\u0000-\u001f\u007f\u0085\u2028\u2029]/.test(result.SERVER_NAME))
+  )
+    throw new Error("STEAM_GAME_CONFIGURATION_INVALID");
+  if (
+    recipe.id === "insurgency-sandstorm" &&
     (!result.SERVER_NAME.trim() ||
       /[\u0000-\u001f\u007f\u0085\u2028\u2029]/.test(result.SERVER_NAME))
   )
