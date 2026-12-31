@@ -11,18 +11,27 @@ describe('Reviewed open.mp server', () => {
     expect(recipe.artifact.bytes).toBe(32109734);
     expect(recipe.memoryMb).toBe(256);
     expect(recipe.stopCommand).toBe('exit');
-    expect(nativeArchiveEnvironment(recipe, {})).toEqual({SERVER_NAME:'Tyravex open.mp', MAX_PLAYERS:'20', LAN_ONLY:'true'});
+    expect(nativeArchiveEnvironment(recipe, {})).toEqual({
+      SERVER_NAME: 'Tyravex open.mp',
+      MAX_PLAYERS: '20',
+      LAN_ONLY: 'true',
+    });
   });
   it('rejects alternate allocations, installer bytes and shutdown commands', () => {
-    for (const values of [{PORT:'1'}, {MAX_PLAYERS:'0'}, {MAX_PLAYERS:'101'}] as Record<string,string>[])
+    for (const values of [
+      { PORT: '1' },
+      { MAX_PLAYERS: '0' },
+      { MAX_PLAYERS: '101' },
+    ] as Record<string, string>[])
       expect(() => nativeArchiveEnvironment(recipe, values)).toThrow();
     for (const change of [
       (v: typeof raw) => v.provisioning.artifact.bytes++,
-      (v: typeof raw) => v.network.ports[0].containerPort=1,
+      (v: typeof raw) => (v.network.ports[0].containerPort = 1),
       (v: typeof raw) => v.lifecycle.start.args.push('--unreviewed' as never),
-      (v: typeof raw) => v.provisioning.stopCommand='kill',
+      (v: typeof raw) => (v.provisioning.stopCommand = 'kill'),
     ]) {
-      const bad=structuredClone(raw);change(bad);
+      const bad = structuredClone(raw);
+      change(bad);
       expect(() => adaptRepositoryEgg(bad)).toThrow('GAME_RECIPE_UNSUPPORTED');
     }
   });
