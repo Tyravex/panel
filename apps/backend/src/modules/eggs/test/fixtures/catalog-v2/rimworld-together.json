@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.rimworld.together",
+    "name": "RimWorld Together",
+    "version": "1.0.0",
+    "description": "Pinned official native Linux RimWorld Together server, private join password before listen, managed TCP allocation, preserved owner configuration and application console. Matching client mod required; first owner join creates the world.",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game-tcp",
+        "protocol": "tcp",
+        "containerPort": 25555
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "rimworld-together-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "RTServer",
+      "args": []
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "JOIN_PASSWORD",
+      "type": "secret",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/rimworld-together/banner.png",
+      "sha256": "31ce370d80acc673592620888b72472d63cdfa7bd919416d3abe5dccc4c34301"
+    }
+  },
+  "provisioning": {
+    "kind": "native-archive",
+    "game": "rimworld-together",
+    "artifact": {
+      "url": "https://github.com/RimWorld-Together/Rimworld-Together/releases/download/26.12.24.1/Server-linux-x64.zip",
+      "sha256": "c5d512fa983553dfc0e998302e978d67e47d99e11541c2d673cea0a80141c820",
+      "bytes": 31693771,
+      "format": "zip",
+      "maxEntries": 4,
+      "maxUnpackedBytes": 100663296
+    },
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 60,
+    "consoleInput": true,
+    "stopCommand": "quit",
+    "terminal": true
+  }
+}

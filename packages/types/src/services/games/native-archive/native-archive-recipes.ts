@@ -1,3 +1,4 @@
+import rimworldTogether from "./recipes/rimworld-together.json";
 import sauerbraten from "./recipes/sauerbraten.json";
 import assaultcube from "./recipes/assaultcube.json";
 import ddnet from "./recipes/ddnet.json";
@@ -42,7 +43,7 @@ export interface NativeArchiveRecipe {
   variables: GameVariable[];
   stopSignal: "SIGINT" | "SIGTERM";
   /** Fixed application shutdown command; never supplied by a catalog or end user. */
-  stopCommand?: "exit" | "stop";
+  stopCommand?: "exit" | "stop" | "quit";
   stopTimeoutSeconds: number;
   readyPattern: string;
   readySaveDirectory?: string;
@@ -72,6 +73,7 @@ export interface ServiceNativeArchiveProject {
 export const NATIVE_ARCHIVE_RECIPES: readonly NativeArchiveRecipe[] = [
   assaultcube as NativeArchiveRecipe,
   sauerbraten as NativeArchiveRecipe,
+  rimworldTogether as NativeArchiveRecipe,
   ddnet as NativeArchiveRecipe,
   factorio as NativeArchiveRecipe,
   kissmp as NativeArchiveRecipe,
@@ -136,6 +138,12 @@ export function nativeArchiveEnvironment(
   )
     throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
   if (recipe.id === "mindustry" && /[\x00-\x1f\x7f,]/.test(result.SERVER_NAME))
+    throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
+  if (
+    recipe.id === "rimworld-together" &&
+    (!result.SERVER_NAME.trim() ||
+      new TextEncoder().encode(result.JOIN_PASSWORD).length < 12)
+  )
     throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
   return result;
 }

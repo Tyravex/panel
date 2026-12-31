@@ -1905,6 +1905,9 @@
         },
         "sauerbraten": {
           "help": "Natywny serwer Linux Cube 2: Sauerbraten, przypięta kompilacja Collect Edition. Dwa przydzielone porty UDP; wykrywanie LAN nie jest publikowane. LAN_ONLY wyłącza ogłaszanie na liście publicznej, a nie dostęp. Opcjonalne hasło administratora: 16–64 litery, cyfry lub . _ ~ + / -. Proste ustawienia właściciela zostają zachowane; bloki i podstawienia CubeScript wymagają jawnej konwersji. Konsola tylko do odczytu. Obsługa od panelu 1.0.0-rc.28 i agenta 0.5.0-rc.17."
+        },
+        "rimworld-together": {
+          "help": "Przypięty oficjalny serwer Linux RimWorld Together 26.12.24.1 z własnym środowiskiem uruchomieniowym. Wymaga 512 MiB RAM i 1 GiB dysku oraz zapasu na graczy, świat i kopie. Przed instalacją ustaw własne JOIN_PASSWORD (12–128 bajtów UTF-8); hasło jest stosowane przy starcie przez prywatny plik, bez wypisywania w konsoli. Panel przydziela port TCP, domyślnie 25555, oraz wyłącza UPnP, publiczną listę serwerów, telemetrię i współdzielenie rynku globalnego. Opis właściciela, ustawienia modów, światy, konta graczy i rotowane kopie natywne pozostają zachowane. Połącz się jako pierwszy z odpowiednim modem Together i zgodną wersją RimWorld, aby utworzyć planetę; dołączenie gracza i rozgrywka wymagają sprawdzenia na wdrożeniu. Konsola obsługuje getversion, list, backup i quit. Klient gry, DLC i kolekcje Workshop nie są dołączane. Wymaga panelu 1.0.0-rc.36 i agenta 0.5.0-rc.25."
         }
       }
     },

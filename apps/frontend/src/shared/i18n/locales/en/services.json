@@ -1905,6 +1905,9 @@
         },
         "sauerbraten": {
           "help": "Cube 2: Sauerbraten native Linux server, pinned Collect Edition build. Two allocated UDP ports; LAN discovery is not published. LAN_ONLY disables public-list announcement, not access. Optional admin password: 16–64 letters, digits or . _ ~ + / -. Simple owner settings persist; CubeScript blocks and substitutions require explicit conversion. Console output only. Support starts with panel 1.0.0-rc.28 and agent 0.5.0-rc.17."
+        },
+        "rimworld-together": {
+          "help": "Pinned official RimWorld Together 26.12.24.1 Linux server, self-contained runtime. Requires 512 MiB RAM and 1 GiB disk plus player, world and backup headroom. Set your own JOIN_PASSWORD (12–128 UTF-8 bytes) before installation; it is reapplied on startup through the private password file without console echo. The panel assigns TCP 25555 or your allocated port, disables UPnP, public server listing, telemetry and global market sharing. Owner description, mod settings, worlds, users and bounded native backups persist. Join first using the matching Together client mod and compatible RimWorld game to initialize your planet; client join/gameplay still require deployment verification. Native console supports getversion, list, backup and quit. No game client, DLC or Workshop collection is included. Requires panel 1.0.0-rc.36 and agent 0.5.0-rc.25."
         }
       }
     },
