@@ -681,7 +681,8 @@
         "RUST_WIPE_OUTCOME_UNKNOWN": "The wipe outcome is unconfirmed. Check the operation and backup before retrying.",
         "RUST_WIPE_SAFETY_BACKUP_AVAILABLE": "Wipe did not complete. A verified safety backup is available; inspect files before restarting.",
         "RUST_CONTROLS_UNAVAILABLE": "Private Rust controls are unavailable. Check the node helper and restart configuration.",
-        "RUST_SHUTDOWN_UNCONFIRMED": "Rust save and shutdown could not be confirmed. Check the logs and service state before another operation."
+        "RUST_SHUTDOWN_UNCONFIRMED": "Rust save and shutdown could not be confirmed. Check the logs and service state before another operation.",
+        "GAME_GRACEFUL_STOP_UNCONFIRMED": "The game did not confirm a saved, clean shutdown. Check the latest logs and service state before another operation."
       },
       "fullVolumeBackup": "Full software and data snapshot",
       "backupStorage": {
@@ -1804,7 +1805,10 @@
         "LAN_ONLY": "Local mode (offline)",
         "CLUSTER_TOKEN": "Klei server token",
         "WORLD_SEED": "World seed",
-        "WORLD_SIZE": "World size"
+        "WORLD_SIZE": "World size",
+        "WORLD_NAME": "World name",
+        "MAX_PLAYERS": "Maximum players",
+        "PAUSE_WHEN_EMPTY": "Pause when empty"
       },
       "secretStored": "Value saved — enter a new value to replace it",
       "secretOptional": "No value saved",
@@ -1815,6 +1819,9 @@
         },
         "rust": {
           "help": "Native Linux Rust (12 GiB RAM minimum). Game/query UDP ports are assigned by the panel. WebRCON is private; Rust+ and third-party mod loaders are not enabled."
+        },
+        "necesse": {
+          "help": "Native Linux Necesse with bundled Java. WORLD_NAME selects or creates a ZIP world; changing it preserves the previous world. MAX_PLAYERS: 1–32. PAUSE_WHEN_EMPTY pauses simulation without players. The panel reapplies the allocated UDP port before every start. Console supports players, save and stop; a normal stop requires its world-save receipt. Owner settings remain in cfg/server.cfg. Requires panel 1.0.0-rc.29 and agent 0.5.0-rc.18."
         }
       }
     },

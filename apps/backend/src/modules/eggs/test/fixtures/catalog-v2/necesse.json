@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.necesse.vanilla",
+    "name": "Necesse",
+    "description": "Native Linux Necesse dedicated server with bundled Java, allocated UDP, persistent ZIP worlds, application console and verified saved shutdown. Original Tyravex adapter; anonymous official SteamCMD installation.",
+    "version": "1.0.0",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 14159
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "necesse-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "jre/bin/java",
+      "args": [
+        "-Duser.home=/app/project",
+        "-Xms256M",
+        "-XX:MaxRAMPercentage=70.0",
+        "-XX:ActiveProcessorCount=2",
+        "-jar",
+        "Server.jar",
+        "-nogui",
+        "-localdir",
+        "-world",
+        "{{env:WORLD_NAME}}",
+        "-port",
+        "{{port:game}}",
+        "-slots",
+        "{{env:MAX_PLAYERS}}",
+        "-ip",
+        "0.0.0.0"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "WORLD_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "PAUSE_WHEN_EMPTY",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/necesse/banner-1.png",
+      "sha256": "c77b1a851fb76ec8ac688021cfc56236d35d9aae49fe21e541e11fafb4c02793"
+    },
+    "banners": [
+      {
+        "id": "necesse-banner-1",
+        "name": "Necesse 1",
+        "image": {
+          "path": "artwork/necesse/banner-1.png",
+          "sha256": "c77b1a851fb76ec8ac688021cfc56236d35d9aae49fe21e541e11fafb4c02793"
+        }
+      },
+      {
+        "id": "necesse-banner-2",
+        "name": "Necesse 2",
+        "image": {
+          "path": "artwork/necesse/banner-2.png",
+          "sha256": "2ea34d57a8f1afce47b5bd53beac9a763dfe389175bfe6528e516bbdd3b84e56"
+        }
+      },
+      {
+        "id": "necesse-banner-3",
+        "name": "Necesse 3",
+        "image": {
+          "path": "artwork/necesse/banner-3.png",
+          "sha256": "3a8204c9cf093849a6811108fcd9f74cba6e75aa7c21040f157d0c5454e949fb"
+        }
+      }
+    ]
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "necesse",
+    "appId": 1169370,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 60,
+    "stopCommand": "stop",
+    "terminal": true
+  }
+}

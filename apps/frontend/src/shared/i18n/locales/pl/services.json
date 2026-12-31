@@ -681,7 +681,8 @@
         "RUST_WIPE_OUTCOME_UNKNOWN": "Wynik wipe nie został potwierdzony. Sprawdź operację i kopię przed ponowieniem.",
         "RUST_WIPE_SAFETY_BACKUP_AVAILABLE": "Wipe nie został ukończony. Dostępna jest sprawdzona kopia bezpieczeństwa; sprawdź pliki przed uruchomieniem.",
         "RUST_CONTROLS_UNAVAILABLE": "Prywatne sterowanie Rust jest niedostępne. Sprawdź helper agenta i konfigurację uruchamiania.",
-        "RUST_SHUTDOWN_UNCONFIRMED": "Nie potwierdzono poprawnego zapisania i zatrzymania Rust. Sprawdź logi oraz stan usługi przed kolejną operacją."
+        "RUST_SHUTDOWN_UNCONFIRMED": "Nie potwierdzono poprawnego zapisania i zatrzymania Rust. Sprawdź logi oraz stan usługi przed kolejną operacją.",
+        "GAME_GRACEFUL_STOP_UNCONFIRMED": "Gra nie potwierdziła zapisania świata i poprawnego zatrzymania. Sprawdź najnowsze logi oraz stan usługi przed kolejną operacją."
       },
       "fullVolumeBackup": "Pełna kopia oprogramowania i danych",
       "backupStorage": {
@@ -1804,7 +1805,10 @@
         "LAN_ONLY": "Tryb lokalny (offline)",
         "CLUSTER_TOKEN": "Token serwera Klei",
         "WORLD_SEED": "Seed świata",
-        "WORLD_SIZE": "Rozmiar świata"
+        "WORLD_SIZE": "Rozmiar świata",
+        "WORLD_NAME": "Nazwa świata",
+        "MAX_PLAYERS": "Maksymalna liczba graczy",
+        "PAUSE_WHEN_EMPTY": "Pauza pustego serwera"
       },
       "secretStored": "Wartość zapisana — wpisz nową, aby ją zastąpić",
       "secretOptional": "Nie zapisano wartości",
@@ -1815,6 +1819,9 @@
         },
         "rust": {
           "help": "Natywny serwer Rust dla Linuxa (minimum 12 GiB RAM). Porty UDP gry i zapytań przydziela panel. WebRCON jest prywatny; Rust+ i zewnętrzne loadery modów nie są włączone."
+        },
+        "necesse": {
+          "help": "Natywny serwer Necesse na Linux z dołączoną Javą. WORLD_NAME wybiera lub tworzy świat ZIP; zmiana nazwy zachowuje poprzedni świat. MAX_PLAYERS: 1–32. PAUSE_WHEN_EMPTY wstrzymuje symulację bez graczy. Panel przywraca przydzielony port UDP przed każdym startem. Konsola obsługuje players, save i stop; poprawne zatrzymanie wymaga potwierdzenia zapisu świata. Ustawienia właściciela pozostają w cfg/server.cfg. Wymaga panelu 1.0.0-rc.29 i agenta 0.5.0-rc.18."
         }
       }
     },

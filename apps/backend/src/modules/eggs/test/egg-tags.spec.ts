@@ -186,6 +186,7 @@ describe('Egg tags and privacy', () => {
           'tyravex.sevendaystodie.vanilla',
           'tyravex.americasarmy.provinggrounds',
           'tyravex.rust.vanilla',
+          'tyravex.necesse.vanilla',
           'tyravex.halflife2.deathmatch',
           'tyravex.archean.vanilla',
           'tyravex.dontstarvetogether.vanilla',

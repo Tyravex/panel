@@ -1,3 +1,4 @@
+import necesse from "./recipes/necesse.json";
 import rust from "./recipes/rust.json";
 import half_life_2_deathmatch from "./recipes/half-life-2-deathmatch.json";
 import { validateGameVariables, type GameVariable } from "../game-variables";
@@ -45,13 +46,14 @@ export interface SteamGameRecipe {
     | "citadel"
     | "dont-starve-together"
     | "archean"
-    | "rust";
+    | "rust"
+    | "necesse";
   args: string[];
   /** Vendor-supported primary ports; auxiliary offsets still require complete pool coverage. */
   primaryPortRange?: { minimum: number; maximum: number };
   ports: EggNetworkPort[];
   variables: SteamGameVariable[];
-  stopCommand?: "quit" | "c_shutdown()";
+  stopCommand?: "quit" | "c_shutdown()" | "stop";
   consoleInput?: boolean;
   terminal?: boolean;
   stopSignal: "SIGINT" | "SIGTERM";
@@ -66,6 +68,7 @@ export type SteamGameVariable = GameVariable;
 export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   aapg as SteamGameRecipe,
   rust as SteamGameRecipe,
+  necesse as SteamGameRecipe,
   half_life_2_deathmatch as SteamGameRecipe,
   archean as SteamGameRecipe,
   dont_starve_together as SteamGameRecipe,
@@ -106,6 +109,11 @@ export function steamGameEnvironment(
     values,
     "STEAM_GAME_CONFIGURATION_INVALID",
   );
+  if (
+    recipe.id === "necesse" &&
+    !/^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/.test(result.WORLD_NAME)
+  )
+    throw new Error("STEAM_GAME_CONFIGURATION_INVALID");
   if (
     recipe.id === "dont-starve-together" &&
     ((result.LAN_ONLY === "false" && !result.CLUSTER_TOKEN) ||
