@@ -6,6 +6,7 @@ const support: Record<string, { kind: "plugin" | "mod"; loaders: string[] }> = {
   spigot: { kind: "plugin", loaders: ["spigot", "bukkit"] },
   purpur: { kind: "plugin", loaders: ["purpur", "paper", "spigot", "bukkit"] },
   fabric: { kind: "mod", loaders: ["fabric"] },
+  quilt: { kind: "mod", loaders: ["quilt"] },
   forge: { kind: "mod", loaders: ["forge"] },
   neoforge: { kind: "mod", loaders: ["neoforge"] },
 };
@@ -18,7 +19,8 @@ export function minecraftExtensionSupport(engine?: string | null) {
     ? {
         kind: entry.kind,
         loaders: [...entry.loaders],
-        modpacks: entry.kind === "mod",
+        // Quilt mods are supported; modpack loader provisioning requires its own acceptance path.
+        modpacks: entry.kind === "mod" && engine !== "quilt",
       }
     : null;
 }

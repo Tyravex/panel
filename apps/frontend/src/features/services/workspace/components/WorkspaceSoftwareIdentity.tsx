@@ -8,6 +8,7 @@ const engineNames: Record<string, string> = {
   spigot: "Spigot",
   purpur: "Purpur",
   fabric: "Fabric",
+  quilt: "Quilt",
   forge: "Forge",
   neoforge: "NeoForge",
   nodejs: "Node.js",

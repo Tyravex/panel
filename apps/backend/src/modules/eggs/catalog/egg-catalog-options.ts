@@ -175,6 +175,7 @@ export function validateCatalogOptions(
         'spigot',
         'purpur',
         'fabric',
+        'quilt',
         'forge',
         'neoforge',
       ].includes(

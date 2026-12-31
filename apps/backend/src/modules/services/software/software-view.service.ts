@@ -224,17 +224,23 @@ export class SoftwareViewService {
               extensions: [...row.extensions],
               available:
                 executableEngines.has(row.id) &&
+                (row.id !== 'quilt' ||
+                  caps.includes('service.minecraft.quilt.v1')) &&
                 eggs.some((egg) => egg.engine === row.id) &&
                 (row.id === 'vanilla' ||
                   caps.includes('service.minecraft.engines.v1')),
-              reason: !executableEngines.has(row.id)
-                ? 'SOFTWARE_INSTALLER_UNAVAILABLE'
-                : !eggs.some((egg) => egg.engine === row.id)
-                  ? 'SOFTWARE_EGG_REQUIRED'
-                  : row.id !== 'vanilla' &&
-                      !caps.includes('service.minecraft.engines.v1')
+              reason:
+                row.id === 'quilt' &&
+                !caps.includes('service.minecraft.quilt.v1')
+                  ? 'SOFTWARE_INSTALLER_UNAVAILABLE'
+                  : !executableEngines.has(row.id)
                     ? 'SOFTWARE_INSTALLER_UNAVAILABLE'
-                    : undefined,
+                    : !eggs.some((egg) => egg.engine === row.id)
+                      ? 'SOFTWARE_EGG_REQUIRED'
+                      : row.id !== 'vanilla' &&
+                          !caps.includes('service.minecraft.engines.v1')
+                        ? 'SOFTWARE_INSTALLER_UNAVAILABLE'
+                        : undefined,
               eggIds: eggs.filter((e) => e.engine === row.id).map((e) => e.id),
             }))
           : [

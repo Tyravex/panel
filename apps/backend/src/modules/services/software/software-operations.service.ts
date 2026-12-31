@@ -113,6 +113,7 @@ export class SoftwareOperationsService {
         'spigot',
         'purpur',
         'fabric',
+        'quilt',
         'forge',
         'neoforge',
         'custom',

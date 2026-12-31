@@ -7,6 +7,7 @@ const variants: Record<string, MinecraftVariant> = {
   spigot: "plugins",
   purpur: "plugins",
   fabric: "modded",
+  quilt: "modded",
   forge: "modded",
   neoforge: "modded",
 };

@@ -5,6 +5,7 @@ export const MINECRAFT_INSTALL_ENGINES = [
   "spigot",
   "purpur",
   "fabric",
+  "quilt",
   "forge",
   "neoforge",
 ] as const;
@@ -86,6 +87,14 @@ export function isMinecraftSoftwareArtifact(
       a.url.endsWith(`/${a.loader}/${a.installer}/server/jar`)
     );
   if (!pinned || typeof a.gameVersion !== "string") return false;
+  if (a.engine === "quilt")
+    return (
+      /^\d+\.\d+\.\d+$/.test(a.version) &&
+      a.loader === a.version &&
+      typeof a.installer === "string" && /^\d+\.\d+\.\d+$/.test(a.installer) &&
+      Number(a.bytes) <= 32 * 1048576 &&
+      a.url === `https://maven.quiltmc.org/repository/release/org/quiltmc/quilt-installer/${a.installer}/quilt-installer-${a.installer}.jar`
+    );
   if (a.engine === "purpur")
     return (
       /^\d+$/.test(a.version) &&

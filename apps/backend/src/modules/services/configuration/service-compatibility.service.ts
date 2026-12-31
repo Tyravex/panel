@@ -251,6 +251,8 @@ export class ServiceCompatibilityService {
     }
     if (minecraft) {
       requiredCapabilities.push('service.minecraft.v1');
+      if (catalog?.minecraft?.engine === 'quilt')
+        requiredCapabilities.push('service.minecraft.quilt.v1');
       if (catalog?.minecraft?.engine && catalog.minecraft.engine !== 'vanilla')
         requiredCapabilities.push('service.minecraft.engines.v1');
       const configuration =

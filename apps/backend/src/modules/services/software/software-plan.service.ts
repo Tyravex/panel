@@ -79,6 +79,12 @@ export class SoftwarePlanService {
       (view.active && input.action !== 'RESTORE')
     )
       softwareError('SOFTWARE_UNAVAILABLE');
+    // A caller can bypass the selector; enforce the new installer capability before planning.
+    if (
+      input.target.engine === 'quilt' &&
+      !view.engines.some((engine) => engine.id === 'quilt' && engine.available)
+    )
+      softwareError('SOFTWARE_INSTALLER_UNAVAILABLE');
     if (service.updatedAt.toISOString() !== input.expectedUpdatedAt)
       throw new ConflictException('SOFTWARE_REVISION_CHANGED');
     const installed = await this.db.job.findFirst({

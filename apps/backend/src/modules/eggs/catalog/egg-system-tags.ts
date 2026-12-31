@@ -17,7 +17,7 @@ const VANILLA_EGG_KEYS = [
   ...NATIVE_ARCHIVE_RECIPES.map((recipe) => recipe.eggKey),
 ];
 // Register a key here when its executable modded recipe is supported.
-const MODDED_EGG_KEYS = ['fabric', 'forge', 'neoforge'].map(
+const MODDED_EGG_KEYS = ['fabric', 'quilt', 'forge', 'neoforge'].map(
   (engine) => `tyravex.minecraft.java.${engine}`,
 );
 
