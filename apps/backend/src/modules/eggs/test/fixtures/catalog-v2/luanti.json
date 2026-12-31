@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.luanti.minetest",
+    "name": "Luanti - Minetest Game",
+    "version": "1.0.0",
+    "description": "Small native Linux Luanti 5.18.0 headless build by ROllerozxa with pinned official Minetest Game, allocated UDP and persistent worlds. Log console only; upstream client is not bundled.",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game-udp",
+        "protocol": "udp",
+        "containerPort": 30000
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "luanti-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "luanti/bin/luantiserver",
+      "args": [
+        "--config",
+        "/app/project/luanti/minetest.conf",
+        "--world",
+        "/app/project/luanti/world",
+        "--gameid",
+        "minetest_game",
+        "--port",
+        "{game}",
+        "--logfile",
+        ""
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "LAN_ONLY",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/luanti/banner.png",
+      "sha256": "68a12976588a64c9df3852fa4a25667bffecea57a0040edec477e585f4e8aceb"
+    }
+  },
+  "provisioning": {
+    "kind": "native-archive",
+    "game": "luanti",
+    "artifact": {
+      "url": "https://github.com/rollerozxa/luantiserver/releases/download/5.18.0/luantiserver-5.18.0-x86_64.tar.gz",
+      "bytes": 2697648,
+      "sha256": "4ef7232b6b20303e595820b8fa33f3e71c74e0952fc6defeb7bdd45ae449114c",
+      "format": "tar.gz",
+      "maxEntries": 256,
+      "maxUnpackedBytes": 16777216
+    },
+    "supportArtifact": {
+      "url": "https://codeload.github.com/luanti-org/minetest_game/zip/2617ea9081882955f16a98bb0298fab656e351eb",
+      "bytes": 3333022,
+      "sha256": "674c682d964f32dd80f44d22493e61aafb4e2dcf6d23c76ad5a8b9838b17cb39",
+      "format": "zip",
+      "maxEntries": 2048,
+      "maxUnpackedBytes": 16777216
+    },
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 30
+  }
+}

@@ -1853,6 +1853,9 @@
         },
         "openmp": {
           "help": "Oficjalny serwer open.mp 1.6.7.3218 dla GTA San Andreas na Linuxie. Panel przydziela jeden port UDP i zachowuje config.json oraz skrypty Pawn. Sieciowy RCON i HTTP modeli pozostają wyłączone. Domyślnie serwer nie jest ogłaszany publicznie; wyłącz LAN_ONLY, aby ogłaszać publicznie dostępny serwer. Wariant ze statycznym OpenSSL obejmuje dołączone komponenty; zewnętrzne pluginy OpenSSL nie zostały sprawdzone. Stary server.cfg należy przekonwertować do config.json. Obsługa od panelu 1.0.0-rc.23 i agenta 0.5.0-rc.12."
+        },
+        "luanti": {
+          "help": "Serwer Luanti 5.18.0 bez klienta, kompilacja ROllerozxa wskazana w oficjalnej dokumentacji, z przypiętymi źródłami Minetest Game. Panel przydziela jeden port UDP i zachowuje świat oraz proste ustawienia minetest.conf. LAN_ONLY wyłącza ogłaszanie na liście publicznej, a nie dostęp. Konsola pokazuje logi; interaktywne wejście ncurses nie jest włączone. Obsługa od panelu 1.0.0-rc.24 i agenta 0.5.0-rc.13."
         }
       }
     }

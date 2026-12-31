@@ -210,6 +210,7 @@ describe('Egg tags and privacy', () => {
           'tyravex.nanolimbo.vanilla',
           'tyravex.impostor.vanilla',
           'tyravex.openmp.vanilla',
+          'tyravex.luanti.minetest',
         ],
       },
     });

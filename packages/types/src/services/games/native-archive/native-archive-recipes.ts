@@ -9,6 +9,7 @@ import gtac from "./recipes/gtac.json";
 import mindustry from "./recipes/mindustry.json";
 import limbo from "./recipes/limbo.json";
 import nanolimbo from "./recipes/nanolimbo.json";
+import luanti from "./recipes/luanti.json";
 import openmp from "./recipes/openmp.json";
 import impostor from "./recipes/impostor.json";
 import type {
@@ -45,7 +46,7 @@ export interface NativeArchiveRecipe {
   readyPattern: string;
   readySaveDirectory?: string;
   upstream: string;
-  /** Optional, separately pinned base assets for the reviewed CS2D server. */
+  /** Optional, separately pinned assets for a reviewed multi-package server. */
   supportArtifact?: NativeArchiveRecipe["artifact"];
   artifact: {
     url: string;
@@ -81,6 +82,7 @@ export const NATIVE_ARCHIVE_RECIPES: readonly NativeArchiveRecipe[] = [
   nanolimbo as NativeArchiveRecipe,
   impostor as NativeArchiveRecipe,
   openmp as NativeArchiveRecipe,
+  luanti as NativeArchiveRecipe,
 ];
 export const nativeArchiveRecipe = (key?: string | null) =>
   NATIVE_ARCHIVE_RECIPES.find((recipe) => recipe.eggKey === key);
@@ -115,6 +117,9 @@ export function nativeArchiveEnvironment(
   )
     throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
   if (recipe.id === "cs2d" && /[\x00-\x1f\x7f";\\]/.test(result.SERVER_NAME))
+    throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
+  if (recipe.id === "luanti" &&
+    (/[\x00-\x1f\x7f\u0085\u2028\u2029]/.test(result.SERVER_NAME) || result.SERVER_NAME.includes('"""') || result.SERVER_NAME.trim() === "{"))
     throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
   if (recipe.id === "mindustry" && /[\x00-\x1f\x7f,]/.test(result.SERVER_NAME))
     throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
