@@ -1812,7 +1812,10 @@
         "STARTUP_MAP": "Startup map",
         "FACTORY": "Game mode",
         "SERVER_TYPE": "Network mode",
-        "GAME_MODE": "Game mode"
+        "GAME_MODE": "Game mode",
+        "JOIN_PASSWORD": "Optional joining password",
+        "ADVERTISE_ONLINE": "Advertise in the public server list",
+        "MAX_TICK_RATE": "Maximum server tick rate"
       },
       "secretStored": "Value saved — enter a new value to replace it",
       "secretOptional": "No value saved",
@@ -1853,6 +1856,9 @@
         },
         "operation-harsh-doorstop": {
           "help": "Official native Linux Operation: Harsh Doorstop dedicated server, anonymous Steam App 950900, public branch. Requires panel 1.0.0-rc.42 and agent 0.5.0-rc.31. Reserve 2 GiB RAM /10 GiB disk plus data and backup headroom. The initial stock AAS Test Map profile supports 1–8 slots. Gameplay/query UDP allocations are authoritative, normally 7777/7778; the query port deliberately overrides the vendor default 27005. The default SteamNetDriver owns gameplay networking; an A2S response is not proof of an open direct-IP gameplay socket or an authenticated client join. A separate LAN experiment opened the direct UDP socket but stopped answering A2S and is not included in this initial profile. Names allow 1–64 ASCII letters, digits, spaces, dots, underscores, parentheses and hyphens, beginning with a letter/digit. This prevents Unreal argument injection; do not add manual quotes. Owner INI files and repeated Unreal arrays remain untouched; edit while stopped because the game writes configuration on shutdown. Console is output only, with verified native SIGTERM shutdown (exit143, no OOM or forced kill). No persistent-world-save claim. No RCON activation, Workshop automation, join-password option or client content is supplied. Verify public listing, firewall/NAT, Steam connectivity, authenticated client joins and player load in your deployment."
+        },
+        "jc3mp": {
+          "help": "Just Cause 3 Multiplayer, native Linux amd64, Steam app 619960. Requires panel 1.0.0-rc.46 and agent 0.5.0-rc.35. Start with 512 MiB RAM and 2 GiB disk plus package and backup headroom. The panel assigns game UDP4200, Steam query UDP4201 and package-download TCP4203 by default; ports are enforced at every start. Public listing defaults off. Optional joining password accepts 12–64 ASCII letters, digits or ._~+/- and remains outside process arguments and logs. A private config.json preserves other owner settings. MAX_TICK_RATE accepts 10–60; this is a limit, not a performance guarantee. Default chat, freeroam and spawn-menu packages load only when no owner packages are present; copy all wanted examples before adding your own package directory. The launcher disables uploading a local logo to the vendor. Native console accepts perf, stats, quit and exit; normal Stop sends quit and closes child stdin, with no shell or implicit Kill. Two real manager cycles ended with exit0 and no OOM. A2S response, authenticated client joins, custom packages, public discovery and player-load capacity remain deployment checks. Stock freeroam is not a persistent world."
         }
       }
     },

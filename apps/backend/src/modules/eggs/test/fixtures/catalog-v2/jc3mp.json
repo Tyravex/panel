@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.justcause3.multiplayer",
+    "name": "Just Cause 3 Multiplayer",
+    "description": "Official native Linux Just Cause 3 Multiplayer server. Stable anonymous Steam installation, assigned game/query/HTTP ports, private joining password, stock freeroam packages and persistent native console with graceful quit.",
+    "version": "1.0.0",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 4200
+      },
+      {
+        "name": "query",
+        "protocol": "udp",
+        "containerPort": 4201
+      },
+      {
+        "name": "packages-http",
+        "protocol": "tcp",
+        "containerPort": 4203
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "jc3mp-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "Server",
+      "args": []
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "JOIN_PASSWORD",
+      "type": "secret",
+      "required": false
+    },
+    {
+      "name": "ADVERTISE_ONLINE",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_TICK_RATE",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/jc3mp/banner.png",
+      "sha256": "036c40b403696ef2a9f0351686fd16d3cda7feef621dfae5a442850f4e228add"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "jc3mp",
+    "appId": 619960,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopCommand": "quit",
+    "stopTimeoutSeconds": 60
+  }
+}

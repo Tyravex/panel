@@ -1,3 +1,4 @@
+import jc3mp from "./recipes/jc3mp.json";
 import ohd from "./recipes/operation-harsh-doorstop.json";
 import sandstorm from "./recipes/insurgency-sandstorm.json";
 import puck from "./recipes/puck.json";
@@ -61,7 +62,8 @@ export interface SteamGameRecipe {
     | "project-zomboid"
     | "puck"
     | "insurgency-sandstorm"
-    | "operation-harsh-doorstop";
+    | "operation-harsh-doorstop"
+    | "jc3mp";
   args: string[];
   /** Vendor-supported primary ports; auxiliary offsets still require complete pool coverage. */
   primaryPortRange?: { minimum: number; maximum: number };
@@ -81,6 +83,7 @@ export type SteamGameVariable = GameVariable;
 
 export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   aapg as SteamGameRecipe,
+  jc3mp as SteamGameRecipe,
   rust as SteamGameRecipe,
   necesse as SteamGameRecipe,
   nmrih as SteamGameRecipe,
@@ -167,6 +170,14 @@ export function steamGameEnvironment(
   if (
     recipe.id === "operation-harsh-doorstop" &&
     !/^[A-Za-z0-9][A-Za-z0-9 ._()-]{0,63}$/.test(result.SERVER_NAME)
+  )
+    throw new Error("STEAM_GAME_CONFIGURATION_INVALID");
+  if (
+    recipe.id === "jc3mp" &&
+    (!result.SERVER_NAME.trim() ||
+      /[\u0000-\u001f\u007f\u0085\u2028\u2029]/.test(result.SERVER_NAME) ||
+      (result.JOIN_PASSWORD !== "" &&
+        !/^[A-Za-z0-9._~+/-]{12,64}$/.test(result.JOIN_PASSWORD)))
   )
     throw new Error("STEAM_GAME_CONFIGURATION_INVALID");
   return result;

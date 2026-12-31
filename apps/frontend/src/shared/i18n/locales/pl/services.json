@@ -1812,7 +1812,10 @@
         "STARTUP_MAP": "Mapa startowa",
         "FACTORY": "Tryb gry",
         "SERVER_TYPE": "Tryb sieci",
-        "GAME_MODE": "Tryb gry"
+        "GAME_MODE": "Tryb gry",
+        "JOIN_PASSWORD": "Opcjonalne hasło graczy",
+        "ADVERTISE_ONLINE": "Pokaż na publicznej liście serwerów",
+        "MAX_TICK_RATE": "Maksymalna częstotliwość ticków serwera"
       },
       "secretStored": "Wartość zapisana — wpisz nową, aby ją zastąpić",
       "secretOptional": "Nie zapisano wartości",
@@ -1853,6 +1856,9 @@
         },
         "operation-harsh-doorstop": {
           "help": "Oficjalny natywny serwer Linux Operation: Harsh Doorstop, anonimowy Steam App 950900, gałąź public. Wymaga panelu 1.0.0-rc.42 i agenta 0.5.0-rc.31. Przydziel 2 GiB RAM /10 GiB dysku oraz zapas na dane i kopie. Pierwszy standardowy wariant AAS Test Map obsługuje 1–8 miejsc. Panel narzuca porty UDP gry i zapytań, domyślnie 7777/7778; port zapytań zastępuje domyślne 27005 dostawcy. Domyślny SteamNetDriver zarządza transportem gry; odpowiedź A2S nie potwierdza bezpośredniego gniazda UDP gry ani dołączenia uwierzytelnionego klienta. Osobny test LAN otworzył takie gniazdo, ale wyłączył odpowiedzi A2S, dlatego nie obejmuje go pierwszy wariant. Nazwa ma 1–64 znaków ASCII: litery, cyfry, spacje, kropki, podkreślenia, nawiasy i myślniki; zaczyna się literą lub cyfrą. Ograniczenie chroni argumenty Unreal — nie dodawaj ręcznych cudzysłowów. Pliki INI właściciela i powtarzalne tablice Unreal pozostają bez zmian. Edytuj je po zatrzymaniu, bo gra zapisuje konfigurację przy zamykaniu. Konsola tylko wyświetla logi. SIGTERM zamyka silnik z kodem143, bez OOM i wymuszonego zabicia; nie jest to gwarancja zapisu trwałego świata. Ten wariant nie włącza RCON, automatyzacji Workshop, hasła wejścia ani zawartości klienta. Sprawdź listę publiczną, firewall/NAT, połączenie Steam, dołączenie klienta i obciążenie w docelowym środowisku."
+        },
+        "jc3mp": {
+          "help": "Just Cause 3 Multiplayer, natywny Linux amd64, aplikacja Steam 619960. Wymaga panelu 1.0.0-rc.46 i agenta 0.5.0-rc.35. Zacznij od 512 MiB RAM i 2 GiB dysku oraz zapasu na paczki i kopie. Panel domyślnie przydziela UDP4200 dla gry, UDP4201 dla zapytań Steam i TCP4203 do pobierania paczek; porty są narzucane przy każdym starcie. Publiczna lista jest domyślnie wyłączona. Opcjonalne hasło graczy przyjmuje 12–64 znaki ASCII: litery, cyfry lub ._~+/-. Nie trafia do argumentów procesu ani logów. Prywatny config.json zachowuje pozostałe ustawienia właściciela. MAX_TICK_RATE przyjmuje 10–60; to limit, nie gwarancja wydajności. Wbudowane paczki chat, freeroam i spawn-menu wczytują się tylko bez własnych paczek; przed dodaniem własnego katalogu skopiuj wszystkie potrzebne przykłady. Wysyłanie lokalnego logo do dostawcy jest wyłączone. Konsola przyjmuje perf, stats, quit i exit; zwykłe zatrzymanie wysyła quit i zamyka wejście procesu, bez powłoki i automatycznego Kill. Dwa testy przez manager zakończyły się kodem0 bez OOM. Odpowiedź A2S, dołączenie gracza, własne paczki, publiczną listę i obciążenie sprawdź w swoim wdrożeniu. Domyślny freeroam nie zapisuje trwałego świata."
         }
       }
     },
