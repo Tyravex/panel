@@ -1811,7 +1811,8 @@
         "PAUSE_WHEN_EMPTY": "Pause when empty",
         "STARTUP_MAP": "Startup map",
         "FACTORY": "Game mode",
-        "SERVER_TYPE": "Network mode"
+        "SERVER_TYPE": "Network mode",
+        "GAME_MODE": "Game mode"
       },
       "secretStored": "Value saved — enter a new value to replace it",
       "secretOptional": "No value saved",
@@ -1834,6 +1835,9 @@
         },
         "garrys-mod": {
           "help": "Native Linux Garrys Mod Sandbox from stable Steam App 4020. Choose gm_construct or gm_flatgrass; MAX_PLAYERS accepts 1–32. LAN_ONLY=1 is local mode. For Internet mode choose 0 and configure your own Steam Game Server Login Token in garrysmod/cfg/server.cfg as required by Facepunch. No token is borrowed or shown in logs. The panel assigns gameplay UDP; TCP RCON, SourceTV and fixed LAN-discovery/client sockets are not published. Workshop collections, external game content and beta branches are not installed. Use the application terminal; stop sends quit. Requires panel 1.0.0-rc.32 and agent 0.5.0-rc.21."
+        },
+        "left-4-dead-2": {
+          "help": "Native Linux Left 4 Dead 2, Steam App 222860. One Egg selects Co-op, Realism or Versus on reviewed Dead Center/Dark Carnival starting maps. The game controls stock slot counts: 4 in Co-op/Realism, 8 in Versus. No player-limit mod is installed. LAN_ONLY=1 is local mode; choose 0 deliberately for Internet use and verify routing and Steam lobby behavior. The panel assigns gameplay/query UDP. TCP RCON, SourceTV and fixed LAN/client sockets are unpublished. The application console accepts native commands; normal stop sends quit. Official platform download validation ends with Linux ELF verification; Windows files are never executed. Requires panel 1.0.0-rc.33 and agent 0.5.0-rc.22."
         }
       }
     },

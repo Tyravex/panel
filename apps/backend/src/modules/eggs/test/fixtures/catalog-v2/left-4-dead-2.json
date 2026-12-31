@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.left4dead2.vanilla",
+    "name": "Left 4 Dead 2",
+    "description": "Native Linux Left 4 Dead 2 dedicated server. One Egg selects stock Co-op, Realism or Versus on reviewed campaign starts. Official anonymous SteamCMD download, managed gameplay UDP and application terminal. LAN mode is the default; no third-party mods or account secrets are required for local acceptance.",
+    "version": "1.0.0",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 27015
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "left-4-dead-2-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "srcds_linux",
+      "args": [
+        "-game",
+        "left4dead2",
+        "-console",
+        "-strictportbind",
+        "-ip",
+        "0.0.0.0",
+        "-port",
+        "{{port:game}}",
+        "-nohltv",
+        "+sv_lan",
+        "{{env:LAN_ONLY}}",
+        "+sv_allow_lobby_connect_only",
+        "0",
+        "+sv_gametypes",
+        "{{env:GAME_MODE}}",
+        "+mp_gamemode",
+        "{{env:GAME_MODE}}",
+        "+map",
+        "{{env:STARTUP_MAP}}",
+        "{{env:GAME_MODE}}"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "STARTUP_MAP",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "GAME_MODE",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "LAN_ONLY",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/left-4-dead-2/banner.png",
+      "sha256": "1fb62a9effbc756f0b78eb6393110a1c2b5d7c0d59ed910d3a4f1ff86340faee"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "left-4-dead-2",
+    "appId": 222860,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 60,
+    "stopCommand": "quit",
+    "terminal": true
+  }
+}

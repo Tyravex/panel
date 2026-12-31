@@ -1,5 +1,6 @@
 import quake_live from "./recipes/quake-live.json";
 import nmrih from "./recipes/no-more-room-in-hell.json";
+import left4dead2 from "./recipes/left-4-dead-2.json";
 import garrys_mod from "./recipes/garrys-mod.json";
 import necesse from "./recipes/necesse.json";
 import rust from "./recipes/rust.json";
@@ -76,6 +77,7 @@ export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   nmrih as SteamGameRecipe,
   quake_live as SteamGameRecipe,
   garrys_mod as SteamGameRecipe,
+  left4dead2 as SteamGameRecipe,
   half_life_2_deathmatch as SteamGameRecipe,
   archean as SteamGameRecipe,
   dont_starve_together as SteamGameRecipe,

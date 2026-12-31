@@ -1811,7 +1811,8 @@
         "PAUSE_WHEN_EMPTY": "Pauza pustego serwera",
         "STARTUP_MAP": "Mapa startowa",
         "FACTORY": "Tryb gry",
-        "SERVER_TYPE": "Tryb sieci"
+        "SERVER_TYPE": "Tryb sieci",
+        "GAME_MODE": "Tryb gry"
       },
       "secretStored": "Wartość zapisana — wpisz nową, aby ją zastąpić",
       "secretOptional": "Nie zapisano wartości",
@@ -1834,6 +1835,9 @@
         },
         "garrys-mod": {
           "help": "Natywny Garrys Mod Sandbox na Linux ze stabilnego Steam App 4020. Wybierz gm_construct lub gm_flatgrass; MAX_PLAYERS przyjmuje 1–32. LAN_ONLY=1 to tryb lokalny. Dla Internetu wybierz 0 i skonfiguruj własny Steam Game Server Login Token w garrysmod/cfg/server.cfg zgodnie z wymaganiami Facepunch. Nie używamy cudzych tokenów ani nie pokazujemy ich w logach. Panel przydziela UDP gry; TCP RCON, SourceTV i stałe porty wykrywania LAN nie są publikowane. Kolekcje Workshop, zawartość innych gier i gałęzie beta nie są instalowane. Konsola przyjmuje polecenia aplikacji; zatrzymanie wysyła quit. Wymaga panelu 1.0.0-rc.32 oraz agenta 0.5.0-rc.21."
+        },
+        "left-4-dead-2": {
+          "help": "Natywny Left 4 Dead 2 na Linux, Steam App 222860. Jeden Egg udostępnia Co-op, Realism i Versus oraz początkowe mapy Dead Center i Dark Carnival. Gra ustala standardowe limity: 4 osoby w Co-op/Realism i 8 w Versus. Nie instalujemy modyfikacji limitu graczy. LAN_ONLY=1 to tryb lokalny; dla Internetu wybierz 0 i sprawdź przekierowanie portów oraz działanie lobby Steam. Panel przydziela UDP gry i zapytań. TCP RCON, SourceTV i stałe porty LAN/klienta nie są publikowane. Konsola przyjmuje polecenia gry; zatrzymanie wysyła quit. Walidacja oficjalnego pobierania kończy się sprawdzeniem ELF Linux; pliki Windows nie są uruchamiane. Wymaga panelu 1.0.0-rc.33 i agenta 0.5.0-rc.22."
         }
       }
     },
