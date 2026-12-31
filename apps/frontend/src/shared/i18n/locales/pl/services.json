@@ -1871,7 +1871,8 @@
         "GAME_MOD": "Wariant gry (ra / cnc / d2k)",
         "ADVERTISE_ONLINE": "Ogłaszaj na publicznej liście serwerów",
         "ENABLE_SINGLEPLAYER": "Zezwalaj na jednego gracza z botami",
-        "JOIN_PASSWORD": "Hasło dołączenia (opcjonalne)"
+        "JOIN_PASSWORD": "Hasło dołączenia (opcjonalne)",
+        "PAUSE_EMPTY": "Pauzuj park, gdy nie ma połączonych graczy"
       },
       "recipes": {
         "assaultcube": {
@@ -1933,6 +1934,9 @@
         },
         "openra": {
           "help": "OpenRA playtest-20261026 — wymaga zgodnego klienta testowego, a nie starszego klienta stabilnego. Wymaga panelu 1.0.0-rc.43 i agenta 0.5.0-rc.32. Jeden Egg: ra = Red Alert, cnc = Tiberian Dawn, d2k = Dune 2000. Przydziel 1 GiB RAM /1 GiB dysku i zapas na dane oraz kopie. Przypięte źródła serwera są kompilowane na .NET 10 z zamrożonymi sumami zależności; bez instalatora oryginalnej zawartości gier i dźwięków klienta. Domyślnie TCP 1234; panel narzuca przydzielony port przy każdym starcie. Ogłaszanie publiczne/LAN, UPnP, GeoIP, udostępnianie IP, zdalne zapytania map i powtórki są domyślnie wyłączone. Brak na liście nie oznacza prywatności: opcjonalne hasło ma 12–64 znaki ASCII: litery, cyfry, kropki, podkreślenia, tyldy, plusy, ukośniki lub myślniki. Trafia do prywatnego pliku poza argumentami procesu. Konsola tylko wyświetla logi. SIGINT kończy proces z kodem130, bez OOM i wymuszonego zabicia; nie gwarantuje zapisu meczu. Pojemność lobby zależy od mapy. Do wyboru trzy oryginalne banery. Dołączenie klienta, publiczną listę i obciążenie sprawdź w swoim wdrożeniu."
+        },
+        "openrct2": {
+          "help": "OpenRCT2 0.5.8 bez interfejsu graficznego, Linux amd64. Wymaga panelu 1.0.0-rc.44 i agenta 0.5.0-rc.33. Przydziel 1 GiB RAM /1 GiB dysku oraz zapas na parki i kopie. Pierwsze budowanie obrazu kompiluje przypięte oficjalne źródła jednym procesem; bez pobierania oryginalnych zasobów gry, muzyki i pluginów skryptowych. Mały park testowy projektu umożliwia pierwszy start. Bieżący park: userdata/save/managed.park; własny zgodny park wgraj tam przy zatrzymanej usłudze. Niepoprawny istniejący park nie zostanie zastąpiony przykładowym. Domyślny TCP 11753 przydziela i narzuca panel. Publiczna lista jest domyślnie wyłączona; brak na liście nie oznacza prywatności. Opcjonalne JOIN_PASSWORD: 12–64 znaki ASCII (litery, cyfry lub ._~+/-). Pozostaje w prywatnym config.ini, poza argumentami i logami. Puste parki domyślnie pauzują. Konsola przyjmuje polecenia aplikacji. Zatrzymanie oraz quit/exit/close najpierw wymagają świeżego, potwierdzonego zapisu, potem kończą proces kodem0. Błąd zapisu pozostawia usługę uruchomioną do odzyskiwania. Wersja sieciowa klienta: 0.5.8-0. Dołączenie graczy i duże parki sprawdź w swoim wdrożeniu."
         }
       }
     },

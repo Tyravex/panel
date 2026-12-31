@@ -1871,7 +1871,8 @@
         "GAME_MOD": "Game variant (ra / cnc / d2k)",
         "ADVERTISE_ONLINE": "Advertise in the public server list",
         "ENABLE_SINGLEPLAYER": "Allow one human player with bots",
-        "JOIN_PASSWORD": "Joining password (optional)"
+        "JOIN_PASSWORD": "Joining password (optional)",
+        "PAUSE_EMPTY": "Pause the park when no players are connected"
       },
       "recipes": {
         "assaultcube": {
@@ -1933,6 +1934,9 @@
         },
         "openra": {
           "help": "OpenRA playtest-20261026, not the older stable client. Requires matching playtest clients, panel 1.0.0-rc.43 and agent 0.5.0-rc.32. One Egg: ra = Red Alert, cnc = Tiberian Dawn, d2k = Dune 2000. Reserve 1 GiB RAM /1 GiB disk plus data and backup headroom. The pinned headless source is built with .NET 10 and locked dependency hashes; no original game-content installer or client audio is run. TCP 1234 by default; the panel reapplies the assigned port at every start. Public/LAN advertising, UPnP, GeoIP, IP sharing, remote map queries and replays are off by default. Unlisted does not mean private: optionally set a 12–64-character joining password using ASCII letters, digits, dot, underscore, tilde, plus, slash or hyphen. The password stays in a private settings file, outside process arguments. Console is output only. SIGINT stops the process with code130 without OOM or forced kill; this does not promise persistent match saves. Maps determine lobby capacity. Three original banners are selectable. Full authenticated client joining, public listing and player load remain deployment checks."
+        },
+        "openrct2": {
+          "help": "OpenRCT2 0.5.8 headless, Linux amd64. Requires panel 1.0.0-rc.44 /agent 0.5.0-rc.33. Reserve 1 GiB RAM /1 GiB disk plus park/backup headroom. The first image build compiles pinned official sources serially; no original game assets, music or script plugins are downloaded. A small upstream test park is provided for first start. The current park is userdata/save/managed.park; upload your own compatible park there while stopped. An existing invalid park is never replaced with the seed. Default TCP 11753 is assigned and enforced by the panel. Public discovery defaults off; unlisted is not private. Optional JOIN_PASSWORD: 12–64 safe ASCII letters/digits or ._~+/-. It stays in private config.ini, outside argv/logs. Empty parks pause by default. Console accepts native commands; normal quit/exit/close and Stop first require a fresh acknowledged park save, then normal exit0. Save failure leaves the service running for recovery. Match network version 0.5.8-0; full client joining and loaded parks remain deployment checks."
         }
       }
     },
