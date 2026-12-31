@@ -1,5 +1,6 @@
 import multiTheftAuto from "./recipes/multi-theft-auto.json";
 import rimworldTogether from "./recipes/rimworld-together.json";
+import cloneHero from "./recipes/clone-hero.json";
 import sauerbraten from "./recipes/sauerbraten.json";
 import assaultcube from "./recipes/assaultcube.json";
 import ddnet from "./recipes/ddnet.json";
@@ -76,6 +77,7 @@ export interface ServiceNativeArchiveProject {
 export const NATIVE_ARCHIVE_RECIPES: readonly NativeArchiveRecipe[] = [
   assaultcube as NativeArchiveRecipe,
   sauerbraten as NativeArchiveRecipe,
+  cloneHero as NativeArchiveRecipe,
   rimworldTogether as NativeArchiveRecipe,
   multiTheftAuto as NativeArchiveRecipe,
   ddnet as NativeArchiveRecipe,
@@ -150,6 +152,8 @@ export function nativeArchiveEnvironment(
   )
     throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
   if (recipe.id === "multi-theft-auto" && !result.SERVER_NAME.trim())
+    throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
+  if (recipe.id === "clone-hero" && !result.SERVER_NAME.trim())
     throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
   return result;
 }

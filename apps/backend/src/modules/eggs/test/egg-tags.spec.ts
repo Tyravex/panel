@@ -207,6 +207,7 @@ describe('Egg tags and privacy', () => {
           'tyravex.colonysurvival.vanilla',
           'tyravex.assaultcube.vanilla',
           'tyravex.sauerbraten.vanilla',
+          'tyravex.clonehero.vanilla',
           'tyravex.rimworld.together',
           'tyravex.multitheftauto.vanilla',
           'tyravex.ddnet.vanilla',

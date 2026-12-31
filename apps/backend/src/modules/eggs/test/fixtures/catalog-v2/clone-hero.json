@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.clonehero.vanilla",
+    "name": "Clone Hero Standalone Server",
+    "version": "1.0.0",
+    "description": "Official standalone Linux Clone Hero v1.1.0.6169 server only. One authoritative UDP listener, up to four players/four spectators, persistent lobby settings and disabled Redis/UDP-event integrations. No game client, songs, audio or charts; players provide their own lawful local content.",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game-udp",
+        "protocol": "udp",
+        "containerPort": 14242
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "clone-hero-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "build/linux-x64/Server",
+      "args": [
+        "--name",
+        "{SERVER_NAME}",
+        "--address",
+        "0.0.0.0",
+        "--port",
+        "{game}",
+        "--instanceCount",
+        "1",
+        "--nopass"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_SPECTATORS",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/clone-hero/banner.png",
+      "sha256": "5f405af77ad48882f9a933797c3414a3c8249441ae895f52865b5101a00d1ebd"
+    }
+  },
+  "provisioning": {
+    "kind": "native-archive",
+    "game": "clone-hero",
+    "artifact": {
+      "url": "https://github.com/clonehero-game/releases/releases/download/v1.1.0.6169-final/CloneHero-StandaloneServer.zip",
+      "sha256": "8247ac9e0830acbb1f938893b56c907ba3febfacfc77a5d52d0d40a0fbae93b2",
+      "bytes": 71728916,
+      "format": "zip",
+      "maxEntries": 32,
+      "maxUnpackedBytes": 201326592
+    },
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 30,
+    "terminal": true
+  }
+}
