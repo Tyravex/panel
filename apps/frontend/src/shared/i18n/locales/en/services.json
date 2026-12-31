@@ -1873,6 +1873,9 @@
         },
         "luanti": {
           "help": "Luanti 5.18.0 headless build by ROllerozxa, linked from the official server documentation, with pinned official Minetest Game sources. The panel assigns one UDP port and preserves the world and simple minetest.conf settings. LAN_ONLY disables public-list announcement, not access. Console output is available; interactive ncurses input is not enabled. First support: panel 1.0.0-rc.24 and agent 0.5.0-rc.13."
+        },
+        "sauerbraten": {
+          "help": "Cube 2: Sauerbraten native Linux server, pinned Collect Edition build. Two allocated UDP ports; LAN discovery is not published. LAN_ONLY disables public-list announcement, not access. Optional admin password: 16–64 letters, digits or . _ ~ + / -. Simple owner settings persist; CubeScript blocks and substitutions require explicit conversion. Console output only. Support starts with panel 1.0.0-rc.28 and agent 0.5.0-rc.17."
         }
       }
     },

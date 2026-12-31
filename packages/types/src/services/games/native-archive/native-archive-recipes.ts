@@ -1,3 +1,4 @@
+import sauerbraten from "./recipes/sauerbraten.json";
 import assaultcube from "./recipes/assaultcube.json";
 import ddnet from "./recipes/ddnet.json";
 import factorio from "./recipes/factorio.json";
@@ -70,6 +71,7 @@ export interface ServiceNativeArchiveProject {
 }
 export const NATIVE_ARCHIVE_RECIPES: readonly NativeArchiveRecipe[] = [
   assaultcube as NativeArchiveRecipe,
+  sauerbraten as NativeArchiveRecipe,
   ddnet as NativeArchiveRecipe,
   factorio as NativeArchiveRecipe,
   kissmp as NativeArchiveRecipe,
@@ -118,8 +120,20 @@ export function nativeArchiveEnvironment(
     throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
   if (recipe.id === "cs2d" && /[\x00-\x1f\x7f";\\]/.test(result.SERVER_NAME))
     throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
-  if (recipe.id === "luanti" &&
-    (/[\x00-\x1f\x7f\u0085\u2028\u2029]/.test(result.SERVER_NAME) || result.SERVER_NAME.includes('"""') || result.SERVER_NAME.trim() === "{"))
+  if (
+    recipe.id === "luanti" &&
+    (/[\x00-\x1f\x7f\u0085\u2028\u2029]/.test(result.SERVER_NAME) ||
+      result.SERVER_NAME.includes('"""') ||
+      result.SERVER_NAME.trim() === "{")
+  )
+    throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
+  if (
+    recipe.id === "sauerbraten" &&
+    (!result.SERVER_NAME ||
+      /[\x00-\x1f\x7f\u0085\u2028\u2029^"$@;\[\]()]/.test(result.SERVER_NAME) ||
+      (result.ADMIN_PASSWORD !== "" &&
+        !/^[A-Za-z0-9._~+/-]{16,64}$/.test(result.ADMIN_PASSWORD)))
+  )
     throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
   if (recipe.id === "mindustry" && /[\x00-\x1f\x7f,]/.test(result.SERVER_NAME))
     throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");

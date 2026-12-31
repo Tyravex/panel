@@ -1873,6 +1873,9 @@
         },
         "luanti": {
           "help": "Serwer Luanti 5.18.0 bez klienta, kompilacja ROllerozxa wskazana w oficjalnej dokumentacji, z przypiętymi źródłami Minetest Game. Panel przydziela jeden port UDP i zachowuje świat oraz proste ustawienia minetest.conf. LAN_ONLY wyłącza ogłaszanie na liście publicznej, a nie dostęp. Konsola pokazuje logi; interaktywne wejście ncurses nie jest włączone. Obsługa od panelu 1.0.0-rc.24 i agenta 0.5.0-rc.13."
+        },
+        "sauerbraten": {
+          "help": "Natywny serwer Linux Cube 2: Sauerbraten, przypięta kompilacja Collect Edition. Dwa przydzielone porty UDP; wykrywanie LAN nie jest publikowane. LAN_ONLY wyłącza ogłaszanie na liście publicznej, a nie dostęp. Opcjonalne hasło administratora: 16–64 litery, cyfry lub . _ ~ + / -. Proste ustawienia właściciela zostają zachowane; bloki i podstawienia CubeScript wymagają jawnej konwersji. Konsola tylko do odczytu. Obsługa od panelu 1.0.0-rc.28 i agenta 0.5.0-rc.17."
         }
       }
     },
