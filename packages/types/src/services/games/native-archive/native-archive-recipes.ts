@@ -9,6 +9,7 @@ import gtac from "./recipes/gtac.json";
 import mindustry from "./recipes/mindustry.json";
 import limbo from "./recipes/limbo.json";
 import nanolimbo from "./recipes/nanolimbo.json";
+import openmp from "./recipes/openmp.json";
 import impostor from "./recipes/impostor.json";
 import type {
   EggNetwork,
@@ -79,6 +80,7 @@ export const NATIVE_ARCHIVE_RECIPES: readonly NativeArchiveRecipe[] = [
   limbo as NativeArchiveRecipe,
   nanolimbo as NativeArchiveRecipe,
   impostor as NativeArchiveRecipe,
+  openmp as NativeArchiveRecipe,
 ];
 export const nativeArchiveRecipe = (key?: string | null) =>
   NATIVE_ARCHIVE_RECIPES.find((recipe) => recipe.eggKey === key);

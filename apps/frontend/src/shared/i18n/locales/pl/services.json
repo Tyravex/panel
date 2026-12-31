@@ -1850,6 +1850,9 @@
         },
         "nanolimbo": {
           "help": "NanoLimbo 1.14.0 na Javie 21 to osobne, lekkie lobby/poczekalnia Minecraft, nie serwer survival ani proxy. Wymaga jednego przydzielonego portu TCP. Panel ponownie ustawia adres, port, liczbę miejsc i opis; pozostałe poprawne ustawienia YAML blokowego pozostają zachowane. Złożone lub niejednoznaczne klucze konfiguracji są odrzucane bez nadpisywania pliku. Zwykłe zatrzymanie używa komendy stop. Przekazywanie tożsamości i zabezpieczenia proxy skonfiguruj osobno; narzędzia światów i modów nie dotyczą tego lobby."
+        },
+        "openmp": {
+          "help": "Oficjalny serwer open.mp 1.6.7.3218 dla GTA San Andreas na Linuxie. Panel przydziela jeden port UDP i zachowuje config.json oraz skrypty Pawn. Sieciowy RCON i HTTP modeli pozostają wyłączone. Domyślnie serwer nie jest ogłaszany publicznie; wyłącz LAN_ONLY, aby ogłaszać publicznie dostępny serwer. Wariant ze statycznym OpenSSL obejmuje dołączone komponenty; zewnętrzne pluginy OpenSSL nie zostały sprawdzone. Stary server.cfg należy przekonwertować do config.json. Obsługa od panelu 1.0.0-rc.23 i agenta 0.5.0-rc.12."
         }
       }
     }
