@@ -24,15 +24,17 @@ export class MinecraftSoftwareProvider {
           )
         : [];
     }
-    if (!['paper', 'fabric'].includes(engine))
+    if (!['paper', 'folia', 'fabric'].includes(engine))
       return new MinecraftLoaderProvider(this.remote).versions(engine);
     const data = await this.remote.getJson(
-      engine === 'paper'
-        ? 'https://fill.papermc.io/v3/projects/paper'
+      ['paper', 'folia'].includes(engine)
+        ? `https://fill.papermc.io/v3/projects/${engine}`
         : 'https://meta.fabricmc.net/v2/versions/game',
     );
     const entries: unknown[] =
-      engine === 'paper' && object(data) && object(data.versions)
+      ['paper', 'folia'].includes(engine) &&
+      object(data) &&
+      object(data.versions)
         ? Object.values(data.versions).flatMap((value) =>
             Array.isArray(value) ? (value as unknown[]) : [],
           )
@@ -64,9 +66,9 @@ export class MinecraftSoftwareProvider {
     if (engine === 'vanilla') return null;
     if (engine === 'quilt')
       return new QuiltSoftwareProvider(this.remote).resolve(game, requested);
-    if (engine === 'paper') {
+    if (engine === 'paper' || engine === 'folia') {
       const builds = await this.remote.getJson(
-        `https://fill.papermc.io/v3/projects/paper/versions/${encodeURIComponent(game)}/builds`,
+        `https://fill.papermc.io/v3/projects/${engine}/versions/${encodeURIComponent(game)}/builds`,
       );
       if (!Array.isArray(builds) || builds.length > 5000)
         throw new ServiceUnavailableException('SOFTWARE_PROVIDER_INVALID');
@@ -99,7 +101,8 @@ export class MinecraftSoftwareProvider {
       )
         softwareError('SOFTWARE_VERSION_UNAVAILABLE');
       return {
-        engine: 'paper',
+        engine,
+        ...(engine === 'folia' ? { gameVersion: game } : {}),
         version: String(build.id),
         url: download.url,
         sha256: download.checksums.sha256,

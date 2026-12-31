@@ -27,7 +27,9 @@ export function SoftwareVersionSelect({
   const query = useQuery({
     queryKey: ["software-versions", userId, session, id, engine, admin],
     queryFn: ({ signal }) => softwareApi.versions(id, engine, signal, admin),
-    enabled: !!userId && ["vanilla", "paper", "fabric", "quilt"].includes(engine),
+    enabled:
+      !!userId &&
+      ["vanilla", "paper", "folia", "fabric", "quilt"].includes(engine),
     staleTime: 300000,
     retry: false,
   });

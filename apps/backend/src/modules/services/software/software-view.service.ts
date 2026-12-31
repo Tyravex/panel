@@ -226,12 +226,16 @@ export class SoftwareViewService {
                 executableEngines.has(row.id) &&
                 (row.id !== 'quilt' ||
                   caps.includes('service.minecraft.quilt.v1')) &&
+                (row.id !== 'folia' ||
+                  caps.includes('service.minecraft.folia.v1')) &&
                 eggs.some((egg) => egg.engine === row.id) &&
                 (row.id === 'vanilla' ||
                   caps.includes('service.minecraft.engines.v1')),
               reason:
-                row.id === 'quilt' &&
-                !caps.includes('service.minecraft.quilt.v1')
+                (row.id === 'folia' &&
+                  !caps.includes('service.minecraft.folia.v1')) ||
+                (row.id === 'quilt' &&
+                  !caps.includes('service.minecraft.quilt.v1'))
                   ? 'SOFTWARE_INSTALLER_UNAVAILABLE'
                   : !executableEngines.has(row.id)
                     ? 'SOFTWARE_INSTALLER_UNAVAILABLE'

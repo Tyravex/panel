@@ -3,6 +3,8 @@ import type { EggManifest, ServiceSoftwareFamily } from '@shared/types';
 export const MINECRAFT_ENGINES = [
   { id: 'vanilla', name: 'Vanilla', extensions: [] },
   { id: 'paper', name: 'Paper', extensions: ['plugins'] },
+  // Folia plugins require explicit upstream compatibility; do not reuse Paper's catalog.
+  { id: 'folia', name: 'Folia', extensions: [] },
   { id: 'fabric', name: 'Fabric', extensions: ['mods'] },
   { id: 'quilt', name: 'Quilt', extensions: ['mods'] },
   { id: 'spigot', name: 'Spigot', extensions: ['plugins'] },
@@ -14,6 +16,7 @@ export const MINECRAFT_ENGINES = [
 export const executableEngines = new Set([
   'vanilla',
   'paper',
+  'folia',
   'fabric',
   'quilt',
   'spigot',

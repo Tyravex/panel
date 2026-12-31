@@ -172,6 +172,7 @@ export function validateCatalogOptions(
       ![
         'vanilla',
         'paper',
+        'folia',
         'spigot',
         'purpur',
         'fabric',

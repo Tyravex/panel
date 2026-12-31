@@ -2,6 +2,7 @@
 export const MINECRAFT_INSTALL_ENGINES = [
   "vanilla",
   "paper",
+  "folia",
   "spigot",
   "purpur",
   "fabric",
@@ -65,9 +66,13 @@ export function isMinecraftSoftwareArtifact(
     Number.isSafeInteger(a.bytes) &&
     Number(a.bytes) > 0 &&
     Number(a.bytes) <= 512 * 1048576;
-  if (a.engine === "paper")
+  if (a.engine === "paper" || a.engine === "folia")
     return (
       pinned &&
+      (a.engine !== "folia" ||
+        (typeof a.gameVersion === "string" &&
+          /^\d+$/.test(a.version) &&
+          a.url.endsWith(`/folia-${a.gameVersion}-${a.version}.jar`))) &&
       a.url.startsWith(
         `https://fill-data.papermc.io/v1/objects/${a.sha256}/`,
       ) &&
@@ -91,9 +96,11 @@ export function isMinecraftSoftwareArtifact(
     return (
       /^\d+\.\d+\.\d+$/.test(a.version) &&
       a.loader === a.version &&
-      typeof a.installer === "string" && /^\d+\.\d+\.\d+$/.test(a.installer) &&
+      typeof a.installer === "string" &&
+      /^\d+\.\d+\.\d+$/.test(a.installer) &&
       Number(a.bytes) <= 32 * 1048576 &&
-      a.url === `https://maven.quiltmc.org/repository/release/org/quiltmc/quilt-installer/${a.installer}/quilt-installer-${a.installer}.jar`
+      a.url ===
+        `https://maven.quiltmc.org/repository/release/org/quiltmc/quilt-installer/${a.installer}/quilt-installer-${a.installer}.jar`
     );
   if (a.engine === "purpur")
     return (

@@ -67,7 +67,7 @@ export async function previewOfficialV2(
       throw new Error('Duplicate v2 entries');
     for (const entry of entries) {
       if (
-        !/^tyravex\.minecraft\.java\.(vanilla|paper|spigot|purpur|fabric|quilt|forge|neoforge)$/.test(
+        !/^tyravex\.minecraft\.java\.(vanilla|paper|folia|spigot|purpur|fabric|quilt|forge|neoforge)$/.test(
           entry.key,
         ) &&
         !/^tyravex\.minecraft\.proxy\.(velocity|bungeecord)$/.test(entry.key) &&

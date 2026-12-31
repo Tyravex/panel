@@ -4,6 +4,7 @@ import { type MinecraftVariant, type WorkspaceProfile } from "../profile.types";
 const variants: Record<string, MinecraftVariant> = {
   vanilla: "vanilla",
   paper: "plugins",
+  folia: "plugins",
   spigot: "plugins",
   purpur: "plugins",
   fabric: "modded",

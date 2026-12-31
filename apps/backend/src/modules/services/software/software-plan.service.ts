@@ -81,8 +81,10 @@ export class SoftwarePlanService {
       softwareError('SOFTWARE_UNAVAILABLE');
     // A caller can bypass the selector; enforce the new installer capability before planning.
     if (
-      input.target.engine === 'quilt' &&
-      !view.engines.some((engine) => engine.id === 'quilt' && engine.available)
+      ['quilt', 'folia'].includes(input.target.engine) &&
+      !view.engines.some(
+        (engine) => engine.id === input.target.engine && engine.available,
+      )
     )
       softwareError('SOFTWARE_INSTALLER_UNAVAILABLE');
     if (service.updatedAt.toISOString() !== input.expectedUpdatedAt)

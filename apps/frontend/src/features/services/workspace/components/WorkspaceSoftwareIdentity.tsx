@@ -5,6 +5,7 @@ import type { WorkspaceService } from "../service-workspace.types";
 const engineNames: Record<string, string> = {
   vanilla: "Vanilla",
   paper: "Paper",
+  folia: "Folia",
   spigot: "Spigot",
   purpur: "Purpur",
   fabric: "Fabric",

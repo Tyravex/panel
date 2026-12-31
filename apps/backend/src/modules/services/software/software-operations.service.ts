@@ -110,6 +110,7 @@ export class SoftwareOperationsService {
       ![
         'vanilla',
         'paper',
+        'folia',
         'spigot',
         'purpur',
         'fabric',

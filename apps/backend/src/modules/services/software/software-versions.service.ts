@@ -21,6 +21,7 @@ export class SoftwareVersionsService {
       ![
         'vanilla',
         'paper',
+        'folia',
         'fabric',
         'quilt',
         'spigot',
