@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.powernukkitx.vanilla",
+    "name": "PowerNukkitX (Bedrock)",
+    "version": "1.0.0",
+    "category": "games",
+    "description": "Official PowerNukkitX 3.0.8 Linux Bedrock server on Java 21. Built-in NetherNet TCP signalling and assigned UDP media, private owner YAML/worlds, authenticated players and explicit software-license acceptance. Not Minecraft Java/RakNet."
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game-tcp",
+        "protocol": "tcp",
+        "containerPort": 19132
+      },
+      {
+        "name": "game-udp",
+        "protocol": "udp",
+        "containerPort": 19132
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "powernukkitx-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "server.jar",
+      "args": [
+        "-Djava.io.tmpdir=/app/.native-powernukkitx/tmp",
+        "-Xms64M",
+        "-XX:MaxRAMPercentage=60",
+        "-XX:ActiveProcessorCount=2",
+        "-jar",
+        "server.jar",
+        "--accept-license",
+        "--skip-setup",
+        "--language",
+        "eng",
+        "--disable-ansi"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "ACCEPT_LICENSE",
+      "type": "string",
+      "required": true
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/powernukkitx/banner.png",
+      "sha256": "0ec816ca1eec42b7a9fd72597b337b26d05d208a61a0cc457567798382806495"
+    }
+  },
+  "provisioning": {
+    "kind": "native-archive",
+    "game": "powernukkitx",
+    "artifact": {
+      "url": "https://github.com/PowerNukkitX/PowerNukkitX/releases/download/3.0.8/powernukkitx.jar",
+      "sha256": "f8cbc33827b05d449b1186f8474fb515a76cf13440a11301cd4134f1ab902da5",
+      "bytes": 94186993,
+      "format": "jar",
+      "mainClass": "org.powernukkitx.JarStart",
+      "maxEntries": 45000,
+      "maxUnpackedBytes": 268435456
+    },
+    "javaMajor": 21,
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 90,
+    "stopCommand": "stop",
+    "consoleInput": true,
+    "terminal": true
+  }
+}

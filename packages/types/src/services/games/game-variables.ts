@@ -3,6 +3,8 @@ export interface GameVariable {
   name: string;
   default: string;
   secret: boolean;
+  /** Compiled requirements become visible in the service configurator. */
+  required?: boolean;
   maxBytes: number;
   min?: number;
   max?: number;
@@ -18,6 +20,7 @@ export function validateGameVariables(
   for (const field of fields) {
     const value = values[field.name] ?? field.default;
     if (
+      (field.required === true && value.length === 0) ||
       new TextEncoder().encode(value).length > field.maxBytes ||
       /[\r\n\0]/.test(value) ||
       (field.choices && !field.choices.includes(value)) ||

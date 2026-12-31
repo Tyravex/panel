@@ -66,7 +66,7 @@ export function adaptCompiledGame(
       recipe.variables.map((v) => ({
         name: v.name,
         type: v.secret ? 'secret' : 'string',
-        required: false,
+        required: v.required ?? false,
       })),
     )
   )
@@ -90,7 +90,7 @@ export function adaptCompiledGame(
     },
     variables: recipe.variables.map((v) => ({
       name: v.name,
-      required: false,
+      required: v.required ?? false,
       secret: v.secret,
     })),
     network,

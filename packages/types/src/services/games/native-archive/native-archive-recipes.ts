@@ -1,6 +1,7 @@
 import multiTheftAuto from "./recipes/multi-theft-auto.json";
 import rimworldTogether from "./recipes/rimworld-together.json";
 import cloneHero from "./recipes/clone-hero.json";
+import powernukkitx from "./recipes/powernukkitx.json";
 import sauerbraten from "./recipes/sauerbraten.json";
 import assaultcube from "./recipes/assaultcube.json";
 import ddnet from "./recipes/ddnet.json";
@@ -58,7 +59,10 @@ export interface NativeArchiveRecipe {
     url: string;
     sha256: string;
     /** Reviewed Java entrypoint, pinned alongside the artifact digest. */
-    mainClass?: "com.loohp.limbo.Limbo" | "ua.nanit.limbo.NanoLimbo";
+    mainClass?:
+      | "com.loohp.limbo.Limbo"
+      | "ua.nanit.limbo.NanoLimbo"
+      | "org.powernukkitx.JarStart";
     bytes: number;
     format: "tar.bz2" | "tar.xz" | "tar.gz" | "zip" | "elf" | "jar";
     maxEntries: number;
@@ -78,6 +82,7 @@ export const NATIVE_ARCHIVE_RECIPES: readonly NativeArchiveRecipe[] = [
   assaultcube as NativeArchiveRecipe,
   sauerbraten as NativeArchiveRecipe,
   cloneHero as NativeArchiveRecipe,
+  powernukkitx as NativeArchiveRecipe,
   rimworldTogether as NativeArchiveRecipe,
   multiTheftAuto as NativeArchiveRecipe,
   ddnet as NativeArchiveRecipe,
@@ -154,6 +159,11 @@ export function nativeArchiveEnvironment(
   if (recipe.id === "multi-theft-auto" && !result.SERVER_NAME.trim())
     throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
   if (recipe.id === "clone-hero" && !result.SERVER_NAME.trim())
+    throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
+  if (
+    recipe.id === "powernukkitx" &&
+    (result.ACCEPT_LICENSE !== "true" || !result.SERVER_NAME.trim())
+  )
     throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
   return result;
 }
