@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.puck.vanilla",
+    "name": "Puck",
+    "description": "Official native Linux Puck stock dedicated server with managed shared TCP/UDP allocation, private owner configuration and signal shutdown. Public game mode; no music library, mods or join-password option in this first reviewed profile.",
+    "version": "1.0.0",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 30609
+      },
+      {
+        "name": "browser",
+        "protocol": "tcp",
+        "containerPort": 30609
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "puck-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "Puck",
+      "args": [
+        "-batchmode",
+        "-nographics",
+        "--serverConfigPath",
+        "/app/project/server_config.json",
+        "--musicPath",
+        "/app/.puck-no-music"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "PUBLIC",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/puck/banner.png",
+      "sha256": "445f4beaa272b5880834a6181dcc5427ef4b92f2563a2ee5094287dcae972378"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "puck",
+    "appId": 3481440,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 45,
+    "terminal": true
+  }
+}
