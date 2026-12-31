@@ -1831,6 +1831,9 @@
         },
         "quake-live": {
           "help": "Natywny Quake Live na Linux. Jeden Egg pozwala wybrać FFA, Duel, Clan Arena lub TDM i sprawdzoną mapę startową. SERVER_TYPE=1 to tryb LAN; wybierz 2 dla Internetu. Panel przydziela UDP gry i uzgadnia zarządzane pola baseq3/server.cfg przy każdym starcie. Zwykłe jednowierszowe ustawienia set/seta są zachowywane; polecenia wykonujące kod są odrzucane bez zmiany pliku. ZMQ RCON i statystyki pozostają wyłączone i niepublikowane. Konsola przyjmuje polecenia aplikacji; zatrzymanie wysyła quit. Wymaga panelu 1.0.0-rc.31 oraz agenta 0.5.0-rc.20."
+        },
+        "garrys-mod": {
+          "help": "Natywny Garrys Mod Sandbox na Linux ze stabilnego Steam App 4020. Wybierz gm_construct lub gm_flatgrass; MAX_PLAYERS przyjmuje 1–32. LAN_ONLY=1 to tryb lokalny. Dla Internetu wybierz 0 i skonfiguruj własny Steam Game Server Login Token w garrysmod/cfg/server.cfg zgodnie z wymaganiami Facepunch. Nie używamy cudzych tokenów ani nie pokazujemy ich w logach. Panel przydziela UDP gry; TCP RCON, SourceTV i stałe porty wykrywania LAN nie są publikowane. Kolekcje Workshop, zawartość innych gier i gałęzie beta nie są instalowane. Konsola przyjmuje polecenia aplikacji; zatrzymanie wysyła quit. Wymaga panelu 1.0.0-rc.32 oraz agenta 0.5.0-rc.21."
         }
       }
     },

@@ -189,6 +189,7 @@ describe('Egg tags and privacy', () => {
           'tyravex.necesse.vanilla',
           'tyravex.nmrih.vanilla',
           'tyravex.quakelive.vanilla',
+          'tyravex.garrysmod.vanilla',
           'tyravex.halflife2.deathmatch',
           'tyravex.archean.vanilla',
           'tyravex.dontstarvetogether.vanilla',

@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.garrysmod.vanilla",
+    "name": "Garry's Mod",
+    "description": "Original native Linux Garrys Mod Sandbox server. Anonymous official SteamCMD installation, allocated gameplay UDP, application terminal and reviewed standard startup maps. LAN mode is the default; Internet deployment requires an owner-managed Steam server token.",
+    "version": "1.0.0",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 27015
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "garrys-mod-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "srcds_linux",
+      "args": [
+        "-game",
+        "garrysmod",
+        "-console",
+        "-strictportbind",
+        "-ip",
+        "0.0.0.0",
+        "-port",
+        "{{port:game}}",
+        "-nohltv",
+        "+gamemode",
+        "sandbox",
+        "+map",
+        "{{env:STARTUP_MAP}}",
+        "+maxplayers",
+        "{{env:MAX_PLAYERS}}",
+        "+sv_lan",
+        "{{env:LAN_ONLY}}"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "STARTUP_MAP",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "LAN_ONLY",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/garrys-mod/banner.png",
+      "sha256": "42a93846f495781cf88180afa0c62919b88875ce2962bcf2fd90469d0e417a7b"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "garrys-mod",
+    "appId": 4020,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 60,
+    "stopCommand": "quit",
+    "terminal": true
+  }
+}
