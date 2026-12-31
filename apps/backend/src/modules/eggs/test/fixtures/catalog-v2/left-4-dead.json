@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.left4dead.vanilla",
+    "name": "Left 4 Dead",
+    "description": "Official native Linux Left 4 Dead dedicated server with reviewed Co-op campaign starts. Anonymous SteamCMD, managed gameplay/query UDP, application console and verified clean quit. LAN mode is the default; no mods or player-limit overrides are installed.",
+    "version": "1.0.0",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 27015
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "left-4-dead-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "srcds_linux",
+      "args": [
+        "-game",
+        "left4dead",
+        "-console",
+        "-strictportbind",
+        "-ip",
+        "0.0.0.0",
+        "-port",
+        "{{port:game}}",
+        "-nohltv",
+        "+sv_lan",
+        "{{env:LAN_ONLY}}",
+        "+sv_allow_lobby_connect_only",
+        "0",
+        "+sv_gametypes",
+        "coop",
+        "+mp_gamemode",
+        "coop",
+        "+map",
+        "{{env:STARTUP_MAP}}",
+        "coop"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "STARTUP_MAP",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "LAN_ONLY",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/left-4-dead/banner.png",
+      "sha256": "6d65302ad8d0bd017a372ee38205bc537a97e65206f9db8de604a00b9a3c2509"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "left-4-dead",
+    "appId": 222840,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 60,
+    "stopCommand": "quit",
+    "terminal": true
+  }
+}

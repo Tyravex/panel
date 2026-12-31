@@ -1838,6 +1838,9 @@
         },
         "left-4-dead-2": {
           "help": "Natywny Left 4 Dead 2 na Linux, Steam App 222860. Jeden Egg udostępnia Co-op, Realism i Versus oraz początkowe mapy Dead Center i Dark Carnival. Gra ustala standardowe limity: 4 osoby w Co-op/Realism i 8 w Versus. Nie instalujemy modyfikacji limitu graczy. LAN_ONLY=1 to tryb lokalny; dla Internetu wybierz 0 i sprawdź przekierowanie portów oraz działanie lobby Steam. Panel przydziela UDP gry i zapytań. TCP RCON, SourceTV i stałe porty LAN/klienta nie są publikowane. Konsola przyjmuje polecenia gry; zatrzymanie wysyła quit. Walidacja oficjalnego pobierania kończy się sprawdzeniem ELF Linux; pliki Windows nie są uruchamiane. Wymaga panelu 1.0.0-rc.33 i agenta 0.5.0-rc.22."
+        },
+        "left-4-dead": {
+          "help": "Natywny Left 4 Dead na Linux z oficjalnego Steam App 222840. Sprawdzone początki kampanii Co-op: No Mercy lub Blood Harvest. Gra ustala standardowy limit graczy; nie instalujemy modyfikacji limitu. LAN_ONLY=1 to tryb lokalny; dla Internetu wybierz świadomie 0 i sprawdź przekierowanie portów oraz lobby Steam. Panel przydziela UDP gry i zapytań; TCP RCON, SourceTV i stałe porty LAN/klienta nie są publikowane. Konsola przyjmuje polecenia gry; zatrzymanie wysyła quit. Pliki właściciela pozostają, ale przed walidacją Steam wykonaj kopię. Pozostałe tryby wymagają zgodnych map i osobnych testów. Wymaga panelu 1.0.0-rc.34 i agenta 0.5.0-rc.23."
         }
       }
     },

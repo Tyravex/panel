@@ -1838,6 +1838,9 @@
         },
         "left-4-dead-2": {
           "help": "Native Linux Left 4 Dead 2, Steam App 222860. One Egg selects Co-op, Realism or Versus on reviewed Dead Center/Dark Carnival starting maps. The game controls stock slot counts: 4 in Co-op/Realism, 8 in Versus. No player-limit mod is installed. LAN_ONLY=1 is local mode; choose 0 deliberately for Internet use and verify routing and Steam lobby behavior. The panel assigns gameplay/query UDP. TCP RCON, SourceTV and fixed LAN/client sockets are unpublished. The application console accepts native commands; normal stop sends quit. Official platform download validation ends with Linux ELF verification; Windows files are never executed. Requires panel 1.0.0-rc.33 and agent 0.5.0-rc.22."
+        },
+        "left-4-dead": {
+          "help": "Native Linux Left 4 Dead from official Steam App 222840. Reviewed Co-op starts: No Mercy or Blood Harvest. Stock slots are controlled by the game; no extra-slot mods are installed. LAN_ONLY=1 is local mode; choose 0 deliberately for Internet use and verify routing and Steam lobbies separately. The panel assigns gameplay/query UDP; TCP RCON, SourceTV and fixed LAN/client sockets are not published. Use native application commands; stop sends quit. Owner files persist, but back them up before Steam validation. Other modes require compatible maps and separate acceptance. Requires panel 1.0.0-rc.34 and agent 0.5.0-rc.23."
         }
       }
     },
