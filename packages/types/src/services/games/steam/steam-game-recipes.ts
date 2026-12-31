@@ -1,3 +1,4 @@
+import nmrih from "./recipes/no-more-room-in-hell.json";
 import necesse from "./recipes/necesse.json";
 import rust from "./recipes/rust.json";
 import half_life_2_deathmatch from "./recipes/half-life-2-deathmatch.json";
@@ -69,6 +70,7 @@ export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   aapg as SteamGameRecipe,
   rust as SteamGameRecipe,
   necesse as SteamGameRecipe,
+  nmrih as SteamGameRecipe,
   half_life_2_deathmatch as SteamGameRecipe,
   archean as SteamGameRecipe,
   dont_starve_together as SteamGameRecipe,

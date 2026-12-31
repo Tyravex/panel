@@ -1808,7 +1808,8 @@
         "WORLD_SIZE": "Rozmiar świata",
         "WORLD_NAME": "Nazwa świata",
         "MAX_PLAYERS": "Maksymalna liczba graczy",
-        "PAUSE_WHEN_EMPTY": "Pauza pustego serwera"
+        "PAUSE_WHEN_EMPTY": "Pauza pustego serwera",
+        "STARTUP_MAP": "Mapa startowa"
       },
       "secretStored": "Wartość zapisana — wpisz nową, aby ją zastąpić",
       "secretOptional": "Nie zapisano wartości",
@@ -1822,6 +1823,9 @@
         },
         "necesse": {
           "help": "Natywny serwer Necesse na Linux z dołączoną Javą. WORLD_NAME wybiera lub tworzy świat ZIP; zmiana nazwy zachowuje poprzedni świat. MAX_PLAYERS: 1–32. PAUSE_WHEN_EMPTY wstrzymuje symulację bez graczy. Panel przywraca przydzielony port UDP przed każdym startem. Konsola obsługuje players, save i stop; poprawne zatrzymanie wymaga potwierdzenia zapisu świata. Ustawienia właściciela pozostają w cfg/server.cfg. Wymaga panelu 1.0.0-rc.29 i agenta 0.5.0-rc.18."
+        },
+        "no-more-room-in-hell": {
+          "help": "Natywny serwer No More Room in Hell na Linux z mapami trybu celu (nmo_) i przetrwania (nms_). Jeden Egg obejmuje oba tryby. LAN_ONLY=1 to tryb lokalny; wybierz 0 dla trybu online i skonfiguruj własną tożsamość Steam, jeśli jest wymagana. Panel przydziela UDP gry; TCP RCON, SourceTV i stałe porty wykrywania LAN nie są publikowane. Konsola przyjmuje polecenia aplikacji i quit. Wymaga panelu 1.0.0-rc.30 oraz agenta 0.5.0-rc.19."
         }
       }
     },

@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.nmrih.vanilla",
+    "name": "No More Room in Hell",
+    "description": "Original native Linux No More Room in Hell server adapter. Anonymous official SteamCMD installation, allocated gameplay UDP, application terminal and reviewed objective/survival startup maps in one Egg. LAN mode is the default.",
+    "version": "1.0.0",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 27015
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "no-more-room-in-hell-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "srcds_linux",
+      "args": [
+        "-game",
+        "nmrih",
+        "-console",
+        "-strictportbind",
+        "-ip",
+        "0.0.0.0",
+        "-port",
+        "{{port:game}}",
+        "-nohltv",
+        "+map",
+        "{{env:STARTUP_MAP}}",
+        "+maxplayers",
+        "{{env:MAX_PLAYERS}}",
+        "+sv_lan",
+        "{{env:LAN_ONLY}}"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "STARTUP_MAP",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "LAN_ONLY",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/no-more-room-in-hell/banner.png",
+      "sha256": "199790529182b5466004e36f82a2d95d462f7231f310521e3567274bcd90068d"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "no-more-room-in-hell",
+    "appId": 317670,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 60,
+    "stopCommand": "quit",
+    "terminal": true
+  }
+}

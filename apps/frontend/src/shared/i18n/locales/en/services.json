@@ -1808,7 +1808,8 @@
         "WORLD_SIZE": "World size",
         "WORLD_NAME": "World name",
         "MAX_PLAYERS": "Maximum players",
-        "PAUSE_WHEN_EMPTY": "Pause when empty"
+        "PAUSE_WHEN_EMPTY": "Pause when empty",
+        "STARTUP_MAP": "Startup map"
       },
       "secretStored": "Value saved — enter a new value to replace it",
       "secretOptional": "No value saved",
@@ -1822,6 +1823,9 @@
         },
         "necesse": {
           "help": "Native Linux Necesse with bundled Java. WORLD_NAME selects or creates a ZIP world; changing it preserves the previous world. MAX_PLAYERS: 1–32. PAUSE_WHEN_EMPTY pauses simulation without players. The panel reapplies the allocated UDP port before every start. Console supports players, save and stop; a normal stop requires its world-save receipt. Owner settings remain in cfg/server.cfg. Requires panel 1.0.0-rc.29 and agent 0.5.0-rc.18."
+        },
+        "no-more-room-in-hell": {
+          "help": "Native Linux No More Room in Hell with reviewed objective (nmo_) and survival (nms_) startup maps. One Egg covers both modes. LAN_ONLY=1 is local mode; choose 0 explicitly for online mode and configure your own Steam identity if required. The panel assigns gameplay UDP; TCP RCON, SourceTV and fixed LAN-discovery ports are not published. Application console supports native commands and quit. Requires panel 1.0.0-rc.30 and agent 0.5.0-rc.19."
         }
       }
     },
