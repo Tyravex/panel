@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.operationharshdoorstop.vanilla",
+    "name": "Operation: Harsh Doorstop",
+    "description": "Official native Linux Operation: Harsh Doorstop dedicated server. Reviewed native Steam transport, stock AAS Test Map, 1–8 slots, authoritative adjacent UDP gameplay/query ports and verified native SIGTERM shutdown. Output-only console; remote RCON and Workshop automation are not enabled by this profile.",
+    "version": "1.0.0",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 7777
+      },
+      {
+        "name": "query",
+        "protocol": "udp",
+        "containerPort": 7778
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "operation-harsh-doorstop-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "HarshDoorstop/Binaries/Linux/HarshDoorstopServer-Linux-Shipping",
+      "args": [
+        "AAS-TestMap?MaxPlayers={{env:MAX_PLAYERS}}",
+        "-SteamServerName={{env:SERVER_NAME}}",
+        "-Port={{port:game}}",
+        "-QueryPort={{port:query}}",
+        "-MULTIHOME=0.0.0.0",
+        "-log",
+        "-NoCrashDialog",
+        "-unattended",
+        "-NoSound",
+        "-nosplash"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/operation-harsh-doorstop/banner.png",
+      "sha256": "39a3e128cfcaa05d90329144ad8911ffec073dbb5980a808aff14a585c8f2a22"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "operation-harsh-doorstop",
+    "appId": 950900,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGTERM",
+    "stopTimeoutSeconds": 60,
+    "terminal": true
+  }
+}

@@ -195,6 +195,7 @@ describe('Egg tags and privacy', () => {
           'tyravex.projectzomboid.vanilla',
           'tyravex.puck.vanilla',
           'tyravex.insurgency.sandstorm',
+          'tyravex.operationharshdoorstop.vanilla',
           'tyravex.halflife2.deathmatch',
           'tyravex.archean.vanilla',
           'tyravex.dontstarvetogether.vanilla',
