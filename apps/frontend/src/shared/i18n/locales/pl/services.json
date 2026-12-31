@@ -1872,7 +1872,9 @@
         "ADVERTISE_ONLINE": "Ogłaszaj na publicznej liście serwerów",
         "ENABLE_SINGLEPLAYER": "Zezwalaj na jednego gracza z botami",
         "JOIN_PASSWORD": "Hasło dołączenia (opcjonalne)",
-        "PAUSE_EMPTY": "Pauzuj park, gdy nie ma połączonych graczy"
+        "PAUSE_EMPTY": "Pauzuj park, gdy nie ma połączonych graczy",
+        "WORLD_NAME": "Nazwa mapy głównej",
+        "USE_WHITELIST": "Ogranicz dostęp do kont na whiteliście"
       },
       "recipes": {
         "assaultcube": {
@@ -1937,6 +1939,9 @@
         },
         "openrct2": {
           "help": "OpenRCT2 0.5.8 bez interfejsu graficznego, Linux amd64. Wymaga panelu 1.0.0-rc.44 i agenta 0.5.0-rc.33. Przydziel 1 GiB RAM /1 GiB dysku oraz zapas na parki i kopie. Pierwsze budowanie obrazu kompiluje przypięte oficjalne źródła jednym procesem; bez pobierania oryginalnych zasobów gry, muzyki i pluginów skryptowych. Mały park testowy projektu umożliwia pierwszy start. Bieżący park: userdata/save/managed.park; własny zgodny park wgraj tam przy zatrzymanej usłudze. Niepoprawny istniejący park nie zostanie zastąpiony przykładowym. Domyślny TCP 11753 przydziela i narzuca panel. Publiczna lista jest domyślnie wyłączona; brak na liście nie oznacza prywatności. Opcjonalne JOIN_PASSWORD: 12–64 znaki ASCII (litery, cyfry lub ._~+/-). Pozostaje w prywatnym config.ini, poza argumentami i logami. Puste parki domyślnie pauzują. Konsola przyjmuje polecenia aplikacji. Zatrzymanie oraz quit/exit/close najpierw wymagają świeżego, potwierdzonego zapisu, potem kończą proces kodem0. Błąd zapisu pozostawia usługę uruchomioną do odzyskiwania. Wersja sieciowa klienta: 0.5.8-0. Dołączenie graczy i duże parki sprawdź w swoim wdrożeniu."
+        },
+        "mcgalaxy": {
+          "help": "ClassiCube / MCGalaxy 1.9.5.5, natywny Linux amd64. Wymaga panelu 1.0.0-rc.45 i agenta 0.5.0-rc.34. Przypięte źródła są kompilowane dla .NET 10 wyłącznie z SQLite; bez Mono, starego środowiska .NET6, sterownika MySQL i zdalnego kompilatora. Zacznij od 512 MiB RAM /512 MiB dysku oraz zapasu na mapy i kopie. Panel przydziela TCP25565 i narzuca port przy każdym starcie. Publiczna lista jest domyślnie wyłączona; weryfikacja tożsamości pozostaje obowiązkowa także w LAN. Używaj ważnego konta ClassiCube i oficjalnego uwierzytelniania HTTPS; brak na liście nie oznacza prywatności. Opcjonalna whitelista ogranicza dostęp do wskazanych kont; zarządzaj nią w konsoli aplikacji. WORLD_NAME to bezpieczna nazwa mapy, a nie ścieżka. Poprawne natywne mapy .lvl i SQLite są zachowywane; uszkodzona mapa główna blokuje start, zanim aplikacja ją odtworzy. Konsola przyjmuje polecenia aplikacji, np. /save main i /shutdown 1, bez dostępu do powłoki. Zwykłe zatrzymanie zapisuje dane i kończy proces kodem0. Automatyczna podmiana programu, wewnętrzny restart, przekazywanie IP, klient WWW i IRC są wyłączone. Dołączenie prawdziwego gracza, publiczną listę, własne pluginy i duże mapy sprawdź w swoim wdrożeniu."
         }
       }
     },

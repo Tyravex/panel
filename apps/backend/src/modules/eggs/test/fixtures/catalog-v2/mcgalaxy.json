@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.classicube.mcgalaxy",
+    "name": "ClassiCube - MCGalaxy",
+    "version": "1.0.0",
+    "description": "Native MCGalaxy 1.9.5.5 ClassiCube server rebuilt for .NET 10 using the upstream SQLite-only standalone profile. Managed TCP, authenticated identities, optional whitelist, native console and saved maps. No MySQL driver, compiler or automatic binary updater in service containers.",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "tcp",
+        "containerPort": 25565
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "mcgalaxy-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "MCGalaxyCLI_standalone6",
+      "args": []
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "WORLD_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "ADVERTISE_ONLINE",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "USE_WHITELIST",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/mcgalaxy/banner.png",
+      "sha256": "8c9fc79e0e1fb2e2929f79a6c7de2983318ae8acc32e246777b1b9f0307faa32"
+    }
+  },
+  "provisioning": {
+    "kind": "native-archive",
+    "game": "mcgalaxy",
+    "artifact": {
+      "url": "https://codeload.github.com/ClassiCube/MCGalaxy/tar.gz/refs/tags/1.9.5.5",
+      "sha256": "f5e62a8c0d826babd8aae960e32592f16428eeb6ed20d2ed5f148cf91463a78d",
+      "bytes": 4229672,
+      "format": "tar.gz",
+      "maxEntries": 2000,
+      "maxUnpackedBytes": 33554432
+    },
+    "platform": "linux",
+    "architecture": "amd64",
+    "dotnetMajor": 10,
+    "consoleInput": true,
+    "stopSignal": "SIGINT",
+    "stopCommand": "/shutdown 1",
+    "stopTimeoutSeconds": 60
+  }
+}

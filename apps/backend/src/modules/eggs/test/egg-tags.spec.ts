@@ -214,6 +214,7 @@ describe('Egg tags and privacy', () => {
           'tyravex.powernukkitx.vanilla',
           'tyravex.openra.vanilla',
           'tyravex.openrct2.vanilla',
+          'tyravex.classicube.mcgalaxy',
           'tyravex.rimworld.together',
           'tyravex.multitheftauto.vanilla',
           'tyravex.ddnet.vanilla',

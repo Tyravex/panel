@@ -1872,7 +1872,9 @@
         "ADVERTISE_ONLINE": "Advertise in the public server list",
         "ENABLE_SINGLEPLAYER": "Allow one human player with bots",
         "JOIN_PASSWORD": "Joining password (optional)",
-        "PAUSE_EMPTY": "Pause the park when no players are connected"
+        "PAUSE_EMPTY": "Pause the park when no players are connected",
+        "WORLD_NAME": "Main map name",
+        "USE_WHITELIST": "Restrict access to whitelisted accounts"
       },
       "recipes": {
         "assaultcube": {
@@ -1937,6 +1939,9 @@
         },
         "openrct2": {
           "help": "OpenRCT2 0.5.8 headless, Linux amd64. Requires panel 1.0.0-rc.44 /agent 0.5.0-rc.33. Reserve 1 GiB RAM /1 GiB disk plus park/backup headroom. The first image build compiles pinned official sources serially; no original game assets, music or script plugins are downloaded. A small upstream test park is provided for first start. The current park is userdata/save/managed.park; upload your own compatible park there while stopped. An existing invalid park is never replaced with the seed. Default TCP 11753 is assigned and enforced by the panel. Public discovery defaults off; unlisted is not private. Optional JOIN_PASSWORD: 12–64 safe ASCII letters/digits or ._~+/-. It stays in private config.ini, outside argv/logs. Empty parks pause by default. Console accepts native commands; normal quit/exit/close and Stop first require a fresh acknowledged park save, then normal exit0. Save failure leaves the service running for recovery. Match network version 0.5.8-0; full client joining and loaded parks remain deployment checks."
+        },
+        "mcgalaxy": {
+          "help": "ClassiCube / MCGalaxy 1.9.5.5, native Linux amd64. Requires panel 1.0.0-rc.45 /agent 0.5.0-rc.34. The fixed source build targets .NET 10 with SQLite only; no Mono, obsolete .NET6 runtime, MySQL driver or remote compiler. Start with 512 MiB RAM /512 MiB disk plus map and backup headroom. The panel assigns TCP25565 and enforces the port at each start. Public listing defaults off; identity verification remains mandatory for LAN and public clients. Use a valid ClassiCube account and official HTTPS authentication; unlisted is not private. Optional whitelist restricts known accounts; configure it through native console. WORLD_NAME is a safe map name, not a path. Existing valid native .lvl maps and SQLite are preserved; corrupt main maps fail before upstream can regenerate them. Console accepts native commands such as /save main and /shutdown 1, not a shell. Normal Stop saves and shuts down with exit0. Binary self-update, internal restart, IP forwarding, web client and IRC are disabled. Real authenticated player joins, public listing, custom plugins and loaded maps remain deployment checks."
         }
       }
     },
