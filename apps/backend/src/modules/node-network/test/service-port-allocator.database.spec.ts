@@ -119,6 +119,35 @@ describe('atomic Egg port groups on isolated PostgreSQL', () => {
     expect(await db.servicePortAllocation.count({ where: { nodeId } })).toBe(2);
     expect(await db.nodePortReservation.count({ where: { nodeId } })).toBe(2);
   });
+  it('allocates MTA sparse UDP/TCP/ASE groups and rolls back blocked query ports', async () => {
+    const network = nativeArchiveNetwork(
+      nativeArchiveRecipe('tyravex.multitheftauto.vanilla')!,
+    );
+    await pool('udp', 22003, 22004);
+    await pool('tcp', 22005, 22006);
+    const queryPool = await pool('udp', 22126, 22127);
+    await db.nodePortExclusion.create({
+      data: { poolId: queryPool.id, hostPort: 22126, state: 'DISABLED' },
+    });
+    await expect(allocate(services[0], network, 22003)).rejects.toThrow(
+      'NETWORK_PORT_GROUP_UNAVAILABLE',
+    );
+    expect(await db.servicePortAllocation.count({ where: { nodeId } })).toBe(0);
+    expect(await db.nodePortReservation.count({ where: { nodeId } })).toBe(0);
+    const allocated = await allocate(services[0], network);
+    expect(
+      allocated.map((p) => [p.protocol, p.hostPort, p.containerPort]),
+    ).toEqual([
+      ['udp', 22004, 22004],
+      ['tcp', 22006, 22006],
+      ['udp', 22127, 22127],
+    ]);
+    await expect(allocate(services[1], network, 22004)).rejects.toThrow(
+      'NETWORK_PORT_GROUP_UNAVAILABLE',
+    );
+    expect(await db.servicePortAllocation.count({ where: { nodeId } })).toBe(1);
+    expect(await db.nodePortReservation.count({ where: { nodeId } })).toBe(2);
+  });
   it('allocates DST inside the vendor range and reserves all three ports', async () => {
     await pool('udp', 10990, 11022);
     const network = steamGameNetwork(

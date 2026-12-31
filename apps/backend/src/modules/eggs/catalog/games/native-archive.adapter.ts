@@ -18,6 +18,9 @@ export function adaptNativeArchive(raw: Record<string, unknown>) {
       ...(recipe.supportArtifact
         ? { supportArtifact: recipe.supportArtifact }
         : {}),
+      ...(recipe.configurationArtifact
+        ? { configurationArtifact: recipe.configurationArtifact }
+        : {}),
       platform: 'linux',
       architecture: 'amd64',
       ...(recipe.terminal ? { terminal: true } : {}),

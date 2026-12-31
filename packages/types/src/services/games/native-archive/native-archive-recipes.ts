@@ -1,3 +1,4 @@
+import multiTheftAuto from "./recipes/multi-theft-auto.json";
 import rimworldTogether from "./recipes/rimworld-together.json";
 import sauerbraten from "./recipes/sauerbraten.json";
 import assaultcube from "./recipes/assaultcube.json";
@@ -43,13 +44,15 @@ export interface NativeArchiveRecipe {
   variables: GameVariable[];
   stopSignal: "SIGINT" | "SIGTERM";
   /** Fixed application shutdown command; never supplied by a catalog or end user. */
-  stopCommand?: "exit" | "stop" | "quit";
+  stopCommand?: "exit" | "stop" | "quit" | "shutdown";
   stopTimeoutSeconds: number;
   readyPattern: string;
   readySaveDirectory?: string;
   upstream: string;
   /** Optional, separately pinned assets for a reviewed multi-package server. */
   supportArtifact?: NativeArchiveRecipe["artifact"];
+  /** Optional third pinned vendor configuration package, reviewed only for MTA. */
+  configurationArtifact?: NativeArchiveRecipe["artifact"];
   artifact: {
     url: string;
     sha256: string;
@@ -74,6 +77,7 @@ export const NATIVE_ARCHIVE_RECIPES: readonly NativeArchiveRecipe[] = [
   assaultcube as NativeArchiveRecipe,
   sauerbraten as NativeArchiveRecipe,
   rimworldTogether as NativeArchiveRecipe,
+  multiTheftAuto as NativeArchiveRecipe,
   ddnet as NativeArchiveRecipe,
   factorio as NativeArchiveRecipe,
   kissmp as NativeArchiveRecipe,
@@ -145,6 +149,8 @@ export function nativeArchiveEnvironment(
       new TextEncoder().encode(result.JOIN_PASSWORD).length < 12)
   )
     throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
+  if (recipe.id === "multi-theft-auto" && !result.SERVER_NAME.trim())
+    throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
   return result;
 }
 export function nativeArchiveNetwork(recipe: NativeArchiveRecipe): EggNetwork {
@@ -152,6 +158,16 @@ export function nativeArchiveNetwork(recipe: NativeArchiveRecipe): EggNetwork {
     mode: "required",
     portMapping: "identity",
     ports: recipe.ports.map((port) => ({ ...port })),
+    // Sparse query groups such as MTA +123 need a bounded primary allocation.
+    ...(Math.max(...recipe.ports.map((port) => port.hostOffset)) > 16
+      ? {
+          primaryPortRange: {
+            minimum: 1024,
+            maximum:
+              65535 - Math.max(...recipe.ports.map((port) => port.hostOffset)),
+          },
+        }
+      : {}),
     dns: { mode: "address" },
   };
 }

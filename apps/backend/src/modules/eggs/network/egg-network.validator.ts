@@ -73,7 +73,11 @@ export function validateEggNetwork(
       Number(port.containerPort) > 65535 ||
       !Number.isSafeInteger(port.hostOffset) ||
       Number(port.hostOffset) < 0 ||
-      Number(port.hostOffset) > 16 ||
+      Number(port.hostOffset) > 65535 - 1024 ||
+      // Wide game-specific offsets require an explicit identity range; never permit port overflow.
+      (Number(port.hostOffset) > 16 &&
+        (value.portMapping !== 'identity' ||
+          !object(value.primaryPortRange))) ||
       (index === 0 && port.hostOffset !== 0) ||
       !['game', 'query', 'http', 'admin'].includes(String(port.purpose))
     )
