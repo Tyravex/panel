@@ -30,7 +30,7 @@ describe('Explicit Rust wipe scheduling consent', () => {
   };
   const db = {
     ...tx,
-    $transaction: async (fn: (v: typeof tx) => unknown) => fn(tx),
+    $transaction: (fn: (v: typeof tx) => unknown) => fn(tx),
   };
   const service = new ServiceSchedulesService(
     db as unknown as ConstructorParameters<typeof ServiceSchedulesService>[0],

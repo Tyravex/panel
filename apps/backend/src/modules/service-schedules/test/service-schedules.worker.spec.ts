@@ -205,10 +205,13 @@ describe('Scheduled backup state machine', () => {
     );
   });
   it('executes a fixed wipe scope only after stopping and requires a verified backup result', async () => {
-    workspace.execute.mockImplementation(async (_actor, _service, operation) =>
-      operation === 'backup.list'
-        ? { backups: [], limit: 5 }
-        : { backup: { id: 'backup-1' }, verified: true },
+    workspace.execute.mockImplementation(
+      (_actor: unknown, _service: unknown, operation: string) =>
+        Promise.resolve(
+          operation === 'backup.list'
+            ? { backups: [], limit: 5 }
+            : { backup: { id: 'backup-1' }, verified: true },
+        ),
     );
     await advance(run({ action: 'RUST_WIPE_MAP', stopForBackup: true }));
     expect(workspace.execute).toHaveBeenCalledWith(
@@ -220,7 +223,7 @@ describe('Scheduled backup state machine', () => {
       'run-1',
     );
     expect(db.serviceScheduleRun.update).toHaveBeenCalledWith(
-      expect.objectContaining({
+      testMatch.objectContaining({
         data: { phase: 'BACKUP_DONE', backupId: 'backup-1' },
       }),
     );
@@ -253,13 +256,13 @@ describe('Scheduled backup state machine', () => {
     );
     expect(jobs.createScheduledLifecycle).not.toHaveBeenCalled();
     expect(db.serviceScheduleRun.update).not.toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ phase: 'BACKUP_DONE' }),
+      testMatch.objectContaining({
+        data: testMatch.objectContaining({ phase: 'BACKUP_DONE' }),
       }),
     );
     expect(db.serviceScheduleRun.updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({ status: 'FAILED' }),
+      testMatch.objectContaining({
+        data: testMatch.objectContaining({ status: 'FAILED' }),
       }),
     );
   });

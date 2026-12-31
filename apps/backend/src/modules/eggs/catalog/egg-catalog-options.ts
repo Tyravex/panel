@@ -131,23 +131,27 @@ export function validateCatalogOptions(
     (recipe) => recipe.id === value.gameRecipe,
   );
   const gameProfiles = !!(steam && gameRecipe?.profiles?.length);
-  if (
-    value.gameRecipe !== undefined &&
-    (!gameProfiles ||
+  if (value.gameRecipe !== undefined) {
+    // Narrow the reviewed recipe explicitly; no untrusted profile may fill missing metadata.
+    if (!steam || !gameRecipe || !gameRecipe.profiles?.length)
+      throw new BadRequestException('Invalid compiled game profiles');
+    const profiles = gameRecipe.profiles;
+    if (
       !isDeepStrictEqual(
         value.profiles,
-        gameRecipe!.profiles!.map((profile) => ({
+        profiles.map((profile) => ({
           ...profile,
-          startup: { mode: 'steam-game', entrypoint: gameRecipe!.binary },
+          startup: { mode: 'steam-game', entrypoint: gameRecipe.binary },
         })),
       ) ||
-      value.defaultProfile !== gameRecipe!.profiles![0].id ||
+      value.defaultProfile !== profiles[0].id ||
       !isDeepStrictEqual(value.startup, {
         mode: 'steam-game',
-        entrypoint: gameRecipe!.binary,
-      }))
-  )
-    throw new BadRequestException('Invalid compiled game profiles');
+        entrypoint: gameRecipe.binary,
+      })
+    )
+      throw new BadRequestException('Invalid compiled game profiles');
+  }
   if (
     steam !==
       ['valheim', '7-days-to-die', 'steam-game'].includes(value.startup.mode) ||
