@@ -1867,7 +1867,11 @@
         "FACTORIO_TOKEN": "Factorio token (for public listing)",
         "AUTH_KEY": "BeamMP authentication key (public listing)",
         "MAX_CARS": "Maximum vehicles per player",
-        "GAME_TYPE": "Game"
+        "GAME_TYPE": "Game",
+        "GAME_MOD": "Game variant (ra / cnc / d2k)",
+        "ADVERTISE_ONLINE": "Advertise in the public server list",
+        "ENABLE_SINGLEPLAYER": "Allow one human player with bots",
+        "JOIN_PASSWORD": "Joining password (optional)"
       },
       "recipes": {
         "assaultcube": {
@@ -1926,6 +1930,9 @@
         },
         "powernukkitx": {
           "help": "Official PowerNukkitX 3.0.8 Linux Bedrock server on Java 21 (game 1.26.70/protocol 2259). Not Minecraft Java or classic RakNet. Minimum 1 GiB RAM /1 GiB disk plus world/backup headroom. Reserve TCP signalling and UDP media at the same assigned port (19132 by default). UDP peers are created on demand; authenticated client joining/NAT media need deployment tests. Explicitly set ACCEPT_LICENSE=true only after reviewing the upstream LGPLv3 software license. The launcher preserves owner worlds/gameplay/player settings in pnx.yml, reapplies allocation/slots, keeps Xbox authentication and auto-save on, disables bStats/query/external signalling/STUN defaults, and preserves private keys/identity.pem. Back up this identity with the service; never share it. Console supports list, save-all and stop. No mods/plugins are supplied. Requires panel 1.0.0-rc.40 and agent 0.5.0-rc.29."
+        },
+        "openra": {
+          "help": "OpenRA playtest-20261026, not the older stable client. Requires matching playtest clients, panel 1.0.0-rc.43 and agent 0.5.0-rc.32. One Egg: ra = Red Alert, cnc = Tiberian Dawn, d2k = Dune 2000. Reserve 1 GiB RAM /1 GiB disk plus data and backup headroom. The pinned headless source is built with .NET 10 and locked dependency hashes; no original game-content installer or client audio is run. TCP 1234 by default; the panel reapplies the assigned port at every start. Public/LAN advertising, UPnP, GeoIP, IP sharing, remote map queries and replays are off by default. Unlisted does not mean private: optionally set a 12–64-character joining password using ASCII letters, digits, dot, underscore, tilde, plus, slash or hyphen. The password stays in a private settings file, outside process arguments. Console is output only. SIGINT stops the process with code130 without OOM or forced kill; this does not promise persistent match saves. Maps determine lobby capacity. Three original banners are selectable. Full authenticated client joining, public listing and player load remain deployment checks."
         }
       }
     },

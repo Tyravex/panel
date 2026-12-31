@@ -1867,7 +1867,11 @@
         "FACTORIO_TOKEN": "Token Factorio (do publicznej listy)",
         "AUTH_KEY": "Klucz uwierzytelniania BeamMP (lista publiczna)",
         "MAX_CARS": "Maksymalna liczba pojazdów na gracza",
-        "GAME_TYPE": "Gra"
+        "GAME_TYPE": "Gra",
+        "GAME_MOD": "Wariant gry (ra / cnc / d2k)",
+        "ADVERTISE_ONLINE": "Ogłaszaj na publicznej liście serwerów",
+        "ENABLE_SINGLEPLAYER": "Zezwalaj na jednego gracza z botami",
+        "JOIN_PASSWORD": "Hasło dołączenia (opcjonalne)"
       },
       "recipes": {
         "assaultcube": {
@@ -1926,6 +1930,9 @@
         },
         "powernukkitx": {
           "help": "Oficjalny serwer Linux PowerNukkitX 3.0.8 dla Bedrock na Java 21 (gra 1.26.70/protokół 2259). To nie jest Minecraft Java ani klasyczny RakNet. Minimum 1 GiB RAM /1 GiB dysku oraz zapas na światy i kopie. Przydziel sygnalizację TCP i transmisję UDP na tym samym porcie (domyślnie 19132). Połączenia UDP powstają na żądanie; logowanie klienta i transmisję przez NAT trzeba sprawdzić we wdrożeniu. Ustaw ACCEPT_LICENSE=true dopiero po zapoznaniu się z licencją LGPLv3 dostawcy. Launcher zachowuje światy i ustawienia rozgrywki/graczy właściciela w pnx.yml, ustawia przydział i sloty, pozostawia logowanie Xbox i automatyczny zapis, wyłącza bStats/query/zewnętrzną sygnalizację i domyślne STUN oraz zachowuje prywatny keys/identity.pem. Dodawaj ten klucz do kopii usługi i nie udostępniaj go. Konsola obsługuje list, save-all i stop. Bez dołączonych modów i pluginów. Wymaga panelu 1.0.0-rc.40 i agenta 0.5.0-rc.29."
+        },
+        "openra": {
+          "help": "OpenRA playtest-20261026 — wymaga zgodnego klienta testowego, a nie starszego klienta stabilnego. Wymaga panelu 1.0.0-rc.43 i agenta 0.5.0-rc.32. Jeden Egg: ra = Red Alert, cnc = Tiberian Dawn, d2k = Dune 2000. Przydziel 1 GiB RAM /1 GiB dysku i zapas na dane oraz kopie. Przypięte źródła serwera są kompilowane na .NET 10 z zamrożonymi sumami zależności; bez instalatora oryginalnej zawartości gier i dźwięków klienta. Domyślnie TCP 1234; panel narzuca przydzielony port przy każdym starcie. Ogłaszanie publiczne/LAN, UPnP, GeoIP, udostępnianie IP, zdalne zapytania map i powtórki są domyślnie wyłączone. Brak na liście nie oznacza prywatności: opcjonalne hasło ma 12–64 znaki ASCII: litery, cyfry, kropki, podkreślenia, tyldy, plusy, ukośniki lub myślniki. Trafia do prywatnego pliku poza argumentami procesu. Konsola tylko wyświetla logi. SIGINT kończy proces z kodem130, bez OOM i wymuszonego zabicia; nie gwarantuje zapisu meczu. Pojemność lobby zależy od mapy. Do wyboru trzy oryginalne banery. Dołączenie klienta, publiczną listę i obciążenie sprawdź w swoim wdrożeniu."
         }
       }
     },

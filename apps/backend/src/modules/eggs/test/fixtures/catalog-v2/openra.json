@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.openra.vanilla",
+    "name": "OpenRA (Red Alert / Tiberian Dawn / Dune 2000)",
+    "version": "1.0.0",
+    "description": "Headless OpenRA playtest-20261026 on .NET 10. One Egg with ra/cnc/d2k variants; requires matching playtest clients. Authoritative TCP allocation, private optional joining password, no client content download and output-only console.",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "tcp",
+        "containerPort": 1234
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "openra-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "bin/OpenRA.Server.dll",
+      "args": [
+        "Engine.EngineDir=/app/project",
+        "Engine.SupportDir=/app/.native-openra/{GAME_MOD}",
+        "Game.Mod={GAME_MOD}",
+        "Server.Name={SERVER_NAME}",
+        "Server.ListenPort={game}",
+        "Server.AdvertiseOnline={ADVERTISE_ONLINE}",
+        "Server.AdvertiseOnLocalNetwork=false",
+        "Server.DiscoverNatDevices=false",
+        "Server.EnableGeoIP=false",
+        "Server.ShareAnonymizedIPs=false",
+        "Server.QueryMapRepository=false",
+        "Server.EnableSingleplayer={ENABLE_SINGLEPLAYER}",
+        "Server.RecordReplays=false"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "GAME_MOD",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "ADVERTISE_ONLINE",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "ENABLE_SINGLEPLAYER",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "JOIN_PASSWORD",
+      "type": "secret",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/openra/ra.png",
+      "sha256": "2bc33abc19a18a5702e6d31e578b474cf12a3d956fc92373f6503995fb5e45a3"
+    },
+    "banners": [
+      {
+        "id": "cnc",
+        "name": "Tiberian Dawn",
+        "image": {
+          "path": "artwork/openra/cnc.png",
+          "sha256": "2d0ac471eab1701018ee621619dd9ac88feb54ea57591e1b3f6b4dd0d178383f"
+        }
+      },
+      {
+        "id": "d2k",
+        "name": "Dune 2000",
+        "image": {
+          "path": "artwork/openra/d2k.png",
+          "sha256": "973dc5889454a7a1f77057b9a3a0396e32b1f5ec22b8e3be5f3d7be7c89f9cb8"
+        }
+      }
+    ]
+  },
+  "provisioning": {
+    "kind": "native-archive",
+    "game": "openra",
+    "artifact": {
+      "url": "https://github.com/OpenRA/OpenRA/releases/download/playtest-20261026/OpenRA-playtest-20261026-source.tar.bz2",
+      "sha256": "72d51efe388542954caccec90309a044564ebe7811b9acdfaef904400f11ea16",
+      "bytes": 36820794,
+      "format": "tar.bz2",
+      "maxEntries": 5000,
+      "maxUnpackedBytes": 134217728
+    },
+    "dotnetMajor": 10,
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 30
+  }
+}

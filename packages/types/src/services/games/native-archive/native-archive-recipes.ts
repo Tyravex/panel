@@ -2,6 +2,7 @@ import multiTheftAuto from "./recipes/multi-theft-auto.json";
 import rimworldTogether from "./recipes/rimworld-together.json";
 import cloneHero from "./recipes/clone-hero.json";
 import powernukkitx from "./recipes/powernukkitx.json";
+import openra from "./recipes/openra.json";
 import sauerbraten from "./recipes/sauerbraten.json";
 import assaultcube from "./recipes/assaultcube.json";
 import ddnet from "./recipes/ddnet.json";
@@ -35,7 +36,7 @@ export interface NativeArchiveRecipe {
   terminal?: boolean;
   /** Selects a pinned, built-in Java runtime; catalogs cannot supply arbitrary images. */
   javaMajor?: 21;
-  /** Selects only the pinned ASP.NET Core runtime compiled for Impostor. */
+  /** Selects the pinned runtime and, for OpenRA, its reviewed headless source-build image. */
   dotnetMajor?: 10;
   /** Application stdin support is separate from allocating a TTY. */
   consoleInput?: boolean;
@@ -83,6 +84,7 @@ export const NATIVE_ARCHIVE_RECIPES: readonly NativeArchiveRecipe[] = [
   sauerbraten as NativeArchiveRecipe,
   cloneHero as NativeArchiveRecipe,
   powernukkitx as NativeArchiveRecipe,
+  openra as NativeArchiveRecipe,
   rimworldTogether as NativeArchiveRecipe,
   multiTheftAuto as NativeArchiveRecipe,
   ddnet as NativeArchiveRecipe,
@@ -163,6 +165,13 @@ export function nativeArchiveEnvironment(
   if (
     recipe.id === "powernukkitx" &&
     (result.ACCEPT_LICENSE !== "true" || !result.SERVER_NAME.trim())
+  )
+    throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
+  if (
+    recipe.id === "openra" &&
+    (!/^[A-Za-z0-9][A-Za-z0-9 ._()-]{0,63}$/.test(result.SERVER_NAME) ||
+      (result.JOIN_PASSWORD !== "" &&
+        !/^[A-Za-z0-9._~+/-]{12,64}$/.test(result.JOIN_PASSWORD)))
   )
     throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
   return result;
