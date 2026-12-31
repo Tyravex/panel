@@ -54,7 +54,7 @@ describe('Egg tags and privacy', () => {
       tags.create(user, { name: 'Global', color: 'blue', shared: true }),
     ).rejects.toThrow();
   });
-  it('does not allow deleting system or another userâ€™s private tags', async () => {
+  it('does not allow deleting system or another userĂ˘â‚¬â„˘s private tags', async () => {
     await expect(tags.remove(user, 'system:discord-bot')).rejects.toThrow();
     db.eggTag.findUnique.mockResolvedValue({ id: 'tag-2', ownerId: 99 });
     await expect(
@@ -231,12 +231,13 @@ describe('Egg tags and privacy', () => {
       key: {
         in: [
           'tyravex.minecraft.java.fabric',
+          'tyravex.minecraft.java.quilt',
           'tyravex.minecraft.java.forge',
           'tyravex.minecraft.java.neoforge',
         ],
       },
     });
-    for (const engine of ['fabric', 'forge', 'neoforge'])
+    for (const engine of ['fabric', 'quilt', 'forge', 'neoforge'])
       expect(
         inferSystemEggTags(`tyravex.minecraft.java.${engine}`, engine, {
           category: 'server',

@@ -1,4 +1,3 @@
-import type { RemoteJsonService } from '@/infrastructure/http/remote-json.service';
 import { QuiltSoftwareProvider } from '../providers/quilt-software.provider';
 
 const installer = () => ({
@@ -10,19 +9,21 @@ const installer = () => ({
 describe('Quilt official coordinates', () => {
   function fixture(loaders = ['0.20.0-beta.9', '0.29.2', '0.30.2']) {
     const release = installer();
-    const getJson = jest.fn(async (url: string) =>
-      url.endsWith('/installer')
-        ? [release]
-        : url.endsWith('/game')
-          ? [{ version: '1.21.8' }, { version: '../bad' }]
-          : loaders.map((value) => ({ loader: { version: value } })),
+    const getJson = jest.fn((url: string) =>
+      Promise.resolve(
+        url.endsWith('/installer')
+          ? [release]
+          : url.endsWith('/game')
+            ? [{ version: '1.21.8' }, { version: '../bad' }]
+            : loaders.map((value) => ({ loader: { version: value } })),
+      ),
     );
     return {
       release,
       getJson,
       provider: new QuiltSoftwareProvider({
         getJson,
-      } as unknown as RemoteJsonService),
+      }),
     };
   }
   it('orders stable loaders and pins the installer hash, size and official URL', async () => {

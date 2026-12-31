@@ -10,7 +10,8 @@ export type SoftwareArtifact = MinecraftSoftwareArtifact;
 export class MinecraftSoftwareProvider {
   constructor(private readonly remote: RemoteJsonService) {}
   async versions(engine: string): Promise<string[]> {
-    if (engine === 'quilt') return new QuiltSoftwareProvider(this.remote).versions();
+    if (engine === 'quilt')
+      return new QuiltSoftwareProvider(this.remote).versions();
     if (engine === 'spigot') {
       const manifest = await this.remote.getJson(
         'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json',
@@ -61,7 +62,8 @@ export class MinecraftSoftwareProvider {
     if (!version(game) || (requested && !version(requested)))
       softwareError('SOFTWARE_VERSION_INVALID');
     if (engine === 'vanilla') return null;
-    if (engine === 'quilt') return new QuiltSoftwareProvider(this.remote).resolve(game, requested);
+    if (engine === 'quilt')
+      return new QuiltSoftwareProvider(this.remote).resolve(game, requested);
     if (engine === 'paper') {
       const builds = await this.remote.getJson(
         `https://fill.papermc.io/v3/projects/paper/versions/${encodeURIComponent(game)}/builds`,
