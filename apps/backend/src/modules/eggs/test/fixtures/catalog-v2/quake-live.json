@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.quakelive.vanilla",
+    "name": "Quake Live",
+    "description": "Original native Linux Quake Live server. Anonymous official SteamCMD installation, managed gameplay UDP and application terminal. One Egg selects FFA, Duel, Clan Arena or TDM with reviewed startup arenas. LAN mode is the default.",
+    "version": "1.0.0",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 27960
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "quake-live-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "qzeroded.x64",
+      "args": [
+        "+set",
+        "fs_homepath",
+        "/app/project",
+        "+set",
+        "net_strict",
+        "1",
+        "+set",
+        "net_ip",
+        "0.0.0.0",
+        "+set",
+        "net_port",
+        "{{port:game}}"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "STARTUP_MAP",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "FACTORY",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "SERVER_TYPE",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/quake-live/banner.png",
+      "sha256": "e1273fe7c50b13072b34325866f8c73d66f902541435565ed7d7798fe09b84ff"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "quake-live",
+    "appId": 349090,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 60,
+    "stopCommand": "quit",
+    "terminal": true
+  }
+}

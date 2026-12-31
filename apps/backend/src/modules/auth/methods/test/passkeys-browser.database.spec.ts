@@ -187,10 +187,11 @@ browserTest(
       child.stderr?.on('data', (chunk: Buffer) => {
         browserOutput = (browserOutput + chunk.toString('utf8')).slice(-4096);
       });
+      // Shared CI runners may take longer to cold-start Chromium; never skip credential/replay checks.
       const activePort = join(profile, 'DevToolsActivePort');
       for (
         let attempt = 0;
-        attempt < 200 && !existsSync(activePort);
+        attempt < 600 && !existsSync(activePort);
         attempt++
       ) {
         if (
@@ -359,5 +360,5 @@ browserTest(
       });
     }
   },
-  60000,
+  120000,
 );

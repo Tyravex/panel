@@ -1809,7 +1809,9 @@
         "WORLD_NAME": "World name",
         "MAX_PLAYERS": "Maximum players",
         "PAUSE_WHEN_EMPTY": "Pause when empty",
-        "STARTUP_MAP": "Startup map"
+        "STARTUP_MAP": "Startup map",
+        "FACTORY": "Game mode",
+        "SERVER_TYPE": "Network mode"
       },
       "secretStored": "Value saved — enter a new value to replace it",
       "secretOptional": "No value saved",
@@ -1826,6 +1828,9 @@
         },
         "no-more-room-in-hell": {
           "help": "Native Linux No More Room in Hell with reviewed objective (nmo_) and survival (nms_) startup maps. One Egg covers both modes. LAN_ONLY=1 is local mode; choose 0 explicitly for online mode and configure your own Steam identity if required. The panel assigns gameplay UDP; TCP RCON, SourceTV and fixed LAN-discovery ports are not published. Application console supports native commands and quit. Requires panel 1.0.0-rc.30 and agent 0.5.0-rc.19."
+        },
+        "quake-live": {
+          "help": "Native Linux Quake Live. One Egg selects FFA, Duel, Clan Arena or TDM and a reviewed startup arena. SERVER_TYPE=1 is LAN mode; choose 2 explicitly for Internet mode. The panel owns gameplay UDP and reconciles managed cvars in baseq3/server.cfg at each start. Ordinary single-line set/seta settings are preserved; executable config commands are rejected unchanged. ZMQ RCON and statistics remain disabled and unpublished. Use the application terminal; stop sends quit. Requires panel 1.0.0-rc.31 and agent 0.5.0-rc.20."
         }
       }
     },

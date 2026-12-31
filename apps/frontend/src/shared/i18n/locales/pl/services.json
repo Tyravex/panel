@@ -1809,7 +1809,9 @@
         "WORLD_NAME": "Nazwa świata",
         "MAX_PLAYERS": "Maksymalna liczba graczy",
         "PAUSE_WHEN_EMPTY": "Pauza pustego serwera",
-        "STARTUP_MAP": "Mapa startowa"
+        "STARTUP_MAP": "Mapa startowa",
+        "FACTORY": "Tryb gry",
+        "SERVER_TYPE": "Tryb sieci"
       },
       "secretStored": "Wartość zapisana — wpisz nową, aby ją zastąpić",
       "secretOptional": "Nie zapisano wartości",
@@ -1826,6 +1828,9 @@
         },
         "no-more-room-in-hell": {
           "help": "Natywny serwer No More Room in Hell na Linux z mapami trybu celu (nmo_) i przetrwania (nms_). Jeden Egg obejmuje oba tryby. LAN_ONLY=1 to tryb lokalny; wybierz 0 dla trybu online i skonfiguruj własną tożsamość Steam, jeśli jest wymagana. Panel przydziela UDP gry; TCP RCON, SourceTV i stałe porty wykrywania LAN nie są publikowane. Konsola przyjmuje polecenia aplikacji i quit. Wymaga panelu 1.0.0-rc.30 oraz agenta 0.5.0-rc.19."
+        },
+        "quake-live": {
+          "help": "Natywny Quake Live na Linux. Jeden Egg pozwala wybrać FFA, Duel, Clan Arena lub TDM i sprawdzoną mapę startową. SERVER_TYPE=1 to tryb LAN; wybierz 2 dla Internetu. Panel przydziela UDP gry i uzgadnia zarządzane pola baseq3/server.cfg przy każdym starcie. Zwykłe jednowierszowe ustawienia set/seta są zachowywane; polecenia wykonujące kod są odrzucane bez zmiany pliku. ZMQ RCON i statystyki pozostają wyłączone i niepublikowane. Konsola przyjmuje polecenia aplikacji; zatrzymanie wysyła quit. Wymaga panelu 1.0.0-rc.31 oraz agenta 0.5.0-rc.20."
         }
       }
     },

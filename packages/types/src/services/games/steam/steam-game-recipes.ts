@@ -1,3 +1,4 @@
+import quake_live from "./recipes/quake-live.json";
 import nmrih from "./recipes/no-more-room-in-hell.json";
 import necesse from "./recipes/necesse.json";
 import rust from "./recipes/rust.json";
@@ -48,7 +49,8 @@ export interface SteamGameRecipe {
     | "dont-starve-together"
     | "archean"
     | "rust"
-    | "necesse";
+    | "necesse"
+    | "quake-live";
   args: string[];
   /** Vendor-supported primary ports; auxiliary offsets still require complete pool coverage. */
   primaryPortRange?: { minimum: number; maximum: number };
@@ -71,6 +73,7 @@ export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   rust as SteamGameRecipe,
   necesse as SteamGameRecipe,
   nmrih as SteamGameRecipe,
+  quake_live as SteamGameRecipe,
   half_life_2_deathmatch as SteamGameRecipe,
   archean as SteamGameRecipe,
   dont_starve_together as SteamGameRecipe,
