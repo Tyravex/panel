@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.assetto.server",
+    "name": "Assetto Corsa - AssettoServer",
+    "version": "1.0.0",
+    "category": "games",
+    "description": "Reviewed native Linux AssettoServer source build with Freeroam and AI modes in one Egg, managed TCP/UDP and HTTP allocation, preserved Steam verification and owner-provided car/track data."
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "tcp",
+        "containerPort": 9600
+      },
+      {
+        "name": "game-udp",
+        "protocol": "udp",
+        "containerPort": 9600
+      },
+      {
+        "name": "http",
+        "protocol": "tcp",
+        "containerPort": 9601
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "assetto-server-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "bin/assetto",
+      "args": []
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "ASSETTO_MODE",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "TRACK_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "TRACK_LAYOUT",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "JOIN_PASSWORD",
+      "type": "secret",
+      "required": false
+    },
+    {
+      "name": "REGISTER_TO_LOBBY",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/assetto-server/banner.png",
+      "sha256": "252b20a2efa165baf261d8f08ce258122762fe7ee7ea82697966a88b9550ce3a"
+    },
+    "banners": [
+      {
+        "id": "alternate",
+        "name": "Assetto Corsa",
+        "image": {
+          "path": "artwork/assetto-server/alternate.png",
+          "sha256": "9e9c12e5c2499339c7e452bfdaa0e02925d5073c5b749a119fd5544504f625f7"
+        }
+      }
+    ]
+  },
+  "provisioning": {
+    "kind": "native-archive",
+    "game": "assetto-server",
+    "artifact": {
+      "url": "https://codeload.github.com/compujuckel/AssettoServer/zip/28ee0bbc33447a21e8049cb41d412340113b5ee1",
+      "sha256": "db8b8acc55042609551779527365fdbbed2a8e10bffde317b9a232f96f0c049b",
+      "bytes": 698471,
+      "format": "zip",
+      "maxEntries": 2000,
+      "maxUnpackedBytes": 52428800
+    },
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 60
+  }
+}
