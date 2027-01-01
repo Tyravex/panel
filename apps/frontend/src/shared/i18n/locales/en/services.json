@@ -1825,7 +1825,10 @@
         "DIFFICULTY": "World difficulty",
         "SERVER_REGION": "Server region",
         "STARTING_LOCATION": "Starting location",
-        "SLG_TOKEN": "Eco SLG server authentication token"
+        "SLG_TOKEN": "Eco SLG server authentication token",
+        "MODULE_NAME": "NWN module filename without .mod (up to 16 ASCII characters)",
+        "AUTOSAVE_MINUTES": "Native NWN autosave interval (minutes)",
+        "DM_PASSWORD": "Optional NWN Dungeon Master password"
       },
       "secretStored": "Value saved — enter a new value to replace it",
       "secretOptional": "No value saved",
@@ -1899,6 +1902,9 @@
         },
         "eco": {
           "help": "Native Linux Eco, panel RC.60 / agent RC.49. Default resources: 8 GiB RAM / 8 GiB disk plus world, update and backup headroom; 1–32 configurable slots is not a tested player-capacity claim. The panel assigns game UDP and web TCP at game + 1. RCON, UPnP and the unverified legacy Steam query port are not exposed. Online mode requires your own SLG server token from play.eco/account; save it as SLG_TOKEN. LAN_ONLY=true explicitly selects the vendor offline mode and disables public listing; online clients cannot join an offline server. Authentication failure never enables offline mode. ADVERTISE_ONLINE controls the public browser listing. WORLD_NAME selects a bounded save stem and never deletes another world. Back up the entire stopped volume, including Configs, Storage, the hidden native home and .NET extraction data. Eco keeps its owner world-generation settings; use the built-in Small world initially. Normal Stop sends world-saving SIGTERM; forced Kill may lose changes. Console is output only. Native token arguments are constructed inside the service container; the Docker command receives a private environment file, and visible output redacts configured secrets. Three direct offline starts and normal stops passed; publication additionally requires two real-manager cycles and SQLite checks. Owner SLG authentication, game-client joins, public routing, mods and sustained player load require deployment validation."
+        },
+        "neverwinter-nights-ee": {
+          "help": "Native Linux NWN: Enhanced Edition 8193.37-17. Requires panel RC.61 / agent RC.50. Install the environment, then upload your own module as user/modules/NAME.mod and any required HAK/TLK resources through Files. No campaign, module or client assets are bundled. Set MODULE_NAME to its filename stem; a missing module blocks startup. The panel assigns one gameplay UDP port (default 5121). Default resources are 2 GiB RAM / 2 GiB disk plus module, save and backup headroom; 1–64 slots are not a tested player-capacity claim. Public listing is off by default. Optional JOIN_PASSWORD and DM_PASSWORD use 12–64 safe ASCII characters. Native console input is supported. Stop requests a fresh managed save in slot 2, waits for the native acknowledgement and only then quits; failure withholds normal shutdown. Slot 0/1 remain native quick/autosaves. The managed checkpoint reloads on restart; changing MODULE_NAME while retaining another checkpoint is blocked. Back up the entire stopped volume, including user/saves, modules, hak, tlk, identity, servervault and settings. Kill can lose changes. Original-module manager tests cover UDP, status, two acknowledged save/reload cycles and owner-file retention; game-client joins, public routing, custom modules and NWNX are not certified."
         }
       }
     },

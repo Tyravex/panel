@@ -1825,7 +1825,10 @@
         "DIFFICULTY": "Poziom trudności świata",
         "SERVER_REGION": "Region serwera",
         "STARTING_LOCATION": "Miejsce startowe",
-        "SLG_TOKEN": "Token uwierzytelniania serwera Eco SLG"
+        "SLG_TOKEN": "Token uwierzytelniania serwera Eco SLG",
+        "MODULE_NAME": "Nazwa pliku modułu NWN bez .mod (do 16 znaków ASCII)",
+        "AUTOSAVE_MINUTES": "Odstęp automatycznego zapisu NWN (minuty)",
+        "DM_PASSWORD": "Opcjonalne hasło Mistrza Podziemi NWN"
       },
       "secretStored": "Wartość zapisana — wpisz nową, aby ją zastąpić",
       "secretOptional": "Nie zapisano wartości",
@@ -1899,6 +1902,9 @@
         },
         "eco": {
           "help": "Natywny Eco Linux, panel RC.60 / agent RC.49. Domyślne zasoby: 8 GiB RAM / 8 GiB dysku oraz zapas na świat, aktualizacje i kopie. Zakres 1–32 miejsc nie oznacza potwierdzonej wydajności dla tylu graczy. Panel przydziela UDP gry i TCP WWW na porcie gry + 1. RCON, UPnP i niepotwierdzony port zapytań Steam nie są udostępniane. Tryb online wymaga własnego tokenu serwera SLG z play.eco/account, zapisanego jako SLG_TOKEN. LAN_ONLY=true jawnie wybiera tryb offline producenta i wyłącza publiczną listę; klient online nie połączy się z serwerem offline. Błąd logowania nie przełącza na offline. ADVERTISE_ONLINE steruje publiczną listą serwerów. WORLD_NAME wybiera ograniczoną nazwę zapisu i nie usuwa innych światów. Kopia powinna obejmować cały zatrzymany wolumen: Configs, Storage, ukryty katalog domowy i dane rozpakowania .NET. Ustawienia generowania świata właściciela pozostają zachowane; na początek użyj wbudowanego małego świata. Zatrzymanie wysyła SIGTERM z zapisem; Kill może utracić zmiany. Konsola tylko do odczytu. Argument tokenu powstaje wewnątrz kontenera, Docker otrzymuje prywatny plik środowiska, a widoczny log maskuje podane sekrety. Trzy bezpośrednie starty offline i normalne zatrzymania przeszły; publikacja wymaga też dwóch cykli rzeczywistego menedżera i kontroli SQLite. Logowanie SLG właściciela, dołączanie graczy, publiczna sieć, mody i dłuższe obciążenie wymagają testów wdrożeniowych."
+        },
+        "neverwinter-nights-ee": {
+          "help": "Natywny NWN: Enhanced Edition Linux 8193.37-17. Wymaga panelu RC.61 / agenta RC.50. Zainstaluj środowisko, a następnie wgraj własny moduł jako user/modules/NAZWA.mod i wymagane zasoby HAK/TLK przez Pliki. Egg nie zawiera kampanii, modułu ani zasobów klienta. MODULE_NAME to nazwa pliku bez rozszerzenia; brak modułu blokuje start. Panel przydziela jeden port UDP gry (domyślnie 5121). Domyślne zasoby: 2 GiB RAM / 2 GiB dysku oraz zapas na moduły, zapisy i kopie. Zakres 1–64 miejsc nie oznacza potwierdzonej wydajności dla tylu graczy. Publiczna lista jest domyślnie wyłączona. Opcjonalne JOIN_PASSWORD i DM_PASSWORD przyjmują 12–64 bezpieczne znaki ASCII. Konsola przyjmuje polecenia. Zatrzymanie żąda świeżego zapisu w slocie 2, czeka na potwierdzenie gry i dopiero wtedy kończy proces; nieudany zapis wstrzymuje zwykłe zamknięcie. Sloty 0/1 pozostają zapisami szybkimi i automatycznymi. Restart wczytuje zarządzany zapis; zmiana MODULE_NAME przy zapisie innego modułu jest blokowana. Kopia powinna obejmować cały zatrzymany wolumen, w tym user/saves, modules, hak, tlk, tożsamość, servervault i ustawienia. Kill może utracić zmiany. Test oryginalnego modułu potwierdza UDP, status, dwa cykle zapisu i wczytania oraz zachowanie plików właściciela. Dołączanie graczy, publiczna sieć, własne moduły i NWNX wymagają osobnej walidacji."
         }
       }
     },

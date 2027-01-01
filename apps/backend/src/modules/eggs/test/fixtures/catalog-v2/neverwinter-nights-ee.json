@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.neverwinter.nights.enhanced",
+    "name": "Neverwinter Nights: Enhanced Edition",
+    "version": "1.0.0",
+    "category": "games",
+    "description": "Official native Linux NWN: Enhanced Edition dedicated environment with owner-supplied modules, private identity, assigned UDP and acknowledged persistent checkpoints. No campaign or module is bundled."
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 5121
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "neverwinter-nights-ee-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "bin/linux-x86/nwserver-linux",
+      "args": []
+    }
+  },
+  "variables": [
+    {
+      "name": "MODULE_NAME",
+      "type": "string",
+      "required": true
+    },
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "AUTOSAVE_MINUTES",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "ADVERTISE_ONLINE",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "JOIN_PASSWORD",
+      "type": "secret",
+      "required": false
+    },
+    {
+      "name": "DM_PASSWORD",
+      "type": "secret",
+      "required": false
+    }
+  ],
+  "provisioning": {
+    "kind": "native-archive",
+    "game": "neverwinter-nights-ee",
+    "artifact": {
+      "url": "https://nwn.beamdog.net/downloads/nwnee-dedicated-8193.37-17.zip",
+      "sha256": "e46444749cbd1f8238802b8c6d603ba8ed9252e6f1f835f2b5bd4933db6b96f3",
+      "bytes": 64780418,
+      "format": "zip",
+      "maxEntries": 64,
+      "maxUnpackedBytes": 402653184
+    },
+    "platform": "linux",
+    "architecture": "amd64",
+    "terminal": true,
+    "consoleInput": true,
+    "stopSignal": "SIGTERM",
+    "stopCommand": "quit",
+    "stopTimeoutSeconds": 90
+  },
+  "artwork": {
+    "banner": {
+      "path": "artwork/neverwinter-nights-ee/banner.png",
+      "sha256": "b32a51532723e7c140b71fd912cf029a908af140712ca66fea9bd96e7dde8ac3"
+    }
+  }
+}

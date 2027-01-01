@@ -3,6 +3,8 @@ import rimworldTogether from "./recipes/rimworld-together.json";
 import cloneHero from "./recipes/clone-hero.json";
 import powernukkitx from "./recipes/powernukkitx.json";
 import lacOnline from "./recipes/lac-online.json";
+import nwn from "./recipes/neverwinter-nights-ee.json";
+import { validateNWNEnvironment } from "./validation/neverwinter-nights-ee";
 import { validateLACOnlineEnvironment } from "./validation/lac-online";
 import mcgalaxy from "./recipes/mcgalaxy.json";
 import openrct2 from "./recipes/openrct2.json";
@@ -92,6 +94,7 @@ export const NATIVE_ARCHIVE_RECIPES: readonly NativeArchiveRecipe[] = [
   openrct2 as NativeArchiveRecipe,
   mcgalaxy as NativeArchiveRecipe,
   lacOnline as NativeArchiveRecipe,
+  nwn as NativeArchiveRecipe,
   rimworldTogether as NativeArchiveRecipe,
   multiTheftAuto as NativeArchiveRecipe,
   ddnet as NativeArchiveRecipe,
@@ -195,6 +198,7 @@ export function nativeArchiveEnvironment(
   )
     throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
   if (recipe.id === "lac-online") validateLACOnlineEnvironment(result);
+  if (recipe.id === "neverwinter-nights-ee") validateNWNEnvironment(result);
   return result;
 }
 export function nativeArchiveNetwork(recipe: NativeArchiveRecipe): EggNetwork {

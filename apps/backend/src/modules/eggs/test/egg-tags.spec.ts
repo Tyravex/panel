@@ -227,6 +227,7 @@ describe('Egg tags and privacy', () => {
           'tyravex.openrct2.vanilla',
           'tyravex.classicube.mcgalaxy',
           'tyravex.lac.online',
+          'tyravex.neverwinter.nights.enhanced',
           'tyravex.rimworld.together',
           'tyravex.multitheftauto.vanilla',
           'tyravex.ddnet.vanilla',
