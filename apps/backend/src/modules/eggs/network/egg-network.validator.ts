@@ -72,7 +72,10 @@ export function validateEggNetwork(
       Number(port.containerPort) < 1 ||
       Number(port.containerPort) > 65535 ||
       !Number.isSafeInteger(port.hostOffset) ||
-      Number(port.hostOffset) < 0 ||
+      Number(port.hostOffset) < -16 ||
+      (Number(port.hostOffset) < 0 &&
+        (value.portMapping !== 'identity' ||
+          !object(value.primaryPortRange))) ||
       Number(port.hostOffset) > 65535 - 1024 ||
       // Wide game-specific offsets require an explicit identity range; never permit port overflow.
       (Number(port.hostOffset) > 16 &&
@@ -84,7 +87,9 @@ export function validateEggNetwork(
       return fail();
     if (
       object(value.primaryPortRange) &&
-      Number(value.primaryPortRange.maximum) + Number(port.hostOffset) > 65535
+      (Number(value.primaryPortRange.maximum) + Number(port.hostOffset) >
+        65535 ||
+        Number(value.primaryPortRange.minimum) + Number(port.hostOffset) < 1024)
     )
       return fail();
     const slot = `${String(port.protocol)}:${String(port.hostOffset)}`,

@@ -89,6 +89,45 @@ describe('atomic Egg port groups on isolated PostgreSQL', () => {
     db.nodePortPool.create({
       data: { nodeId, protocol, startPort, endPort, isEnabled },
     });
+  it('reserves a lower Rising World HTTP query atomically against game TCP collisions', async () => {
+    const network = steamGameNetwork(
+      steamGameRecipe('tyravex.risingworld.unity.vanilla')!,
+    );
+    await pool('udp', 32670, 32671);
+    await pool('tcp', 32669, 32671);
+    const result = await allocate(services[0], network, 32670);
+    expect(
+      result.map((p) => [p.protocol, p.hostPort, p.containerPort]),
+    ).toEqual([
+      ['udp', 32670, 32670],
+      ['tcp', 32670, 32670],
+      ['tcp', 32669, 32669],
+    ]);
+    await expect(allocate(services[1], network, 32671)).rejects.toThrow(
+      'NETWORK_PORT_GROUP_UNAVAILABLE',
+    );
+    expect(await db.servicePortAllocation.count({ where: { nodeId } })).toBe(1);
+    expect(await db.nodePortReservation.count({ where: { nodeId } })).toBe(2);
+  });
+  it('rejects a disabled lower query and supports the highest valid Rising World game port', async () => {
+    const network = steamGameNetwork(
+      steamGameRecipe('tyravex.risingworld.unity.vanilla')!,
+    );
+    await pool('udp', 65535, 65535);
+    const tcp = await pool('tcp', 65534, 65535);
+    await db.nodePortExclusion.create({
+      data: { poolId: tcp.id, hostPort: 65534, state: 'DISABLED' },
+    });
+    for (const port of [1024, 65535])
+      await expect(allocate(services[0], network, port)).rejects.toThrow(
+        'NETWORK_PORT_GROUP_UNAVAILABLE',
+      );
+    expect(await db.servicePortAllocation.count({ where: { nodeId } })).toBe(0);
+    expect(await db.nodePortReservation.count({ where: { nodeId } })).toBe(0);
+    await db.nodePortExclusion.deleteMany({ where: { poolId: tcp.id } });
+    const allocated = await allocate(services[0], network, 65535);
+    expect(allocated.map((p) => p.hostPort)).toEqual([65535, 65535, 65534]);
+  });
   it('reserves the complete archive UDP pair and rolls back an unavailable third pair', async () => {
     await pool('udp', 32170, 32173);
     const network = nativeArchiveNetwork(

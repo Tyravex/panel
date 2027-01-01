@@ -1,0 +1,106 @@
+{
+  "metadata": {
+    "id": "tyravex.risingworld.unity.vanilla",
+    "name": "Rising World - Unity",
+    "version": "1.0.0",
+    "category": "games",
+    "description": "Native Linux Rising World Unity with private PvE/PvP settings, retained SQLite worlds and allocated game/query ports."
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 4255
+      },
+      {
+        "name": "game-tcp",
+        "protocol": "tcp",
+        "containerPort": 4255
+      },
+      {
+        "name": "query",
+        "protocol": "tcp",
+        "containerPort": 4254
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "rising-world-unity-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "RisingWorldServer.x64",
+      "args": [
+        "-nographics",
+        "-batchmode",
+        "-logFile",
+        "-",
+        "-job-worker-count",
+        "1"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "JOIN_PASSWORD",
+      "type": "secret",
+      "required": false
+    },
+    {
+      "name": "SERVER_MODE",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "WORLD_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "WORLD_SEED",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/rising-world-unity/banner.png",
+      "sha256": "d495fec01b87064eb915ab08bb0e523f04a909c929351937b9ecb0ce61bd144b"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "rising-world-unity",
+    "appId": 339010,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGTERM",
+    "stopTimeoutSeconds": 60
+  },
+  "schemaVersion": 2
+}

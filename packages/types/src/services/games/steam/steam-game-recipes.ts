@@ -1,3 +1,5 @@
+import risingWorld from "./recipes/rising-world-unity.json";
+import { validateRisingWorldEnvironment } from "./validation/rising-world-unity";
 import plainsOfPain from "./recipes/plains-of-pain.json";
 import { validatePlainsOfPainEnvironment } from "./validation/plains-of-pain";
 import humanitz from "./recipes/humanitz.json";
@@ -83,7 +85,8 @@ export interface SteamGameRecipe {
     | "mordhau"
     | "renown"
     | "humanitz"
-    | "plains-of-pain";
+    | "plains-of-pain"
+    | "rising-world-unity";
   args: string[];
   /** Vendor-supported primary ports; auxiliary offsets still require complete pool coverage. */
   primaryPortRange?: { minimum: number; maximum: number };
@@ -95,7 +98,7 @@ export interface SteamGameRecipe {
   stopSignal: "SIGINT" | "SIGTERM";
   stopTimeoutSeconds: number;
   readyPattern: string;
-  readyProbe?: "a2s";
+  readyProbe?: "a2s" | "rising-world-http";
   readySaveDirectory?: string;
   upstream: string;
 }
@@ -110,6 +113,7 @@ export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   renown as SteamGameRecipe,
   humanitz as SteamGameRecipe,
   plainsOfPain as SteamGameRecipe,
+  risingWorld as SteamGameRecipe,
   rust as SteamGameRecipe,
   necesse as SteamGameRecipe,
   nmrih as SteamGameRecipe,
@@ -212,5 +216,7 @@ export function steamGameEnvironment(
   if (recipe.id === "renown") validateRenownEnvironment(result);
   if (recipe.id === "humanitz") validateHumanitzEnvironment(result);
   if (recipe.id === "plains-of-pain") validatePlainsOfPainEnvironment(result);
+  if (recipe.id === "rising-world-unity")
+    validateRisingWorldEnvironment(result);
   return result;
 }
