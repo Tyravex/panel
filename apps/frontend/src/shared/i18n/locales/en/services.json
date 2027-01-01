@@ -1824,7 +1824,8 @@
         "WORLD_ID": "World identifier (blank: keep existing)",
         "DIFFICULTY": "World difficulty",
         "SERVER_REGION": "Server region",
-        "STARTING_LOCATION": "Starting location"
+        "STARTING_LOCATION": "Starting location",
+        "SLG_TOKEN": "Eco SLG server authentication token"
       },
       "secretStored": "Value saved — enter a new value to replace it",
       "secretOptional": "No value saved",
@@ -1895,6 +1896,9 @@
         },
         "satisfactory": {
           "help": "Native Linux Satisfactory. Requires panel RC.57 and agent RC.46. Defaults: 8 GiB RAM, 16 GiB disk and four slots (1–4). Assign game UDP/TCP and reliable TCP at game + 1. Set a separate administrator password before the first start; optional join password may be empty. Initial ownership and world creation run on verified loopback TLS before public startup. Stop saves the world and requests authenticated API shutdown; no secrets enter native argv or the visible console. Back up the entire stopped volume, including hidden home, server settings, private API state and certificates. World name and starting location apply only to the initial world; they do not erase or replace an existing save. If initialization is interrupted, reconcile existing state instead of repeating creation. The in-game Server Manager may ask you to trust the service certificate. Console is output only. Public joins, external routing, other starting regions and player load remain deployment checks."
+        },
+        "eco": {
+          "help": "Native Linux Eco, panel RC.60 / agent RC.49. Default resources: 8 GiB RAM / 8 GiB disk plus world, update and backup headroom; 1–32 configurable slots is not a tested player-capacity claim. The panel assigns game UDP and web TCP at game + 1. RCON, UPnP and the unverified legacy Steam query port are not exposed. Online mode requires your own SLG server token from play.eco/account; save it as SLG_TOKEN. LAN_ONLY=true explicitly selects the vendor offline mode and disables public listing; online clients cannot join an offline server. Authentication failure never enables offline mode. ADVERTISE_ONLINE controls the public browser listing. WORLD_NAME selects a bounded save stem and never deletes another world. Back up the entire stopped volume, including Configs, Storage, the hidden native home and .NET extraction data. Eco keeps its owner world-generation settings; use the built-in Small world initially. Normal Stop sends world-saving SIGTERM; forced Kill may lose changes. Console is output only. Native token arguments are constructed inside the service container; the Docker command receives a private environment file, and visible output redacts configured secrets. Three direct offline starts and normal stops passed; publication additionally requires two real-manager cycles and SQLite checks. Owner SLG authentication, game-client joins, public routing, mods and sustained player load require deployment validation."
         }
       }
     },

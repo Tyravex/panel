@@ -1824,7 +1824,8 @@
         "WORLD_ID": "Identyfikator świata (puste: zachowaj)",
         "DIFFICULTY": "Poziom trudności świata",
         "SERVER_REGION": "Region serwera",
-        "STARTING_LOCATION": "Miejsce startowe"
+        "STARTING_LOCATION": "Miejsce startowe",
+        "SLG_TOKEN": "Token uwierzytelniania serwera Eco SLG"
       },
       "secretStored": "Wartość zapisana — wpisz nową, aby ją zastąpić",
       "secretOptional": "Nie zapisano wartości",
@@ -1895,6 +1896,9 @@
         },
         "satisfactory": {
           "help": "Natywny serwer Linux Satisfactory. Wymaga panelu RC.57 i agenta RC.46. Domyślnie: 8 GiB RAM, 16 GiB dysku i cztery miejsca (1–4). Przydziel UDP/TCP gry oraz TCP komunikacji na porcie gry + 1. Ustaw osobne hasło administratora przed pierwszym startem; hasło dołączania jest opcjonalne. Pierwsze przypisanie właściciela i utworzenie świata odbywa się przez zweryfikowane TLS na loopback przed publicznym uruchomieniem. Zatrzymanie zapisuje świat i używa uwierzytelnionego API. Sekrety nie trafiają do argumentów gry ani widocznej konsoli. Kopia powinna obejmować cały zatrzymany wolumen, również ukryty katalog domowy, ustawienia, prywatny stan API i certyfikaty. Nazwa świata i miejsce startowe dotyczą wyłącznie pierwszego świata; nie usuwają istniejących zapisów. Po przerwaniu inicjalizacji sprawdź stan zamiast ponawiać tworzenie. Menedżer serwera w grze może poprosić o zaufanie certyfikatowi usługi. Konsola tylko do odczytu. Dołączanie graczy, publiczna sieć, pozostałe regiony startowe i obciążenie wymagają testów wdrożeniowych."
+        },
+        "eco": {
+          "help": "Natywny Eco Linux, panel RC.60 / agent RC.49. Domyślne zasoby: 8 GiB RAM / 8 GiB dysku oraz zapas na świat, aktualizacje i kopie. Zakres 1–32 miejsc nie oznacza potwierdzonej wydajności dla tylu graczy. Panel przydziela UDP gry i TCP WWW na porcie gry + 1. RCON, UPnP i niepotwierdzony port zapytań Steam nie są udostępniane. Tryb online wymaga własnego tokenu serwera SLG z play.eco/account, zapisanego jako SLG_TOKEN. LAN_ONLY=true jawnie wybiera tryb offline producenta i wyłącza publiczną listę; klient online nie połączy się z serwerem offline. Błąd logowania nie przełącza na offline. ADVERTISE_ONLINE steruje publiczną listą serwerów. WORLD_NAME wybiera ograniczoną nazwę zapisu i nie usuwa innych światów. Kopia powinna obejmować cały zatrzymany wolumen: Configs, Storage, ukryty katalog domowy i dane rozpakowania .NET. Ustawienia generowania świata właściciela pozostają zachowane; na początek użyj wbudowanego małego świata. Zatrzymanie wysyła SIGTERM z zapisem; Kill może utracić zmiany. Konsola tylko do odczytu. Argument tokenu powstaje wewnątrz kontenera, Docker otrzymuje prywatny plik środowiska, a widoczny log maskuje podane sekrety. Trzy bezpośrednie starty offline i normalne zatrzymania przeszły; publikacja wymaga też dwóch cykli rzeczywistego menedżera i kontroli SQLite. Logowanie SLG właściciela, dołączanie graczy, publiczna sieć, mody i dłuższe obciążenie wymagają testów wdrożeniowych."
         }
       }
     },

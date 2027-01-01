@@ -1,0 +1,99 @@
+{
+  "metadata": {
+    "id": "tyravex.eco.vanilla",
+    "name": "Eco",
+    "version": "1.0.0",
+    "category": "games",
+    "description": "Native Linux Eco with explicit SLG token authentication or private offline mode, persistent worlds, and panel-managed UDP/HTTP ports."
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 3000
+      },
+      {
+        "name": "web",
+        "protocol": "tcp",
+        "containerPort": 3001
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "eco-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "EcoServer",
+      "args": ["-nogui"]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "WORLD_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "JOIN_PASSWORD",
+      "type": "secret",
+      "required": false
+    },
+    {
+      "name": "SLG_TOKEN",
+      "type": "secret",
+      "required": false
+    },
+    {
+      "name": "LAN_ONLY",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "ADVERTISE_ONLINE",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/eco/banner.png",
+      "sha256": "c8f5fad04f9f293d34e76c98ec3e4e1c4d681f1035c64f411d0930ef51ca6682"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "eco",
+    "appId": 739590,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGTERM",
+    "stopTimeoutSeconds": 180
+  },
+  "schemaVersion": 2
+}
