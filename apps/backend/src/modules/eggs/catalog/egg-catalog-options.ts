@@ -1,5 +1,9 @@
 import { BadRequestException } from '@nestjs/common';
-import { STEAM_GAME_RECIPES } from '@shared/types';
+import {
+  STEAM_GAME_RECIPES,
+  ARCLIGHT_DEFAULT_PROFILE,
+  arclightCatalogProfiles,
+} from '@shared/types';
 import { isDeepStrictEqual } from 'node:util';
 import { validateEggArtwork } from '@/modules/artwork/eggs/egg-artwork-manifest';
 import { validateMinecraftVersionPolicy } from '@/modules/services/minecraft/minecraft-version-policy';
@@ -134,6 +138,20 @@ export function validateCatalogOptions(
     (recipe) => recipe.id === value.gameRecipe,
   );
   const gameProfiles = !!(steam && gameRecipe?.profiles?.length);
+  const arclight =
+    minecraft &&
+    record(value.minecraft) &&
+    value.minecraft.engine === 'arclight';
+  if (
+    arclight &&
+    (!isDeepStrictEqual(value.profiles, arclightCatalogProfiles()) ||
+      value.defaultProfile !== ARCLIGHT_DEFAULT_PROFILE ||
+      !isDeepStrictEqual(value.versions, [
+        { version: '21', image: 'eclipse-temurin:21-jdk' },
+      ]) ||
+      value.defaultVersion !== '21')
+  )
+    throw new BadRequestException('Invalid reviewed Arclight profiles');
   if (value.gameRecipe !== undefined) {
     // Narrow the reviewed recipe explicitly; no untrusted profile may fill missing metadata.
     if (!steam || !gameRecipe || !gameRecipe.profiles?.length)
@@ -170,8 +188,8 @@ export function validateCatalogOptions(
   if (
     minecraft &&
     (value.startup.mode !== 'java-jar' ||
-      value.profiles.length ||
-      value.defaultProfile !== undefined)
+      (!arclight &&
+        (value.profiles.length || value.defaultProfile !== undefined)))
   )
     throw new BadRequestException('Invalid Minecraft catalog');
   if (
@@ -205,6 +223,7 @@ export function validateCatalogOptions(
         'paper',
         'folia',
         'canvas',
+        'arclight',
         'spigot',
         'purpur',
         'fabric',

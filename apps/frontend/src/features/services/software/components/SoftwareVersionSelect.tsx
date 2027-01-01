@@ -29,9 +29,15 @@ export function SoftwareVersionSelect({
     queryFn: ({ signal }) => softwareApi.versions(id, engine, signal, admin),
     enabled:
       !!userId &&
-      ["vanilla", "paper", "folia", "canvas", "fabric", "quilt"].includes(
-        engine,
-      ),
+      [
+        "vanilla",
+        "paper",
+        "folia",
+        "canvas",
+        "arclight",
+        "fabric",
+        "quilt",
+      ].includes(engine),
     staleTime: 300000,
     retry: false,
   });

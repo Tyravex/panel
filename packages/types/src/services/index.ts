@@ -1,6 +1,7 @@
 export * from "./service-install-contract.types";
 export * from "./minecraft/minecraft.types";
 export * from "./minecraft/minecraft-engine.types";
+export * from "./minecraft/arclight-profiles";
 export * from "./minecraft/minecraft-configuration.types";
 export * from "./steam/steam.types";
 export * from "./games/game-recipes";

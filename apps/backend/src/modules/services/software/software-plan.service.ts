@@ -25,6 +25,7 @@ import {
 } from './engine-catalog';
 import { exact, object, softwareError, version } from './software-errors';
 import type { SoftwarePlan } from './software-plan.types';
+import { assertArclightProfileTransition } from './arclight-profile-policy';
 export const softwareJson = (value: unknown): Prisma.InputJsonValue =>
   JSON.parse(JSON.stringify(value)) as Prisma.InputJsonValue;
 
@@ -81,7 +82,7 @@ export class SoftwarePlanService {
       softwareError('SOFTWARE_UNAVAILABLE');
     // A caller can bypass the selector; enforce the new installer capability before planning.
     if (
-      ['quilt', 'folia', 'canvas'].includes(input.target.engine) &&
+      ['quilt', 'folia', 'canvas', 'arclight'].includes(input.target.engine) &&
       !view.engines.some(
         (engine) => engine.id === input.target.engine && engine.available,
       )
@@ -233,7 +234,7 @@ export class SoftwarePlanService {
       } else {
         if (
           (service.memoryMb ?? 0) <
-            (target.engine === 'canvas' ? 4096 : 1024) ||
+            (['canvas', 'arclight'].includes(target.engine) ? 4096 : 1024) ||
           (service.diskMb ?? 0) < 1024
         )
           softwareError('SOFTWARE_RESOURCES_REQUIRED');
@@ -284,6 +285,13 @@ export class SoftwarePlanService {
           game.version,
           target.engineVersion,
         );
+        assertArclightProfileTransition(
+          before.project.kind === 'minecraft'
+            ? before.project.softwareArtifact
+            : undefined,
+          artifact,
+          keepsData,
+        );
         target = {
           ...target,
           engineVersion: artifact?.version ?? game.version,
@@ -294,6 +302,8 @@ export class SoftwarePlanService {
             ? {
                 ...service.eggConfiguration,
                 runtimeVersion: String(game.javaMajor),
+                profileId:
+                  artifact?.engine === 'arclight' ? artifact.loader! : null,
               }
             : null,
         };

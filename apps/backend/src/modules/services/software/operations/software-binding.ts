@@ -233,7 +233,13 @@ export async function projectSoftwareResult(
       });
       await tx.serviceEggConfiguration.update({
         where: { serviceId },
-        data: { runtimeVersion: String(p.javaMajor) },
+        data: {
+          runtimeVersion: String(p.javaMajor),
+          profileId:
+            p.softwareArtifact?.engine === 'arclight'
+              ? p.softwareArtifact.loader!
+              : null,
+        },
       });
     }
     if (operation.action === 'RESTORE' && plan.restoreOperationId) {

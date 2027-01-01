@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.minecraft.java.arclight",
+    "name": "Minecraft Java - Arclight",
+    "description": "Reviewed Arclight 1.21.1 hybrid server with NeoForge and Fabric profiles, pinned stable builds, managed TCP and persistent worlds. Third-party mods/plugins require explicit hybrid compatibility; the failing Forge build is unavailable.",
+    "version": "1.0.0",
+    "category": "games"
+  },
+  "runtime": {
+    "reference": "docker.io/library/eclipse-temurin@sha256:a23dfdaf46f0fed2a5332565fe504fc02cfe0149ca68f6a58722ab96020cf68d",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "minecraft",
+        "protocol": "tcp",
+        "containerPort": 25565
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "minecraft-data",
+        "containerPath": "/data"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "java",
+      "args": ["-jar", "/data/server.jar", "nogui"]
+    }
+  },
+  "variables": [],
+  "artwork": {
+    "banner": {
+      "path": "artwork/minecraft/arclight/banner.png",
+      "sha256": "9b693b9ca2e73ba073eecb63bb12e366517cc5ccce140c472cbf95b7879e7cd0"
+    },
+    "icon": {
+      "path": "artwork/minecraft/icons/01_blok_trawy_klasyczny.png",
+      "sha256": "aaaec619a44a755e696b20b48cd0f302d848ff1f014b1309815ccacb215e8fe5"
+    },
+    "icons": [
+      {
+        "id": "blok-trawy-klasyczny",
+        "name": "Classic Grass Block",
+        "image": {
+          "path": "artwork/minecraft/icons/01_blok_trawy_klasyczny.png",
+          "sha256": "aaaec619a44a755e696b20b48cd0f302d848ff1f014b1309815ccacb215e8fe5"
+        }
+      },
+      {
+        "id": "blok-trawy-voxel",
+        "name": "Voxel Grass Block",
+        "image": {
+          "path": "artwork/minecraft/icons/02_blok_trawy_voxel.png",
+          "sha256": "4f81c25d4f9c1c63f65801ee354fc9081d80e7a2be98f5a3983513ccac4f353b"
+        }
+      },
+      {
+        "id": "creeper",
+        "name": "Creeper",
+        "image": {
+          "path": "artwork/minecraft/icons/03_creeper.png",
+          "sha256": "4430e88b1714540da866080c3d0a774de3d724315ad2179922b734611375e798"
+        }
+      },
+      {
+        "id": "ruda-diamentu",
+        "name": "Diamond Ore",
+        "image": {
+          "path": "artwork/minecraft/icons/04_ruda_diamentu.png",
+          "sha256": "7977a3c84f2e3c8d4ce480f2801d0fd8615370e2876102dfd9c70f6ab2cf9530"
+        }
+      },
+      {
+        "id": "diamentowe-narzedzia",
+        "name": "Diamond Tools",
+        "image": {
+          "path": "artwork/minecraft/icons/05_diamentowe_narzedzia.png",
+          "sha256": "3a16261112f4c4acadd49845f3e01554d82e921db520faf9d09ec9a83c940347"
+        }
+      },
+      {
+        "id": "trawa-zachod-slonca",
+        "name": "Sunset Grass Block",
+        "image": {
+          "path": "artwork/minecraft/icons/06_trawa_zachod_slonca.png",
+          "sha256": "2be6a773855d53a32ae06d27d01a9407823ccf3464b7ac76f73e96154a98bdc0"
+        }
+      },
+      {
+        "id": "trawa-magia-portal",
+        "name": "Magic Portal",
+        "image": {
+          "path": "artwork/minecraft/icons/07_trawa_magia_portal.png",
+          "sha256": "3b2c2c500504f75c393acf37435b571c8ba5422d771542329603b0b8c7973e40"
+        }
+      },
+      {
+        "id": "trawa-skrzyzowane-kilofy",
+        "name": "Crossed Pickaxes",
+        "image": {
+          "path": "artwork/minecraft/icons/08_trawa_skrzyzowane_kilofy.png",
+          "sha256": "b5e5a849558cc7fe368993639ca87744d78f8ce263dcae9e2ea20d56cc3f9537"
+        }
+      },
+      {
+        "id": "trawa-kraina",
+        "name": "Grassland",
+        "image": {
+          "path": "artwork/minecraft/icons/09_trawa_kraina.png",
+          "sha256": "35824ac60dfb551d5228f1de48758e53d858f5f8b01800abea0842339b597d30"
+        }
+      },
+      {
+        "id": "skyblock-drzewo",
+        "name": "Skyblock Tree",
+        "image": {
+          "path": "artwork/minecraft/icons/10_skyblock_drzewo.png",
+          "sha256": "cf1bde43fc85c07eb1e661c183d1ed3c6de9b825e17169db6acc9796a903bd0d"
+        }
+      },
+      {
+        "id": "diamentowy-zestaw",
+        "name": "Diamond Set",
+        "image": {
+          "path": "artwork/minecraft/icons/11_diamentowy_zestaw.png",
+          "sha256": "5d97b122f172bca17bf6d102da28ea6c3058751a8cfd1a086a8329b44ce5014f"
+        }
+      },
+      {
+        "id": "creeper-neon",
+        "name": "Neon Creeper",
+        "image": {
+          "path": "artwork/minecraft/icons/12_creeper_neon.png",
+          "sha256": "c590927799658ac122040d946fe49cce3e861f501f3fcda66c67eb3385e94679"
+        }
+      },
+      {
+        "id": "smok-ender",
+        "name": "Ender Dragon",
+        "image": {
+          "path": "artwork/minecraft/icons/13_smok_ender.png",
+          "sha256": "a1de69c77718ac82f7fa90a9bdad7f8fba3522700bfe64415a45ab8d7be336db"
+        }
+      },
+      {
+        "id": "nether-portal",
+        "name": "Nether Portal",
+        "image": {
+          "path": "artwork/minecraft/icons/14_nether_portal.png",
+          "sha256": "a07f490982fb7488be5d20fd5234eb71e4baf6468172eaaa4ae3564db0a7f2b8"
+        }
+      },
+      {
+        "id": "beacon-noc",
+        "name": "Night Beacon",
+        "image": {
+          "path": "artwork/minecraft/icons/15_beacon_noc.png",
+          "sha256": "dd3c8e1d98355bdb5f7ee1ce0f629971c3c3c56bd5ceae906e8c3fc82903b90b"
+        }
+      },
+      {
+        "id": "nether-portal-rozbudowany",
+        "name": "Nether Realm",
+        "image": {
+          "path": "artwork/minecraft/icons/16_nether_portal_rozbudowany.png",
+          "sha256": "2889e93d80b0f454446521086bdef1f24d4b3bcaad4d5b634be11fa14dc94990"
+        }
+      },
+      {
+        "id": "miecz-diamentowy-neon",
+        "name": "Neon Diamond Sword",
+        "image": {
+          "path": "artwork/minecraft/icons/17_miecz_diamentowy_neon.png",
+          "sha256": "06c8f4732ba05f0edf23d2bbf47df547d5a891eb5ca82a976e35391118bb31d5"
+        }
+      },
+      {
+        "id": "skyblock-wyspa",
+        "name": "Skyblock Island",
+        "image": {
+          "path": "artwork/minecraft/icons/18_skyblock_wyspa.png",
+          "sha256": "ea82884601d24f2743b9f1b7df3946c600f185506f1b36f984e19041f9963e40"
+        }
+      },
+      {
+        "id": "smok-end",
+        "name": "The End",
+        "image": {
+          "path": "artwork/minecraft/icons/19_smok_end.png",
+          "sha256": "6e45d584476eb2fe40775f54fef92a313ec5d1850746fca3a3eb21d66b4e8ce1"
+        }
+      },
+      {
+        "id": "magiczny-beacon",
+        "name": "Magic Beacon",
+        "image": {
+          "path": "artwork/minecraft/icons/21_magiczny_beacon.png",
+          "sha256": "7676b3c4b5a814dbacaa9a3c4b7c8e0e469bed4ec4d8af43978a050eedf3139f"
+        }
+      }
+    ]
+  },
+  "provisioning": {
+    "kind": "minecraft",
+    "engine": "arclight",
+    "versions": {
+      "channels": ["release"],
+      "allowlist": ["1.21.1"]
+    },
+    "profiles": ["neoforge", "fabric"]
+  }
+}

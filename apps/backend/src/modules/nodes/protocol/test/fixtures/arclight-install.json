@@ -1,0 +1,54 @@
+{
+  "formatVersion": 2,
+  "serviceId": "local-release-proof",
+  "jobId": "local-release-job",
+  "nodeId": "local-release-node",
+  "egg": {
+    "id": "cmwou2g9x0000yor082pllvvo",
+    "key": "tyravex.minecraft.java.arclight",
+    "version": "1.1.0"
+  },
+  "runtime": {
+    "image": "eclipse-temurin:21-jdk"
+  },
+  "resources": {
+    "memoryMb": 4096,
+    "cpuPercent": 100,
+    "diskMb": 8192
+  },
+  "catalog": {
+    "workingDirectory": "/app",
+    "install": {
+      "mode": "minecraft",
+      "packageManager": "none"
+    },
+    "startup": {
+      "mode": "java-jar",
+      "entrypoint": "server.jar"
+    },
+    "profileId": "neoforge",
+    "runtimeVersion": "21"
+  },
+  "project": {
+    "version": "1.21.1",
+    "url": "https://piston-data.mojang.com/v1/objects/59353fb40c36d304f2035d51e7d6e6baa98dc05c/server.jar",
+    "sha1": "59353fb40c36d304f2035d51e7d6e6baa98dc05c",
+    "bytes": 51627615,
+    "javaMajor": 21,
+    "kind": "minecraft",
+    "subdirectory": ".",
+    "hostPort": 25565,
+    "eulaAccepted": true,
+    "softwareArtifact": {
+      "engine": "arclight",
+      "version": "neoforge-1.0.1-8ec9529",
+      "gameVersion": "1.21.1",
+      "loader": "neoforge",
+      "url": "https://github.com/IzzelAliz/Arclight/releases/download/FeudalKings/1.0.1/arclight-neoforge-1.21.1-1.0.1-8ec9529.jar",
+      "sha256": "a7ac57eee67c288df3c344e4f35a66d8513d6d0e1300bb58c81667836c2aebe3",
+      "bytes": 7378283
+    }
+  },
+  "diskPolicy": "MONITORED_STOP",
+  "variables": []
+}

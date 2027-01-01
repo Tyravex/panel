@@ -1,3 +1,4 @@
+import { ArclightBuildSelect } from "./ArclightBuildSelect";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -175,13 +176,21 @@ export function MinecraftConfigurationForm({
                 <span>
                   {t("services.minecraft.engineBuild", { engine: data.engine })}
                 </span>
-                <input
-                  className={field}
-                  value={engineVersion}
-                  onChange={(event) => setEngineVersion(event.target.value)}
-                  placeholder={t("services.minecraft.latestCompatible")}
-                  maxLength={80}
-                />
+                {data.engine === "arclight" ? (
+                  <ArclightBuildSelect
+                    className={field}
+                    value={engineVersion}
+                    onChange={setEngineVersion}
+                  />
+                ) : (
+                  <input
+                    className={field}
+                    value={engineVersion}
+                    onChange={(event) => setEngineVersion(event.target.value)}
+                    placeholder={t("services.minecraft.latestCompatible")}
+                    maxLength={80}
+                  />
+                )}
                 <p className="text-xs text-text-secondary">
                   {t("services.minecraft.engineBuildHelp")}
                 </p>

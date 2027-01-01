@@ -311,7 +311,10 @@ export class ServiceMinecraftService {
           }))
         )
           throw new ConflictException('A service operation is active');
-        if ((service.memoryMb ?? 0) < 1024 || (service.diskMb ?? 0) < 1024)
+        if (
+          (service.memoryMb ?? 0) < (engine === 'arclight' ? 4096 : 1024) ||
+          (service.diskMb ?? 0) < 1024
+        )
           throw new BadRequestException(
             'Minecraft requires at least 1024 MiB memory and disk',
           );
@@ -390,11 +393,18 @@ export class ServiceMinecraftService {
           create: {
             serviceId: id,
             sourceType: 'FILES',
+            profileId:
+              softwareArtifact?.engine === 'arclight'
+                ? softwareArtifact.loader!
+                : null,
             runtimeVersion: String(artifact.javaMajor),
           },
           update: {
             sourceType: 'FILES',
-            profileId: null,
+            profileId:
+              softwareArtifact?.engine === 'arclight'
+                ? softwareArtifact.loader!
+                : null,
             runtimeVersion: String(artifact.javaMajor),
             projectRepositoryUrl: null,
             projectRef: null,

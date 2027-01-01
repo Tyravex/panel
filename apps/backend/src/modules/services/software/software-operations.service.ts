@@ -112,6 +112,7 @@ export class SoftwareOperationsService {
         'paper',
         'folia',
         'canvas',
+        'arclight',
         'spigot',
         'purpur',
         'fabric',

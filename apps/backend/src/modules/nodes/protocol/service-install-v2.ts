@@ -350,7 +350,14 @@ export function isServiceInstallPayloadV2(
     (value.project.kind === 'minecraft') !==
       (object(catalog.install) && catalog.install.mode === 'minecraft') ||
     (value.project.kind === 'minecraft' &&
-      catalog.runtimeVersion !== String(value.project.javaMajor))
+      (catalog.runtimeVersion !== String(value.project.javaMajor) ||
+        (object(value.project.softwareArtifact) &&
+        value.project.softwareArtifact.engine === 'arclight'
+          ? value.egg.key !== 'tyravex.minecraft.java.arclight' ||
+            value.project.javaMajor !== 21 ||
+            Number(value.resources.memoryMb) < 4096 ||
+            catalog.profileId !== value.project.softwareArtifact.loader
+          : catalog.profileId !== null)))
   )
     return false;
   try {

@@ -1,3 +1,4 @@
+import { ArclightBuildSelect } from "../../minecraft/ArclightBuildSelect";
 import { SoftwareChangePreview } from "@/features/services/software/components/SoftwareChangePreview";
 import { SoftwareOperationProgress } from "@/features/services/software/components/SoftwareOperationProgress";
 import { SoftwareRecoveryPanel } from "@/features/services/software/components/SoftwareRecoveryPanel";
@@ -138,17 +139,29 @@ export function SoftwareChangeForm({
                     </div>
                     <label className="text-sm">
                       {t("services.software.fields.engineVersion")}
-                      <input
-                        className={fieldClass}
-                        value={engineVersion}
-                        disabled={busy}
-                        placeholder={t("services.software.latestStable")}
-                        maxLength={80}
-                        onChange={(e) => {
-                          setEngineVersion(e.target.value);
-                          change();
-                        }}
-                      />
+                      {chosenEngine === "arclight" ? (
+                        <ArclightBuildSelect
+                          className={fieldClass}
+                          value={engineVersion}
+                          disabled={busy}
+                          onChange={(value) => {
+                            setEngineVersion(value);
+                            change();
+                          }}
+                        />
+                      ) : (
+                        <input
+                          className={fieldClass}
+                          value={engineVersion}
+                          disabled={busy}
+                          placeholder={t("services.software.latestStable")}
+                          maxLength={80}
+                          onChange={(e) => {
+                            setEngineVersion(e.target.value);
+                            change();
+                          }}
+                        />
+                      )}
                     </label>
                   </>
                 )}

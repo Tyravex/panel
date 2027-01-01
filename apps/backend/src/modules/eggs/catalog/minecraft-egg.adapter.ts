@@ -1,6 +1,8 @@
 import { BadRequestException } from '@nestjs/common';
 import {
   MINECRAFT_INSTALL_ENGINES,
+  ARCLIGHT_DEFAULT_PROFILE,
+  arclightCatalogProfiles,
   type EggManifest,
   type MinecraftInstallEngine,
 } from '@shared/types';
@@ -31,7 +33,7 @@ export function adaptMinecraftEgg(raw: Record<string, unknown>): EggManifest {
     !['minecraft-vanilla', 'minecraft'].includes(String(raw.provisioning.kind))
   )
     throw new BadRequestException('Unsupported Minecraft Egg v2');
-  fields(raw.provisioning, ['kind', 'versions', 'engine']);
+  fields(raw.provisioning, ['kind', 'versions', 'engine', 'profiles']);
   const engine =
     raw.provisioning.kind === 'minecraft-vanilla'
       ? 'vanilla'
@@ -44,6 +46,13 @@ export function adaptMinecraftEgg(raw: Record<string, unknown>): EggManifest {
   )
     throw new BadRequestException('Unsupported Minecraft engine identity');
   validateMinecraftVersionPolicy(raw.provisioning.versions);
+  if (
+    engine === 'arclight'
+      ? JSON.stringify(raw.provisioning.profiles) !==
+        JSON.stringify(['neoforge', 'fabric'])
+      : raw.provisioning.profiles !== undefined
+  )
+    throw new BadRequestException('Unsupported Minecraft loader profiles');
   if (
     JSON.stringify(raw.source) !== JSON.stringify({ kind: 'none' }) ||
     !record(raw.network) ||
@@ -76,11 +85,13 @@ export function adaptMinecraftEgg(raw: Record<string, unknown>): EggManifest {
       image:
         engine === 'canvas'
           ? 'eclipse-temurin:25-jre'
-          : 'eclipse-temurin:21-jre',
+          : engine === 'arclight'
+            ? 'eclipse-temurin:21-jdk'
+            : 'eclipse-temurin:21-jre',
       startup: 'java -Xms128M -XX:MaxRAMPercentage=75.0 -jar server.jar nogui',
     },
     resources: {
-      memoryMb: engine === 'canvas' ? 4096 : 2048,
+      memoryMb: ['canvas', 'arclight'].includes(String(engine)) ? 4096 : 2048,
       cpuPercent: 100,
       diskMb: 4096,
     },
@@ -95,11 +106,16 @@ export function adaptMinecraftEgg(raw: Record<string, unknown>): EggManifest {
         versions: raw.provisioning.versions,
       },
       defaultVersion: engine === 'canvas' ? '25' : '21',
-      profiles: [],
-      versions: [8, 16, 17, 21, 25].map((version) => ({
-        version: String(version),
-        image: `eclipse-temurin:${version}-${['forge', 'neoforge', 'spigot'].includes(String(engine)) ? 'jdk' : 'jre'}`,
-      })),
+      profiles: engine === 'arclight' ? arclightCatalogProfiles() : [],
+      ...(engine === 'arclight'
+        ? { defaultProfile: ARCLIGHT_DEFAULT_PROFILE }
+        : {}),
+      versions: (engine === 'arclight' ? [21] : [8, 16, 17, 21, 25]).map(
+        (version) => ({
+          version: String(version),
+          image: `eclipse-temurin:${version}-${['forge', 'neoforge', 'spigot', 'arclight'].includes(String(engine)) ? 'jdk' : 'jre'}`,
+        }),
+      ),
     },
     ...(raw.artwork ? { artwork: raw.artwork } : {}),
   };

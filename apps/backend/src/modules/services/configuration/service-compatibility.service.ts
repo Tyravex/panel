@@ -255,6 +255,8 @@ export class ServiceCompatibilityService {
         requiredCapabilities.push('service.minecraft.quilt.v1');
       if (catalog?.minecraft?.engine === 'folia')
         requiredCapabilities.push('service.minecraft.folia.v1');
+      if (catalog?.minecraft?.engine === 'arclight')
+        requiredCapabilities.push('service.minecraft.arclight.v1');
       if (catalog?.minecraft?.engine === 'canvas')
         requiredCapabilities.push('service.minecraft.canvas.v1');
       if (catalog?.minecraft?.engine && catalog.minecraft.engine !== 'vanilla')
@@ -276,7 +278,9 @@ export class ServiceCompatibilityService {
         blockers.push('MINECRAFT_CONFIGURATION_REQUIRED');
       if (
         (service.memoryMb ?? 0) <
-          (catalog?.minecraft?.engine === 'canvas' ? 4096 : 1024) ||
+          (['canvas', 'arclight'].includes(catalog?.minecraft?.engine ?? '')
+            ? 4096
+            : 1024) ||
         (service.diskMb ?? 0) < 1024
       )
         blockers.push('INVALID_RESOURCE_LIMITS');
