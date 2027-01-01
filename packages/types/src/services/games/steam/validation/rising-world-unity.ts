@@ -12,7 +12,8 @@ export function validateRisingWorldEnvironment(
     throw invalid();
   if (
     values.WORLD_NAME &&
-    !/^[A-Za-z0-9][A-Za-z0-9 _-]{0,31}$/.test(values.WORLD_NAME)
+    (values.WORLD_NAME.trim() !== values.WORLD_NAME ||
+      !/^[A-Za-z0-9][A-Za-z0-9 _-]{0,31}$/.test(values.WORLD_NAME))
   )
     throw invalid();
   const seed = values.WORLD_SEED;

@@ -35,6 +35,8 @@ describe('Rising World Unity native contract', () => {
       { JOIN_PASSWORD: 'not=safe123456' },
       { MAX_PLAYERS: '17' },
       { WORLD_NAME: '../world' },
+      { WORLD_NAME: 'My World ' },
+      { WORLD_NAME: ' My World' },
       { WORLD_SEED: '-1' },
       { WORLD_SEED: '2147483648' },
       { SERVER_MODE: 'other' },
