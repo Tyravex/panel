@@ -1819,7 +1819,8 @@
         "FPS_LIMIT": "Limit klatek serwera",
         "SERVER_MODE": "Tryb serwera (PvP / PvE / kooperacja)",
         "ADMIN_EOS_ID": "Identyfikator EOS administratora",
-        "ADMIN_PASSWORD": "Prywatne hasło administratora"
+        "ADMIN_PASSWORD": "Prywatne hasło administratora",
+        "SAVE_NAME": "Nazwa zapisu świata"
       },
       "secretStored": "Wartość zapisana — wpisz nową, aby ją zastąpić",
       "secretOptional": "Nie zapisano wartości",
@@ -1872,6 +1873,9 @@
         },
         "mordhau": {
           "help": "Mordhau: natywny serwer Steam dla Linux amd64, sprawdzony publiczny build 16147292. Wymaga panelu 1.0.0-rc.50 i agenta 0.5.0-rc.39. Zacznij od 4 GiB RAM i 8 GiB dysku oraz zapasu na dane i kopie. Jeden Egg udostępnia FFA_ThePit, TDM_Camp i SKM_Grad; istniejąca rotacja map właściciela zostaje zachowana. MAX_PLAYERS przyjmuje 1–16, a MAX_TICK_RATE 20–60. Rezerwowane są trzy kolejne porty UDP: gry, beacon i zapytań. Potwierdzono nasłuch gry i beacon; w tym buildzie nie potwierdzono nasłuchu zapytań ani odpowiedzi A2S. Sama rezerwacja nie oznacza działającego odczytu liczby graczy. Opcjonalne JOIN_PASSWORD i ADMIN_PASSWORD przyjmują 12–64 litery i cyfry ASCII lub ._~+/-. Puste pole hasła administracji zachowuje poprawną istniejącą wartość prywatną albo generuje losową; nie ustawiamy wspólnego domyślnego hasła. Hasła pozostają w prywatnym Game.ini, poza argumentami procesu. Zachowywane są pozostałe komentarze, powtarzane tablice Unreal i ustawienia moderacji. Edytuj konfigurację po zatrzymaniu. Konsola służy do odczytu. Stop używa SIGINT z limitem 120 sekund; sprawdzony silnik kończy sprzątanie i zwraca 130 bez OOM. Kopiuj całą zatrzymaną usługę. Dołączenie gracza, publiczna lista, polecenia administracji, mody i wydajność pod obciążeniem wymagają testów wdrożeniowych."
+        },
+        "renown": {
+          "help": "Renown: natywny serwer Survival dla Linux amd64, Steam App 1512690, sprawdzony publiczny build 25786307. Wymaga panelu 1.0.0-rc.51 i agenta 0.5.0-rc.40. Zacznij od 8 GiB RAM i 16 GiB dysku oraz zapasu na dane i kopie; dla większego zapasu i światów zalecane jest co najmniej 12 GiB RAM. Pomiar pustego serwera wskazał około 5,4 GiB; nie określa to wydajności z graczami. Przydzielane są dwa kolejne porty UDP: gry i beacon. Nie publikujemy portu zapytań, RCON ani publicznego TCP. Zmienny port TCP na adresie lokalnym należy do SDK producenta. MAX_PLAYERS przyjmuje 1–16, MAX_TICK_RATE 20–60. SAVE_NAME może pozostać puste: zachowa świat właściciela albo wybierze Tyravex przy pierwszej instalacji. Nazwy plików metadanych kont są zastrzeżone. Wybór innego zapisu nie usuwa poprzedniego. Opcjonalne JOIN_PASSWORD i ADMIN_PASSWORD przyjmują 12–64 litery i cyfry ASCII lub ._~+/-. Puste hasło administracji zachowuje poprawną prywatną wartość albo generuje losową. Dane integracji producenta są pobierane z ograniczonych metadanych Steam do prywatnego pliku; nie trafiają do kodu Tyravex, argumentów procesu ani diagnostyki. Zachowujemy komentarze, tablice i wybór sesji prywatnej właściciela. Tick rate dotyczy właściwego sterownika Redpoint EOS. Edytuj konfigurację po zatrzymaniu. Konsola służy do odczytu. Stop wysyła SIGINT i czeka do 120 sekund na poprawne zakończenie silnika, bez OOM ani awarii. Kopiuj całą zatrzymaną usługę, w tym Saved i .tyravex-renown. Dołączenie gracza, publiczna lista, polecenia administracji, mody, zapis oczekujących działań graczy i obciążenie wymagają testów wdrożeniowych."
         }
       }
     },

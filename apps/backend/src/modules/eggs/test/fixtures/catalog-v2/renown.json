@@ -1,0 +1,104 @@
+{
+  "metadata": {
+    "id": "tyravex.renown.vanilla",
+    "name": "Renown",
+    "version": "1.0.0",
+    "category": "games",
+    "description": "Native Linux Survival server with private vendor integration, retained GVAS saves and assigned game/beacon UDP ports."
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 7777
+      },
+      {
+        "name": "beacon",
+        "protocol": "udp",
+        "containerPort": 9999
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "renown-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "Renown_Combat/Binaries/Linux/Renown_CombatServer-Linux-Shipping",
+      "args": [
+        "Renown_Combat",
+        "-log",
+        "-stdout",
+        "-FullStdOutLogOutput",
+        "-unattended",
+        "-nosound",
+        "-NoCrashDialog",
+        "-Port={{port:game}}",
+        "-BeaconPort={{port:beacon}}"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "JOIN_PASSWORD",
+      "type": "secret",
+      "required": false
+    },
+    {
+      "name": "ADMIN_PASSWORD",
+      "type": "secret",
+      "required": false
+    },
+    {
+      "name": "SAVE_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_TICK_RATE",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/renown/banner.png",
+      "sha256": "58c8dfa562b16e3606e32a9a9f389872ff82225b85bb50b1fc49c11ee749ca5b"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "renown",
+    "appId": 1512690,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 120
+  },
+  "schemaVersion": 2
+}

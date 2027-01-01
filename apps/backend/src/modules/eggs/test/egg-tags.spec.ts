@@ -189,6 +189,7 @@ describe('Egg tags and privacy', () => {
           'tyravex.nuclearoption.vanilla',
           'tyravex.longvinter.vanilla',
           'tyravex.mordhau.vanilla',
+          'tyravex.renown.vanilla',
           'tyravex.rust.vanilla',
           'tyravex.necesse.vanilla',
           'tyravex.nmrih.vanilla',

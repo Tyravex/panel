@@ -1819,7 +1819,8 @@
         "FPS_LIMIT": "Server frame-rate limit",
         "SERVER_MODE": "Server mode (PvP / PvE / co-op)",
         "ADMIN_EOS_ID": "Administrator EOS ID",
-        "ADMIN_PASSWORD": "Private administrator password"
+        "ADMIN_PASSWORD": "Private administrator password",
+        "SAVE_NAME": "World save name"
       },
       "secretStored": "Value saved — enter a new value to replace it",
       "secretOptional": "No value saved",
@@ -1872,6 +1873,9 @@
         },
         "mordhau": {
           "help": "Mordhau native Linux amd64 Steam server, reviewed public build 16147292. Requires panel 1.0.0-rc.50 and agent 0.5.0-rc.39. Start with 4 GiB RAM and 8 GiB disk plus owner data and backup headroom. One Egg offers FFA_ThePit, TDM_Camp and SKM_Grad; existing owner map rotations are preserved. MAX_PLAYERS accepts 1–16 and MAX_TICK_RATE 20–60. Three adjacent UDP allocations are reserved: game, beacon and query. Native game and beacon listeners were verified; this build did not expose a verified query listener or A2S response. Do not treat that reservation as a working player-count query. Optional JOIN_PASSWORD and ADMIN_PASSWORD accept 12–64 ASCII letters, digits or ._~+/-. A blank administrator field retains a valid existing private password or generates a private random value; no shared default is installed. Credentials remain in private Game.ini, never command arguments. Unrelated owner comments, repeated Unreal arrays and moderation settings are retained. Change configuration while stopped. Console is output only. Stop uses SIGINT with up to 120 seconds; the reviewed engine cleans up and exits 130 without OOM. Back up the entire stopped service. Authenticated player joins, public listing, administrator commands, mods and player-load capacity remain deployment checks."
+        },
+        "renown": {
+          "help": "Renown native Linux amd64 Survival server, Steam App 1512690, reviewed public build 25786307. Requires panel 1.0.0-rc.51 and agent 0.5.0-rc.40. Start with 8 GiB RAM / 16 GiB disk plus owner-data and backup headroom; 12 GiB or more is advisable for headroom and larger worlds. An empty-server measurement used about 5.4 GiB; this does not establish player capacity. Two adjacent UDP ports are assigned to game and beacon. No query, RCON or public TCP port is published. A variable loopback TCP listener belongs to the vendor SDK. MAX_PLAYERS accepts 1–16 and MAX_TICK_RATE 20–60. SAVE_NAME may stay blank: it preserves the current owner world or uses Tyravex on first installation. Native account-metadata filenames are reserved. Selecting another save does not delete the previous one. Optional JOIN_PASSWORD and ADMIN_PASSWORD accept 12–64 ASCII letters, digits or ._~+/-. Blank administrator input retains a valid owner password or generates a private random value. Vendor integration values are extracted as bounded Steam metadata into a private file; they are never copied into Tyravex source, process arguments or diagnostics. Owner comments, arrays and private-session selection are preserved. Tick rate targets the actual Redpoint EOS driver. Change configuration while stopped. Console is output only; normal Stop sends SIGINT with up to 120 seconds and requires native cleanup without OOM or a crash. Back up the entire stopped service, including Saved and .tyravex-renown. Authenticated joins, public listing, administrator commands, mods, pending-player-state flush and load capacity remain deployment checks."
         }
       }
     },
