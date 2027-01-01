@@ -241,6 +241,12 @@ export function steamGameInstallationCapability(
   recipe: SteamGameRecipe,
   profileId?: string | null,
 ): string {
+  if (
+    recipe.id === "counter-strike-1-6-vanilla" &&
+    recipe.appId === 90 &&
+    profileId === "rehlds"
+  )
+    return "service.steamcmd.counter-strike-1-6.rehlds.v1";
   return recipe.id === "rust" &&
     recipe.appId === 258550 &&
     profileId === "staging"

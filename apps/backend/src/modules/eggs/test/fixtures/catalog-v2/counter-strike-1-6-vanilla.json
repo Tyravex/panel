@@ -2,9 +2,9 @@
   "schemaVersion": 2,
   "metadata": {
     "id": "tyravex.counterstrike16.vanilla",
-    "name": "Counter-Strike 1.6 - Vanilla",
-    "description": "Native Linux dedicated server installed anonymously with SteamCMD (App ID 90). Requires the matching Tyravex native Steam recipe. The panel assigns all game and query ports.",
-    "version": "1.0.0",
+    "name": "Counter-Strike 1.6",
+    "description": "One native Linux CS 1.6 Egg with current Vanilla and separately installed ReHLDS 3.15.0.896 / ReGameDLL 5.30.0.814 profiles. ReHLDS uses pinned headless steam_legacy depots, preserves Steam authentication and requires a fresh installation. The panel assigns the gameplay UDP port.",
+    "version": "1.1.0",
     "category": "games"
   },
   "runtime": {
@@ -61,7 +61,17 @@
     "banner": {
       "path": "artwork/counter-strike-1-6-vanilla/banner.png",
       "sha256": "281dc1f902f2fc498b1c9566e451cd4aa72bc6b93d5d234079d98c2e041254a4"
-    }
+    },
+    "banners": [
+      {
+        "id": "rehlds",
+        "name": "ReHLDS",
+        "image": {
+          "path": "artwork/counter-strike-1-6-vanilla/rehlds.png",
+          "sha256": "5cbcef6980790b47292e060bd28d0c6cfb681e9c550af5a5071f95e9ae9926fa"
+        }
+      }
+    ]
   },
   "provisioning": {
     "kind": "steamcmd",
@@ -74,5 +84,21 @@
     "stopSignal": "SIGINT",
     "stopTimeoutSeconds": 120,
     "stopCommand": "quit"
-  }
+  },
+  "profiles": [
+    {
+      "id": "vanilla",
+      "name": "Vanilla"
+    },
+    {
+      "id": "rehlds",
+      "name": "ReHLDS + ReGameDLL",
+      "artwork": {
+        "banner": {
+          "path": "artwork/counter-strike-1-6-vanilla/rehlds.png",
+          "sha256": "5cbcef6980790b47292e060bd28d0c6cfb681e9c550af5a5071f95e9ae9926fa"
+        }
+      }
+    }
+  ]
 }
