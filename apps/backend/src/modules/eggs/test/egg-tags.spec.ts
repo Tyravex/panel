@@ -232,6 +232,7 @@ describe('Egg tags and privacy', () => {
           'tyravex.multitheftauto.vanilla',
           'tyravex.ddnet.vanilla',
           'tyravex.factorio.vanilla',
+          'tyravex.clusterio.standalone',
           'tyravex.kissmp.vanilla',
           'tyravex.cuberite.vanilla',
           'tyravex.beammp.vanilla',

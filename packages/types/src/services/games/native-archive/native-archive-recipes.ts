@@ -13,6 +13,8 @@ import sauerbraten from "./recipes/sauerbraten.json";
 import assaultcube from "./recipes/assaultcube.json";
 import ddnet from "./recipes/ddnet.json";
 import factorio from "./recipes/factorio.json";
+import clusterio from "./recipes/clusterio.json";
+import { validateClusterioEnvironment } from "./validation/clusterio";
 import kissmp from "./recipes/kissmp.json";
 import cuberite from "./recipes/cuberite.json";
 import beammp from "./recipes/beammp.json";
@@ -99,6 +101,7 @@ export const NATIVE_ARCHIVE_RECIPES: readonly NativeArchiveRecipe[] = [
   multiTheftAuto as NativeArchiveRecipe,
   ddnet as NativeArchiveRecipe,
   factorio as NativeArchiveRecipe,
+  clusterio as NativeArchiveRecipe,
   kissmp as NativeArchiveRecipe,
   cuberite as NativeArchiveRecipe,
   beammp as NativeArchiveRecipe,
@@ -199,6 +202,7 @@ export function nativeArchiveEnvironment(
     throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
   if (recipe.id === "lac-online") validateLACOnlineEnvironment(result);
   if (recipe.id === "neverwinter-nights-ee") validateNWNEnvironment(result);
+  if (recipe.id === "clusterio") validateClusterioEnvironment(result);
   return result;
 }
 export function nativeArchiveNetwork(recipe: NativeArchiveRecipe): EggNetwork {

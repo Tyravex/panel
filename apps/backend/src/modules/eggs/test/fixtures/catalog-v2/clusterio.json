@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.clusterio.standalone",
+    "name": "Clusterio Standalone",
+    "version": "1.0.0",
+    "category": "games",
+    "description": "Pinned native Linux Clusterio 2.1.2 controller, local host and one Factorio Headless 2.1.28 instance with scoped read-only web access, assigned ports and persistent saves."
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 34197
+      },
+      {
+        "name": "web",
+        "protocol": "tcp",
+        "containerPort": 34198
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "clusterio-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "bin/clusterio",
+      "args": []
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "LAN_ONLY",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "SERVER_PASSWORD",
+      "type": "secret",
+      "required": false
+    },
+    {
+      "name": "FACTORIO_USERNAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "FACTORIO_TOKEN",
+      "type": "secret",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/clusterio/banner.png",
+      "sha256": "9e452e37db0b8048dd3ca2c1595d3ccd4e20eb3e2dee55a170bff03025119ff7"
+    }
+  },
+  "provisioning": {
+    "kind": "native-archive",
+    "game": "clusterio",
+    "artifact": {
+      "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz",
+      "sha256": "e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17",
+      "bytes": 32331820,
+      "format": "tar.xz",
+      "maxEntries": 8000,
+      "maxUnpackedBytes": 536870912
+    },
+    "supportArtifact": {
+      "url": "https://factorio.com/get-download/2.1.28/headless/linux64",
+      "sha256": "5f207455970c4cfb9eee40c258c08122c7544a2b1f2bcf9d02bb94d901c33cbb",
+      "bytes": 62999124,
+      "format": "tar.xz",
+      "maxEntries": 8000,
+      "maxUnpackedBytes": 536870912
+    },
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGTERM",
+    "stopTimeoutSeconds": 180
+  }
+}
