@@ -1,3 +1,5 @@
+import satisfactory from "./recipes/satisfactory.json";
+import { validateSatisfactoryEnvironment } from "./validation/satisfactory";
 import holdfast from "./recipes/holdfast-naw.json";
 import { validateHoldfastEnvironment } from "./validation/holdfast-naw";
 import risingWorld from "./recipes/rising-world-unity.json";
@@ -89,7 +91,8 @@ export interface SteamGameRecipe {
     | "humanitz"
     | "plains-of-pain"
     | "rising-world-unity"
-    | "holdfast-naw";
+    | "holdfast-naw"
+    | "satisfactory";
   args: string[];
   /** Vendor-supported primary ports; auxiliary offsets still require complete pool coverage. */
   primaryPortRange?: { minimum: number; maximum: number };
@@ -118,6 +121,7 @@ export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   plainsOfPain as SteamGameRecipe,
   risingWorld as SteamGameRecipe,
   holdfast as SteamGameRecipe,
+  satisfactory as SteamGameRecipe,
   rust as SteamGameRecipe,
   necesse as SteamGameRecipe,
   nmrih as SteamGameRecipe,
@@ -223,5 +227,6 @@ export function steamGameEnvironment(
   if (recipe.id === "rising-world-unity")
     validateRisingWorldEnvironment(result);
   if (recipe.id === "holdfast-naw") validateHoldfastEnvironment(result);
+  if (recipe.id === "satisfactory") validateSatisfactoryEnvironment(result);
   return result;
 }

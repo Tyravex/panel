@@ -1,0 +1,109 @@
+{
+  "metadata": {
+    "id": "tyravex.satisfactory.vanilla",
+    "name": "Satisfactory",
+    "version": "1.0.0",
+    "category": "games",
+    "description": "Native Linux Satisfactory with private first-boot ownership, verified local TLS control, persistent worlds and assigned UDP/TCP ports."
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 7777
+      },
+      {
+        "name": "game-tcp",
+        "protocol": "tcp",
+        "containerPort": 7777
+      },
+      {
+        "name": "reliable",
+        "protocol": "tcp",
+        "containerPort": 7778
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "satisfactory-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "Engine/Binaries/Linux/FactoryServer-Linux-Shipping",
+      "args": [
+        "FactoryGame",
+        "-unattended",
+        "-nosound",
+        "-log",
+        "-stdout",
+        "-FullStdOutLogOutput",
+        "-Port={{port:game}}",
+        "-ReliablePort={{port:reliable}}",
+        "-ini:Game:[/Script/Engine.GameSession]:MaxPlayers={{env:MAX_PLAYERS}}"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "JOIN_PASSWORD",
+      "type": "secret",
+      "required": false
+    },
+    {
+      "name": "ADMIN_PASSWORD",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "name": "WORLD_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "STARTING_LOCATION",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/satisfactory/banner.png",
+      "sha256": "48105e3f153e054757e662468c1d684661f12eea380e6af88812cf0e1678e434"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "satisfactory",
+    "appId": 1690800,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGTERM",
+    "stopTimeoutSeconds": 180
+  },
+  "schemaVersion": 2
+}

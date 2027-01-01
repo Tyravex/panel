@@ -194,6 +194,7 @@ describe('Egg tags and privacy', () => {
           'tyravex.plainsofpain.vanilla',
           'tyravex.risingworld.unity.vanilla',
           'tyravex.holdfast.vanilla',
+          'tyravex.satisfactory.vanilla',
           'tyravex.rust.vanilla',
           'tyravex.necesse.vanilla',
           'tyravex.nmrih.vanilla',

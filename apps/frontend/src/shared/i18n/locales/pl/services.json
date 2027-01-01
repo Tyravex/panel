@@ -1823,7 +1823,8 @@
         "SAVE_NAME": "Nazwa zapisu świata",
         "WORLD_ID": "Identyfikator świata (puste: zachowaj)",
         "DIFFICULTY": "Poziom trudności świata",
-        "SERVER_REGION": "Region serwera"
+        "SERVER_REGION": "Region serwera",
+        "STARTING_LOCATION": "Miejsce startowe"
       },
       "secretStored": "Wartość zapisana — wpisz nową, aby ją zastąpić",
       "secretOptional": "Nie zapisano wartości",
@@ -1891,6 +1892,9 @@
         },
         "holdfast-naw": {
           "help": "Natywny serwer Linux Holdfast: Nations At War / Frontlines. Wymaga panelu RC.56 i agenta RC.45. Przydziel UDP gry oraz UDP zapytań na porcie gry + 1. Domyślnie: 4 GiB RAM, 16 GiB dysku i 8 miejsc; test pustego serwera nie potwierdza wydajności pod obciążeniem. Każdy profil zachowuje własny prywatny plik rotacji. Importy konfiguracji i automatyczne restarty gry są wyłączone, aby nie nadpisywały przydziałów panelu. Puste hasło administratora zachowuje poprawną prywatną wartość lub generuje nową; puste hasło dołączania otwiera serwer. SIGINT kończy sprawdzoną wersję z kodem 0. Konsola tylko do odczytu. Stan rundy jest tymczasowy; zachowaj konfiguracje i pliki moderacji. Logowanie graczy, publiczna sieć, własne mapy/mody i obciążenie wymagają testów wdrożeniowych."
+        },
+        "satisfactory": {
+          "help": "Natywny serwer Linux Satisfactory. Wymaga panelu RC.57 i agenta RC.46. Domyślnie: 8 GiB RAM, 16 GiB dysku i cztery miejsca (1–4). Przydziel UDP/TCP gry oraz TCP komunikacji na porcie gry + 1. Ustaw osobne hasło administratora przed pierwszym startem; hasło dołączania jest opcjonalne. Pierwsze przypisanie właściciela i utworzenie świata odbywa się przez zweryfikowane TLS na loopback przed publicznym uruchomieniem. Zatrzymanie zapisuje świat i używa uwierzytelnionego API. Sekrety nie trafiają do argumentów gry ani widocznej konsoli. Kopia powinna obejmować cały zatrzymany wolumen, również ukryty katalog domowy, ustawienia, prywatny stan API i certyfikaty. Nazwa świata i miejsce startowe dotyczą wyłącznie pierwszego świata; nie usuwają istniejących zapisów. Po przerwaniu inicjalizacji sprawdź stan zamiast ponawiać tworzenie. Menedżer serwera w grze może poprosić o zaufanie certyfikatowi usługi. Konsola tylko do odczytu. Dołączanie graczy, publiczna sieć, pozostałe regiony startowe i obciążenie wymagają testów wdrożeniowych."
         }
       }
     },

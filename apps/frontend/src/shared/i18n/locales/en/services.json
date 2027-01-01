@@ -1823,7 +1823,8 @@
         "SAVE_NAME": "World save name",
         "WORLD_ID": "World identifier (blank: keep existing)",
         "DIFFICULTY": "World difficulty",
-        "SERVER_REGION": "Server region"
+        "SERVER_REGION": "Server region",
+        "STARTING_LOCATION": "Starting location"
       },
       "secretStored": "Value saved — enter a new value to replace it",
       "secretOptional": "No value saved",
@@ -1891,6 +1892,9 @@
         },
         "holdfast-naw": {
           "help": "Native Linux Holdfast: Nations At War / Frontlines. Requires panel RC.56 and agent RC.45. Allocate game UDP and query UDP at game port + 1. Defaults: 4 GiB RAM, 16 GiB disk and 8 slots; empty-server tests are not a load guarantee. Each profile keeps its own private rotation file. Imports and native automatic restarts are disabled so they cannot override assigned ports. An empty administrator password keeps a valid private value or generates one; an empty join password opens joining. SIGINT stops the tested native build with exit 0. Console output only. Match state is temporary; retain configurations and moderation files. Authenticated joining, public routing, custom maps/mods and player load need deployment tests."
+        },
+        "satisfactory": {
+          "help": "Native Linux Satisfactory. Requires panel RC.57 and agent RC.46. Defaults: 8 GiB RAM, 16 GiB disk and four slots (1–4). Assign game UDP/TCP and reliable TCP at game + 1. Set a separate administrator password before the first start; optional join password may be empty. Initial ownership and world creation run on verified loopback TLS before public startup. Stop saves the world and requests authenticated API shutdown; no secrets enter native argv or the visible console. Back up the entire stopped volume, including hidden home, server settings, private API state and certificates. World name and starting location apply only to the initial world; they do not erase or replace an existing save. If initialization is interrupted, reconcile existing state instead of repeating creation. The in-game Server Manager may ask you to trust the service certificate. Console is output only. Public joins, external routing, other starting regions and player load remain deployment checks."
         }
       }
     },
