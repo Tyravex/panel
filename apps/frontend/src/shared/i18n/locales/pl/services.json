@@ -1818,7 +1818,8 @@
         "MAX_TICK_RATE": "Maksymalna częstotliwość ticków serwera",
         "FPS_LIMIT": "Limit klatek serwera",
         "SERVER_MODE": "Tryb serwera (PvP / PvE / kooperacja)",
-        "ADMIN_EOS_ID": "Identyfikator EOS administratora"
+        "ADMIN_EOS_ID": "Identyfikator EOS administratora",
+        "ADMIN_PASSWORD": "Prywatne hasło administratora"
       },
       "secretStored": "Wartość zapisana — wpisz nową, aby ją zastąpić",
       "secretOptional": "Nie zapisano wartości",
@@ -1868,6 +1869,9 @@
         },
         "longvinter": {
           "help": "Longvinter: natywny serwer Steam dla Linux amd64, sprawdzony publiczny build 27764265. Wymaga panelu 1.0.0-rc.49 i agenta 0.5.0-rc.38. Zacznij od 4 GiB RAM i 4 GiB dysku oraz zapasu na świat i kopie; przy 2 GiB testowy kontener przekroczył limit pamięci. Pomiar pustego serwera nie określa wydajności dla graczy. Jeden Egg udostępnia PvP, PvE i kooperację; MAX_PLAYERS przyjmuje 1–16. Panel przydziela jeden port UDP, domyślnie 7777, i narzuca go przy każdym starcie. Opcjonalny JOIN_PASSWORD przyjmuje 12–64 litery i cyfry ASCII. ADMIN_EOS_ID przyjmuje wskazany przez właściciela identyfikator EOS złożony z 32 znaków szesnastkowych, nie liczbowy Steam64 ID. Domyślnie nikt nie otrzymuje administracji. Przy zamykaniu serwer usuwa część INI: launcher zachowuje prywatną kopię Engine.ini w .tyravex-longvinter i odtwarza Game.ini z Game.ini.backup. Dane integracji nie są wpisane do Egg ani wypisywane. Zachowywane są pozostałe reguły, tablice, komentarze i zapisy właściciela. Natywny codzienny restart jest wyłączony; użyj harmonogramów panelu. Konsola służy do odczytu. Stop używa SIGINT, a natywne zamknięcie silnika zwraca 130 zamiast 0. Kopiuj całą zatrzymaną usługę wraz z kopiami konfiguracji. Dołączenie gracza, publiczną listę, nadanie administracji i zapis niezapisanych działań graczy sprawdź we wdrożeniu. Nie deklarujemy odpowiedzi A2S ani przełącznika publicznej listy."
+        },
+        "mordhau": {
+          "help": "Mordhau: natywny serwer Steam dla Linux amd64, sprawdzony publiczny build 16147292. Wymaga panelu 1.0.0-rc.50 i agenta 0.5.0-rc.39. Zacznij od 4 GiB RAM i 8 GiB dysku oraz zapasu na dane i kopie. Jeden Egg udostępnia FFA_ThePit, TDM_Camp i SKM_Grad; istniejąca rotacja map właściciela zostaje zachowana. MAX_PLAYERS przyjmuje 1–16, a MAX_TICK_RATE 20–60. Rezerwowane są trzy kolejne porty UDP: gry, beacon i zapytań. Potwierdzono nasłuch gry i beacon; w tym buildzie nie potwierdzono nasłuchu zapytań ani odpowiedzi A2S. Sama rezerwacja nie oznacza działającego odczytu liczby graczy. Opcjonalne JOIN_PASSWORD i ADMIN_PASSWORD przyjmują 12–64 litery i cyfry ASCII lub ._~+/-. Puste pole hasła administracji zachowuje poprawną istniejącą wartość prywatną albo generuje losową; nie ustawiamy wspólnego domyślnego hasła. Hasła pozostają w prywatnym Game.ini, poza argumentami procesu. Zachowywane są pozostałe komentarze, powtarzane tablice Unreal i ustawienia moderacji. Edytuj konfigurację po zatrzymaniu. Konsola służy do odczytu. Stop używa SIGINT z limitem 120 sekund; sprawdzony silnik kończy sprzątanie i zwraca 130 bez OOM. Kopiuj całą zatrzymaną usługę. Dołączenie gracza, publiczna lista, polecenia administracji, mody i wydajność pod obciążeniem wymagają testów wdrożeniowych."
         }
       }
     },

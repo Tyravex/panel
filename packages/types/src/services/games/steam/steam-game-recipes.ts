@@ -1,3 +1,5 @@
+import mordhau from "./recipes/mordhau.json";
+import { validateMordhauEnvironment } from "./validation/mordhau";
 import longvinter from "./recipes/longvinter.json";
 import { validateLongvinterEnvironment } from "./validation/longvinter";
 import nuclearOption from "./recipes/nuclear-option.json";
@@ -69,7 +71,8 @@ export interface SteamGameRecipe {
     | "operation-harsh-doorstop"
     | "jc3mp"
     | "nuclear-option"
-    | "longvinter";
+    | "longvinter"
+    | "mordhau";
   args: string[];
   /** Vendor-supported primary ports; auxiliary offsets still require complete pool coverage. */
   primaryPortRange?: { minimum: number; maximum: number };
@@ -92,6 +95,7 @@ export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   jc3mp as SteamGameRecipe,
   nuclearOption as SteamGameRecipe,
   longvinter as SteamGameRecipe,
+  mordhau as SteamGameRecipe,
   rust as SteamGameRecipe,
   necesse as SteamGameRecipe,
   nmrih as SteamGameRecipe,
@@ -190,5 +194,6 @@ export function steamGameEnvironment(
     throw new Error("STEAM_GAME_CONFIGURATION_INVALID");
   if (recipe.id === "nuclear-option") validateNuclearOptionEnvironment(result);
   if (recipe.id === "longvinter") validateLongvinterEnvironment(result);
+  if (recipe.id === "mordhau") validateMordhauEnvironment(result);
   return result;
 }

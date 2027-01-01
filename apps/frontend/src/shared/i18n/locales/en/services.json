@@ -1818,7 +1818,8 @@
         "MAX_TICK_RATE": "Maximum server tick rate",
         "FPS_LIMIT": "Server frame-rate limit",
         "SERVER_MODE": "Server mode (PvP / PvE / co-op)",
-        "ADMIN_EOS_ID": "Administrator EOS ID"
+        "ADMIN_EOS_ID": "Administrator EOS ID",
+        "ADMIN_PASSWORD": "Private administrator password"
       },
       "secretStored": "Value saved — enter a new value to replace it",
       "secretOptional": "No value saved",
@@ -1868,6 +1869,9 @@
         },
         "longvinter": {
           "help": "Longvinter native Linux amd64 Steam server, reviewed public build 27764265. Requires panel 1.0.0-rc.49 and agent 0.5.0-rc.38. Start with 4 GiB RAM and 4 GiB disk plus world and backup headroom; 2 GiB exhausted the test container limit. Idle measurements do not establish player capacity. Choose PvP, PvE or co-op in one Egg; MAX_PLAYERS accepts 1–16. The panel assigns one UDP port, default 7777, and enforces it at every start. Optional JOIN_PASSWORD accepts 12–64 ASCII letters/digits. ADMIN_EOS_ID accepts an owner-selected 32-digit hexadecimal EOS identifier, not a numeric Steam64 ID. No administrator is granted by default. Native shutdown removes some INI files: the launcher retains private Engine.ini bytes in .tyravex-longvinter and restores Game.ini from Game.ini.backup. No integration credentials are embedded in the Egg or printed. Unknown owner rules, arrays, comments and saved games are preserved. Native daily restart is disabled; use panel schedules. Console is output only. Stop uses SIGINT and native engine cleanup returns 130, not 0. Back up the entire stopped service, including configuration backups. Authenticated player joins, public listing, administrator grants and flushing unsaved player actions remain deployment checks. No A2S response or public-listing switch is claimed."
+        },
+        "mordhau": {
+          "help": "Mordhau native Linux amd64 Steam server, reviewed public build 16147292. Requires panel 1.0.0-rc.50 and agent 0.5.0-rc.39. Start with 4 GiB RAM and 8 GiB disk plus owner data and backup headroom. One Egg offers FFA_ThePit, TDM_Camp and SKM_Grad; existing owner map rotations are preserved. MAX_PLAYERS accepts 1–16 and MAX_TICK_RATE 20–60. Three adjacent UDP allocations are reserved: game, beacon and query. Native game and beacon listeners were verified; this build did not expose a verified query listener or A2S response. Do not treat that reservation as a working player-count query. Optional JOIN_PASSWORD and ADMIN_PASSWORD accept 12–64 ASCII letters, digits or ._~+/-. A blank administrator field retains a valid existing private password or generates a private random value; no shared default is installed. Credentials remain in private Game.ini, never command arguments. Unrelated owner comments, repeated Unreal arrays and moderation settings are retained. Change configuration while stopped. Console is output only. Stop uses SIGINT with up to 120 seconds; the reviewed engine cleans up and exits 130 without OOM. Back up the entire stopped service. Authenticated player joins, public listing, administrator commands, mods and player-load capacity remain deployment checks."
         }
       }
     },

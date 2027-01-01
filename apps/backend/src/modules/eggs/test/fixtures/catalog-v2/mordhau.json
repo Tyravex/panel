@@ -1,0 +1,111 @@
+{
+  "metadata": {
+    "id": "tyravex.mordhau.vanilla",
+    "name": "Mordhau",
+    "version": "1.0.0",
+    "category": "games",
+    "description": "Official native Linux Mordhau server with reviewed stock maps, private owner credentials, retained rotations and assigned game/beacon UDP ports."
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 7777
+      },
+      {
+        "name": "beacon",
+        "protocol": "udp",
+        "containerPort": 15000
+      },
+      {
+        "name": "query",
+        "protocol": "udp",
+        "containerPort": 27015
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "mordhau-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "Mordhau/Binaries/Linux/MordhauServer-Linux-Shipping",
+      "args": [
+        "Mordhau",
+        "{{env:STARTUP_MAP}}",
+        "-log",
+        "-stdout",
+        "-FullStdOutLogOutput",
+        "-unattended",
+        "-nosound",
+        "-NoCrashDialog",
+        "-Port={{port:game}}",
+        "-BeaconPort={{port:beacon}}",
+        "-QueryPort={{port:query}}"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "JOIN_PASSWORD",
+      "type": "secret",
+      "required": false
+    },
+    {
+      "name": "ADMIN_PASSWORD",
+      "type": "secret",
+      "required": false
+    },
+    {
+      "name": "STARTUP_MAP",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_TICK_RATE",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/mordhau/banner.png",
+      "sha256": "34bc91ec7fd844f2da631321ac907c54636740c1f93a509a5c583136d1c893f6"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "mordhau",
+    "appId": 629800,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 120
+  },
+  "schemaVersion": 2
+}

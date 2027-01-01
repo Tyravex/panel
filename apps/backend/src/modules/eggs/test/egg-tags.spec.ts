@@ -188,6 +188,7 @@ describe('Egg tags and privacy', () => {
           'tyravex.justcause3.multiplayer',
           'tyravex.nuclearoption.vanilla',
           'tyravex.longvinter.vanilla',
+          'tyravex.mordhau.vanilla',
           'tyravex.rust.vanilla',
           'tyravex.necesse.vanilla',
           'tyravex.nmrih.vanilla',
