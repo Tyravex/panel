@@ -6,6 +6,7 @@ import { isPublicRegistryIp } from '@/infrastructure/http/public-url';
 
 const hosts = new Set([
   'api.purpurmc.org',
+  'jenkins.canvasmc.io',
   'maven.minecraftforge.net',
   'maven.neoforged.net',
 ]);

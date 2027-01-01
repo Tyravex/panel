@@ -5,11 +5,14 @@ import { object, softwareError, version } from '../software-errors';
 import type { MinecraftSoftwareArtifact } from '@shared/types';
 import { MinecraftLoaderProvider } from './minecraft-loader.provider';
 import { QuiltSoftwareProvider } from './quilt-software.provider';
+import { CanvasSoftwareProvider } from './canvas-software.provider';
 export type SoftwareArtifact = MinecraftSoftwareArtifact;
 @Injectable()
 export class MinecraftSoftwareProvider {
   constructor(private readonly remote: RemoteJsonService) {}
   async versions(engine: string): Promise<string[]> {
+    if (engine === 'canvas')
+      return new CanvasSoftwareProvider(this.remote).versions();
     if (engine === 'quilt')
       return new QuiltSoftwareProvider(this.remote).versions();
     if (engine === 'spigot') {
@@ -64,6 +67,8 @@ export class MinecraftSoftwareProvider {
     if (!version(game) || (requested && !version(requested)))
       softwareError('SOFTWARE_VERSION_INVALID');
     if (engine === 'vanilla') return null;
+    if (engine === 'canvas')
+      return new CanvasSoftwareProvider(this.remote).resolve(game, requested);
     if (engine === 'quilt')
       return new QuiltSoftwareProvider(this.remote).resolve(game, requested);
     if (engine === 'paper' || engine === 'folia') {

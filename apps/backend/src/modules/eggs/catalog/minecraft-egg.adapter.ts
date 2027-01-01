@@ -73,10 +73,17 @@ export function adaptMinecraftEgg(raw: Record<string, unknown>): EggManifest {
         : '',
     category: 'server',
     runtime: {
-      image: 'eclipse-temurin:21-jre',
+      image:
+        engine === 'canvas'
+          ? 'eclipse-temurin:25-jre'
+          : 'eclipse-temurin:21-jre',
       startup: 'java -Xms128M -XX:MaxRAMPercentage=75.0 -jar server.jar nogui',
     },
-    resources: { memoryMb: 2048, cpuPercent: 100, diskMb: 4096 },
+    resources: {
+      memoryMb: engine === 'canvas' ? 4096 : 2048,
+      cpuPercent: 100,
+      diskMb: 4096,
+    },
     variables: [],
     catalog: {
       contractVersion: 2,
@@ -87,7 +94,7 @@ export function adaptMinecraftEgg(raw: Record<string, unknown>): EggManifest {
         engine: engine as MinecraftInstallEngine,
         versions: raw.provisioning.versions,
       },
-      defaultVersion: '21',
+      defaultVersion: engine === 'canvas' ? '25' : '21',
       profiles: [],
       versions: [8, 16, 17, 21, 25].map((version) => ({
         version: String(version),

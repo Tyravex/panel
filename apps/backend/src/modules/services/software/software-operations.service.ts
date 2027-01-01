@@ -111,6 +111,7 @@ export class SoftwareOperationsService {
         'vanilla',
         'paper',
         'folia',
+        'canvas',
         'spigot',
         'purpur',
         'fabric',

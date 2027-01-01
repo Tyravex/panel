@@ -3,6 +3,7 @@ export const MINECRAFT_INSTALL_ENGINES = [
   "vanilla",
   "paper",
   "folia",
+  "canvas",
   "spigot",
   "purpur",
   "fabric",
@@ -101,6 +102,13 @@ export function isMinecraftSoftwareArtifact(
       Number(a.bytes) <= 32 * 1048576 &&
       a.url ===
         `https://maven.quiltmc.org/repository/release/org/quiltmc/quilt-installer/${a.installer}/quilt-installer-${a.installer}.jar`
+    );
+  if (a.engine === "canvas")
+    return (
+      /^26\.[1-9]\d*(?:\.\d+)?$/.test(a.gameVersion) &&
+      /^[1-9]\d{0,8}$/.test(a.version) &&
+      a.url ===
+        `https://jenkins.canvasmc.io/job/Canvas/${a.version}/artifact/canvas-server/build/libs/canvas-build.${a.version}.jar`
     );
   if (a.engine === "purpur")
     return (

@@ -228,10 +228,14 @@ export class SoftwareViewService {
                   caps.includes('service.minecraft.quilt.v1')) &&
                 (row.id !== 'folia' ||
                   caps.includes('service.minecraft.folia.v1')) &&
+                (row.id !== 'canvas' ||
+                  caps.includes('service.minecraft.canvas.v1')) &&
                 eggs.some((egg) => egg.engine === row.id) &&
                 (row.id === 'vanilla' ||
                   caps.includes('service.minecraft.engines.v1')),
               reason:
+                (row.id === 'canvas' &&
+                  !caps.includes('service.minecraft.canvas.v1')) ||
                 (row.id === 'folia' &&
                   !caps.includes('service.minecraft.folia.v1')) ||
                 (row.id === 'quilt' &&

@@ -5,6 +5,7 @@ const variants: Record<string, MinecraftVariant> = {
   vanilla: "vanilla",
   paper: "plugins",
   folia: "plugins",
+  canvas: "plugins",
   spigot: "plugins",
   purpur: "plugins",
   fabric: "modded",

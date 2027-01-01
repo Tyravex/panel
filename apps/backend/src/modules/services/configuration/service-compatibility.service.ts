@@ -255,6 +255,8 @@ export class ServiceCompatibilityService {
         requiredCapabilities.push('service.minecraft.quilt.v1');
       if (catalog?.minecraft?.engine === 'folia')
         requiredCapabilities.push('service.minecraft.folia.v1');
+      if (catalog?.minecraft?.engine === 'canvas')
+        requiredCapabilities.push('service.minecraft.canvas.v1');
       if (catalog?.minecraft?.engine && catalog.minecraft.engine !== 'vanilla')
         requiredCapabilities.push('service.minecraft.engines.v1');
       const configuration =
@@ -272,7 +274,11 @@ export class ServiceCompatibilityService {
           service.eggConfiguration?.runtimeVersion
       )
         blockers.push('MINECRAFT_CONFIGURATION_REQUIRED');
-      if ((service.memoryMb ?? 0) < 1024 || (service.diskMb ?? 0) < 1024)
+      if (
+        (service.memoryMb ?? 0) <
+          (catalog?.minecraft?.engine === 'canvas' ? 4096 : 1024) ||
+        (service.diskMb ?? 0) < 1024
+      )
         blockers.push('INVALID_RESOURCE_LIMITS');
     }
     // An offline node has unknown capabilities, not proven missing installer support.

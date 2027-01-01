@@ -6,6 +6,7 @@ const engineNames: Record<string, string> = {
   vanilla: "Vanilla",
   paper: "Paper",
   folia: "Folia",
+  canvas: "CanvasMC",
   spigot: "Spigot",
   purpur: "Purpur",
   fabric: "Fabric",

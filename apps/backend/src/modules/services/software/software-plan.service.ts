@@ -81,7 +81,7 @@ export class SoftwarePlanService {
       softwareError('SOFTWARE_UNAVAILABLE');
     // A caller can bypass the selector; enforce the new installer capability before planning.
     if (
-      ['quilt', 'folia'].includes(input.target.engine) &&
+      ['quilt', 'folia', 'canvas'].includes(input.target.engine) &&
       !view.engines.some(
         (engine) => engine.id === input.target.engine && engine.available,
       )
@@ -231,7 +231,11 @@ export class SoftwarePlanService {
           warnings.push('SOFTWARE_RESET_EMPTY_FILES');
         }
       } else {
-        if ((service.memoryMb ?? 0) < 1024 || (service.diskMb ?? 0) < 1024)
+        if (
+          (service.memoryMb ?? 0) <
+            (target.engine === 'canvas' ? 4096 : 1024) ||
+          (service.diskMb ?? 0) < 1024
+        )
           softwareError('SOFTWARE_RESOURCES_REQUIRED');
         if (
           !executableEngines.has(target.engine) ||
