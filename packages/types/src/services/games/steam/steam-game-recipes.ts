@@ -1,3 +1,5 @@
+import holdfast from "./recipes/holdfast-naw.json";
+import { validateHoldfastEnvironment } from "./validation/holdfast-naw";
 import risingWorld from "./recipes/rising-world-unity.json";
 import { validateRisingWorldEnvironment } from "./validation/rising-world-unity";
 import plainsOfPain from "./recipes/plains-of-pain.json";
@@ -86,7 +88,8 @@ export interface SteamGameRecipe {
     | "renown"
     | "humanitz"
     | "plains-of-pain"
-    | "rising-world-unity";
+    | "rising-world-unity"
+    | "holdfast-naw";
   args: string[];
   /** Vendor-supported primary ports; auxiliary offsets still require complete pool coverage. */
   primaryPortRange?: { minimum: number; maximum: number };
@@ -114,6 +117,7 @@ export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   humanitz as SteamGameRecipe,
   plainsOfPain as SteamGameRecipe,
   risingWorld as SteamGameRecipe,
+  holdfast as SteamGameRecipe,
   rust as SteamGameRecipe,
   necesse as SteamGameRecipe,
   nmrih as SteamGameRecipe,
@@ -218,5 +222,6 @@ export function steamGameEnvironment(
   if (recipe.id === "plains-of-pain") validatePlainsOfPainEnvironment(result);
   if (recipe.id === "rising-world-unity")
     validateRisingWorldEnvironment(result);
+  if (recipe.id === "holdfast-naw") validateHoldfastEnvironment(result);
   return result;
 }

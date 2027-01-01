@@ -1822,7 +1822,8 @@
         "ADMIN_PASSWORD": "Prywatne hasło administratora",
         "SAVE_NAME": "Nazwa zapisu świata",
         "WORLD_ID": "Identyfikator świata (puste: zachowaj)",
-        "DIFFICULTY": "Poziom trudności świata"
+        "DIFFICULTY": "Poziom trudności świata",
+        "SERVER_REGION": "Region serwera"
       },
       "secretStored": "Wartość zapisana — wpisz nową, aby ją zastąpić",
       "secretOptional": "Nie zapisano wartości",
@@ -1887,6 +1888,9 @@
         },
         "rising-world-unity": {
           "help": "Rising World Unity: natywny serwer Linux amd64, Steam App 339010, publiczna wersja 0.9.4.5. Wymaga panelu 1.0.0-rc.54 i agenta 0.5.0-rc.43. Domyślnie 4 GiB RAM / 4 GiB dysku oraz zapas na światy i kopie. Jeden Egg udostępnia PvE i PvP. Przydział obejmuje port gry UDP/TCP i niższy o jeden port TCP zapytań HTTP; port główny zaczyna się od 1025. Prywatny server.properties z prawami 0600 zachowuje świat, gdy WORLD_NAME jest puste; opcjonalny WORLD_SEED dotyczy tworzenia świata. Nazwa świata: do 32 liter i cyfr ASCII, spacji, podkreśleń lub myślników, z literą albo cyfrą na początku. JOIN_PASSWORD: 12–64 litery i cyfry ASCII lub ._~+/-. Porty panelu są przywracane przed każdym startem. Serwer nie jest publikowany na liście; RCON i samodzielne restarty są wyłączone. Pluginy są wyłączone przy pierwszej instalacji; istniejące ustawienia właściciela pozostają, ale pluginów nie testowano. Sprawdzony Stop używa SIGTERM, kodu 0 i kontroli integralności SQLite. Konsola służy do odczytu. Gra zmienia komentarze i formatowanie, zachowując rozpoznawane ustawienia i pliki świata. Kopiuj całą zatrzymaną usługę. Dołączenie klienta, publiczna sieć, oczekujące działania graczy, TCP gry z klientami, pluginy i wydajność wymagają testów wdrożeniowych."
+        },
+        "holdfast-naw": {
+          "help": "Natywny serwer Linux Holdfast: Nations At War / Frontlines. Wymaga panelu RC.56 i agenta RC.45. Przydziel UDP gry oraz UDP zapytań na porcie gry + 1. Domyślnie: 4 GiB RAM, 16 GiB dysku i 8 miejsc; test pustego serwera nie potwierdza wydajności pod obciążeniem. Każdy profil zachowuje własny prywatny plik rotacji. Importy konfiguracji i automatyczne restarty gry są wyłączone, aby nie nadpisywały przydziałów panelu. Puste hasło administratora zachowuje poprawną prywatną wartość lub generuje nową; puste hasło dołączania otwiera serwer. SIGINT kończy sprawdzoną wersję z kodem 0. Konsola tylko do odczytu. Stan rundy jest tymczasowy; zachowaj konfiguracje i pliki moderacji. Logowanie graczy, publiczna sieć, własne mapy/mody i obciążenie wymagają testów wdrożeniowych."
         }
       }
     },
@@ -1990,6 +1994,11 @@
       "profileTitle": "Profil Rust",
       "profileHelp": "Standard i Auto Wipe korzystają z tego samego instalatora Rust, danych i portów publicznych. Wybierz profil przed instalacją.",
       "noImplicitWipe": "Auto Wipe nie tworzy ani nie włącza harmonogramu. Po instalacji wybierz zakres i termin w Harmonogramach oraz jawnie potwierdź usuwanie danych."
+    },
+    "compiledGames": {
+      "profileTitle": "Profil gry",
+      "profileHelp": "Wybierz sprawdzony profil przed pierwszą instalacją. Profile korzystają z jednego Egg i zachowują własną konfigurację.",
+      "profileNotice": "Zapis profilu nie uruchamia usługi, nie usuwa danych i nie włącza harmonogramów."
     }
   }
 }

@@ -17,6 +17,7 @@ export function CompiledGameProfilePicker({
 }) {
   const { t } = useTranslation();
   const catalog = configuration.egg?.catalog;
+  const isRust = catalog?.gameRecipe === "rust";
   const current =
     configuration.eggConfiguration?.profileId ?? catalog?.defaultProfile ?? "";
   const [profile, setProfile] = useState(current),
@@ -47,9 +48,19 @@ export function CompiledGameProfilePicker({
       onSubmit={(event) => void save(event)}
       className="space-y-3 rounded-xl border border-border-subtle bg-surface p-4"
     >
-      <h3 className="font-semibold">{t("services.rust.profileTitle")}</h3>
+      <h3 className="font-semibold">
+        {t(
+          isRust
+            ? "services.rust.profileTitle"
+            : "services.compiledGames.profileTitle",
+        )}
+      </h3>
       <p className="text-sm text-text-secondary">
-        {t("services.rust.profileHelp")}
+        {t(
+          isRust
+            ? "services.rust.profileHelp"
+            : "services.compiledGames.profileHelp",
+        )}
       </p>
       {error && (
         <p role="alert" className="text-red-300">
@@ -72,7 +83,11 @@ export function CompiledGameProfilePicker({
         </select>
       </label>
       <p className="text-sm text-amber-200">
-        {t("services.rust.noImplicitWipe")}
+        {t(
+          isRust
+            ? "services.rust.noImplicitWipe"
+            : "services.compiledGames.profileNotice",
+        )}
       </p>
       {!configuration.editable && (
         <p className="text-xs text-text-secondary">

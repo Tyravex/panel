@@ -68,6 +68,47 @@ describe("Compiled game profiles", () => {
     await waitFor(() => expect(saved).toHaveBeenCalledOnce());
     expect(screen.getByText("services.rust.noImplicitWipe")).toBeTruthy();
   });
+  it("selects a native game profile with generic guidance instead of Rust wipe text", async () => {
+    mocks.update.mockResolvedValue({});
+    const value = config();
+    value.id = "holdfast-service";
+    value.egg!.catalog!.gameRecipe = "holdfast-naw";
+    value.egg!.catalog!.defaultProfile = "nations";
+    value.egg!.catalog!.profiles = [
+      {
+        id: "nations",
+        name: "Nations At War",
+        startup: { mode: "steam-game", entrypoint: "Holdfast NaW" },
+      },
+      {
+        id: "frontlines",
+        name: "Frontlines",
+        startup: { mode: "steam-game", entrypoint: "Holdfast NaW" },
+      },
+    ];
+    value.eggConfiguration!.profileId = "nations";
+    render(
+      <CompiledGameProfilePicker
+        configuration={value}
+        disabled={false}
+        onSaved={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByText("services.compiledGames.profileTitle"),
+    ).toBeTruthy();
+    expect(screen.queryByText("services.rust.noImplicitWipe")).toBeNull();
+    fireEvent.change(screen.getByRole("combobox"), {
+      target: { value: "frontlines" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "common.save" }));
+    await waitFor(() =>
+      expect(mocks.update).toHaveBeenCalledWith("holdfast-service", {
+        expectedUpdatedAt: value.updatedAt,
+        profileId: "frontlines",
+      }),
+    );
+  });
   it.each([false, true])(
     "locks changes after installation or without software access (%s)",
     (editable) => {

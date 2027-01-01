@@ -37,7 +37,10 @@ export function startup(value: unknown): asserts value is EggStartup {
   if (value.mode === 'steam-game' || value.mode === 'native-game') {
     if (
       !text(value.entrypoint, 160) ||
-      !/^[A-Za-z0-9_./-]+$/.test(value.entrypoint) ||
+      (!/^[A-Za-z0-9_./-]+$/.test(value.entrypoint) &&
+        !(
+          value.mode === 'steam-game' && value.entrypoint === 'Holdfast NaW'
+        )) ||
       value.entrypoint.startsWith('/') ||
       value.entrypoint.split('/').includes('..')
     )

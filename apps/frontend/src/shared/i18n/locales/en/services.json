@@ -1822,7 +1822,8 @@
         "ADMIN_PASSWORD": "Private administrator password",
         "SAVE_NAME": "World save name",
         "WORLD_ID": "World identifier (blank: keep existing)",
-        "DIFFICULTY": "World difficulty"
+        "DIFFICULTY": "World difficulty",
+        "SERVER_REGION": "Server region"
       },
       "secretStored": "Value saved — enter a new value to replace it",
       "secretOptional": "No value saved",
@@ -1887,6 +1888,9 @@
         },
         "rising-world-unity": {
           "help": "Rising World Unity: native Linux amd64 Steam App 339010, public server 0.9.4.5. Requires panel 1.0.0-rc.54 and agent 0.5.0-rc.43. Default 4 GiB RAM / 4 GiB disk plus worlds and backup headroom. One Egg supports PvE and PvP. Allocate the game UDP/TCP port and the immediately lower TCP HTTP query port; primary ports start at 1025. Private mode-0600 server.properties retains the existing world when WORLD_NAME is blank; WORLD_SEED is optional and applies when creating a world. Safe world names have up to 32 ASCII letters, digits, spaces, underscores or hyphens, beginning with a letter or digit. JOIN_PASSWORD accepts 12–64 ASCII letters, digits or ._~+/-. Assigned network settings are reapplied before every launch. The server stays unlisted; RCON and autonomous restarts are disabled. Plugins start disabled on a new installation; existing owner plugin settings are retained but plugins were not tested. SIGTERM is the reviewed stop path, with exit 0 and SQLite integrity checked. Console is output only. Native code rewrites comments and formatting; recognized owner settings and world files are retained. Back up the entire stopped service. Authenticated client joins, public routing, pending-player-state flush, game TCP with active clients, plugins and load capacity remain deployment checks."
+        },
+        "holdfast-naw": {
+          "help": "Native Linux Holdfast: Nations At War / Frontlines. Requires panel RC.56 and agent RC.45. Allocate game UDP and query UDP at game port + 1. Defaults: 4 GiB RAM, 16 GiB disk and 8 slots; empty-server tests are not a load guarantee. Each profile keeps its own private rotation file. Imports and native automatic restarts are disabled so they cannot override assigned ports. An empty administrator password keeps a valid private value or generates one; an empty join password opens joining. SIGINT stops the tested native build with exit 0. Console output only. Match state is temporary; retain configurations and moderation files. Authenticated joining, public routing, custom maps/mods and player load need deployment tests."
         }
       }
     },
@@ -1990,6 +1994,11 @@
       "profileTitle": "Rust profile",
       "profileHelp": "Standard and Auto Wipe use the same Rust installer, storage and public ports. Select the profile before installation.",
       "noImplicitWipe": "Auto Wipe does not create or enable a schedule. After installation, choose the scope and time in Schedules and explicitly confirm data removal."
+    },
+    "compiledGames": {
+      "profileTitle": "Game profile",
+      "profileHelp": "Choose a reviewed profile before the first installation. Profiles share one Egg and keep their own configuration.",
+      "profileNotice": "Saving a profile does not start the service, erase data or enable schedules."
     }
   }
 }

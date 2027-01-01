@@ -1,0 +1,128 @@
+{
+  "metadata": {
+    "id": "tyravex.holdfast.vanilla",
+    "name": "Holdfast: Nations At War",
+    "version": "1.0.0",
+    "category": "games",
+    "description": "Native Linux Holdfast with Nations At War and Frontlines profiles, private owner rotations and assigned game/query UDP ports."
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 20100
+      },
+      {
+        "name": "query",
+        "protocol": "udp",
+        "containerPort": 20101
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "holdfast-naw-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "Holdfast NaW",
+      "args": [
+        "-startserver",
+        "-batchmode",
+        "-nographics",
+        "--serverheadless",
+        "-serverConfigFilePath",
+        "configs/tyravex-{{profile:id}}.txt",
+        "-logFile",
+        "-",
+        "-p",
+        "{{port:game}}",
+        "-framerate",
+        "60",
+        "-job-worker-count",
+        "1",
+        "-bannedPlayersFilePath",
+        "state/bannedplayers.txt",
+        "-mutedChatPlayersFilePath",
+        "state/mutedchat.txt",
+        "-mutedVoipPlayersFilePath",
+        "state/mutedvoip.txt",
+        "-micSpammersPlayersFilePath",
+        "state/micspammers.txt",
+        "-adminCommandsLogFilePath",
+        "logs/admin.log",
+        "-playersLogFilePath",
+        "logs/players.log",
+        "-logArchivesDirectory",
+        "logs_archive"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "JOIN_PASSWORD",
+      "type": "secret",
+      "required": false
+    },
+    {
+      "name": "ADMIN_PASSWORD",
+      "type": "secret",
+      "required": false
+    },
+    {
+      "name": "SERVER_REGION",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/holdfast-naw/banner.png",
+      "sha256": "e107bee7efa773eb20affdb201bf402e33d9bb7c33f5837a7272b4c86b591cce"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "holdfast-naw",
+    "appId": 1424230,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 60
+  },
+  "schemaVersion": 2,
+  "profiles": [
+    {
+      "id": "nations",
+      "name": "Nations At War"
+    },
+    {
+      "id": "frontlines",
+      "name": "Frontlines"
+    }
+  ]
+}
