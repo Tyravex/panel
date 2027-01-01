@@ -1,0 +1,99 @@
+{
+  "metadata": {
+    "id": "tyravex.nuclearoption.vanilla",
+    "name": "Nuclear Option",
+    "version": "1.0.0",
+    "category": "games",
+    "description": "Official native Linux Nuclear Option dedicated server with assigned UDP ports, private joining configuration, preserved mission rotation and verified SIGINT lifecycle."
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 7777
+      },
+      {
+        "name": "query",
+        "protocol": "udp",
+        "containerPort": 7778
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "nuclear-option-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "NuclearOptionServer.x86_64",
+      "args": [
+        "-batchmode",
+        "-nographics",
+        "-disable-audio",
+        "-logFile",
+        "-",
+        "-limitframerate",
+        "{{env:FPS_LIMIT}}",
+        "-DedicatedServer",
+        "/app/project/DedicatedServerConfig.json"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "JOIN_PASSWORD",
+      "type": "secret",
+      "required": false
+    },
+    {
+      "name": "ADVERTISE_ONLINE",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "FPS_LIMIT",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/nuclear-option/banner.png",
+      "sha256": "46bc7b834a6097b5ebe10afd460aca022750e99f1aea5b0636509b39188bfebd"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "nuclear-option",
+    "appId": 3930080,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 60
+  },
+  "schemaVersion": 2
+}

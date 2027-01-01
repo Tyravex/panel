@@ -1815,7 +1815,8 @@
         "GAME_MODE": "Game mode",
         "JOIN_PASSWORD": "Optional joining password",
         "ADVERTISE_ONLINE": "Advertise in the public server list",
-        "MAX_TICK_RATE": "Maximum server tick rate"
+        "MAX_TICK_RATE": "Maximum server tick rate",
+        "FPS_LIMIT": "Server frame-rate limit"
       },
       "secretStored": "Value saved — enter a new value to replace it",
       "secretOptional": "No value saved",
@@ -1859,6 +1860,9 @@
         },
         "jc3mp": {
           "help": "Just Cause 3 Multiplayer, native Linux amd64, Steam app 619960. Requires panel 1.0.0-rc.46 and agent 0.5.0-rc.35. Start with 512 MiB RAM and 2 GiB disk plus package and backup headroom. The panel assigns game UDP4200, Steam query UDP4201 and package-download TCP4203 by default; ports are enforced at every start. Public listing defaults off. Optional joining password accepts 12–64 ASCII letters, digits or ._~+/- and remains outside process arguments and logs. A private config.json preserves other owner settings. MAX_TICK_RATE accepts 10–60; this is a limit, not a performance guarantee. Default chat, freeroam and spawn-menu packages load only when no owner packages are present; copy all wanted examples before adding your own package directory. The launcher disables uploading a local logo to the vendor. Native console accepts perf, stats, quit and exit; normal Stop sends quit and closes child stdin, with no shell or implicit Kill. Two real manager cycles ended with exit0 and no OOM. A2S response, authenticated client joins, custom packages, public discovery and player-load capacity remain deployment checks. Stock freeroam is not a persistent world."
+        },
+        "nuclear-option": {
+          "help": "Nuclear Option 0.35.4, native Linux amd64 Steam server. Requires panel 1.0.0-rc.48 and agent 0.5.0-rc.37. Start with 2 GiB RAM and 4 GiB disk plus mission and backup headroom; idle-server tests do not establish player or AI capacity. MAX_PLAYERS accepts 1–16 and FPS_LIMIT 10–60, default 30. The panel assigns adjacent game/query UDP ports, default 7777/7778, and enforces both in private DedicatedServerConfig.json at each start. Public listing defaults off. Optional JOIN_PASSWORD accepts 12–64 safe ASCII characters and stays outside process arguments and printed logs. Existing owner mission rotation, staff lists, ban files, timing and unknown settings are retained. The default rotation includes Escalation, Terminal Control and Cold Front. Missions and telemetry stay in the service data directory; telemetry defaults off. Console is output only; the optional remote-command TCP interface is not enabled or published. Normal Stop uses SIGINT and must finish with exit 0 without OOM. Back up the entire stopped service. Native Steam login, readiness, the query UDP socket and owner-state retention were verified. A2S replies, a direct game UDP listener, authenticated player joins, public routing and loaded missions remain deployment checks."
         }
       }
     },
