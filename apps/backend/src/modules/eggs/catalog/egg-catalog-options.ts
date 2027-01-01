@@ -1,3 +1,4 @@
+import { matchesCompiledProfiles } from './games/compiled-profile-compatibility';
 import { BadRequestException } from '@nestjs/common';
 import {
   STEAM_GAME_RECIPES,
@@ -158,7 +159,8 @@ export function validateCatalogOptions(
       throw new BadRequestException('Invalid compiled game profiles');
     const profiles = gameRecipe.profiles;
     if (
-      !isDeepStrictEqual(
+      !matchesCompiledProfiles(
+        gameRecipe.id,
         value.profiles,
         profiles.map((profile) => ({
           ...profile,

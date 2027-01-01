@@ -1,4 +1,8 @@
-import { nativeArchiveRecipe, steamGameRecipe } from '@shared/types';
+import {
+  nativeArchiveRecipe,
+  steamGameRecipe,
+  steamGameInstallationCapability,
+} from '@shared/types';
 import {
   Injectable,
   Logger,
@@ -145,11 +149,15 @@ export class ServiceCommandWorker implements OnModuleInit, OnModuleDestroy {
         const snapshot = job.installConfig as {
           egg?: { key?: string };
           project?: { appId?: number };
+          catalog?: { profileId?: string | null };
         } | null;
         const recipe = steamGameRecipe(snapshot?.egg?.key);
         required.push(
           recipe
-            ? `service.steamcmd.${recipe.id}.v1`
+            ? steamGameInstallationCapability(
+                recipe,
+                job.type === 'STOP' ? null : snapshot?.catalog?.profileId,
+              )
             : snapshot?.project?.appId === 294420
               ? 'service.steamcmd.sevendaystodie.v1'
               : 'service.steamcmd.valheim.v1',

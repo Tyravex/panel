@@ -8,7 +8,7 @@ import { workspacePermissions } from '../../services/access/workspace-access.pol
 import { validateWorkspaceRequest } from '../../services/workspace/workspace-contract';
 
 describe('Compiled Rust profiles and destructive request permissions', () => {
-  it('keeps both profiles on one fixed installer and runtime contract', () => {
+  it('keeps reviewed profiles on one fixed installer and runtime contract', () => {
     const manifest = adaptRepositoryEgg(rust);
     const standard = buildInstallCatalog(manifest, { profileId: 'standard' });
     const automated = buildInstallCatalog(manifest, { profileId: 'auto-wipe' });
@@ -18,10 +18,35 @@ describe('Compiled Rust profiles and destructive request permissions', () => {
     });
     expect(automated?.startup).toEqual(standard?.startup);
     expect(automated?.profileId).toBe('auto-wipe');
+    expect(
+      buildInstallCatalog(manifest, { profileId: 'staging' })?.profileId,
+    ).toBe('staging');
+    expect(manifest.catalog?.profiles[2].automation).toBeUndefined();
     expect(manifest.catalog?.profiles[1].automation).toBe('rust-wipe');
+    expect(() =>
+      buildInstallCatalog(manifest, { profileId: 'unreviewed-beta' }),
+    ).toThrow('Unknown Egg profile');
+  });
+  it('retains the exact previously installed two-profile definition without adding staging', () => {
+    const old = JSON.parse(JSON.stringify(rust)) as typeof rust;
+    old.metadata.version = '1.0.0';
+    old.profiles = old.profiles.slice(0, 2);
+    const manifest = adaptRepositoryEgg(old);
+    expect(manifest.catalog?.profiles.map((p) => p.id)).toEqual([
+      'standard',
+      'auto-wipe',
+    ]);
+    expect(() =>
+      buildInstallCatalog(manifest, { profileId: 'standard' }),
+    ).not.toThrow();
     expect(() =>
       buildInstallCatalog(manifest, { profileId: 'staging' }),
     ).toThrow('Unknown Egg profile');
+    const tampered = structuredClone(old);
+    tampered.profiles[0].name = 'Changed';
+    expect(() => adaptRepositoryEgg(tampered)).toThrow(
+      'GAME_RECIPE_UNSUPPORTED',
+    );
   });
   it('rejects catalog executable overrides and unreviewed automation', () => {
     for (const field of ['command', 'startup', 'enabled']) {

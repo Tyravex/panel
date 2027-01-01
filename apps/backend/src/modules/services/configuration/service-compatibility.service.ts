@@ -1,7 +1,11 @@
 import { decryptServiceEnvironment } from './service-environment.crypto';
 import { validateGameEnvironment } from '../games/game-environment';
 import { selectAdvertisedImpostorIPv4 } from '../games/impostor-public-address';
-import { nativeArchiveRecipe, steamGameRecipe } from '@shared/types';
+import {
+  nativeArchiveRecipe,
+  steamGameRecipe,
+  steamGameInstallationCapability,
+} from '@shared/types';
 import { ServiceWorkspaceBroker } from '../workspace/service-workspace.broker';
 import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { ConfigurationRepository } from '@/modules/system-settings/configuration/configuration.repository';
@@ -174,7 +178,7 @@ export class ServiceCompatibilityService {
       const sevenDays = catalog?.startup.mode === '7-days-to-die';
       const recipe = steamGameRecipe(service.egg?.key);
       const capability = recipe
-        ? `service.steamcmd.${recipe.id}.v1`
+        ? steamGameInstallationCapability(recipe, effectiveCatalog?.profileId)
         : sevenDays
           ? 'service.steamcmd.sevendaystodie.v1'
           : 'service.steamcmd.valheim.v1';

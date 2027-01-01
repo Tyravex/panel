@@ -8,6 +8,7 @@ import {
   type EggManifest,
 } from '@shared/types';
 import { fields, record, text } from '../egg-catalog-options';
+import { matchesCompiledProfiles } from './compiled-profile-compatibility';
 
 /** Catalog metadata selects a reviewed built-in recipe; it cannot supply executable installer code. */
 export function adaptCompiledGame(
@@ -71,9 +72,13 @@ export function adaptCompiledGame(
     )
   )
     throw new BadRequestException('GAME_RECIPE_UNSUPPORTED');
-  const profiles = 'profiles' in recipe ? (recipe.profiles ?? []) : [];
-  if (!isDeepStrictEqual(raw.profiles ?? [], profiles))
+  const compiledProfiles = 'profiles' in recipe ? (recipe.profiles ?? []) : [];
+  if (!matchesCompiledProfiles(recipe.id, raw.profiles ?? [], compiledProfiles))
     throw new BadRequestException('GAME_RECIPE_UNSUPPORTED');
+  const profiles = compiledProfiles.slice(
+    0,
+    (raw.profiles as unknown[] | undefined)?.length ?? 0,
+  );
   return {
     format: 'tyravex-egg',
     formatVersion: 1,

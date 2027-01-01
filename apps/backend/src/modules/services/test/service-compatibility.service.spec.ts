@@ -3,6 +3,7 @@ import type { AgentWebSocketLifecycle } from '@/modules/nodes/transport/websocke
 import { adaptRepositoryEgg } from '@/modules/eggs/catalog/egg-repository.adapter';
 import discord from '@/modules/eggs/test/fixtures/catalog-v1/discord-nodejs.json';
 import hytale from '@/modules/eggs/test/fixtures/catalog-v2/hytale.json';
+import rust from '@/modules/eggs/test/fixtures/catalog-v2/rust.json';
 import assaultcube from '@/modules/eggs/test/fixtures/catalog-v2/assaultcube.json';
 import type { ServiceEnvironmentService } from '../configuration/service-environment.service';
 import { ServiceCompatibilityService } from '../configuration/service-compatibility.service';
@@ -58,6 +59,52 @@ describe('Service readiness connection and capability blockers', () => {
     if (previousFlag === undefined)
       delete process.env.SERVICE_AGENT_COMMANDS_ENABLED;
     else process.env.SERVICE_AGENT_COMMANDS_ENABLED = previousFlag;
+  });
+  it('requires explicit Staging capability without blocking the existing stable profile', async () => {
+    const row = fixture();
+    const manifest = adaptRepositoryEgg(rust);
+    const selected = {
+      ...row,
+      memoryMb: 12288,
+      diskMb: 25600,
+      egg: { ...row.egg, key: manifest.id, manifest },
+      eggConfiguration: {
+        ...row.eggConfiguration,
+        profileId: 'staging',
+        runtimeVersion: null,
+        sourceType: 'FILES',
+        projectCommit: null,
+      },
+      node: { connectionHost: 'localhost' },
+      portAllocation: { nodeId: 'node-1', protocol: 'udp', hostPort: 32950 },
+      portReservations: [
+        { nodeId: 'node-1', protocol: 'udp', hostPort: 32951, label: 'query' },
+      ],
+    };
+    prisma.service.findUnique.mockResolvedValue(selected);
+    agent.getNodeCapabilities.mockReturnValue([
+      ...capabilities,
+      'service.steamcmd.rust.v1',
+    ]);
+    expect((await service.get('service-1')).blockers).toContain(
+      'AGENT_STEAM_UNAVAILABLE',
+    );
+    agent.getNodeCapabilities.mockReturnValue([
+      ...capabilities,
+      'service.steamcmd.rust.v1',
+      'service.steamcmd.rust.staging.v1',
+    ]);
+    expect((await service.get('service-1')).blockers).not.toContain(
+      'AGENT_STEAM_UNAVAILABLE',
+    );
+    selected.eggConfiguration.profileId = 'standard';
+    agent.getNodeCapabilities.mockReturnValue([
+      ...capabilities,
+      'service.steamcmd.rust.v1',
+    ]);
+    expect((await service.get('service-1')).blockers).not.toContain(
+      'AGENT_STEAM_UNAVAILABLE',
+    );
   });
   it('reports offline without inventing missing installer capabilities or reading stale capabilities', async () => {
     agent.isNodeConnected.mockReturnValue(false);

@@ -3,8 +3,8 @@
   "metadata": {
     "id": "tyravex.rust.vanilla",
     "name": "Rust",
-    "description": "Native Linux Rust dedicated server with Standard and explicit opt-in Auto Wipe profiles. Scheduled map and blueprint resets require a verified project backup and owner confirmation; profile selection never deletes data. Private WebRCON is not publicly allocated.",
-    "version": "1.0.0",
+    "description": "Native Linux Rust dedicated server with Standard, explicit opt-in Auto Wipe and separate-installation Staging profiles. Scheduled map and blueprint resets require a verified project backup and owner confirmation; profile selection never deletes data. Private WebRCON is not publicly allocated.",
+    "version": "1.1.0",
     "category": "games"
   },
   "runtime": {
@@ -108,6 +108,16 @@
         "banner": {
           "path": "artwork/rust/auto-wipe.png",
           "sha256": "e9367e7f5d86ddfb45db764e005cda30077ec1a4d4ff014bf58f62a951eb8add"
+        }
+      }
+    },
+    {
+      "id": "staging",
+      "name": "Staging",
+      "artwork": {
+        "banner": {
+          "path": "artwork/rust/staging.png",
+          "sha256": "4989d6ae851173a6eed6d013b50f1a52160412a71dcb1e291c3fb3ab496525ff"
         }
       }
     }

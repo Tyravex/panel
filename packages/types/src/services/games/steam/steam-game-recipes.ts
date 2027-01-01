@@ -235,3 +235,15 @@ export function steamGameEnvironment(
   if (recipe.id === "eco") validateEcoEnvironment(result);
   return result;
 }
+
+/** A staging profile needs a newer agent even though its base Rust runtime is unchanged. */
+export function steamGameInstallationCapability(
+  recipe: SteamGameRecipe,
+  profileId?: string | null,
+): string {
+  return recipe.id === "rust" &&
+    recipe.appId === 258550 &&
+    profileId === "staging"
+    ? "service.steamcmd.rust.staging.v1"
+    : `service.steamcmd.${recipe.id}.v1`;
+}
