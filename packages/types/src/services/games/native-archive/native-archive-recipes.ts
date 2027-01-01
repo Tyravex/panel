@@ -2,6 +2,8 @@ import multiTheftAuto from "./recipes/multi-theft-auto.json";
 import rimworldTogether from "./recipes/rimworld-together.json";
 import cloneHero from "./recipes/clone-hero.json";
 import powernukkitx from "./recipes/powernukkitx.json";
+import lacOnline from "./recipes/lac-online.json";
+import { validateLACOnlineEnvironment } from "./validation/lac-online";
 import mcgalaxy from "./recipes/mcgalaxy.json";
 import openrct2 from "./recipes/openrct2.json";
 import openra from "./recipes/openra.json";
@@ -89,6 +91,7 @@ export const NATIVE_ARCHIVE_RECIPES: readonly NativeArchiveRecipe[] = [
   openra as NativeArchiveRecipe,
   openrct2 as NativeArchiveRecipe,
   mcgalaxy as NativeArchiveRecipe,
+  lacOnline as NativeArchiveRecipe,
   rimworldTogether as NativeArchiveRecipe,
   multiTheftAuto as NativeArchiveRecipe,
   ddnet as NativeArchiveRecipe,
@@ -191,6 +194,7 @@ export function nativeArchiveEnvironment(
       !/^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/.test(result.WORLD_NAME))
   )
     throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
+  if (recipe.id === "lac-online") validateLACOnlineEnvironment(result);
   return result;
 }
 export function nativeArchiveNetwork(recipe: NativeArchiveRecipe): EggNetwork {

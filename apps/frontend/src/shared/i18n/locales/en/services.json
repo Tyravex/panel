@@ -1877,10 +1877,14 @@
         "GAME_MOD": "Game variant (ra / cnc / d2k)",
         "ADVERTISE_ONLINE": "Advertise in the public server list",
         "ENABLE_SINGLEPLAYER": "Allow one human player with bots",
-        "JOIN_PASSWORD": "Joining password (optional)",
+        "JOIN_PASSWORD": "Optional joining password",
         "PAUSE_EMPTY": "Pause the park when no players are connected",
         "WORLD_NAME": "Main map name",
-        "USE_WHITELIST": "Restrict access to whitelisted accounts"
+        "USE_WHITELIST": "Restrict access to whitelisted accounts",
+        "STARTUP_MAP": "Startup map",
+        "ADMIN_CODE": "Private administrator code",
+        "RP_USERNAME": "Roleplay host username",
+        "RP_PASSWORD": "Private roleplay host password"
       },
       "recipes": {
         "assaultcube": {
@@ -1948,6 +1952,9 @@
         },
         "mcgalaxy": {
           "help": "ClassiCube / MCGalaxy 1.9.5.5, native Linux amd64. Requires panel 1.0.0-rc.45 /agent 0.5.0-rc.34. The fixed source build targets .NET 10 with SQLite only; no Mono, obsolete .NET6 runtime, MySQL driver or remote compiler. Start with 512 MiB RAM /512 MiB disk plus map and backup headroom. The panel assigns TCP25565 and enforces the port at each start. Public listing defaults off; identity verification remains mandatory for LAN and public clients. Use a valid ClassiCube account and official HTTPS authentication; unlisted is not private. Optional whitelist restricts known accounts; configure it through native console. WORLD_NAME is a safe map name, not a path. Existing valid native .lvl maps and SQLite are preserved; corrupt main maps fail before upstream can regenerate them. Console accepts native commands such as /save main and /shutdown 1, not a shell. Normal Stop saves and shuts down with exit0. Binary self-update, internal restart, IP forwarding, web client and IRC are disabled. Real authenticated player joins, public listing, custom plugins and loaded maps remain deployment checks."
+        },
+        "lac-online": {
+          "help": "Los Angeles Crimes Online 2.0.1, native Linux amd64. Requires panel 1.0.0-rc.47 and agent 0.5.0-rc.36. Start with 1 GiB RAM and 1 GiB disk plus owner data and backup headroom; empty-server tests are not a player-load guarantee. Choose one of eight stock maps. MAX_PLAYERS accepts 1–16. The panel assigns one UDP port, default 7777, and reapplies it at every start. Public listing defaults off. Optional ADMIN_CODE accepts 12–16 decimal digits; RP_PASSWORD accepts 16–64 safe ASCII characters. Empty values generate and retain private credentials. Optional JOIN_PASSWORD accepts 12–64 safe ASCII characters. Configuration, Unity preferences and account files stay under project/.config/unity3d/MA/LAC; credentials do not enter process arguments or printed logs. Owner comments and other settings are retained. Admin lockdown and anti-cheat stay on; native timed restart stays off so the panel controls restarts. Console is output only. Normal Stop uses SIGINT and two actual manager cycles must finish with exit0 and no OOM. All eight stock scenes and the assigned IPv4 UDP listener were verified. Real authenticated player joins, public listing, custom maps, roleplay account persistence and capacity remain deployment checks. Back up the entire stopped service. No global IPv6 change, host root service or Wine is required."
         }
       }
     },
