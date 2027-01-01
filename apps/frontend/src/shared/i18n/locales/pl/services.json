@@ -1820,7 +1820,9 @@
         "SERVER_MODE": "Tryb serwera (PvP / PvE / kooperacja)",
         "ADMIN_EOS_ID": "Identyfikator EOS administratora",
         "ADMIN_PASSWORD": "Prywatne hasło administratora",
-        "SAVE_NAME": "Nazwa zapisu świata"
+        "SAVE_NAME": "Nazwa zapisu świata",
+        "WORLD_ID": "Identyfikator świata (puste: zachowaj)",
+        "DIFFICULTY": "Poziom trudności świata"
       },
       "secretStored": "Wartość zapisana — wpisz nową, aby ją zastąpić",
       "secretOptional": "Nie zapisano wartości",
@@ -1879,6 +1881,9 @@
         },
         "humanitz": {
           "help": "HumanitZ: natywny serwer Linux amd64, Steam App 2728330, sprawdzony build 26602664 gałęzi linuxbranch. Wymaga panelu 1.0.0-rc.52 i agenta 0.5.0-rc.41. Zacznij od 6 GiB RAM i 4 GiB dysku oraz zapasu na świat i kopie; pomiar pustego serwera nie określa wydajności z graczami. Jeden Egg pozwala wybrać PvE lub PvP. MAX_PLAYERS przyjmuje 1–16, MAX_TICK_RATE 20–60. Dwa kolejne porty UDP obsługują gniazda gry i zapytań. Nie potwierdzono odpowiedzi A2S, publicznej listy ani dołączenia klienta gry; poradnik producenta wspomina również RCON dla pingu i niektórych połączeń. RCON pozostaje wyłączony, bez publicznego TCP. Opcjonalne hasła dołączenia i administracji przyjmują 12–64 litery i cyfry ASCII lub ._~+/-. Puste hasło administracji zachowuje poprawną wartość właściciela albo generuje prywatną losową. Puste SAVE_NAME zachowuje istniejący świat albo wybiera DedicatedSaveMP przy pierwszej instalacji. Zmiana zapisu nie usuwa poprzedniego. Plik wzorcowy producenta uzupełnia tylko brakującą konfigurację. Zachowujemy reguły świata, komentarze, identyfikator wyszukiwania, odstęp zapisu i dane GVAS. VoIP jest wyłączony. Zmieniaj ustawienia po zatrzymaniu. Konsola służy do odczytu. Stop wysyła SIGINT i czeka do 120 sekund na zakończenie silnika (kod 130), bez OOM ani awarii. Kopiuj całą zatrzymaną usługę, szczególnie HumanitZServer/GameServerSettings.ini i HumanitZServer/Saved. Mody, połączenia publiczne, zapis oczekujących działań graczy i obciążenie wymagają testów wdrożeniowych."
+        },
+        "plains-of-pain": {
+          "help": "Plains of Pain: natywny serwer Linux amd64, Steam App 2227360, sprawdzony zainstalowany build 27790895. Wymaga panelu 1.0.0-rc.53 i agenta 0.5.0-rc.42. Domyślnie 3 GiB RAM i 2 GiB dysku oraz zapas na świat i kopie. Dwa kolejne porty UDP obsługują grę i zapytania A2S; potwierdzono gniazda i odpowiedź z poprawną nazwą. Jeden Egg udostępnia wybór świata i trudności. Puste WORLD_ID, WORLD_SEED i WORLD_SIZE zachowują poprawne wartości właściciela; pierwsza instalacja używa 1, 777 i 11. Obsługujemy sprawdzony mapId 1024; starsza mapa blokuje start zamiast cichej zamiany świata. Rozmiary 11/21/31/41/51 oznaczają S/M/L/XL/XXL; testowano rozmiar 11. DIFFICULTY: 0 Tourist, 1 Rookies, 2 True Wastelander, 3 Veteran, 4 Overlord. MAX_PLAYERS 1–16 nie jest gwarancją wydajności. Opcjonalne JOIN_PASSWORD: 12–64 litery i cyfry ASCII lub ._~+/-. Prywatny JSON z prawami 0600 zachowuje pozostałe pola właściciela. Tworzymy katalog danych przed logowaniem; ttr=0 pozostawia restarty harmonogramowi panelu. Stop wysyła SIGINT i czeka do 60 sekund na kod 0 bez OOM. Konsola służy do odczytu. Kopiuj całą zatrzymaną usługę, szczególnie configs/tyravex.json i userdir. Dwa cykle rzeczywistego agenta zachowały pliki świata i profilu; Tyravex nie deserializuje ich zawartości binarnej. Połączenia publiczne, dołączenie klienta, zapis oczekujących działań graczy, mody i obciążenie wymagają testów wdrożeniowych."
         }
       }
     },

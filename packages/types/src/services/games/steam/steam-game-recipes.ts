@@ -1,3 +1,5 @@
+import plainsOfPain from "./recipes/plains-of-pain.json";
+import { validatePlainsOfPainEnvironment } from "./validation/plains-of-pain";
 import humanitz from "./recipes/humanitz.json";
 import { validateHumanitzEnvironment } from "./validation/humanitz";
 import renown from "./recipes/renown.json";
@@ -80,7 +82,8 @@ export interface SteamGameRecipe {
     | "longvinter"
     | "mordhau"
     | "renown"
-    | "humanitz";
+    | "humanitz"
+    | "plains-of-pain";
   args: string[];
   /** Vendor-supported primary ports; auxiliary offsets still require complete pool coverage. */
   primaryPortRange?: { minimum: number; maximum: number };
@@ -106,6 +109,7 @@ export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   mordhau as SteamGameRecipe,
   renown as SteamGameRecipe,
   humanitz as SteamGameRecipe,
+  plainsOfPain as SteamGameRecipe,
   rust as SteamGameRecipe,
   necesse as SteamGameRecipe,
   nmrih as SteamGameRecipe,
@@ -207,5 +211,6 @@ export function steamGameEnvironment(
   if (recipe.id === "mordhau") validateMordhauEnvironment(result);
   if (recipe.id === "renown") validateRenownEnvironment(result);
   if (recipe.id === "humanitz") validateHumanitzEnvironment(result);
+  if (recipe.id === "plains-of-pain") validatePlainsOfPainEnvironment(result);
   return result;
 }

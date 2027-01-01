@@ -1,0 +1,109 @@
+{
+  "metadata": {
+    "id": "tyravex.plainsofpain.vanilla",
+    "name": "Plains of Pain",
+    "version": "1.0.0",
+    "category": "games",
+    "description": "Native Linux Plains of Pain dedicated server with retained world selection, private joining password and assigned game/query UDP ports."
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 7777
+      },
+      {
+        "name": "query",
+        "protocol": "udp",
+        "containerPort": 27016
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "plains-of-pain-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "PlainsOfPain.x86_64",
+      "args": [
+        "-nographics",
+        "-batchmode",
+        "-ignorecompilererrors",
+        "-config",
+        "configs/tyravex.json",
+        "-logFile",
+        "-",
+        "-job-worker-count",
+        "1"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "JOIN_PASSWORD",
+      "type": "secret",
+      "required": false
+    },
+    {
+      "name": "WORLD_ID",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "WORLD_SEED",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "WORLD_SIZE",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "DIFFICULTY",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/plains-of-pain/banner.png",
+      "sha256": "9d09be9a0be75e8d273c3f21ec71ab771f2da4847138e1cf3dbb63bbd2f0997d"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "plains-of-pain",
+    "appId": 2227360,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 60
+  },
+  "schemaVersion": 2
+}
