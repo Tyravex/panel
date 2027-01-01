@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.kerbal.darkmultiplayer",
+    "name": "Kerbal Space Program - DarkMultiPlayer",
+    "version": "1.0.0",
+    "category": "games",
+    "description": "Pinned native Linux DarkMultiPlayer server source build for KSP with .NET 10, bounded messages, managed TCP/UDP and persistent universe. Sandbox, Science and Career share this Egg."
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "tcp",
+        "containerPort": 6702
+      },
+      {
+        "name": "mesh",
+        "protocol": "udp",
+        "containerPort": 6702
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "dmp-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "bin/dmp",
+      "args": []
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "GAME_MODE",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "WARP_MODE",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "DIFFICULTY",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "WHITELIST_ENABLED",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/dmp/banner.png",
+      "sha256": "a3c9d8d3deb16471c3ffc2e45f0ec782fc22e1f117ad25ac3e3eee101022c0c9"
+    }
+  },
+  "provisioning": {
+    "kind": "native-archive",
+    "game": "dmp",
+    "artifact": {
+      "url": "https://codeload.github.com/godarklight/DarkMultiPlayer/zip/dfb2befda106207c985b0033f98215c1a1d1b205",
+      "sha256": "1a18462e794a088744257ad63f22e768628c5dac889e524cd24ffa00792d6db7",
+      "bytes": 292694,
+      "format": "zip",
+      "maxEntries": 2000,
+      "maxUnpackedBytes": 52428800
+    },
+    "platform": "linux",
+    "architecture": "amd64",
+    "dotnetMajor": 10,
+    "consoleInput": true,
+    "stopSignal": "SIGTERM",
+    "stopCommand": "/shutdown",
+    "stopTimeoutSeconds": 60
+  }
+}

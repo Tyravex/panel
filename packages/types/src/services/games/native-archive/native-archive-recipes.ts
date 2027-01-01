@@ -14,6 +14,7 @@ import assaultcube from "./recipes/assaultcube.json";
 import ddnet from "./recipes/ddnet.json";
 import factorio from "./recipes/factorio.json";
 import clusterio from "./recipes/clusterio.json";
+import dmp from "./recipes/dmp.json";
 import { validateClusterioEnvironment } from "./validation/clusterio";
 import kissmp from "./recipes/kissmp.json";
 import cuberite from "./recipes/cuberite.json";
@@ -102,6 +103,7 @@ export const NATIVE_ARCHIVE_RECIPES: readonly NativeArchiveRecipe[] = [
   ddnet as NativeArchiveRecipe,
   factorio as NativeArchiveRecipe,
   clusterio as NativeArchiveRecipe,
+  dmp as NativeArchiveRecipe,
   kissmp as NativeArchiveRecipe,
   cuberite as NativeArchiveRecipe,
   beammp as NativeArchiveRecipe,
@@ -203,6 +205,11 @@ export function nativeArchiveEnvironment(
   if (recipe.id === "lac-online") validateLACOnlineEnvironment(result);
   if (recipe.id === "neverwinter-nights-ee") validateNWNEnvironment(result);
   if (recipe.id === "clusterio") validateClusterioEnvironment(result);
+  if (
+    recipe.id === "dmp" &&
+    !/^[A-Za-z0-9][A-Za-z0-9 ._()-]{0,63}$/.test(result.SERVER_NAME)
+  )
+    throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
   return result;
 }
 export function nativeArchiveNetwork(recipe: NativeArchiveRecipe): EggNetwork {
