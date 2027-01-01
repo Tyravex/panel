@@ -14,7 +14,7 @@ export function adaptSteamGame(raw: Record<string, unknown>) {
       game: recipe.id,
       appId: recipe.appId,
       login: 'anonymous',
-      branch: 'public',
+      branch: recipe.installBranch ?? 'public',
       platform: 'linux',
       architecture: 'amd64',
       ...(recipe.stopCommand ? { stopCommand: recipe.stopCommand } : {}),

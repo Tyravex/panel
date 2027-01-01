@@ -1,3 +1,5 @@
+import humanitz from "./recipes/humanitz.json";
+import { validateHumanitzEnvironment } from "./validation/humanitz";
 import renown from "./recipes/renown.json";
 import { validateRenownEnvironment } from "./validation/renown";
 import mordhau from "./recipes/mordhau.json";
@@ -51,6 +53,8 @@ export interface SteamGameRecipe {
   appId: number;
   /** Compiled host budget for large public depots; never accepted from an Egg or user payload. */
   installTimeoutSeconds?: number;
+  /** Reviewed Linux depot branch; never a user-supplied beta or command argument. */
+  installBranch?: "linuxbranch";
   steamMod?: "cstrike";
   memoryMb: number;
   diskMb: number;
@@ -75,7 +79,8 @@ export interface SteamGameRecipe {
     | "nuclear-option"
     | "longvinter"
     | "mordhau"
-    | "renown";
+    | "renown"
+    | "humanitz";
   args: string[];
   /** Vendor-supported primary ports; auxiliary offsets still require complete pool coverage. */
   primaryPortRange?: { minimum: number; maximum: number };
@@ -100,6 +105,7 @@ export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   longvinter as SteamGameRecipe,
   mordhau as SteamGameRecipe,
   renown as SteamGameRecipe,
+  humanitz as SteamGameRecipe,
   rust as SteamGameRecipe,
   necesse as SteamGameRecipe,
   nmrih as SteamGameRecipe,
@@ -200,5 +206,6 @@ export function steamGameEnvironment(
   if (recipe.id === "longvinter") validateLongvinterEnvironment(result);
   if (recipe.id === "mordhau") validateMordhauEnvironment(result);
   if (recipe.id === "renown") validateRenownEnvironment(result);
+  if (recipe.id === "humanitz") validateHumanitzEnvironment(result);
   return result;
 }

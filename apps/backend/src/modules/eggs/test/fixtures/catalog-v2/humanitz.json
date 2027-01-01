@@ -1,0 +1,108 @@
+{
+  "metadata": {
+    "id": "tyravex.humanitz.vanilla",
+    "name": "HumanitZ",
+    "version": "1.0.0",
+    "category": "games",
+    "description": "Native Linux HumanitZ server with selectable PvE/PvP, private credentials, preserved GVAS saves and assigned UDP game/query ports."
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 7777
+      },
+      {
+        "name": "query",
+        "protocol": "udp",
+        "containerPort": 27015
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "humanitz-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "HumanitZServer/Binaries/Linux/HumanitZServer-Linux-Shipping",
+      "args": [
+        "HumanitZServer",
+        "-stdout",
+        "-FullStdOutLogOutput",
+        "-unattended",
+        "-nosound",
+        "-NoCrashDialog",
+        "-port={{port:game}}",
+        "-queryport={{port:query}}"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "JOIN_PASSWORD",
+      "type": "secret",
+      "required": false
+    },
+    {
+      "name": "ADMIN_PASSWORD",
+      "type": "secret",
+      "required": false
+    },
+    {
+      "name": "SAVE_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "SERVER_MODE",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_TICK_RATE",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/humanitz/banner.png",
+      "sha256": "2248bc98e1918dd8298297f0562e5cce69a57644b554ff4eda6bbbac7af89fed"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "humanitz",
+    "appId": 2728330,
+    "login": "anonymous",
+    "branch": "linuxbranch",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 120
+  },
+  "schemaVersion": 2
+}
