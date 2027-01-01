@@ -1,3 +1,5 @@
+import longvinter from "./recipes/longvinter.json";
+import { validateLongvinterEnvironment } from "./validation/longvinter";
 import nuclearOption from "./recipes/nuclear-option.json";
 import { validateNuclearOptionEnvironment } from "./validation/nuclear-option";
 import jc3mp from "./recipes/jc3mp.json";
@@ -66,7 +68,8 @@ export interface SteamGameRecipe {
     | "insurgency-sandstorm"
     | "operation-harsh-doorstop"
     | "jc3mp"
-    | "nuclear-option";
+    | "nuclear-option"
+    | "longvinter";
   args: string[];
   /** Vendor-supported primary ports; auxiliary offsets still require complete pool coverage. */
   primaryPortRange?: { minimum: number; maximum: number };
@@ -88,6 +91,7 @@ export const STEAM_GAME_RECIPES: readonly SteamGameRecipe[] = [
   aapg as SteamGameRecipe,
   jc3mp as SteamGameRecipe,
   nuclearOption as SteamGameRecipe,
+  longvinter as SteamGameRecipe,
   rust as SteamGameRecipe,
   necesse as SteamGameRecipe,
   nmrih as SteamGameRecipe,
@@ -185,5 +189,6 @@ export function steamGameEnvironment(
   )
     throw new Error("STEAM_GAME_CONFIGURATION_INVALID");
   if (recipe.id === "nuclear-option") validateNuclearOptionEnvironment(result);
+  if (recipe.id === "longvinter") validateLongvinterEnvironment(result);
   return result;
 }

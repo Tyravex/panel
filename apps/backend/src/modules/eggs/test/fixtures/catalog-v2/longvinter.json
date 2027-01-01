@@ -1,0 +1,94 @@
+{
+  "metadata": {
+    "id": "tyravex.longvinter.vanilla",
+    "name": "Longvinter",
+    "version": "1.0.0",
+    "category": "games",
+    "description": "Official native Linux Longvinter server with assigned UDP, private INI restoration, preserved owner saves and PvP/PvE/co-op settings."
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 7777
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "longvinter-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "Longvinter/Binaries/Linux/LongvinterServer-Linux-Shipping",
+      "args": [
+        "Longvinter",
+        "-log",
+        "-stdout",
+        "-FullStdOutLogOutput",
+        "-unattended",
+        "-nosound",
+        "-NoCrashDialog",
+        "-GamePort={{port:game}}",
+        "-Port={{port:game}}"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "JOIN_PASSWORD",
+      "type": "secret",
+      "required": false
+    },
+    {
+      "name": "SERVER_MODE",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "ADMIN_EOS_ID",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/longvinter/banner.png",
+      "sha256": "b9ff9f120ba2d990c54bddd45b7a151d68a5ea486b11724045dc8e70c5e213bb"
+    }
+  },
+  "provisioning": {
+    "kind": "steamcmd",
+    "game": "longvinter",
+    "appId": 1639880,
+    "login": "anonymous",
+    "branch": "public",
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGINT",
+    "stopTimeoutSeconds": 60
+  },
+  "schemaVersion": 2
+}

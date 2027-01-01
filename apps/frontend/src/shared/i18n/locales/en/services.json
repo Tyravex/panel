@@ -1816,7 +1816,9 @@
         "JOIN_PASSWORD": "Optional joining password",
         "ADVERTISE_ONLINE": "Advertise in the public server list",
         "MAX_TICK_RATE": "Maximum server tick rate",
-        "FPS_LIMIT": "Server frame-rate limit"
+        "FPS_LIMIT": "Server frame-rate limit",
+        "SERVER_MODE": "Server mode (PvP / PvE / co-op)",
+        "ADMIN_EOS_ID": "Administrator EOS ID"
       },
       "secretStored": "Value saved — enter a new value to replace it",
       "secretOptional": "No value saved",
@@ -1863,6 +1865,9 @@
         },
         "nuclear-option": {
           "help": "Nuclear Option 0.35.4, native Linux amd64 Steam server. Requires panel 1.0.0-rc.48 and agent 0.5.0-rc.37. Start with 2 GiB RAM and 4 GiB disk plus mission and backup headroom; idle-server tests do not establish player or AI capacity. MAX_PLAYERS accepts 1–16 and FPS_LIMIT 10–60, default 30. The panel assigns adjacent game/query UDP ports, default 7777/7778, and enforces both in private DedicatedServerConfig.json at each start. Public listing defaults off. Optional JOIN_PASSWORD accepts 12–64 safe ASCII characters and stays outside process arguments and printed logs. Existing owner mission rotation, staff lists, ban files, timing and unknown settings are retained. The default rotation includes Escalation, Terminal Control and Cold Front. Missions and telemetry stay in the service data directory; telemetry defaults off. Console is output only; the optional remote-command TCP interface is not enabled or published. Normal Stop uses SIGINT and must finish with exit 0 without OOM. Back up the entire stopped service. Native Steam login, readiness, the query UDP socket and owner-state retention were verified. A2S replies, a direct game UDP listener, authenticated player joins, public routing and loaded missions remain deployment checks."
+        },
+        "longvinter": {
+          "help": "Longvinter native Linux amd64 Steam server, reviewed public build 27764265. Requires panel 1.0.0-rc.49 and agent 0.5.0-rc.38. Start with 4 GiB RAM and 4 GiB disk plus world and backup headroom; 2 GiB exhausted the test container limit. Idle measurements do not establish player capacity. Choose PvP, PvE or co-op in one Egg; MAX_PLAYERS accepts 1–16. The panel assigns one UDP port, default 7777, and enforces it at every start. Optional JOIN_PASSWORD accepts 12–64 ASCII letters/digits. ADMIN_EOS_ID accepts an owner-selected 32-digit hexadecimal EOS identifier, not a numeric Steam64 ID. No administrator is granted by default. Native shutdown removes some INI files: the launcher retains private Engine.ini bytes in .tyravex-longvinter and restores Game.ini from Game.ini.backup. No integration credentials are embedded in the Egg or printed. Unknown owner rules, arrays, comments and saved games are preserved. Native daily restart is disabled; use panel schedules. Console is output only. Stop uses SIGINT and native engine cleanup returns 130, not 0. Back up the entire stopped service, including configuration backups. Authenticated player joins, public listing, administrator grants and flushing unsaved player actions remain deployment checks. No A2S response or public-listing switch is claimed."
         }
       }
     },

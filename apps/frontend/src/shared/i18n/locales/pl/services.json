@@ -1816,7 +1816,9 @@
         "JOIN_PASSWORD": "Opcjonalne hasło graczy",
         "ADVERTISE_ONLINE": "Pokaż na publicznej liście serwerów",
         "MAX_TICK_RATE": "Maksymalna częstotliwość ticków serwera",
-        "FPS_LIMIT": "Limit klatek serwera"
+        "FPS_LIMIT": "Limit klatek serwera",
+        "SERVER_MODE": "Tryb serwera (PvP / PvE / kooperacja)",
+        "ADMIN_EOS_ID": "Identyfikator EOS administratora"
       },
       "secretStored": "Wartość zapisana — wpisz nową, aby ją zastąpić",
       "secretOptional": "Nie zapisano wartości",
@@ -1863,6 +1865,9 @@
         },
         "nuclear-option": {
           "help": "Nuclear Option 0.35.4, natywny serwer Steam dla Linux amd64. Wymaga panelu 1.0.0-rc.48 i agenta 0.5.0-rc.37. Zacznij od 2 GiB RAM i 4 GiB dysku oraz zapasu na misje i kopie; test pustego serwera nie określa wydajności dla graczy ani AI. MAX_PLAYERS przyjmuje 1–16, a FPS_LIMIT 10–60, domyślnie 30. Panel przydziela sąsiednie porty UDP gry i zapytań, domyślnie 7777/7778, i narzuca je przy każdym starcie w prywatnym DedicatedServerConfig.json. Publiczna lista jest domyślnie wyłączona. Opcjonalny JOIN_PASSWORD przyjmuje 12–64 bezpieczne znaki ASCII i nie trafia do argumentów procesu ani wypisywanych logów. Zachowywane są rotacja misji, listy obsługi, bany, ustawienia czasu i pozostałe pola właściciela. Domyślna rotacja zawiera Escalation, Terminal Control i Cold Front. Misje i telemetria pozostają w danych usługi; telemetria jest domyślnie wyłączona. Konsola służy do odczytu; opcjonalny interfejs poleceń TCP nie jest włączany ani udostępniany. Zwykłe zatrzymanie używa SIGINT i musi kończyć się kodem 0 bez OOM. Kopiuj całą zatrzymaną usługę. Sprawdzono logowanie Steam, gotowość, gniazdo UDP zapytań i zachowanie danych. Odpowiedzi A2S, bezpośredni nasłuch UDP gry, dołączenie gracza, publiczną sieć i uruchomione misje należy sprawdzić we wdrożeniu."
+        },
+        "longvinter": {
+          "help": "Longvinter: natywny serwer Steam dla Linux amd64, sprawdzony publiczny build 27764265. Wymaga panelu 1.0.0-rc.49 i agenta 0.5.0-rc.38. Zacznij od 4 GiB RAM i 4 GiB dysku oraz zapasu na świat i kopie; przy 2 GiB testowy kontener przekroczył limit pamięci. Pomiar pustego serwera nie określa wydajności dla graczy. Jeden Egg udostępnia PvP, PvE i kooperację; MAX_PLAYERS przyjmuje 1–16. Panel przydziela jeden port UDP, domyślnie 7777, i narzuca go przy każdym starcie. Opcjonalny JOIN_PASSWORD przyjmuje 12–64 litery i cyfry ASCII. ADMIN_EOS_ID przyjmuje wskazany przez właściciela identyfikator EOS złożony z 32 znaków szesnastkowych, nie liczbowy Steam64 ID. Domyślnie nikt nie otrzymuje administracji. Przy zamykaniu serwer usuwa część INI: launcher zachowuje prywatną kopię Engine.ini w .tyravex-longvinter i odtwarza Game.ini z Game.ini.backup. Dane integracji nie są wpisane do Egg ani wypisywane. Zachowywane są pozostałe reguły, tablice, komentarze i zapisy właściciela. Natywny codzienny restart jest wyłączony; użyj harmonogramów panelu. Konsola służy do odczytu. Stop używa SIGINT, a natywne zamknięcie silnika zwraca 130 zamiast 0. Kopiuj całą zatrzymaną usługę wraz z kopiami konfiguracji. Dołączenie gracza, publiczną listę, nadanie administracji i zapis niezapisanych działań graczy sprawdź we wdrożeniu. Nie deklarujemy odpowiedzi A2S ani przełącznika publicznej listy."
         }
       }
     },
