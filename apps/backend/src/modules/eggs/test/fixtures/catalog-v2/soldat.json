@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.soldat.server",
+    "name": "Soldat",
+    "version": "1.0.0",
+    "category": "games",
+    "description": "Pinned native Linux Soldat Steam dedicated server 2.8.2 for client 1.7.1.1. One Egg exposes seven game modes, managed gameplay/admin/file ports and graceful signal shutdown. Console output is read-only."
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 23073
+      },
+      {
+        "name": "admin",
+        "protocol": "tcp",
+        "containerPort": 23073
+      },
+      {
+        "name": "files",
+        "protocol": "tcp",
+        "containerPort": 23083
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "soldat-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "soldatserver2.8.2_1.7.1-steam/soldatserver",
+      "args": [
+        "-p",
+        "{game}",
+        "-l",
+        "{MAX_PLAYERS}",
+        "-b",
+        "0.0.0.0",
+        "-a",
+        "0",
+        "-s",
+        "0",
+        "-lock",
+        "1"
+      ]
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "GAME_MODE",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "LAN_ONLY",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "ADMIN_PASSWORD",
+      "type": "secret",
+      "required": true
+    },
+    {
+      "name": "JOIN_PASSWORD",
+      "type": "secret",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/soldat/banner.png",
+      "sha256": "b5d441bb0035c205d1cc539429494594e38b8fa1cf17d24466f22cf38373b745"
+    }
+  },
+  "provisioning": {
+    "kind": "native-archive",
+    "game": "soldat",
+    "artifact": {
+      "url": "https://static.soldat.pl/downloads/soldatserver2.8.2_1.7.1.1-steam.zip",
+      "sha256": "cf64efde53c4e92beee79da30f6235232ce146788ef6783974b122fe70eedef8",
+      "bytes": 20754479,
+      "format": "zip",
+      "maxEntries": 220,
+      "maxUnpackedBytes": 67108864
+    },
+    "platform": "linux",
+    "architecture": "amd64",
+    "stopSignal": "SIGTERM",
+    "stopTimeoutSeconds": 45,
+    "terminal": true
+  }
+}

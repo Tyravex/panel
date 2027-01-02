@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { createInstance } from "i18next";
 import * as ts from "typescript";
 import { describe, expect, it } from "vitest";
+import { NATIVE_ARCHIVE_RECIPES } from "@shared/types";
 import {
   accountSection,
   adminSections,
@@ -96,6 +97,18 @@ describe("built-in translation resources", () => {
         keys.filter((key) => !flat[language][key]),
         language,
       ).toEqual([]);
+    }
+  });
+
+  it("resolves every compiled native game's help from the namespace used by its form", () => {
+    for (const language of languages) {
+      for (const recipe of NATIVE_ARCHIVE_RECIPES) {
+        const key = `services.nativeGames.recipes.${recipe.id}.help`;
+        expect(flat[language][key], `${language}:${key}`).toBeTruthy();
+        expect(
+          flat[language][`services.steamGames.recipes.${recipe.id}.help`],
+        ).toBeUndefined();
+      }
     }
   });
 

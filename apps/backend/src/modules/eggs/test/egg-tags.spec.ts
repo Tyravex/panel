@@ -236,6 +236,7 @@ describe('Egg tags and privacy', () => {
           'tyravex.kerbal.darkmultiplayer',
           'tyravex.assetto.server',
           'tyravex.nzp.server',
+          'tyravex.soldat.server',
           'tyravex.kissmp.vanilla',
           'tyravex.cuberite.vanilla',
           'tyravex.beammp.vanilla',
