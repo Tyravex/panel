@@ -16,6 +16,8 @@ import factorio from "./recipes/factorio.json";
 import clusterio from "./recipes/clusterio.json";
 import dmp from "./recipes/dmp.json";
 import assetto from "./recipes/assetto-server.json";
+import nzp from "./recipes/nzp.json";
+import { validateNZPEnvironment } from "./validation/nzp";
 import { validateAssettoEnvironment } from "./validation/assetto-server";
 import { validateClusterioEnvironment } from "./validation/clusterio";
 import kissmp from "./recipes/kissmp.json";
@@ -107,6 +109,7 @@ export const NATIVE_ARCHIVE_RECIPES: readonly NativeArchiveRecipe[] = [
   clusterio as NativeArchiveRecipe,
   dmp as NativeArchiveRecipe,
   assetto as NativeArchiveRecipe,
+  nzp as NativeArchiveRecipe,
   kissmp as NativeArchiveRecipe,
   cuberite as NativeArchiveRecipe,
   beammp as NativeArchiveRecipe,
@@ -214,6 +217,7 @@ export function nativeArchiveEnvironment(
   )
     throw new Error("NATIVE_GAME_CONFIGURATION_INVALID");
   if (recipe.id === "assetto-server") validateAssettoEnvironment(result);
+  if (recipe.id === "nzp") validateNZPEnvironment(result);
   return result;
 }
 export function nativeArchiveNetwork(recipe: NativeArchiveRecipe): EggNetwork {

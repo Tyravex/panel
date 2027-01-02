@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.nzp.server",
+    "name": "Nazi Zombies: Portable",
+    "version": "1.0.0",
+    "category": "games",
+    "description": "Reviewed native Linux Vril source build for NZ:P with a NDU starter map, managed UDP, bounded console input and graceful shutdown. No audio/client pack is downloaded; matching native clients are required."
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 27500
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "nzp-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "bin/nzp",
+      "args": []
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAP_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "SKILL",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/nzp/banner.png",
+      "sha256": "a3a3ec94b4600b7f924612cd9039c41024936aa18e98bf15408aa2722eaeb813"
+    }
+  },
+  "provisioning": {
+    "kind": "native-archive",
+    "game": "nzp",
+    "artifact": {
+      "url": "https://github.com/nzp-team/quakec/releases/download/bleeding-edge/standard-nzp-qc.zip",
+      "sha256": "2213c6fcee888371087d5fae430d27c0f1943036024117659fc5b4d9492fbc52",
+      "bytes": 386949,
+      "format": "zip",
+      "maxEntries": 1,
+      "maxUnpackedBytes": 2097152
+    },
+    "platform": "linux",
+    "architecture": "amd64",
+    "consoleInput": true,
+    "stopSignal": "SIGTERM",
+    "stopCommand": "quit",
+    "stopTimeoutSeconds": 45
+  }
+}
