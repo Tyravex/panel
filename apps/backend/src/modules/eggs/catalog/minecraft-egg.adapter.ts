@@ -82,12 +82,11 @@ export function adaptMinecraftEgg(raw: Record<string, unknown>): EggManifest {
         : '',
     category: 'server',
     runtime: {
-      image:
-        engine === 'canvas'
-          ? 'eclipse-temurin:25-jre'
-          : engine === 'arclight'
-            ? 'eclipse-temurin:21-jdk'
-            : 'eclipse-temurin:21-jre',
+      image: ['canvas', 'spongevanilla'].includes(String(engine))
+        ? 'eclipse-temurin:25-jre'
+        : engine === 'arclight'
+          ? 'eclipse-temurin:21-jdk'
+          : 'eclipse-temurin:21-jre',
       startup: 'java -Xms128M -XX:MaxRAMPercentage=75.0 -jar server.jar nogui',
     },
     resources: {
@@ -105,17 +104,22 @@ export function adaptMinecraftEgg(raw: Record<string, unknown>): EggManifest {
         engine: engine as MinecraftInstallEngine,
         versions: raw.provisioning.versions,
       },
-      defaultVersion: engine === 'canvas' ? '25' : '21',
+      defaultVersion: ['canvas', 'spongevanilla'].includes(String(engine))
+        ? '25'
+        : '21',
       profiles: engine === 'arclight' ? arclightCatalogProfiles() : [],
       ...(engine === 'arclight'
         ? { defaultProfile: ARCLIGHT_DEFAULT_PROFILE }
         : {}),
-      versions: (engine === 'arclight' ? [21] : [8, 16, 17, 21, 25]).map(
-        (version) => ({
-          version: String(version),
-          image: `eclipse-temurin:${version}-${['forge', 'neoforge', 'spigot', 'arclight'].includes(String(engine)) ? 'jdk' : 'jre'}`,
-        }),
-      ),
+      versions: (engine === 'spongevanilla'
+        ? [25]
+        : engine === 'arclight'
+          ? [21]
+          : [8, 16, 17, 21, 25]
+      ).map((version) => ({
+        version: String(version),
+        image: `eclipse-temurin:${version}-${['forge', 'neoforge', 'spigot', 'arclight'].includes(String(engine)) ? 'jdk' : 'jre'}`,
+      })),
     },
     ...(raw.artwork ? { artwork: raw.artwork } : {}),
   };

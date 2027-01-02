@@ -82,7 +82,9 @@ export class SoftwarePlanService {
       softwareError('SOFTWARE_UNAVAILABLE');
     // A caller can bypass the selector; enforce the new installer capability before planning.
     if (
-      ['quilt', 'folia', 'canvas', 'arclight'].includes(input.target.engine) &&
+      ['quilt', 'folia', 'canvas', 'arclight', 'spongevanilla'].includes(
+        input.target.engine,
+      ) &&
       !view.engines.some(
         (engine) => engine.id === input.target.engine && engine.available,
       )
@@ -234,7 +236,11 @@ export class SoftwarePlanService {
       } else {
         if (
           (service.memoryMb ?? 0) <
-            (['canvas', 'arclight'].includes(target.engine) ? 4096 : 1024) ||
+            (['canvas', 'arclight'].includes(target.engine)
+              ? 4096
+              : target.engine === 'spongevanilla'
+                ? 2048
+                : 1024) ||
           (service.diskMb ?? 0) < 1024
         )
           softwareError('SOFTWARE_RESOURCES_REQUIRED');

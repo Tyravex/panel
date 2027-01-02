@@ -7,11 +7,14 @@ import { MinecraftLoaderProvider } from './minecraft-loader.provider';
 import { QuiltSoftwareProvider } from './quilt-software.provider';
 import { CanvasSoftwareProvider } from './canvas-software.provider';
 import { ArclightSoftwareProvider } from './arclight-software.provider';
+import { SpongeVanillaSoftwareProvider } from './spongevanilla-software.provider';
 export type SoftwareArtifact = MinecraftSoftwareArtifact;
 @Injectable()
 export class MinecraftSoftwareProvider {
   constructor(private readonly remote: RemoteJsonService) {}
   async versions(engine: string): Promise<string[]> {
+    if (engine === 'spongevanilla')
+      return new SpongeVanillaSoftwareProvider().versions();
     if (engine === 'arclight') return new ArclightSoftwareProvider().versions();
     if (engine === 'canvas')
       return new CanvasSoftwareProvider(this.remote).versions();
@@ -69,6 +72,8 @@ export class MinecraftSoftwareProvider {
     if (!version(game) || (requested && !version(requested)))
       softwareError('SOFTWARE_VERSION_INVALID');
     if (engine === 'vanilla') return null;
+    if (engine === 'spongevanilla')
+      return new SpongeVanillaSoftwareProvider().resolve(game, requested);
     if (engine === 'arclight')
       return new ArclightSoftwareProvider().resolve(game, requested);
     if (engine === 'canvas')

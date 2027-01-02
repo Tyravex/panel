@@ -146,9 +146,13 @@ describe("built-in translation resources", () => {
       /\ufffd|\u00c2[\u0080-\u00bf]|\u00c3[\u0080-\u00bf]|\u00e2[\u0080-\u00bf\u2018-\u203a]|\u00e2\u20ac[\u0090-\u00bf\u2010-\u203a]/u;
     const failures: string[] = [];
     for (const file of sourceFiles(sourceRoot)) {
+      const text = readFileSync(file, "utf8");
+      // Parsing every clean file is costly. Escapes still need AST decoding even
+      // when the raw UTF-8 bytes contain no suspicious characters.
+      if (!damaged.test(text) && !/\\(?:u|x)/u.test(text)) continue;
       const source = ts.createSourceFile(
         file,
-        readFileSync(file, "utf8"),
+        text,
         ts.ScriptTarget.Latest,
         true,
       );

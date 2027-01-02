@@ -1,3 +1,4 @@
+import { isReviewedSpongeVanillaArtifact } from "./spongevanilla-recipe";
 import { isReviewedArclightArtifact } from "./arclight-profiles";
 
 /** A server engine selects a trusted installer, never a command supplied by an Egg. */
@@ -6,6 +7,7 @@ export const MINECRAFT_INSTALL_ENGINES = [
   "paper",
   "folia",
   "canvas",
+  "spongevanilla",
   "arclight",
   "spigot",
   "purpur",
@@ -70,6 +72,7 @@ export function isMinecraftSoftwareArtifact(
     Number.isSafeInteger(a.bytes) &&
     Number(a.bytes) > 0 &&
     Number(a.bytes) <= 512 * 1048576;
+  if (a.engine === "spongevanilla") return isReviewedSpongeVanillaArtifact(a);
   if (a.engine === "arclight") return isReviewedArclightArtifact(a);
   if (a.engine === "paper" || a.engine === "folia")
     return (

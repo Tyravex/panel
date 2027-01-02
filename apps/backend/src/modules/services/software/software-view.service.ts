@@ -230,6 +230,8 @@ export class SoftwareViewService {
                   caps.includes('service.minecraft.folia.v1')) &&
                 (row.id !== 'arclight' ||
                   caps.includes('service.minecraft.arclight.v1')) &&
+                (row.id !== 'spongevanilla' ||
+                  caps.includes('service.minecraft.spongevanilla.v1')) &&
                 (row.id !== 'canvas' ||
                   caps.includes('service.minecraft.canvas.v1')) &&
                 eggs.some((egg) => egg.engine === row.id) &&
@@ -238,6 +240,8 @@ export class SoftwareViewService {
               reason:
                 (row.id === 'arclight' &&
                   !caps.includes('service.minecraft.arclight.v1')) ||
+                (row.id === 'spongevanilla' &&
+                  !caps.includes('service.minecraft.spongevanilla.v1')) ||
                 (row.id === 'canvas' &&
                   !caps.includes('service.minecraft.canvas.v1')) ||
                 (row.id === 'folia' &&

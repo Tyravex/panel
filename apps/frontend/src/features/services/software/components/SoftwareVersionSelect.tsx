@@ -34,6 +34,7 @@ export function SoftwareVersionSelect({
         "paper",
         "folia",
         "canvas",
+        "spongevanilla",
         "arclight",
         "fabric",
         "quilt",

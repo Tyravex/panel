@@ -225,6 +225,7 @@ export function validateCatalogOptions(
         'paper',
         'folia',
         'canvas',
+        'spongevanilla',
         'arclight',
         'spigot',
         'purpur',

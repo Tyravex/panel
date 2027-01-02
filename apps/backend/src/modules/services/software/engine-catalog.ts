@@ -7,6 +7,8 @@ export const MINECRAFT_ENGINES = [
   { id: 'folia', name: 'Folia', extensions: [] },
   // Canvas shares Folia's region-threading boundary; arbitrary Paper plugins are not implied.
   { id: 'canvas', name: 'CanvasMC', extensions: [] },
+  // SpongeAPI plugins are not compatible with the Bukkit extension catalog.
+  { id: 'spongevanilla', name: 'SpongeVanilla', extensions: [] },
   // Hybrid loader/plugin compatibility is not equivalent to the standalone extension catalogs.
   { id: 'arclight', name: 'Arclight', extensions: [] },
   { id: 'fabric', name: 'Fabric', extensions: ['mods'] },
@@ -22,6 +24,7 @@ export const executableEngines = new Set([
   'paper',
   'folia',
   'canvas',
+  'spongevanilla',
   'arclight',
   'fabric',
   'quilt',
