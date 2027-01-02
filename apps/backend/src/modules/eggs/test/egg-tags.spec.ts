@@ -237,6 +237,7 @@ describe('Egg tags and privacy', () => {
           'tyravex.assetto.server',
           'tyravex.nzp.server',
           'tyravex.soldat.server',
+          'tyravex.srb2.server',
           'tyravex.kissmp.vanilla',
           'tyravex.cuberite.vanilla',
           'tyravex.beammp.vanilla',

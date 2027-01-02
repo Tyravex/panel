@@ -18,6 +18,8 @@ import dmp from "./recipes/dmp.json";
 import assetto from "./recipes/assetto-server.json";
 import nzp from "./recipes/nzp.json";
 import soldat from "./recipes/soldat.json";
+import srb2 from "./recipes/srb2.json";
+import { validateSRB2Environment } from "./validation/srb2";
 import { validateSoldatEnvironment } from "./validation/soldat";
 import { validateNZPEnvironment } from "./validation/nzp";
 import { validateAssettoEnvironment } from "./validation/assetto-server";
@@ -80,7 +82,14 @@ export interface NativeArchiveRecipe {
       | "ua.nanit.limbo.NanoLimbo"
       | "org.powernukkitx.JarStart";
     bytes: number;
-    format: "tar.bz2" | "tar.xz" | "tar.gz" | "zip" | "elf" | "jar";
+    format:
+      | "tar.bz2"
+      | "tar.xz"
+      | "tar.gz"
+      | "zip"
+      | "elf"
+      | "jar"
+      | "embedded-source";
     maxEntries: number;
     maxUnpackedBytes: number;
   };
@@ -113,6 +122,7 @@ export const NATIVE_ARCHIVE_RECIPES: readonly NativeArchiveRecipe[] = [
   assetto as NativeArchiveRecipe,
   nzp as NativeArchiveRecipe,
   soldat as NativeArchiveRecipe,
+  srb2 as NativeArchiveRecipe,
   kissmp as NativeArchiveRecipe,
   cuberite as NativeArchiveRecipe,
   beammp as NativeArchiveRecipe,
@@ -222,6 +232,7 @@ export function nativeArchiveEnvironment(
   if (recipe.id === "assetto-server") validateAssettoEnvironment(result);
   if (recipe.id === "nzp") validateNZPEnvironment(result);
   if (recipe.id === "soldat") validateSoldatEnvironment(result);
+  if (recipe.id === "srb2") validateSRB2Environment(result);
   return result;
 }
 export function nativeArchiveNetwork(recipe: NativeArchiveRecipe): EggNetwork {

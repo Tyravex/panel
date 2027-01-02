@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 2,
+  "metadata": {
+    "id": "tyravex.srb2.server",
+    "name": "Sonic Robo Blast 2",
+    "version": "1.0.0",
+    "category": "games",
+    "description": "Native Linux SRB2 dedicated source build with retained original licenses, non-music assets, managed UDP, console input and graceful shutdown."
+  },
+  "runtime": {
+    "reference": "docker.io/steamcmd/steamcmd@sha256:a42d62fd3bf4f0a70d4d83c16dfd03a080a50ab02dab91cf2e32e6084e14a509",
+    "workingDirectory": "/app"
+  },
+  "source": {
+    "kind": "none"
+  },
+  "network": {
+    "ports": [
+      {
+        "name": "game",
+        "protocol": "udp",
+        "containerPort": 5029
+      }
+    ]
+  },
+  "storage": {
+    "mounts": [
+      {
+        "name": "srb2-data",
+        "containerPath": "/app"
+      }
+    ]
+  },
+  "lifecycle": {
+    "start": {
+      "executable": "bin/srb2",
+      "args": []
+    }
+  },
+  "variables": [
+    {
+      "name": "SERVER_NAME",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAX_PLAYERS",
+      "type": "string",
+      "required": false
+    },
+    {
+      "name": "MAP_NAME",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "artwork": {
+    "banner": {
+      "path": "artwork/srb2/banner.png",
+      "sha256": "53c63a0cd7fefc19e6e82c9ff95201504fecb7c6806bc86b2f4f8f2ad53e27bc"
+    }
+  },
+  "provisioning": {
+    "kind": "native-archive",
+    "game": "srb2",
+    "artifact": {
+      "url": "https://github.com/STJr/SRB2/tree/8701ef41f617c06e23a7b8ccd2199c160c5d1dd1",
+      "sha256": "ae26eeb4baad7d1d74b78bb789c8ea51d7fc42ff982c1b74e243a7ae2304dade",
+      "bytes": 3575867,
+      "format": "embedded-source",
+      "maxEntries": 447,
+      "maxUnpackedBytes": 16777216
+    },
+    "platform": "linux",
+    "architecture": "amd64",
+    "terminal": true,
+    "consoleInput": true,
+    "stopSignal": "SIGTERM",
+    "stopCommand": "quit",
+    "stopTimeoutSeconds": 45
+  }
+}
